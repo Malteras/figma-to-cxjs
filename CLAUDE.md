@@ -1,0 +1,110 @@
+# CLAUDE.md
+
+> **DRAFT** — these conventions were carried over (trimmed) from another CxJS
+> project and are **pending re-validation against the current CxJS version**
+> (see issue #4) and **design-token finalization from Figma** (see issue #5).
+> Treat them as a starting point, not settled law, until those phases land.
+
+This is a **component sandbox / generator**: Figma frames from the Telco Design
+System go in, convention-compliant CxJS (`index.tsx` / `index.scss` / `model.ts`)
+comes out. It is not a product app — there is no backend, API layer, or routing
+as a product surface.
+
+## Communication Style
+
+- Be direct. Say the hard thing first, not last.
+- Never open with praise or "great question".
+- Never soften a critique — state it plainly.
+- If something is wrong, say what's wrong and why.
+- Concrete and specific always beats motivational.
+
+## CSS Conventions
+
+**All CSS/SCSS rules are in [.claude/css-conventions.md](.claude/css-conventions.md).**
+Read that file before any CSS/SCSS work — writing styles, reviewing components, or
+running audits.
+
+Quick reference (see the file for full rules, examples, and exceptions):
+
+- **Naming:** block names all-lowercase no dashes (`.navbar`), elements with underscore (`.navbar_item`), mods before block (`.primary.btn`), states after (`.btn.pressed`)
+- **No inline styles** (`style`, `styles` props) — narrow exception for runtime-resolved `backgroundImage` only
+- **No arbitrary Tailwind** when a standard class or design token exists
+- **No dead CSS classes** — every SCSS rule must be referenced in JSX
+- **No hardcoded px/hex in SCSS** — use design-system tokens (Tailwind v4 `@theme` utilities and SCSS `$` variables generated from Figma)
+- **Grid-aligned spacing** — no raw off-grid values; use Tailwind utilities or design tokens
+- **SCSS import chain** — never import SCSS in TSX; chain through parent `index.scss` files
+
+---
+
+## CxJS & Component Conventions
+
+**All CxJS, component structure, and TypeScript rules are in [.claude/cxjs-conventions.md](.claude/cxjs-conventions.md).**
+Read that file before writing or reviewing components.
+
+Quick reference (see the file for full rules, examples, and exceptions):
+
+**Component structure:**
+- Kebab-case folders with `index.tsx`, `index.scss`, `model.ts`
+- `model.ts` owns types, interfaces, and the single `$m` accessor proxy
+- Import directly from source files, never through re-export intermediaries
+
+**CxJS framework:**
+- **NEVER** use `{condition && <Component />}` — always use `visible` prop (VDOM errors)
+- Use `createFunctionalComponent` for reusable components with props
+- One `createAccessorModelProxy` per model, exported as `$m` from `model.ts`
+- Use typed accessor chains, never string paths like `bind("$page.name")`
+- Bridge external data with `DataProxy`/`Restate`, access via `$m.*` inside
+- Presentation components must not import parent model — receive data via props
+- DataProxy does not forward DOM props — re-apply `className` etc. explicitly
+- String `onClick="methodName"` is correct CxJS pattern, not a string path violation
+
+**Forbidden patterns:**
+- `window.store` access, raw `-bind` string props, aliased accessor chains
+- `private` on Controller methods, `import type`, `{condition && <JSX>}`
+
+**TypeScript style:**
+- `const` for literals, `let` for computed/awaited values
+- camelCase for all identifiers, ES6 shorthand properties
+- `==` is fine when TS constrains both sides to same type
+- Always add JSDoc when creating/refactoring components
+
+### CxJS Gotchas (easy to get wrong)
+
+1. **`!!accessorChain` is always truthy** — accessor chains are proxy objects, `!!` checks the object (always true), not the store value. Use `expr($m.field, v => !!v)` to check the runtime value.
+2. **DataProxy does not forward DOM props** — `DataProxy` is non-visual. After wrapping content with it, `className`/`visible`/etc. must be explicitly re-applied to the inner DOM element. Easy to silently drop props during refactors.
+3. **Borrowed data lives at root level in DataProxy models** — `DataProxy data={{ details }}` maps to a root-level `details` key in the model, NOT under `$page`. Owned state goes under `$page`, borrowed data sits alongside it.
+4. **Use `$m.*` inside DataProxy scope, not the raw prop** — the prop feeds `DataProxy data={{}}`, but inside that scope all JSX should use `$m.propName`, not the prop variable directly.
+5. **`<div>` wrapping a `<Repeater>` is NOT an unnecessary wrapper** — `Repeater` produces multiple children at runtime, so the wrapping div provides layout context for all of them.
+6. **Spacer div (`<div class="flex-1 ml-auto" />`) is NOT an unnecessary wrapper** — it handles spacing unconditionally when siblings have conditional `visible` props.
+7. **Never hoist `expr()` into variables** — always keep `expr(...)` inline on the JSX prop. Assigning it to a `let` breaks CxJS reactivity.
+8. **Props shadowing model imports is correct** — when a `createFunctionalComponent` prop has the same name as a model accessor export, the prop shadows the import inside the function. This is intentional — don't rename the prop to avoid the "collision".
+
+---
+
+## Post-Edit Convention Check
+
+After making any changes to files:
+1. Re-read [.claude/cxjs-conventions.md](.claude/cxjs-conventions.md) and [.claude/css-conventions.md](.claude/css-conventions.md)
+2. Check every edited file against all rules
+3. Fix any violations silently
+4. Only report to the user if a violation was found and fixed
+
+---
+
+## Commit Rules
+
+When running `/commit` (or otherwise staging/committing), **NEVER revert, discard, or undo changes the user may have made.** If a tracked change looks unexpected, unrelated, or like it should be reverted, **ask the user first** whether they made it — never `git checkout`/`git restore`/`git reset` or overwrite their edits without explicit confirmation.
+
+---
+
+## Refactor Report Rules
+
+**Reports must contain ONLY actionable problems.** The following must NEVER appear in a `/refactor` report:
+
+- Categories or sections where no issues were found (do not write a heading with "no issues")
+- Items you checked and dismissed (e.g., "file name matches now, no action needed")
+- Items where the code already follows the rule (e.g., "all `let` usage is correct, no issues here")
+- Items where an exception applies (e.g., "this falls under the exception, no action needed")
+- The phrases "no action needed", "no issues here", "this is resolved", "this is acceptable"
+
+If a category has zero issues, **omit the entire category**. The user reads every line — non-issues waste time and clutter the report.
