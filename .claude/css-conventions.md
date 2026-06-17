@@ -19,8 +19,13 @@ generated from the Telco Design System Figma file into two parallel targets:
 - **SCSS `$` variables** — consumed inside `.scss` files for values that can't
   be expressed as a utility.
 
+Tailwind directives (`@import "tailwindcss"`, `@theme`, `@utility`, `@apply`)
+live in the **CSS entry** (`src/tailwind.css`), **never inside SCSS** — Sass
+pre-processes and mangles them before Tailwind ever sees them. See
+[Tailwind v4 authoring rules](#tailwind-v4-authoring-rules) below.
+
 ```css
-/* app.css — Tailwind v4 theme declaration (no JS config) */
+/* src/tailwind.css — Tailwind v4 theme declaration (no JS config) */
 @import "tailwindcss";
 
 @theme {
@@ -34,6 +39,36 @@ generated from the Telco Design System Figma file into two parallel targets:
 > **Token names are placeholders until issue #5.** The DS's published names are
 > adopted verbatim, transformed deterministically (slash → namespaced
 > kebab-case). Do not invent a synthetic token namespace.
+
+### `@theme` namespace → utility-family map
+
+Every `--<namespace>-<key>` declared in `@theme` does two things: it emits a CSS
+custom property on `:root` **and** generates the matching Tailwind utility
+family. A custom property under a non-namespace prefix (e.g. `--my-thing`) emits
+the variable but generates **no** utility — so DS tokens must be named under the
+correct namespace to be usable as utilities.
+
+| `@theme` namespace                 | Generated utilities                                                        |
+| ---------------------------------- | -------------------------------------------------------------------------- |
+| `--color-*`                        | `bg-*`, `text-*`, `border-*`, `ring-*`, `fill-*`, `stroke-*`, `divide-*`, `outline-*` |
+| `--spacing-*` (+ base `--spacing`) | `p-*`, `m-*`, `gap-*`, `w-*`, `h-*`, `size-*`, `inset-*`, `space-*`         |
+| `--radius-*`                       | `rounded-*`                                                                |
+| `--font-*`                         | `font-*` (font-family)                                                      |
+| `--text-*`                         | `text-*` (font-size)                                                        |
+| `--font-weight-*`                  | `font-*` (weight, e.g. `font-bold`)                                         |
+| `--shadow-*`                       | `shadow-*`                                                                  |
+| `--breakpoint-*`                   | responsive variants `sm:` `md:` `lg:`                                       |
+
+When DS tokens are generated (issue #5): `--color-primary-700` → `bg-primary-700`
+/ `text-primary-700`; `--radius-card` → `rounded-card`.
+
+### Dynamic spacing scale
+
+In v4 every numeric spacing utility (`p-30`, `m-17`, …) is generated **on demand**
+from the single `--spacing` base via `calc(var(--spacing) * n)` — no definition
+required. Defining a **named** `--spacing-30` token therefore *shadows* the
+dynamic `p-30`/`m-30`. This is exactly why the standing rule (Forbidden Pattern
+#5) forbids bare-numeric DS spacing keys.
 
 ## Block/Element Naming
 
@@ -135,6 +170,24 @@ generated from the Telco Design System Figma file into two parallel targets:
 
 Utility classes describe a cross-cutting concern (a shadow effect, a focus style, a layout helper) rather than a UI component. They are **not BEM blocks** and are exempt from the no-dash block naming rule.
 
+**Prefer a Tailwind built-in first.** Many of these (`flex-row`, `shadow-md`, etc.)
+already exist as Tailwind utilities — use those in `className`, don't redeclare
+them. Only author a utility when none exists (e.g. `custom-focus`, `size-l`).
+
+**Declare custom utilities with `@utility`, in `src/tailwind.css`.** Tailwind v4
+dropped the v3 `@layer utilities { .foo {} }` pattern: a class declared that way
+is no longer registered as a real utility (variants like `hover:`/`md:` won't
+apply). Use the `@utility` directive instead, and never author utilities inside
+SCSS:
+
+```css
+/* src/tailwind.css — custom utility, variants work */
+@utility custom-focus {
+    outline: 2px solid var(--color-primary-700);
+    outline-offset: 2px;
+}
+```
+
 ### Utility classes use `function-descriptor` naming (dashes allowed)
 
 ```css
@@ -162,6 +215,44 @@ A utility class applies a single reusable visual trait and is not the root of a 
 .slidein-panel { ... }
 .slidein-panel_header { ... }  // element child proves it's a block
 ```
+
+## Tailwind v4 authoring rules
+
+A few v4 mechanics that differ from v3 and are easy to get wrong:
+
+### Directives live in CSS, not SCSS
+
+`@import "tailwindcss"`, `@theme`, `@utility`, and `@apply` belong in the CSS
+entry (`src/tailwind.css`). Tailwind v4 is itself the build tool (it handles
+`@import`, nesting, prefixing) and is **not designed to run through a Sass
+preprocessor** — Sass transforms these directives before Tailwind sees them, so
+utilities silently fail to generate. SCSS files style CxJS widgets and component
+internals using `$` variables or raw `var(--token)` — never `@apply`/`@theme`.
+
+### Arbitrary-value syntax changes
+
+```tsx
+// bare CSS-variable shorthand: square brackets → parentheses
+bg-[--brand]      // ❌ v3 syntax
+bg-(--brand)      // ✅ v4
+
+// commas inside bracketed values → underscores
+grid-cols-[max-content,auto]   // ❌ v3
+grid-cols-[max-content_auto]   // ✅ v4
+
+// !important moved to a suffix
+!flex             // ❌ v3
+flex!             // ✅ v4
+```
+
+Plain bracketed arbitrary values (`top-[117px]`, `bg-[#1da1f2]`) are unchanged.
+
+### Changed defaults
+
+- **Border color** defaults to `currentColor` (was `gray-200`). A bare `border`
+  inherits the text color — always pair it with an explicit color token utility.
+- **Ring** defaults to `1px` `currentColor` (was `3px` blue). v3 `ring` ⇒ v4
+  `ring-3`; specify width and a color token for focus rings.
 
 ## CSS Class Names in SCSS
 
@@ -209,7 +300,7 @@ bodyStyle={{
 
 ```tsx
 // ❌ WRONG - a standard Tailwind class or DS token exists for these values
-rounded-[4px]     // Use the standard rounded utility (e.g. rounded-xs / rounded-sm)
+rounded-[4px]     // 4px = rounded-sm in v4 (rounded-xs is 2px) — use the named utility
 text-[#1A4FFF]    // Use the DS color token utility (e.g. text-primary-700)
 p-[16px]          // Use the spacing utility that maps to the DS step
 bg-[#F5F5F5]      // Use the DS surface token utility (e.g. bg-surface)
@@ -217,6 +308,11 @@ bg-[#F5F5F5]      // Use the DS surface token utility (e.g. bg-surface)
 // ✅ OK - no standard class or token maps to the exact value needed
 w-[calc(100%-2rem)]  // calc expressions can't be standard classes
 ```
+
+> **v4 scale shift.** The `rounded` / `shadow` / `blur` families each dropped one
+> notch and gained an `-xs` step: v3 `rounded-sm` → v4 `rounded-xs`, v3 `rounded`
+> → v4 `rounded-sm` (same for `shadow`/`blur`). A bare `rounded`/`shadow` carried
+> over from v3 now renders a *smaller* value. Always use the explicit step.
 
 **Rule of thumb:** Before using an arbitrary value, check whether a standard Tailwind utility **or a generated DS token utility** already covers it. If yes, use that. Only fall back to bracket notation when nothing maps to the exact value needed.
 
