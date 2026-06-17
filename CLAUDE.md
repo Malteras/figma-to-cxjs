@@ -50,6 +50,7 @@ Quick reference (see the file for full rules, examples, and exceptions):
 - Import directly from source files, never through re-export intermediaries
 
 **CxJS framework:**
+- **No `<cx>` wrapper** — TS-first build (`jsxImportSource: "cx"`, no transform plugin); write `createFunctionalComponent(() => <div>…</div>)`, omit the legacy `<cx>…</cx>`
 - **NEVER** use `{condition && <Component />}` — always use the `visible` prop (the `&&` form is non-reactive; accessor chains are always truthy)
 - Use `createFunctionalComponent` for reusable components with props
 - One `createModel` per model (alias: `createAccessorModelProxy`), exported as `$m` from `model.ts`
@@ -58,10 +59,11 @@ Quick reference (see the file for full rules, examples, and exceptions):
 - Bridge external data with `DataProxy`/`Restate`, access via `$m.*` inside
 - Presentation components must not import parent model — receive data via props
 - DataProxy does not forward DOM props — re-apply `className` etc. explicitly
-- String `onClick="methodName"` is correct for **no-arg** controller methods; to pass arguments use `instance.getControllerByType(Ctrl).method(arg)` (typed), not an untyped `controller.method()`
+- Prefer `instance.getControllerByType(Ctrl).method()` for **all** controller method calls (typed, consistent); string `onClick="method"` is valid CxJS but secondary — don't flag existing string handlers, just prefer the typed form in new code
 
 **Forbidden patterns:**
 - `window.store` access, raw `-bind` string props, aliased accessor chains
+- `-expr`/`-bind`/`-tpl` suffix props — not transformed in this TS-first build (they typecheck but silently no-op); use the object form `{{ expr: "…" }}` / `{{ bind: "…" }}` for runtime-only vars
 - `private` on Controller methods, `import type`, `{condition && <JSX>}`
 
 **TypeScript style:**
