@@ -52,12 +52,13 @@ Quick reference (see the file for full rules, examples, and exceptions):
 **CxJS framework:**
 - **NEVER** use `{condition && <Component />}` — always use the `visible` prop (the `&&` form is non-reactive; accessor chains are always truthy)
 - Use `createFunctionalComponent` for reusable components with props
-- One `createAccessorModelProxy` per model, exported as `$m` from `model.ts`
+- One `createModel` per model (alias: `createAccessorModelProxy`), exported as `$m` from `model.ts`
 - Use typed accessor chains, never string paths like `bind("$page.name")`
+- Prefer expression helpers (`truthy`, `isEmpty`, `equal`, `greaterThan`, …) and typed `tpl()`/`format()` over hand-written `expr(v => !!v)`
 - Bridge external data with `DataProxy`/`Restate`, access via `$m.*` inside
 - Presentation components must not import parent model — receive data via props
 - DataProxy does not forward DOM props — re-apply `className` etc. explicitly
-- String `onClick="methodName"` is correct CxJS pattern, not a string path violation
+- String `onClick="methodName"` is correct for **no-arg** controller methods; to pass arguments use `instance.getControllerByType(Ctrl).method(arg)` (typed), not an untyped `controller.method()`
 
 **Forbidden patterns:**
 - `window.store` access, raw `-bind` string props, aliased accessor chains
@@ -71,7 +72,7 @@ Quick reference (see the file for full rules, examples, and exceptions):
 
 ### CxJS Gotchas (easy to get wrong)
 
-1. **`!!accessorChain` is always truthy** — accessor chains are proxy objects, `!!` checks the object (always true), not the store value. Use `expr($m.field, v => !!v)` to check the runtime value.
+1. **`!!accessorChain` is always truthy** — accessor chains are proxy objects, `!!` checks the object (always true), not the store value. Use the `truthy($m.field)` helper to check the runtime value (fall back to `expr($m.field, v => !!v)` only for a compound predicate).
 2. **DataProxy does not forward DOM props** — `DataProxy` is non-visual. After wrapping content with it, `className`/`visible`/etc. must be explicitly re-applied to the inner DOM element. Easy to silently drop props during refactors.
 3. **Borrowed data lives at root level in DataProxy models** — `DataProxy data={{ details }}` maps to a root-level `details` key in the model, NOT under `$page`. Owned state goes under `$page`, borrowed data sits alongside it.
 4. **Use `$m.*` inside DataProxy scope, not the raw prop** — the prop feeds `DataProxy data={{}}`, but inside that scope all JSX should use `$m.propName`, not the prop variable directly.

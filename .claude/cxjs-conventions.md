@@ -92,7 +92,7 @@ export interface EditableRoleSectionProps {
 - **ALWAYS** create `model.ts` when a component folder exists
 - Export all interfaces with JSDoc documentation
 - Import types in `index.tsx` from `./model`
-- Keep `model.ts` focused on types — the only runtime code allowed is `export const $m = createAccessorModelProxy<Model>()` (see below)
+- Keep `model.ts` focused on types — the only runtime code allowed is `export const $m = createModel<Model>()` (see below)
 
 ---
 
@@ -109,8 +109,8 @@ caught by the type checker — it compiles, then throws at runtime:
 
 | Import from        | What lives there                                                                                  |
 | ------------------ | ------------------------------------------------------------------------------------------------- |
-| `cx/data`          | `createAccessorModelProxy`, `Store`                                                                |
-| `cx/ui`            | `Controller`, `createFunctionalComponent`, `PureContainer`, `Restate`, **`DataProxy`**, `expr`, `computable`, `bind`, `Instance` |
+| `cx/data`          | `createModel` (alias: `createAccessorModelProxy`), `Store`                                         |
+| `cx/ui`            | `Controller`, `createFunctionalComponent`, `PureContainer`, `Restate`, **`DataProxy`**, `expr`, `computable`, `bind`, `tpl`, `format`, expression helpers (`truthy`, `isEmpty`, `equal`, `greaterThan`, … — see "Expression Helpers"), `Instance` |
 | `cx/widgets`       | `Button`, `TextField`, `NumberField`, `LookupField`, `MenuItem`, `LinkButton`, `HtmlElement`, …    |
 | `cx/src/core`      | Type-only: `AccessorChain`, `BooleanProp`, `StringProp`, `NumberProp`, `ClassProp`                 |
 
@@ -118,7 +118,7 @@ caught by the type checker — it compiles, then throws at runtime:
 
 - **`DataProxy` is exported from `cx/ui`** (and re-exported from `cx/widgets`),
   **not** from `cx/data`. `import { DataProxy } from "cx/data"` fails to compile.
-  Only `createAccessorModelProxy` and `Store` come from `cx/data`.
+  Only `createModel` and `Store` come from `cx/data`.
 - **The `<Div>` and `<Span>` widget shortcuts were removed.** `import { Div }`
   / `import { Span }` from `cx/widgets` no longer compile. Use the lowercase raw
   tags (`<div>`, `<span>`) — CxJS processes them inside `<cx>` blocks — or the
@@ -148,7 +148,7 @@ subtrees are skipped via `scheduleExploreIfVisible`).
 
 // ✅ CORRECT - CxJS way (reactive)
 <div visible={isVisible}>Content</div>
-<List items={items} visible={expr($page.items, (items) => items.length > 0)} />
+<List items={items} visible={isNonEmpty($page.items)} />
 <PureContainer visible={$page.showConfig}>
     <ChildComponent />
 </PureContainer>
@@ -232,12 +232,18 @@ export const MyComponent = createFunctionalComponent(() => (
 
 ### Accessor Proxy: Single Source of Truth in `model.ts`
 
-When a component folder has a `model.ts`, the `createAccessorModelProxy` call **must** live in `model.ts` as a **named `export const $m`**. All other files (`index.tsx`, `Controller.ts`) import it from there. **Never** create a duplicate proxy in another file.
+When a component folder has a `model.ts`, the `createModel` call **must** live in `model.ts` as a **named `export const $m`**. All other files (`index.tsx`, `Controller.ts`) import it from there. **Never** create a duplicate proxy in another file.
+
+> **Note on naming:** `createModel` is the v26 short form. The original name
+> `createAccessorModelProxy` is a retained alias for the **identical** function —
+> the two are fully interchangeable. This doc uses `createModel`; existing code (or
+> generated output) using `createAccessorModelProxy` is equally correct and need not
+> be changed.
 
 ```tsx
 // model.ts — single source of truth
 export type Model = { $page: { name: string }; $values: Item[] };
-export const $m = createAccessorModelProxy<Model>();
+export const $m = createModel<Model>();
 
 // Controller.ts — import the proxy
 import { $m, Model } from "./model";
@@ -250,34 +256,34 @@ export default class extends Controller<Model> {
 // index.tsx — import the SAME proxy (not a new one)
 import { $m, MyComponentProps } from "./model";
 // ❌ WRONG - creating a duplicate proxy
-// let cmp = createAccessorModelProxy<Model>();
+// let cmp = createModel<Model>();
 ```
 
 **Rules:**
 
-- **ONE** `createAccessorModelProxy` per Model, exported as **`export const $m`** from `model.ts`
+- **ONE** `createModel` per Model, exported as **`export const $m`** from `model.ts`
 - Import as **`{ $m }`** (named import) consistently across `Controller.ts` and `index.tsx`
-- **NEVER** call `createAccessorModelProxy` in `index.tsx` or `Controller.ts` — always import from `model.ts`
+- **NEVER** call `createModel` in `index.tsx` or `Controller.ts` — always import from `model.ts`
 - **NEVER** use aliased destructuring to rename accessor proxy keys (e.g., `{ $tab: $page }`). This pattern silently keeps the old variable name in scope while the model uses the new name, creating a mismatch. IDE rename (F2) can produce this accidentally.
 - **Exception:** Single-file components without a folder (no `model.ts`) may declare the proxy inline in the component file
 
 ```tsx
 // ❌ WRONG - aliased destructuring renames the export back to the old name
-export const { $tab: $page, $record } = createAccessorModelProxy<PageModel>();
+export const { $tab: $page, $record } = createModel<PageModel>();
 //             ^^^^^^^^^^^^  $page is still used everywhere — the rename did nothing
 
 // ✅ CORRECT - destructure with the actual model key name
-export const { $tab, $record } = createAccessorModelProxy<PageModel>();
+export const { $tab, $record } = createModel<PageModel>();
 ```
 
 ### State Management
 
-- Use `createAccessorModelProxy` for typed store access
+- Use `createModel` for typed store access
 - `bind()` can often be omitted when using accessor chains - CxJS infers it automatically
 - `expr()` and `computable()` must always be explicitly written
 
 ```tsx
-const { $window } = createAccessorModelProxy<WindowModel>();
+const { $window } = createModel<WindowModel>();
 
 // ✅ These are equivalent - bind() is implicit with accessor chains
 value={$window.comment}
@@ -289,6 +295,33 @@ visible={expr($record.name, (name) => name.toUpperCase())}
 // ✅ computable() must always be explicit - use accessor chains, not string paths
 text={computable($window.isOpen, (isOpen) => isOpen && someCondition)}
 ```
+
+### Expression Helpers (typed boolean/string selectors)
+
+v26 provides typed helper functions (from `cx/ui`) that build reactive selectors from
+accessor chains — use them instead of hand-writing `expr(x, (v) => ...)` for common
+checks. Each boolean helper returns `Selector<boolean>` and works anywhere a
+`BooleanProp` is expected (`visible`, `disabled`, etc.).
+
+| Helper                                                  | Checks                            |
+| ------------------------------------------------------- | --------------------------------- |
+| `truthy(acc)` / `falsy(acc)`                            | Runtime truthiness / falsiness    |
+| `isTrue(acc)` / `isFalse(acc)`                          | Strict boolean check              |
+| `hasValue(acc)`                                         | Non-null / non-undefined          |
+| `isEmpty(acc)` / `isNonEmpty(acc)`                      | Empty / non-empty string or array |
+| `equal(acc, v)` / `notEqual(acc, v)`                    | Loose equality / inequality       |
+| `strictEqual(acc, v)` / `strictNotEqual(acc, v)`        | Strict equality / inequality      |
+| `greaterThan(acc, v)` / `lessThan(acc, v)`              | Numeric `>` / `<`                 |
+| `greaterThanOrEqual(acc, v)` / `lessThanOrEqual(acc, v)`| Numeric `>=` / `<=`               |
+
+```tsx
+<div visible={truthy($m.user.name)} />       // replaces expr(name, (n) => !!n)
+<div visible={isNonEmpty($m.items)} />       // replaces expr(items, (i) => i.length > 0)
+<div visible={greaterThan($m.age, 18)} />    // replaces expr(age, (a) => a > 18)
+```
+
+Fall back to `expr()` / `computable()` for predicates these don't cover — compound
+conditions, transformations, or multi-accessor logic.
 
 ### External Store Bindings with Restate or DataProxy
 
@@ -306,7 +339,7 @@ type QuantityPickerModel = {
     quantity: number;
 };
 
-const $m = createAccessorModelProxy<QuantityPickerModel>();
+const $m = createModel<QuantityPickerModel>();
 
 export const QuantityPicker = createFunctionalComponent(
     ({ quantity, minValue = 1 }: QuantityPickerProps) => {
@@ -355,7 +388,7 @@ When a presentation component has its own folder with `model.ts` but does **not*
 
 ```tsx
 // model.ts — flat model, single $m export
-import { createAccessorModelProxy } from "cx/data";
+import { createModel } from "cx/data";
 import { AccessorChain } from "cx/src/core";
 
 export interface ProfileSectionProps {
@@ -374,7 +407,7 @@ export type ProfileSectionModel = {
     profile: ProfileData;
 };
 
-export const $m = createAccessorModelProxy<ProfileSectionModel>();
+export const $m = createModel<ProfileSectionModel>();
 
 // index.tsx — import $m, use DataProxy to bridge props
 import { $m, ProfileSectionProps } from "./model";
@@ -470,7 +503,7 @@ export interface ItemsTabProps {
 }
 
 export const { $page, $record, details, parentId } =
-    createAccessorModelProxy<PageModel>();
+    createModel<PageModel>();
 
 // Controller.ts — access borrowed data through model accessor chains
 export default class extends Controller<PageModel> {
@@ -570,8 +603,8 @@ value={bind("$window.comment")}
 visible={expr("$window.isOpen", (isOpen) => !!isOpen)}
 text={computable("$record.name", (name) => name.toUpperCase())}
 
-// ✅ CORRECT - typed accessor chains with createAccessorModelProxy
-const { $window } = createAccessorModelProxy<WindowModel>();
+// ✅ CORRECT - typed accessor chains with createModel
+const { $window } = createModel<WindowModel>();
 
 value={$window.comment}
 visible={expr($window.isOpen, (isOpen) => !!isOpen)}
@@ -591,7 +624,7 @@ interface WindowModel {
     newField: string;  // Add the new property
 }
 
-const { $window } = createAccessorModelProxy<WindowModel>();
+const { $window } = createModel<WindowModel>();
 value={$window.newField}
 ```
 
@@ -632,6 +665,49 @@ onQuery={async ({ query }: any) => { ... }}
 **Do NOT** reach for `any` on the query callback — both signatures are precisely
 typed now.
 
+### Typed Widget Configs (`type` / `$type`)
+
+Several widget config objects are typed by a `type` (or `$type`) discriminator in v26 —
+pass the config **class** as `type` and TypeScript checks the class-specific props. Use
+this form instead of loosely-typed object literals.
+
+**Grid/List selection** — `Selection`, `KeySelection`, `PropertySelection`, `SimpleSelection` (from `cx/ui`):
+
+```tsx
+import { KeySelection } from "cx/ui";
+
+<Grid
+    records={$m.rows}
+    selection={{ type: KeySelection, bind: "selection", keyField: "id" }}
+/>
+```
+
+**Grid/List data adapters** — `ArrayAdapter`, `GroupAdapter`, `TreeAdapter` (from `cx/ui`):
+
+```tsx
+import { GroupAdapter } from "cx/ui";
+
+<Grid
+    records={$m.rows}
+    dataAdapter={{ type: GroupAdapter, groupings: [{ key: { bind: "category" } }] }}
+/>
+```
+
+**Form-field `dropdownOptions`** — `LookupField`, `DateTimeField`, `ColorField`, `MonthField`:
+
+```tsx
+<LookupField
+    value={$m.sel}
+    options={$m.rows}
+    dropdownOptions={{ placement: "down-right", offset: 10, touchFriendly: true }}
+/>
+```
+
+The `type` class is passed by reference; only the props valid for that class are then
+accepted. (Chart axes follow the same `type`-discriminated pattern with `NumericAxis` /
+`CategoryAxis` / `TimeAxis` from `cx/charts` — not documented here as charts are out of
+scope for the current generator.)
+
 ---
 
 ### Prefer Typed Prop Forms Over `-expr` / `-tpl` / `-bind` Suffixes
@@ -648,8 +724,26 @@ value-bind="$page.comment"
 
 // ✅ PREFER — typed accessor chains
 visible={expr($page.status, (s) => s === 'active')}
-text={computable($record.name, $record.count, (name, count) => `${name} (${count})`)}
+text={tpl($record.name, $record.count, "{0} ({1})")}
 value={$page.comment}
+```
+
+**For string templating, prefer the typed `tpl()` form.** `tpl(acc, …, "{0} {1}")`
+uses positional placeholders and supports formatting (`{1:n;0}`) and null text
+(`{0|Guest}`) — it is the typed replacement for both `text-tpl="..."` and a
+`computable` that only concatenates values. Reserve `computable` for text that depends
+on real logic (conditionals, derived values).
+
+**For formatting a single value, prefer `format()`.** `format(acc, "n;2", "N/A")`
+(number with 2 decimals; optional null text) beats `computable(acc, (v) => ...)` for
+plain number/date/percent display. The format string is CxJS's own syntax (`"n;2"`,
+`"p;0"`, `"d"`).
+
+```tsx
+// ✅ typed templating and formatting
+text={tpl($record.firstName, $record.lastName, "{0} {1}")}
+text={tpl($record.name, $record.age, "{0} is {1:n;0} years old")}
+text={format($product.price, "n;2", "N/A")}
 ```
 
 **Exception:** CxJS Repeater variables like `$index` have no accessor chain — they only exist as string expression variables. Using `-expr` with `$index` is acceptable.
@@ -750,12 +844,32 @@ Using a string for `onClick` (and other event props) to reference a controller m
 <Button onClick={'saveRecord'} />
 <MenuItem onClick={'removeItem'} />
 
-// ✅ Also correct - arrow function when no controller exists or for inline logic
-<Button onClick={(e, { controller }) => controller.saveRecord()} />
-
 // ❌ WRONG - string paths in data bindings (unrelated to events)
 value={bind("$page.name")}
 visible={expr("$page.isOpen", (v) => !!v)}
+```
+
+**String form is for no-argument methods only.** A string handler cannot pass
+arguments — CxJS always invokes the method as `method(e, instance)`. When a handler
+must **pass arguments** to a controller method, you cannot use the string form; do
+**not** fall back to an untyped `controller.method(arg)` arrow either — use the typed
+`getControllerByType` form below.
+
+**For typed calls, use `getControllerByType`.** The plain
+`(e, { controller }) => controller.method()` form leaves `controller` typed as `any`,
+so the method name and its arguments are unchecked. `instance.getControllerByType(Ctrl)`
+resolves the controller up the widget tree and fully types the method and its
+parameters.
+
+```tsx
+// ✅ string form — preferred for a simple, no-argument call
+<Button onClick="saveRecord" />
+
+// ✅ typed form — required when passing arguments; gives compile-time checking
+<Button onClick={(e, instance) => instance.getControllerByType(OrderController).deleteOrder(orderId)} />
+
+// ❌ DISCOURAGED — controller is `any`; method name and args are unchecked
+<Button onClick={(e, { controller }) => controller.deleteOrder(orderId)} />
 ```
 
 ### Destructure `store` in Inline Event Handlers
@@ -770,26 +884,26 @@ onClick={(e, { controller }) => {
 }}
 
 // ✅ CORRECT - destructure store from the parameter
-onClick={(e, { store, controller }) => {
+onClick={(e, { store }) => {
     let desc = store.get($page.description);
     store.set($page.flag, true);
-    controller.rejectPhase();
 }}
 
-// ✅ ALSO CORRECT - destructure from named instance variable
+// ✅ ALSO CORRECT - keep the named instance when you also need a typed controller call
 onClick={(e, instance) => {
-    let { store, controller } = instance;
+    let { store } = instance;
     let desc = store.get($page.description);
     store.set($page.flag, true);
-    controller.rejectPhase();
+    instance.getControllerByType(PhaseController).rejectPhase();
 }}
 ```
 
 **Rules:**
 
-- **ALWAYS** destructure `{ store }` (or `{ store, controller }`) — either from the parameter directly or from a named `instance` variable
+- **ALWAYS** destructure `{ store }` — either from the parameter directly or from a named `instance` variable
 - **NEVER** write `controller.store.get(...)` or `controller.store.set(...)` — use `store.get(...)` / `store.set(...)` directly
-- If you only need `store` (no controller method calls), destructure just `{ store }`
+- If you only need `store`, destructure just `{ store }`
+- For a **controller method call** inside the handler, keep the named `instance` and call `instance.getControllerByType(Ctrl).method()` (typed) rather than an untyped `controller.method()` — see [Controller Method References in Event Handlers](#controller-method-references-in-event-handlers)
 
 ### Naming: `show` vs `open` for Promise Windows
 
@@ -997,50 +1111,42 @@ Do **not** flag reactive expressions on invisible components as a performance is
 <Button disabled={true} />
 ```
 
-### AccessorChain Truthiness Check
+### Boolean Coercion for `visible` (use `truthy()`)
 
-- **`!!accessorChain`** checks if the **accessor object exists** (always truthy if prop is defined)
-- To check if the **actual runtime value** is truthy, use **`expr()`**
+In v26 `visible` is typed `BooleanProp` (i.e. `Prop<boolean>`). Two consequences
+that both have the **same fix**:
+
+1. **`!!accessorChain` does NOT work.** `!!` checks whether the accessor *object*
+   exists (always truthy if the prop is defined) — it never reads the store value.
+2. **A non-boolean accessor chain is a type error.** An `AccessorChain<string>` is
+   not assignable to `BooleanProp`, so `visible={$page.selectedRole}` does not
+   compile. (The older rule allowed this; it no longer does.)
+
+For both, coerce the runtime value to a boolean with the **`truthy()`** helper (from
+`cx/ui`), which returns a typed `Selector<boolean>`. It replaces the older
+`expr(x, (v) => !!v)` boilerplate. Prefer the helper; fall back to `expr()` only when
+the predicate is more than a truthiness check (e.g. a compound condition).
 
 ```tsx
-// Given: $window.isOpen is AccessorChain<boolean>
+// $window.isOpen is AccessorChain<boolean>; $page.selectedRole is AccessorChain<string>
 
-// ❌ WRONG - always true because the accessor chain object exists
+// ❌ WRONG — !! checks the accessor object, which is always truthy
 <div visible={!!$window.isOpen}>Content</div>
 <LoadingMask visible={!!loaderState} />
 
-// ✅ CORRECT - evaluates the actual store value at runtime
-<div visible={expr($window.isOpen, (isOpen) => !!isOpen)}>Content</div>
-<LoadingMask visible={expr(loaderState, (s) => !!s)} />
-
-// ✅ Also correct - if the value is already boolean, bind directly
-<div visible={$window.isOpen}>Content</div>
-```
-
-### `visible` with Non-Boolean Accessors (v26: wrap in `expr()`)
-
-In v26 `visible` is typed `BooleanProp` (i.e. `Prop<boolean>`), so passing a
-**non-boolean** accessor chain directly is a **type error** — an
-`AccessorChain<string>` is not assignable to `AccessorChain<boolean>`. (The older
-rule allowed `visible={$page.someStringAccessor}`; that no longer compiles.)
-Coerce to a boolean with `expr()`.
-
-```tsx
-// $page.selectedRole is AccessorChain<string> (string union)
-
-// ❌ WRONG — TS error: string accessor is not assignable to BooleanProp
+// ❌ WRONG — non-boolean accessor is a type error (string not assignable to BooleanProp)
 <AssignRoleWindow visible={$page.selectedRole} ... />
 
-// ✅ CORRECT — expr() coerces the string to a boolean
-<AssignRoleWindow visible={expr($page.selectedRole, (role) => !!role)} ... />
-```
+// ✅ CORRECT — truthy() reads and coerces the runtime value
+<div visible={truthy($window.isOpen)}>Content</div>
+<LoadingMask visible={truthy(loaderState)} />
+<AssignRoleWindow visible={truthy($page.selectedRole)} ... />
 
-A **boolean** accessor chain still binds directly with no `expr()` — only
-non-boolean accessors need the wrapper:
+// ✅ Also correct — a boolean accessor binds directly, no helper needed
+<div visible={$window.isOpen}>Content</div>
 
-```tsx
-// $window.isOpen is AccessorChain<boolean>
-<div visible={$window.isOpen}>Content</div>   // ✅ fine, already boolean
+// ✅ expr() still fine for a compound predicate a helper can't express
+<div visible={expr($window.count, (c) => c > 0 && c < 10)}>Content</div>
 ```
 
 ---
@@ -1121,7 +1227,7 @@ export default class extends Controller<Model> {
 // ✅ const - literal values that are never reassigned (any scope)
 const TAB_OPTIONS = ['Tab1', 'Tab2', 'Tab3'];
 const BASE_PATH = 'items';
-export const $m = createAccessorModelProxy<Model>();
+export const $m = createModel<Model>();
 
 function buildParams() {
     const preservedKeys = ['ringNumber', 'bucket'];  // ✅ literal array, never reassigned
