@@ -1,0 +1,1284 @@
+# CxJS & Component Conventions
+
+> **DRAFT** — these are the portable, framework-level CxJS rules carried over
+> (trimmed of project-specific coupling) from another CxJS codebase. They are
+> **pending re-validation rule-by-rule against the current CxJS version** (see
+> issue #4). A newer CxJS has shipped since these were written; do not treat any
+> rule here as verified until that phase confirms it.
+
+This project uses CxJS, **NOT React**. Follow these rules.
+
+## Component Folder Structure
+
+When a component has its own SCSS file or needs separate type definitions, create a **folder** for it using kebab-case naming:
+
+```
+components/
+├── editable-role-section/    # Folder named in kebab-case
+│   ├── index.tsx             # Component file (always index.tsx)
+│   ├── index.scss            # Styles file (always index.scss)
+│   └── model.ts              # Types, interfaces, models
+├── status-label-value-pair/
+│   ├── index.tsx
+│   ├── index.scss
+│   └── model.ts
+└── SimpleComponent.tsx       # No folder needed if no SCSS/types
+```
+
+**Rules:**
+
+- Folder names use **kebab-case**: `editable-role-section`, NOT `EditableRoleSection`
+- Component file is always `index.tsx`
+- Styles file is always `index.scss`
+- Types/interfaces file is always `model.ts`
+- Import uses folder path: `import { EditableRoleSection } from './components/editable-role-section'`
+- Components without dedicated SCSS or types can remain as single files: `SimpleComponent.tsx`
+
+```tsx
+// ❌ WRONG - separate files with PascalCase names
+components/
+├── EditableRoleSection.tsx
+├── EditableRoleSection.scss
+└── EditableRoleSectionProps.ts
+
+// ✅ CORRECT - folder with index files
+components/
+└── editable-role-section/
+    ├── index.tsx
+    ├── index.scss
+    └── model.ts
+```
+
+### Model File for Types and Interfaces
+
+When a component has its own folder, add a `model.ts` file for interfaces, types, and models:
+
+```
+components/
+└── editable-role-section/
+    ├── index.tsx             # Component implementation
+    ├── index.scss            # Styles (if needed)
+    └── model.ts              # Types, interfaces, and models
+```
+
+**model.ts example:**
+
+```tsx
+import { AccessorChain, BooleanProp } from "cx/src/core";
+import { Instance } from "cx/ui";
+
+/**
+ * Props for the EditableRoleSection component.
+ * Displays a role assignment with an editable value pair.
+ */
+export interface EditableRoleSectionProps {
+    /** The role type being displayed/edited */
+    role: string;
+    /** Accessor chain to the items array from the store */
+    items?: AccessorChain<Item[]>;
+    /** Label text shown for the field */
+    label: string;
+    /** Edit handler - can be a controller method name or callback */
+    onEdit?: string | ((e: MouseEvent, instance: Instance) => void);
+    /** Whether the field is editable (default: true) */
+    editable?: boolean | AccessorChain<boolean>;
+    /** Whether the edit button is disabled */
+    disabled?: BooleanProp;
+}
+```
+
+**Rules:**
+
+- **ALWAYS** create `model.ts` when a component folder exists
+- Export all interfaces with JSDoc documentation
+- Import types in `index.tsx` from `./model`
+- Keep `model.ts` focused on types — the only runtime code allowed is `export const $m = createAccessorModelProxy<Model>()` (see below)
+
+---
+
+## CxJS Framework Rules
+
+### Conditional Rendering
+
+- **NEVER** use `{condition && <Component />}` pattern - this causes "VDOM is not defined" errors
+- **ALWAYS** use the `visible` prop instead: `<Component visible={condition} />`
+
+```tsx
+// ❌ WRONG - causes VDOM errors
+{isVisible && <div>Content</div>}
+{items.length > 0 && <List items={items} />}
+
+// ✅ CORRECT - CxJS way
+<div visible={isVisible}>Content</div>
+<List items={items} visible={items.length > 0} />
+<PureContainer visible={!!config.option}>
+    <ChildComponent />
+</PureContainer>
+```
+
+### `visible` on Raw HTML Elements
+
+In CxJS, raw HTML elements (`<div>`, `<span>`, etc.) **do support** the `visible` prop — CxJS processes all elements inside `<cx>` blocks, including raw HTML tags. Using `<div visible={condition}>` is valid and works the same as on CxJS components.
+
+```tsx
+// ✅ CORRECT - raw div with visible works in CxJS
+<div className="flex items-baseline" visible={someCondition}>
+    <span>Content</span>
+</div>
+```
+
+Do **not** flag `visible` on raw HTML elements as unsupported or needing to be replaced with `<Div>`.
+
+### `mod` on Raw HTML Elements
+
+The `mod` prop is valid on **all** elements inside `<cx>` blocks — raw HTML tags (`<div>`, `<span>`, etc.) as well as CxJS widgets. CxJS processes `mod` uniformly across all element types, mapping it to `cxm-<value>` class names.
+
+```tsx
+// ✅ CORRECT - mod on a raw div is valid CxJS
+<div className="cxb-label" mod={mod} text={label} />
+```
+
+Do **not** flag `mod` on raw HTML elements as invalid or leaking to the DOM.
+
+### Creating Reusable Components with Props
+
+When creating components that need to accept props, use `createFunctionalComponent` instead of exporting raw `<cx>` elements. This allows the component to be used with standard JSX prop syntax.
+
+**Note:** CxJS automatically inherits common props like `visible` and `className` - you don't need to explicitly define or pass them.
+
+```tsx
+// ❌ WRONG - raw <cx> element cannot accept props
+export const MyComponent = (
+    <cx>
+        <PureContainer controller={Controller}>
+            <Card ... />
+        </PureContainer>
+    </cx>
+);
+
+// Usage requires wrapping in PureContainer
+<PureContainer visible={expr($page.isVisible, (v) => v)}>
+    {MyComponent}
+</PureContainer>
+
+// ✅ CORRECT - createFunctionalComponent inherits CxJS props automatically
+export const MyComponent = createFunctionalComponent(() => (
+    <cx>
+        <PureContainer controller={Controller}>
+            <Card ... />
+        </PureContainer>
+    </cx>
+));
+
+// Clean usage - visible is inherited automatically
+<MyComponent visible={expr($page.isVisible, (v) => v)} />
+```
+
+**Rules:**
+
+- Use `createFunctionalComponent` for components that need to be used with JSX props
+- CxJS props like `visible`, `className` are inherited automatically - no need to define them
+- Only define custom props in `model.ts` when the component needs additional non-CxJS props
+
+### Accessor Proxy: Single Source of Truth in `model.ts`
+
+When a component folder has a `model.ts`, the `createAccessorModelProxy` call **must** live in `model.ts` as a **named `export const $m`**. All other files (`index.tsx`, `Controller.ts`) import it from there. **Never** create a duplicate proxy in another file.
+
+```tsx
+// model.ts — single source of truth
+export type Model = { $page: { name: string }; $values: Item[] };
+export const $m = createAccessorModelProxy<Model>();
+
+// Controller.ts — import the proxy
+import { $m, Model } from "./model";
+export default class extends Controller<Model> {
+    onInit() {
+        this.store.get($m.$page.name);
+    }
+}
+
+// index.tsx — import the SAME proxy (not a new one)
+import { $m, MyComponentProps } from "./model";
+// ❌ WRONG - creating a duplicate proxy
+// let cmp = createAccessorModelProxy<Model>();
+```
+
+**Rules:**
+
+- **ONE** `createAccessorModelProxy` per Model, exported as **`export const $m`** from `model.ts`
+- Import as **`{ $m }`** (named import) consistently across `Controller.ts` and `index.tsx`
+- **NEVER** call `createAccessorModelProxy` in `index.tsx` or `Controller.ts` — always import from `model.ts`
+- **NEVER** use aliased destructuring to rename accessor proxy keys (e.g., `{ $tab: $page }`). This pattern silently keeps the old variable name in scope while the model uses the new name, creating a mismatch. IDE rename (F2) can produce this accidentally.
+- **Exception:** Single-file components without a folder (no `model.ts`) may declare the proxy inline in the component file
+
+```tsx
+// ❌ WRONG - aliased destructuring renames the export back to the old name
+export const { $tab: $page, $record } = createAccessorModelProxy<PageModel>();
+//             ^^^^^^^^^^^^  $page is still used everywhere — the rename did nothing
+
+// ✅ CORRECT - destructure with the actual model key name
+export const { $tab, $record } = createAccessorModelProxy<PageModel>();
+```
+
+### State Management
+
+- Use `createAccessorModelProxy` for typed store access
+- `bind()` can often be omitted when using accessor chains - CxJS infers it automatically
+- `expr()` and `computable()` must always be explicitly written
+
+```tsx
+const { $window } = createAccessorModelProxy<WindowModel>();
+
+// ✅ These are equivalent - bind() is implicit with accessor chains
+value={$window.comment}
+value={bind($window.comment)}
+
+// ✅ expr() must always be explicit
+visible={expr($record.name, (name) => name.toUpperCase())}
+
+// ✅ computable() must always be explicit - use accessor chains, not string paths
+text={computable($window.isOpen, (isOpen) => isOpen && someCondition)}
+```
+
+### External Store Bindings with Restate or DataProxy
+
+When a component receives `AccessorChain` props from an external store, use `Restate` with the `data` prop to bridge them into a local store model. This creates two-way binding automatically.
+
+```tsx
+// Component props accept AccessorChain from external stores
+interface QuantityPickerProps {
+    quantity: AccessorChain<number>;
+    minValue?: number;
+}
+
+// Local model for internal component state
+type QuantityPickerModel = {
+    quantity: number;
+};
+
+const $m = createAccessorModelProxy<QuantityPickerModel>();
+
+export const QuantityPicker = createFunctionalComponent(
+    ({ quantity, minValue = 1 }: QuantityPickerProps) => {
+        return (
+            <cx>
+                {/* Restate bridges external AccessorChain to local $m store */}
+                <Restate
+                    data={{ quantity }}
+                    controller={{
+                        decreaseQuantity() {
+                            // Use local $m accessor inside Restate
+                            this.store.update($m.quantity, (qty) => Math.max(minValue, qty - 1));
+                        },
+                    }}
+                >
+                    {/* Inside Restate, use local $m accessors */}
+                    <NumberField value={$m.quantity} />
+                    <Button
+                        onClick="decreaseQuantity"
+                        disabled={expr($m.quantity, (qty) => qty <= minValue)}
+                    />
+                </Restate>
+            </cx>
+        );
+    }
+);
+
+// Usage - pass external accessor chain
+<QuantityPicker quantity={$page.itemCount} />
+<QuantityPicker quantity={$record.quantity} minValue={0} />
+```
+
+**Key points:**
+
+- Props use `AccessorChain<T>` type for external store bindings
+- `Restate data={{ propName }}` bridges external accessor to local `$m.propName`
+- Inside `Restate`, use the local accessor chain `$m.propName`
+- Changes in the component automatically update the external store (two-way binding)
+
+### Presentation Components with DataProxy (No Controller)
+
+When a presentation component has its own folder with `model.ts` but does **not** need a Controller, use a **flat model type** with `export const $m`. All data — both borrowed (bridged via DataProxy) and owned (internal state) — lives at the root level of the model and is accessed through `$m.*`.
+
+```tsx
+// model.ts — flat model, single $m export
+import { createAccessorModelProxy } from "cx/data";
+import { AccessorChain } from "cx/src/core";
+
+export interface ProfileSectionProps {
+    /** Accessor chain to the profile data (borrowed from parent) */
+    profile: AccessorChain<ProfileData>;
+}
+
+/**
+ * Model for the ProfileSection component.
+ * infoCollapsed is owned state; profile is borrowed via DataProxy.
+ */
+export type ProfileSectionModel = {
+    /** Internal collapse state for the info section */
+    infoCollapsed: boolean;
+    /** Borrowed from parent — bridged via DataProxy */
+    profile: ProfileData;
+};
+
+export const $m = createAccessorModelProxy<ProfileSectionModel>();
+
+// index.tsx — import $m, use DataProxy to bridge props
+import { $m, ProfileSectionProps } from "./model";
+
+export const ProfileSection = createFunctionalComponent(
+    ({ profile }: ProfileSectionProps) => (
+        <cx>
+            <DataProxy data={{ profile }}>
+                <CollapsibleSection
+                    title={expr($m.profile.displayName, (name) => name || "N/A")}
+                    collapsed={$m.infoCollapsed}
+                >
+                    <LabelValuePair label="ID" value={$m.profile.id} />
+                    <LabelValuePair label="Owner" value={$m.profile.ownerName} />
+                </CollapsibleSection>
+            </DataProxy>
+        </cx>
+    ),
+);
+
+// Parent usage — pass the data accessor chain
+<ProfileSection profile={$page.profile.data} />;
+```
+
+**Key differences from the Controller pattern:**
+
+- **Flat model** — no `$page` wrapper key, all properties at root level
+- **Single `export const $m`** — not destructured (no `{ $page, $record, profile }`)
+- **All access through `$m.*`** — e.g., `$m.profile.displayName`, `$m.infoCollapsed`
+- **No Controller.ts** — inline handlers use `controller.invokeMethod()` to reach ancestor controllers
+- Borrowed data at root level (bridged via DataProxy), owned state also at root level
+
+**When to use which pattern:**
+
+| Pattern                                             | Use when                                                                                      |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Flat `$m` (no Controller)                           | Presentation components that display data and delegate actions to parent via `invokeMethod`   |
+| Destructured `{ $page, $record }` (with Controller) | Components with their own Controller that manage data loading, complex state, and logic       |
+
+**IMPORTANT: DataProxy does not forward DOM props.** `DataProxy` is a non-visual data bridge — it does **not** pass inherited props like `className`, `style`, or `visible` through to its children. Any prop that was previously applied to a DOM element must be explicitly destructured and re-applied inside the `DataProxy`.
+
+```tsx
+// ❌ WRONG — className is lost because DataProxy doesn't forward it
+export const MyComponent = createFunctionalComponent(
+    ({ data, className }: MyComponentProps) => (
+        <cx>
+            <DataProxy data={{ data }}>
+                <Div class="internal-class">
+                    <span text={$m.data.name} />
+                </Div>
+            </DataProxy>
+        </cx>
+    ),
+);
+
+// ✅ CORRECT — className explicitly applied to the inner DOM element
+export const MyComponent = createFunctionalComponent(
+    ({ data, className }: MyComponentProps) => (
+        <cx>
+            <DataProxy data={{ data }}>
+                <Div class="internal-class" className={className}>
+                    <span text={$m.data.name} />
+                </Div>
+            </DataProxy>
+        </cx>
+    ),
+);
+```
+
+When extracting a component into a DataProxy pattern, always diff against the original to verify no DOM props were silently dropped.
+
+### Bridging Props to a Separate Controller Class
+
+The DataProxy bridging pattern also works when the component has a **separate Controller class file**. The bridged data appears in the Controller's store automatically — no factory function or constructor parameters needed.
+
+```tsx
+// model.ts — borrowed data at root level (bridged via DataProxy), owned state under $page
+export interface PageModel {
+    $page: {
+        items: ListState<Item[]>;
+        search: string;
+        state: { selection: string[]; pageActive: number };
+    };
+    details: ListState<DetailsData>; // borrowed from parent
+    parentId: string; // borrowed from parent
+    $record: Item;
+}
+
+export interface ItemsTabProps {
+    details: AccessorChain<ListState<DetailsData>>;
+    parentId: AccessorChain<string>;
+}
+
+export const { $page, $record, details, parentId } =
+    createAccessorModelProxy<PageModel>();
+
+// Controller.ts — access borrowed data through model accessor chains
+export default class extends Controller<PageModel> {
+    async onLoadItems() {
+        let id = this.store.get(parentId); // bridged via DataProxy
+        let status = this.store.get(details.data.status); // bridged via DataProxy
+        let search = this.store.get($page.search); // owned state
+    }
+}
+
+// index.tsx — DataProxy bridges props into the Controller's store
+export const ItemsTab = createFunctionalComponent(
+    ({ details, parentId }: ItemsTabProps) => (
+        <cx>
+            <DataProxy data={{ details, parentId }}>
+                <ItemsTable controller={Controller} items={$page.items} />
+            </DataProxy>
+        </cx>
+    ),
+);
+
+// Parent usage — pass accessor chains as props
+<ItemsTab details={$page.details} parentId={$route.id} />;
+```
+
+**Key points:**
+
+- Borrowed data lives at the **root level** of the model (not under `$page`) — DataProxy maps prop names to root-level store paths
+- Owned state stays under `$page` as usual
+- The Controller class accesses bridged data via the model's accessor chains — no special wiring needed
+- This makes parent-child data dependencies **explicit** through component props
+
+### Props Shadowing Model Imports in DataProxy Components
+
+When a `createFunctionalComponent` destructures props that have the same name as model accessor chain exports (e.g., `details`), the prop **shadows** the import. This is the correct and clean pattern — do not rename the prop to avoid the collision.
+
+```tsx
+// ✅ CORRECT — destructured prop shadows the model import, used directly in DataProxy and JSX
+import { $tab, ItemsTabProps } from "./model";
+// Note: details is NOT imported from model — the prop takes that name
+
+export const ItemsTab = createFunctionalComponent(
+    ({ details, parentId }: ItemsTabProps) => (
+        <cx>
+            <DataProxy data={{ details, parentId }}>
+                <PureContainer controller={Controller}>
+                    <Div
+                        visible={expr(
+                            details.data.isReady,
+                            (ready) => !ready,
+                        )}
+                    />
+                    <Card records={$tab.items.data.items} />
+                </PureContainer>
+            </DataProxy>
+        </cx>
+    ),
+);
+
+// ❌ WRONG — renaming the prop to avoid shadowing adds unnecessary noise
+import { $tab, details, ItemsTabProps } from "./model";
+
+export const ItemsTab = createFunctionalComponent(
+    ({ details: detailsProp, parentId }: ItemsTabProps) => (
+        <cx>
+            <DataProxy data={{ details: detailsProp, parentId }}>
+                {/* Now details from model is used in JSX — confusing double rename */}
+                <Div
+                    visible={expr(
+                        details.data.isReady,
+                        (ready) => !ready,
+                    )}
+                />
+            </DataProxy>
+        </cx>
+    ),
+);
+```
+
+**Rules:**
+
+- Destructure props with their original names — let them shadow the model import
+- Remove the shadowed accessor from the model import (e.g., drop `details` from the import)
+- The Controller still imports the accessor chain from `./model` — no shadowing issue there
+- Files that don't receive props (like `columns.tsx`) import the accessor chain from model as usual
+
+### Accessor Chains vs String Paths
+
+- **NEVER** use string paths like `bind("$window.name")` - always use typed accessor chains
+- If an accessor chain doesn't exist in the model, **add it to the model type**
+- **Exception:** CxJS global store paths like `'url'` are framework-provided and not part of the component model. Using `this.store.get('url')` is acceptable — do not flag it.
+- **Exception:** Dynamic string path concatenation (e.g., `` `${$page.map.toString()}.${dynamicKey}.value` ``) is acceptable when the store keys are determined at runtime and cannot be expressed as static accessor chains. Prefer `this.store.update()` with an immutable update when practical, but dynamic string paths are a pragmatic trade-off for deeply nested dynamic keys.
+
+```tsx
+// ❌ WRONG - string paths are untyped and error-prone
+value={bind("$window.comment")}
+visible={expr("$window.isOpen", (isOpen) => !!isOpen)}
+text={computable("$record.name", (name) => name.toUpperCase())}
+
+// ✅ CORRECT - typed accessor chains with createAccessorModelProxy
+const { $window } = createAccessorModelProxy<WindowModel>();
+
+value={$window.comment}
+visible={expr($window.isOpen, (isOpen) => !!isOpen)}
+text={computable($record.name, (name) => name.toUpperCase())}
+```
+
+```tsx
+// If you need a new property, add it to the model type first:
+
+// ❌ WRONG - using string path for missing property
+value={bind("$window.newField")}
+
+// ✅ CORRECT - add to model, then use accessor chain
+interface WindowModel {
+    comment: string;
+    isOpen: boolean;
+    newField: string;  // Add the new property
+}
+
+const { $window } = createAccessorModelProxy<WindowModel>();
+value={$window.newField}
+```
+
+### `LookupField.onQuery` Parameter Type
+
+The `onQuery` prop on CxJS `LookupField` is typed as:
+
+```tsx
+onQuery?: string | ((query: string | { query: string; page: number; pageSize: number }, instance: Instance<any, any>) => T[] | Promise<T[]>)
+```
+
+Because the parameter is a **union** (`string | { query, page, pageSize }`), you cannot narrow the destructure to a specific object type — TypeScript rejects it with "Type 'string' is not assignable to type '{ query: string }'". The `any` annotation on the destructure is **load-bearing** and must be kept.
+
+```tsx
+// ✅ CORRECT — any is required here; string branch of the union prevents narrowing
+onQuery={async ({ query }: any) => { ... }}
+
+// ✅ CORRECT — include page/pageSize only if the handler actually uses them
+onQuery={async ({ query, page, pageSize }: any) => { ... }}
+
+// ❌ WRONG — causes TS error: Type 'string' is not assignable to type '{ query: string }'
+onQuery={async ({ query }: { query: string }) => { ... }}
+```
+
+**Do NOT flag `any` on `onQuery` destructure parameters as a type-safety issue.**
+
+---
+
+### Prefer Typed Prop Forms Over `-expr` / `-tpl` / `-bind` Suffixes
+
+- **Prefer** `visible={expr(...)}`, `visible={computable(...)}`, `text={computable(...)}`, `value={$m.field}` over their string-suffix counterparts (`visible-expr`, `text-tpl`, `value-bind`)
+- The typed forms use accessor chains, which give you type safety, IDE navigation, and refactoring support
+- The string-suffix forms bypass all of that — they're untyped string interpolation
+
+```tsx
+// ❌ AVOID — string suffix, no type safety
+visible-expr={`{$page.status} === 'active'`}
+text-tpl="{$record.name} ({$record.count})"
+value-bind="$page.comment"
+
+// ✅ PREFER — typed accessor chains
+visible={expr($page.status, (s) => s === 'active')}
+text={computable($record.name, $record.count, (name, count) => `${name} (${count})`)}
+value={$page.comment}
+```
+
+**Exception:** CxJS Repeater variables like `$index` have no accessor chain — they only exist as string expression variables. Using `-expr` with `$index` is acceptable.
+
+```tsx
+// ✅ OK — $index has no typed accessor chain
+visible-expr={`{$index} < ${maxVisible}`}
+autoFocus-expr="{$index} == 0"
+```
+
+### Forbidden: Aliasing Accessor Chains into Short Variables
+
+- **NEVER** assign an accessor chain (or part of one) to a short variable like `let d = $parentPage.details.data`
+- Accessor chains are proxy objects, not data — aliasing them into `d` makes them look like real data values
+- `d.name` reads like a value access, not a store path — it obscures intent
+- Always use the full accessor path in `store.set()`/`store.get()` calls
+- To reduce repetition, destructure the **data** side (e.g., API response), not the accessor side
+
+```tsx
+// ❌ WRONG — accessor chain aliased into a short variable
+let d = $parentPage.details.data;
+this.store.set(d.name, name);
+
+// ✅ CORRECT — full accessor path, destructured data values
+let { name, ownerName } = await getDetails(id);
+this.store.set($parentPage.details.data.name, name);
+this.store.set($parentPage.details.data.ownerName, ownerName);
+```
+
+### Forbidden: Raw String Bindings for Cross-Component State
+
+- **NEVER** use raw string `-bind` props (e.g., `visible-bind={'showDialog'}`) to couple a child component to a store key owned by another component
+- This creates hidden, untyped dependencies between components — renaming the key in one place silently breaks the other
+- **ALWAYS** expose the store key through the child's typed Model and use accessor chains
+
+```tsx
+// ❌ WRONG - raw string creates invisible coupling to a key set elsewhere
+<EditDialog visible-bind={'showDialog'} values={cmp.value} />
+
+// In the parent controller:
+this.store.set('showDialog', true);   // raw string — no type safety
+
+// ✅ CORRECT - child's Model owns the key, parent uses a typed accessor or passes a prop
+// Option A: child model declares showDialog, parent sets it via typed accessor
+<EditDialog visible={$parentPage.showDialog} values={cmp.value} />
+
+// Option B: use expr with a typed accessor
+<EditDialog visible={expr($page.showDialog, (v) => !!v)} values={cmp.value} />
+```
+
+**Why this is forbidden:**
+
+- `-bind={'someString'}` is a raw string store path — it bypasses type checking entirely
+- If the child's Controller references `$m.showDialog` but the parent binds via a different string, refactoring either side can silently break the connection
+- The coupling is invisible: no import, no type, no IDE "find references" support
+
+**Exception:** Inside `Repeater` with `recordAlias`, using string-based `-bind` and `-expr` props (e.g., `text-bind="$dependentItem"`, `` visible-expr={`{$index} < ${1}`} ``) is acceptable. The alias is a CxJS runtime-scoped store key — introducing a typed model for each repeater alias would be excessive overhead.
+
+### Forbidden: Accessing Store via `window.store`
+
+- **NEVER** access the CxJS store through `window.store` or `(window as any).store`
+- This bypasses CxJS's store hierarchy, is fragile, untyped, and breaks testability
+- **ALWAYS** use `this.store` inside controllers (including inline controllers) with proper accessor chains
+
+```tsx
+// ❌ STRICTLY FORBIDDEN - accessing store through window global
+let value = (window as { store?: Store }).store?.get(
+    "$page.someData.field",
+);
+let data = (window as any).store.get("$page.someData");
+window.store?.set("$page.field", value);
+
+// ✅ CORRECT - use this.store with typed accessor chains
+let value = this.store.get($page.someData.field);
+let data = this.store.get($page.someData);
+this.store.set($page.field, value);
+```
+
+**Why this is forbidden:**
+
+- `window.store` is a global mutable reference with no type safety
+- It creates hidden coupling to a global variable that may not exist
+- It bypasses CxJS's store scoping and data flow
+- It makes components impossible to test in isolation
+- `this.store` is always available inside CxJS controllers and inline controller objects
+
+### Controller Method References in Event Handlers
+
+Using a string for `onClick` (and other event props) to reference a controller method **is the correct CxJS pattern** — it is NOT a string path violation. String path rules apply only to **data bindings** (`bind()`, `expr()`, `computable()`), not to event handler method names.
+
+```tsx
+// ✅ CORRECT - plain string, no braces needed
+<Button onClick="saveRecord" />
+<Button onClick="closeWindow" />
+<MenuItem onClick="removeItem" />
+
+// ❌ WRONG - unnecessary JSX expression wrapper around a string literal
+<Button onClick={'saveRecord'} />
+<MenuItem onClick={'removeItem'} />
+
+// ✅ Also correct - arrow function when no controller exists or for inline logic
+<Button onClick={(e, { controller }) => controller.saveRecord()} />
+
+// ❌ WRONG - string paths in data bindings (unrelated to events)
+value={bind("$page.name")}
+visible={expr("$page.isOpen", (v) => !!v)}
+```
+
+### Destructure `store` in Inline Event Handlers
+
+When accessing the store inside an inline event handler, **destructure `store` directly** from the second argument. Do not access it via `controller.store` — that adds an unnecessary indirection.
+
+```tsx
+// ❌ WRONG - redundant controller.store chain
+onClick={(e, { controller }) => {
+    let desc = controller.store.get($page.description);
+    controller.store.set($page.flag, true);
+}}
+
+// ✅ CORRECT - destructure store from the parameter
+onClick={(e, { store, controller }) => {
+    let desc = store.get($page.description);
+    store.set($page.flag, true);
+    controller.rejectPhase();
+}}
+
+// ✅ ALSO CORRECT - destructure from named instance variable
+onClick={(e, instance) => {
+    let { store, controller } = instance;
+    let desc = store.get($page.description);
+    store.set($page.flag, true);
+    controller.rejectPhase();
+}}
+```
+
+**Rules:**
+
+- **ALWAYS** destructure `{ store }` (or `{ store, controller }`) — either from the parameter directly or from a named `instance` variable
+- **NEVER** write `controller.store.get(...)` or `controller.store.set(...)` — use `store.get(...)` / `store.set(...)` directly
+- If you only need `store` (no controller method calls), destructure just `{ store }`
+
+### Naming: `show` vs `open` for Promise Windows
+
+When using the Window-with-Promise pattern (`show...Window` function), follow this naming convention:
+
+- **`show...Window`** — the exported async function that creates a `Window`, returns a `Promise` (lives in the panel folder). This is the **reusable utility**.
+- **`open...Window`** — the controller method that calls `show...Window()`, processes the result, and updates the store. This is the **orchestration layer**.
+
+```tsx
+// panel function — creates the Window
+export const showEditWindow = (params): Promise<Result | null> => { ... };
+
+// ❌ WRONG - controller method has the same name as the imported function
+import { showEditWindow } from './panels/edit-window';
+async showEditWindow() {
+    let result = await showEditWindow({ ... }); // confusing — which one?
+}
+
+// ✅ CORRECT - controller method uses "open" prefix
+import { showEditWindow } from './panels/edit-window';
+async openEditWindow() {
+    let result = await showEditWindow({ ... }); // clear distinction
+    if (!result) return;
+    // ... handle result, update store, fire events
+}
+```
+
+**Why this matters:**
+
+- Identical names shadow the import — readers can't tell if it's a recursive call or a delegation
+- `show` = creates and returns (library-level), `open` = orchestrates (controller-level)
+- Consistent naming makes "find references" and code navigation reliable
+
+### Guard After `await show...Window()`
+
+Promise Windows resolve `false` (onDestroy), `undefined` (cancel/close button), or `null` depending on how the user dismisses them. **Always add a falsy guard immediately after the `await` before using the result.**
+
+```tsx
+// ❌ WRONG — no guard, false/undefined flows into store or logic
+async openCommentWindow() {
+    let comment = await showCommentWindow({ ... });
+    this.store.set($page.comment, comment);
+}
+
+// ✅ CORRECT — guard and return early
+async openCommentWindow() {
+    let comment = await showCommentWindow({ ... });
+    if (!comment) return;
+    this.store.set($page.comment, comment);
+}
+```
+
+### Presentation Components Must Not Import Parent Model
+
+A component in its own folder should **never** directly import `$page` (or any accessor) from the parent's model to read data. Instead, it should:
+
+1. Declare `AccessorChain<T>` props in its `model.ts`
+2. Receive the data from the parent via JSX props
+3. Bridge it into a local `$m` store using `DataProxy` or `Restate`
+4. Access all data through `$m.*`
+
+Direct `$page` access creates tight coupling — the component cannot be reused or tested independently.
+
+```tsx
+// ❌ WRONG — presentation component imports $page from parent model
+import { $page } from "../../model";
+export const ProfileSection = createFunctionalComponent(() => (
+    <cx>
+        <LabelValuePair value={$page.profile.data.displayName} />
+    </cx>
+));
+
+// ✅ CORRECT — receives data via props, bridges with DataProxy, uses local $m
+import { $m, ProfileSectionProps } from "./model";
+export const ProfileSection = createFunctionalComponent(
+    ({ profile }: ProfileSectionProps) => (
+        <cx>
+            <DataProxy data={{ profile }}>
+                <LabelValuePair value={$m.profile.displayName} />
+            </DataProxy>
+        </cx>
+    ),
+);
+```
+
+**Exception:** Importing a parent accessor is acceptable when the component needs to set/toggle a parent-owned UI flag (e.g., `$page.dropdownVisible`) that is not part of its own data flow.
+
+---
+
+## JSX & Component Patterns
+
+### Unnecessary Wrapper Elements
+
+**Never** wrap a single child in a `<div>` (or any container) solely to apply a CSS class that could be added directly to the child. Unnecessary wrappers add DOM depth with no benefit.
+
+```tsx
+// ❌ WRONG - wrapper div just to add mb-6
+<div className="mb-6">
+    <Div className="title-overlay" text="Rejection Reason" />
+</div>
+
+// ✅ CORRECT - merge the class directly onto the child
+<Div className="title-overlay mb-6" text="Rejection Reason" />
+
+// ❌ WRONG - flex container around a single element; flex-none on the child is also orphaned
+<div className="flex items-center gap-10">
+    <Button icon="hgi-cancel-01" className="flex-none" />
+</div>
+
+// ✅ CORRECT - remove the wrapper and drop any orphaned flex-child classes
+<Button icon="hgi-cancel-01" />
+```
+
+**Watch for orphaned flex-child classes:** When removing a flex wrapper, also remove any `flex-none`, `flex-1`, `flex-shrink-0`, etc. from the child — these classes only have meaning when the element is a direct child of a flex container.
+
+**Exception:** A wrapper is justified when it provides layout context for **multiple children**, or when the child component does not accept `className`.
+
+**Repeater caveat:** A `<div>` wrapping a `<Repeater>` is **not** an unnecessary wrapper. Although `Repeater` appears as a single JSX child, at runtime it produces **multiple children** (one per record). The wrapping `<div>` provides layout context (`flex-col`, `border`, `rounded-lg`, etc.) for all those repeated rows — this is the "multiple children" exception.
+
+**Spacer div caveat:** An empty `<div class="flex-1 ml-auto" />` between sibling elements is **not** an unnecessary wrapper. When one or more siblings have conditional `visible` props, a spacer div avoids needing conditional `ml-auto` on multiple elements. Without the spacer, hiding one element would require adding `ml-auto` to the next visible sibling — the spacer handles this unconditionally. Do **not** flag these as unnecessary wrappers.
+
+### Forbidden: `disabled` on Non-Interactive Elements
+
+**Never** put `disabled` on a `Div` or container element that has no `onClick` handler. The `disabled` prop on a non-interactive element only adds visual opacity — it does **not** prevent child buttons from being clicked. Move the disabled logic directly onto the interactive child elements (`Button`, `TextField`, etc.).
+
+```tsx
+// ❌ WRONG - disabled on Div that has no onClick; Button only checks isReadOnly
+<Div className="flex items-center" disabled={computable(cmp.isEditable, (isEditable) => !isEditable)}>
+    <Button onClick="addItem" disabled={cmp.isReadOnly} />
+</Div>
+
+// ✅ CORRECT - disabled logic on the Button itself, plain div for layout
+<div className="flex items-center">
+    <Button onClick="addItem" disabled={computable(cmp.isEditable, cmp.isReadOnly, (isEditable, isReadOnly) => !isEditable || isReadOnly)} />
+</div>
+```
+
+### Using `class` and `className` Together
+
+In CxJS, using both `class` and `className` on the same element is **valid and intentional**. CxJS merges both into the final class string. Both `class` and `className` can be used for static strings or dynamic expressions — they are interchangeable in CxJS.
+
+The convention in `createFunctionalComponent` components is:
+
+- `class` — the component's own internal/static classes (defined inside the component)
+- `className` — classes passed in from outside (the component's `className` prop, forwarded from the parent)
+
+```tsx
+// ✅ CORRECT - class for internal styling, className for externally passed classes
+export const MyComponent = createFunctionalComponent(({ className }: Props) => (
+    <cx>
+        <div class="flex flex-col border border-gray-100 rounded-lg" className={className}>
+            <span class="text-sm text-gray-700">Content</span>
+        </div>
+    </cx>
+));
+
+// ✅ CORRECT - expression-driven classes in class
+<div class={{ active: isActive, disabled: isDisabled }} className="base-style">
+```
+
+Do **not** flag this pattern as a code smell or refactor it into a single attribute.
+
+### Invisible Components Skip Reactive Subscriptions
+
+In CxJS, when a component has `visible={false}`, **CxJS does not set up reactive subscriptions** (`expr`, `computable`, `bind`) for that component. There is no performance penalty for having props like `href={expr(...)}` or `text={computable(...)}` on an invisible element — the computation simply never runs.
+
+This means guarding expressions behind visibility checks is **unnecessary and adds noise**:
+
+```tsx
+// ❌ UNNECESSARY - guarding expr when component is already invisible
+<LinkButton
+    visible={action.type === 'navigate'}
+    href={action.type === 'navigate'
+        ? expr(recordAlias.state, (state) => `/dashboard/items/${state}`)
+        : undefined
+    }
+/>
+
+// ✅ CORRECT - expr is fine on invisible components; CxJS won't evaluate it
+<LinkButton
+    visible={action.type === 'navigate'}
+    href={expr(recordAlias.state, (state) => `/dashboard/items/${state}`)}
+/>
+```
+
+Do **not** flag reactive expressions on invisible components as a performance issue.
+
+### Boolean Props Shorthand
+
+- Writing `propName` is equivalent to `propName={true}` - no need for explicit `={true}`
+
+```tsx
+// ✅ CORRECT - shorthand for true
+<RoleWithIcon showName />
+<Button disabled />
+<Div visible />
+
+// ❌ WRONG - unnecessarily verbose
+<RoleWithIcon showName={true} />
+<Button disabled={true} />
+```
+
+### AccessorChain Truthiness Check
+
+- **`!!accessorChain`** checks if the **accessor object exists** (always truthy if prop is defined)
+- To check if the **actual runtime value** is truthy, use **`expr()`**
+
+```tsx
+// Given: $window.isOpen is AccessorChain<boolean>
+
+// ❌ WRONG - always true because the accessor chain object exists
+<div visible={!!$window.isOpen}>Content</div>
+<LoadingMask visible={!!loaderState} />
+
+// ✅ CORRECT - evaluates the actual store value at runtime
+<div visible={expr($window.isOpen, (isOpen) => !!isOpen)}>Content</div>
+<LoadingMask visible={expr(loaderState, (s) => !!s)} />
+
+// ✅ Also correct - if the value is already boolean, bind directly
+<div visible={$window.isOpen}>Content</div>
+```
+
+### `visible` with Non-Boolean Accessors
+
+Passing a non-boolean accessor chain directly to `visible` is valid and acceptable. CxJS evaluates the runtime value — a truthy value (non-empty string, non-zero number) makes the component visible; falsy (`null`, `undefined`, empty string) hides it. No `expr()` wrapper is needed.
+
+```tsx
+// $page.selectedRole is AccessorChain<string> (string union)
+
+// ✅ CORRECT — visible when role is set (non-empty string), hidden when null/undefined
+<AssignRoleWindow visible={$page.selectedRole} ... />
+
+// ✅ Also correct but unnecessary — expr() adds no value here
+<AssignRoleWindow visible={expr($page.selectedRole, (role) => !!role)} ... />
+```
+
+**Do NOT flag** `visible={$page.someStringAccessor}` as needing an `expr()` wrapper.
+
+---
+
+## Controller Conventions
+
+### Async Work in `onInit`: Always a Method, Never `.then()`
+
+**NEVER** chain `.then()` on a promise directly inside `onInit`. Any async operation that needs to run on init must be extracted into a dedicated `async` controller method with a `try/catch`, and called from `onInit`.
+
+```tsx
+// ❌ WRONG — .then() inside onInit, no error handling, store access inlined
+onInit() {
+    getPhasesAsync(target.id).then((result) => {
+        let phases = result.filter((p) => p.name).map((p) => ({ id: p.name!, text: p.name! }));
+        let current = this.store.get($window.filterData);
+        this.store.set($window.filterData, { ...current, phases });
+    });
+}
+
+// ✅ CORRECT — async method with try/catch, called from onInit
+onInit() {
+    this.loadPhases();
+}
+
+async loadPhases(): Promise<void> {
+    try {
+        let result = await getPhasesAsync(target.id);
+        let phases = result.filter((p) => p.name).map((p) => ({ id: p.name!, text: p.name! }));
+        let current = this.store.get($window.filterData);
+        this.store.set($window.filterData, { ...current, phases });
+    } catch (err) {
+        showErrorToast({ error: err as FetchError });
+    }
+}
+```
+
+**Why:**
+- `.then()` in `onInit` has no error handling — any rejection is silently swallowed
+- Async logic inlined in `onInit` is untestable and harder to follow
+- The dedicated method is consistent with `loadEntries`, `loadData`, and every other async pattern
+
+### Controller Classes: No `private` Keyword
+
+- **NEVER** use `private` on methods or properties inside CxJS Controller classes
+- CxJS Controllers extend `Controller` from `cx/ui` and are assigned to a component's `controller` prop
+- TypeScript's `private` is compile-time only and doesn't provide runtime protection in this context
+
+```tsx
+// ❌ WRONG - unnecessary private keywords
+export default class extends Controller<Model> {
+    private readonly DEFAULT_PAGE = 1;
+
+    private async loadData() { ... }
+    private removeDuplicates(items) { ... }
+};
+
+// ✅ CORRECT - no private keywords needed
+export default class extends Controller<Model> {
+    readonly DEFAULT_PAGE = 1;
+
+    async loadData() { ... }
+    removeDuplicates(items) { ... }
+};
+```
+
+---
+
+## TypeScript Conventions
+
+### Variable Declarations: const vs let
+
+- Use `const` for literal values (strings, numbers, arrays, objects) that are truly never reassigned — at any scope
+- Use `let` for anything assigned from a computation, function call, await, parameter, or ternary
+- `const preservedKeys = ['a', 'b']` inside a function is **correct** — it's a literal that never changes
+
+```tsx
+// ✅ const - literal values that are never reassigned (any scope)
+const TAB_OPTIONS = ['Tab1', 'Tab2', 'Tab3'];
+const BASE_PATH = 'items';
+export const $m = createAccessorModelProxy<Model>();
+
+function buildParams() {
+    const preservedKeys = ['ringNumber', 'bucket'];  // ✅ literal array, never reassigned
+    const config = { timeout: 5000, retries: 3 };   // ✅ literal object, never reassigned
+}
+
+// ✅ let - computed values, function calls, await, parameters
+async function processData(items) {
+    let result = items ?? [];              // let - computed from parameter
+    let partner = items.find(...);        // let - function call result
+    let data = await GET('/api/data');    // let - await result
+    let name = a ? b : c;                // let - ternary
+}
+
+// ❌ WRONG - const for computed values
+async function processData(items) {
+    const partner = items.find();    // Should be let - function call
+    const data = await fetch();      // Should be let - await result
+    const name = a ? b : c;         // Should be let - ternary
+}
+
+// ❌ WRONG - using const in for...of / for...in loops
+for (const item of items) { ... }   // Should be let - computed from iterable
+for (const key in obj) { ... }      // Should be let - computed from object
+
+// ✅ CORRECT - use let in loop variables
+for (let item of items) { ... }
+for (let key in obj) { ... }
+```
+
+### Naming Conventions: camelCase
+
+All TypeScript identifiers — model interface properties, `let` variables, function parameters, and function names — **MUST use camelCase**. `const` literals (module-level constants) may use `SCREAMING_SNAKE_CASE`.
+
+```tsx
+// ❌ WRONG - all-lowercase or mixed non-camel names
+interface Model {
+    showrejectreasons: boolean; // all-lowercase — NOT camelCase
+    rejectionreasons: string[]; // all-lowercase — NOT camelCase
+}
+
+let myvalue = 42; // not camelCase
+let loadingstate = true; // not camelCase
+
+// ✅ CORRECT - camelCase for model properties and let variables
+interface Model {
+    showRejectReasons: boolean;
+    rejectionReasons: string[];
+}
+
+let myValue = 42;
+let loadingState = true;
+
+// ✅ CORRECT - SCREAMING_SNAKE_CASE is only for const literals
+const BASE_URL = "/api/service";
+const MAX_RETRIES = 3;
+```
+
+**This applies everywhere:**
+
+- Interface and type properties
+- `let` variable declarations (all scopes)
+- Function and method names
+- Function parameters
+
+**Why this matters:** Non-camelCase identifiers are harder to read, inconsistent with TypeScript conventions, and easy to mistype (e.g., `showrejectreasons` vs `showRejectReasons`).
+
+### Loose Equality (`==` vs `===`)
+
+**`==` is acceptable when TypeScript already constrains both sides to the same type.** When a variable is typed as a string union (e.g., `'activities' | 'documents' | 'comments'`) and is compared to a string literal, `==` and `===` are equivalent — there is no type coercion possible. Do **not** flag or fix these.
+
+```tsx
+// $page.engineeringTab is typed as 'activities' | 'documents' | 'comments'
+
+// ✅ OK — TypeScript prevents type mismatch; == and === are identical here
+visible={expr($page.engineeringTab, (tab) => tab == 'comments')}
+(r, s) => !r && s != Status.Completed   // s is a typed string enum value
+
+// ✅ Also OK — === is equally fine, just not required
+visible={expr($page.engineeringTab, (tab) => tab === 'comments')}
+```
+
+**Only flag `==` when the operands could realistically be of different types** — e.g., comparing a value that might be a number or a string, or using `== null` (intentional loose null/undefined check).
+
+```tsx
+// ✅ INTENTIONAL — == null catches both null and undefined
+if (event?.[key] == null) { ... }
+
+// ⚠️ WORTH FLAGGING — priority could be number or string, coercion risk
+<div visible={priority == 1}>   // flag only if priority type is ambiguous
+```
+
+### ES6 Shorthand Properties
+
+When an object property key and its value variable share the same name, **always use shorthand**. Flag and fix any redundant `key: key` pairs in object literals.
+
+```tsx
+// ❌ WRONG - redundant key: key pairs
+await completeTask({
+    taskId: taskId,
+    comment: comment,
+    reasons: reasons,
+});
+
+// ✅ CORRECT - shorthand
+await completeTask({
+    taskId,
+    comment,
+    reasons,
+});
+```
+
+**Exception:** When a type cast is required on the value (e.g. `comment: comment as string`), shorthand is not possible — keep the explicit form.
+
+### Removing or Renaming Files/Components
+
+When removing or renaming a file, component, or type, **ALWAYS search for and update all references**:
+
+1. **Search for imports** - Find all files importing the removed/renamed item
+2. **Search for type usages** - Find all places the type is used in interfaces, function signatures, etc.
+3. **Search for property usages** - Find all places properties of that type are accessed (e.g., `$page.removedProperty`)
+4. **Update or remove** - Either update references to the new name, or remove dead code entirely
+
+**Never leave broken imports or references to deleted files.**
+
+**Verify imports resolve after every edit.** After any refactor, rename, or move, check that every `import { X } from 'path'` actually exports `X`. A stale import like `import { Message }` when the module only exports `MessageDto` is a build-breaking error. Do NOT trust that an import "looks right" — verify the export exists in the source module.
+
+**Verify props exist on target components.** When passing props to a component, check that the component's interface actually declares that prop. A prop like `role={$m.senderRole}` passed to a component that doesn't have `role` in its props interface is a TypeScript error. After any refactor, verify every JSX prop against the target component's type definition — especially when the component was recently refactored and may have dropped or renamed props.
+
+### Import Conventions
+
+- **ALWAYS** import directly from the source file where the component/function is created and exported
+- **NEVER** import through intermediate re-export files
+
+```tsx
+// Given: ComponentC is defined in FileC.tsx
+
+// ❌ WRONG - importing through an intermediate file
+// FileB re-exports ComponentC, FileA imports from FileB
+import { ComponentC } from "./FileB"; // FileB just re-exports from FileC
+
+// ✅ CORRECT - import directly from source
+import { ComponentC } from "./FileC"; // FileC is where ComponentC is defined
+```
+
+**Why this matters:**
+
+- Direct imports make dependencies explicit and traceable
+- Easier to find where components are defined
+- Avoids confusion when intermediate files are renamed or removed
+- Prevents circular dependency issues
+
+**Exception:** Controller factory files (`Controller.ts`) use `export default (resolve) => class extends Controller { ... }`. The importing file names the default import freely (e.g., `import getController from './Controller'`). This is an accepted pattern — do not flag it as needing a named export.
+
+### No `import type` — Always Use Regular Imports
+
+- **NEVER** use `import type { ... }` — always use regular `import { ... }`
+- TypeScript's `--isolatedModules` and bundler-based compilation handle type erasure automatically
+- `import type` adds visual noise and creates inconsistency without providing practical benefit in this project
+
+```tsx
+// ❌ WRONG - import type
+import type { Item } from "./model";
+import type { Phase } from "./model";
+
+// ✅ CORRECT - regular import
+import { Item } from "./model";
+import { Phase } from "./model";
+```
+
+---
+
+## Code Quality
+
+### Repeating Patterns: Utility Extraction Candidates
+
+When refactoring or reviewing code, **actively search for repeating inline patterns** across the codebase that should be extracted into shared utilities. If the same logic appears in 2+ files, it's a candidate for a shared `util/` folder.
+
+**How to check:** After identifying an inline pattern in a file, `grep` for it across the codebase. If it repeats, propose extracting it to a shared utility.
+
+**What to look for:**
+
+- Identical template literal constructions (sort strings, URL builders, format strings)
+- Repeated plural ternaries (`count > 1 ? 'items' : 'item'`)
+- Repeated permission + condition checks
+- Repeated filter/map/find patterns with the same predicate logic
+- Duplicated null-guard + fallback patterns
+
+**Where to put them:**
+
+- Cross-cutting utilities → a shared `util/` folder
+- Feature-specific helpers → a `util.ts` colocated with the feature folder
+
+### JSDoc Documentation
+
+When refactoring code, merging components, or adding new functions/components, **always add JSDoc documentation**:
+
+- Include a brief description of what the component/function does
+- Document all parameters with `@param` tags
+- Add `@returns` if the function returns something meaningful
+
+```tsx
+/**
+ * Displays a user role with an avatar circle showing initials and optionally the user's name.
+ * The avatar style changes based on the role type and whether the user is internal or the current user.
+ *
+ * @param role - The role type (e.g., Partner) which affects the avatar styling
+ * @param name - The user's display name, used to generate initials for the avatar
+ * @param className - Optional CSS class for the container element
+ * @param badgeClassName - Optional CSS class for the avatar badge/circle
+ * @param showName - Whether to display the user's name next to the avatar
+ * @param isInternal - Whether the user is internal (affects Partner role styling)
+ */
+export const UserRoleAvatar = createFunctionalComponent<UserRoleAvatarProps>(
+    ({ role, name, className, badgeClassName, showName, isInternal }) => {
+        // ...
+    },
+);
+```
+
+---
+
+## Non-Patterns
+
+### Inline Dynamic Import for Types (`import('...').Type`)
+
+**NEVER** use inline dynamic `import()` expressions to reference types inside JSX or function signatures. This is a TypeScript syntax hack that exists only to avoid adding a proper import at the top of the file.
+
+```tsx
+// ❌ WRONG - inline dynamic import to avoid adding a real import
+onCreateFilter={(query: string) => {
+    return (r: import('./model').AuditTrailEntry) => predicate(r.userName);
+}}
+
+// ✅ CORRECT - import at the top of the file
+import { AuditTrailEntry } from './model';
+
+onCreateFilter={(query: string) => {
+    return (r: AuditTrailEntry) => predicate(r.userName);
+}}
+```
+
+**Why this is forbidden:** It hides the dependency, bypasses the import chain, and is unreadable at a glance. Always add the import at the top.
