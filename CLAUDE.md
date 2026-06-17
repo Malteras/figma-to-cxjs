@@ -1,9 +1,10 @@
 # CLAUDE.md
 
-> **DRAFT** — these conventions were carried over (trimmed) from another CxJS
-> project and are **pending re-validation against the current CxJS version**
-> (see issue #4) and **design-token finalization from Figma** (see issue #5).
-> Treat them as a starting point, not settled law, until those phases land.
+> **PARTIAL DRAFT** — the **CxJS conventions** in `.claude/cxjs-conventions.md`
+> have been re-validated rule-by-rule against CxJS v26.4.0 (issue #4, done). The
+> **CSS conventions** remain a draft **pending design-token finalization from
+> Figma** (see issue #5) — treat those as a starting point, not settled law,
+> until that phase lands.
 
 This is a **component sandbox / generator**: Figma frames from the Telco Design
 System go in, convention-compliant CxJS (`index.tsx` / `index.scss` / `model.ts`)
@@ -49,7 +50,7 @@ Quick reference (see the file for full rules, examples, and exceptions):
 - Import directly from source files, never through re-export intermediaries
 
 **CxJS framework:**
-- **NEVER** use `{condition && <Component />}` — always use `visible` prop (VDOM errors)
+- **NEVER** use `{condition && <Component />}` — always use the `visible` prop (the `&&` form is non-reactive; accessor chains are always truthy)
 - Use `createFunctionalComponent` for reusable components with props
 - One `createAccessorModelProxy` per model, exported as `$m` from `model.ts`
 - Use typed accessor chains, never string paths like `bind("$page.name")`
