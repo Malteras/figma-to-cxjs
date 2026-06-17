@@ -1,12 +1,14 @@
 # CSS Conventions
 
-> **DRAFT** — this file was rewritten for **Tailwind v4** (`@theme`, no
-> `tailwind.config.js`) and **design-system tokens generated from Figma**. The
-> token names and the exact spacing scale are **not finalized**: they are
-> enumerated and locked in during design-token generation (see issue #5).
-> Wherever this file references a specific token or spacing key, treat it as a
-> **placeholder** until that phase lands. The naming/BEM rules below are stable;
-> the token vocabulary is not.
+> The **framework-level rules** here are validated against the sandbox stack:
+> **Tailwind v4** (`@theme`, no `tailwind.config.js` — issue #11) and **CxJS v26**
+> widget theming (`cx-theme-variables` — issue #12). The naming/BEM rules are
+> stable.
+>
+> What is **not finalized** is the **token vocabulary**: the DS token names and
+> the exact spacing scale are enumerated and locked in during design-token
+> generation (issue #5). Wherever this file references a specific token or
+> spacing key, treat it as a **placeholder** until that phase lands.
 
 ## Design Tokens & Tailwind v4
 
@@ -18,6 +20,10 @@ generated from the Telco Design System Figma file into two parallel targets:
   `className` (e.g. a `--color-*` token becomes `text-*` / `bg-*` utilities).
 - **SCSS `$` variables** — consumed inside `.scss` files for values that can't
   be expressed as a utility.
+
+CxJS **widgets** (`Button`, `TextField`, `Grid`, …) are styled by a third layer
+— the `cx-theme-variables` CSS-variable theme — fed *from* these same DS tokens.
+See [CxJS widget theming (v26)](#cxjs-widget-theming-v26).
 
 Tailwind directives (`@import "tailwindcss"`, `@theme`, `@utility`, `@apply`)
 live in the **CSS entry** (`src/tailwind.css`), **never inside SCSS** — Sass
@@ -69,6 +75,81 @@ from the single `--spacing` base via `calc(var(--spacing) * n)` — no definitio
 required. Defining a **named** `--spacing-30` token therefore *shadows* the
 dynamic `p-30`/`m-30`. This is exactly why the standing rule (Forbidden Pattern
 #5) forbids bare-numeric DS spacing keys.
+
+## CxJS Widget Theming (v26)
+
+Tailwind utilities and SCSS `$` variables only style **your own markup**. CxJS
+**widgets** (`Button`, `TextField`, `Grid`, `Window`, …) render their own DOM
+with their own CSS, which reads from a separate layer: the **`cx-theme-variables`**
+CSS-variable theme shipped with CxJS v26. To make widgets match the design
+system you drive that theme — **not** by piling utility classes or `!important`
+overrides onto widget internals.
+
+> **v25 → v26 shift.** CxJS v25 themed widgets by overriding SASS variables and
+> recompiling. v26 compiles the widget CSS to emit `var(--cx-*)` references, so
+> values resolve **at runtime** from CSS custom properties — appearance changes
+> no longer need a rebuild. The old per-theme SASS packages (`cx-theme-frontend`,
+> `cx-theme-material`, …) are superseded by `cx-theme-variables`.
+
+### Applying the theme
+
+`renderThemeVariables(preset)` (called once at app start, already wired in
+`src/index.tsx`) injects the `--cx-*` / `--cx-theme-*` custom properties. A
+preset is a plain object with camelCase keys that map to those variables;
+**tweaks** are partial overrides spread on top:
+
+```ts
+import {
+  renderThemeVariables, defaultPreset, roundingLarge, densityCompact, fontInter,
+} from "cx-theme-variables";
+
+renderThemeVariables({ ...defaultPreset, ...roundingLarge, ...densityCompact, ...fontInter });
+```
+
+- **Rounding:** `roundingNone | roundingSmall | roundingMedium | roundingLarge | roundingVeryLarge`
+- **Density:** `densityMinimal | densityCondensed | densityCompact | densityNormal | densityComfortable | densitySpacious`
+- **Font:** `fontSystem | fontInter | fontRoboto | fontOpenSans | fontPoppins | fontLato`
+
+### The DS → `--cx-theme-*` bridge
+
+Wire the design system into the widget theme by pointing the preset's semantic
+keys at the DS `@theme` tokens (which are themselves CSS custom properties), so
+the DS stays the single source of truth:
+
+```ts
+renderThemeVariables({
+  ...defaultPreset,
+  primaryColor:  "var(--color-primary-700)",  // → --cx-theme-primary-color
+  surfaceColor:  "var(--color-surface)",       // → --cx-theme-surface-color
+  borderColor:   "var(--color-border)",        // → --cx-theme-border-color
+  borderRadius:  "var(--radius-md)",           // → --cx-theme-border-radius
+  fontFamily:    "var(--font-sans)",           // → --cx-theme-font-family
+  fontSize:      "var(--text-base)",           // → --cx-theme-font-size
+});
+```
+
+> Token names above are **placeholders until issue #5**. The semantic preset keys
+> (`primaryColor`, `accentColor`, `dangerColor`, `textColor`, `backgroundColor`,
+> `surfaceColor`, `borderColor`, `borderRadius`, `fontFamily`, `fontSize`, …) are
+> the bridge points; the full `--cx-*` list is in
+> `node_modules/cx-theme-variables/src/ThemeVariables.ts`. When DS rounding or
+> density matches a tweak, prefer the tweak (e.g. `roundingLarge`) over a raw value.
+
+### Three token layers
+
+One DS source feeds three consumers — keep them straight:
+
+| Layer              | Source                                       | Consumed in                              | Example                                                            |
+| ------------------ | -------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------ |
+| Tailwind utilities | DS tokens in `@theme` (`src/tailwind.css`)   | JSX `className` on your own markup        | `class="bg-surface text-primary-700"`                              |
+| SCSS `$` variables | DS `$` mirror                                | `.scss` rules for your own blocks         | `background: $color-surface;`                                      |
+| CxJS widget theme  | `--cx-theme-*`, bridged from the DS `@theme` | CxJS widget internals (no `className`)    | `renderThemeVariables({ ...defaultPreset, primaryColor: "var(--color-primary-700)" })` |
+
+### Modern-CSS baseline
+
+`cx-theme-variables` presets use `color-mix(in srgb, …)` (hover/active state
+blending) and `oklch(from …)` (automatic text-contrast). v26 theming assumes a
+browser baseline that supports both.
 
 ## Block/Element Naming
 
@@ -424,6 +505,34 @@ some-section/
 - Each folder with SCSS files should have an `index.scss`
 - Parent `index.scss` imports child folder's `index.scss`
 - The chain flows from parent to child through `@import` statements
+
+### Theme bootstrap (`cx-theme-variables`)
+
+The CxJS widget theme is loaded **once**, at the SCSS entry (`src/index.scss`),
+into the Tailwind `components` cascade layer — so Tailwind utilities (which land
+in the later `utilities` layer) reliably win over widget defaults:
+
+```scss
+// src/index.scss
+@use "sass:meta";
+
+@layer components {
+  @include meta.load-css("cx-theme-variables/src/index");
+}
+```
+
+Inside the package the chain is **order-sensitive** and uses modern Sass modules
+(`@use` / `@forward`) — variable/map configuration must run *before* the widget
+CSS is generated:
+
+1. `variables.scss` — forwards `cx/src/variables` with `var(--cx-*)` values
+2. `maps.scss` — configures cx maps (`color-mix()` state styling lives here)
+3. `functions.scss`
+4. `cx/src/index` — generates widget CSS from the configured values
+5. `overrides.scss`
+
+App code never reproduces this chain — it `load-css`-es the package entry. If you
+build a **custom** theme, preserve the ordering (config before `cx/src/index`).
 
 ## Example Component
 
