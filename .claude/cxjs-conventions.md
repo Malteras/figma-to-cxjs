@@ -1,10 +1,10 @@
 # CxJS & Component Conventions
 
-> **DRAFT** — these are the portable, framework-level CxJS rules carried over
-> (trimmed of project-specific coupling) from another CxJS codebase. They are
-> **pending re-validation rule-by-rule against the current CxJS version** (see
-> issue #4). A newer CxJS has shipped since these were written; do not treat any
-> rule here as verified until that phase confirms it.
+> Re-validated rule-by-rule against **CxJS v26.4.0** (the version pinned in
+> `package.json`) using `tsc` and the running Vite app as ground truth — see
+> issue #4. The framework-API claims, import paths, and JSX-prop examples here
+> were each checked against the installed type definitions; where v26 diverged
+> from the original (older-version) rules, the rule was rewritten or removed.
 
 This project uses CxJS, **NOT React**. Follow these rules.
 
@@ -98,20 +98,58 @@ export interface EditableRoleSectionProps {
 
 ## CxJS Framework Rules
 
+### Import Map — which subpackage exports what
+
+CxJS v26 splits its API across subpackages. Importing a symbol from the wrong
+subpackage is the single most common mistake, and for **widgets** it is not
+caught by the type checker — it compiles, then throws at runtime:
+
+> `Widget's render method should be overridden. This error usually happens with
+> incorrect imports, i.e. import { TextField } from "cx/data".`
+
+| Import from        | What lives there                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------- |
+| `cx/data`          | `createAccessorModelProxy`, `Store`                                                                |
+| `cx/ui`            | `Controller`, `createFunctionalComponent`, `PureContainer`, `Restate`, **`DataProxy`**, `expr`, `computable`, `bind`, `Instance` |
+| `cx/widgets`       | `Button`, `TextField`, `NumberField`, `LookupField`, `MenuItem`, `LinkButton`, `HtmlElement`, …    |
+| `cx/src/core`      | Type-only: `AccessorChain`, `BooleanProp`, `StringProp`, `NumberProp`, `ClassProp`                 |
+
+**Gotchas verified against v26:**
+
+- **`DataProxy` is exported from `cx/ui`** (and re-exported from `cx/widgets`),
+  **not** from `cx/data`. `import { DataProxy } from "cx/data"` fails to compile.
+  Only `createAccessorModelProxy` and `Store` come from `cx/data`.
+- **The `<Div>` and `<Span>` widget shortcuts were removed.** `import { Div }`
+  / `import { Span }` from `cx/widgets` no longer compile. Use the lowercase raw
+  tags (`<div>`, `<span>`) — CxJS processes them inside `<cx>` blocks — or the
+  `HtmlElement` class from `cx/widgets` directly. (Note: `Text` is still exported.)
+
 ### Conditional Rendering
 
-- **NEVER** use `{condition && <Component />}` pattern - this causes "VDOM is not defined" errors
+- **NEVER** use the `{condition && <Component />}` pattern to show/hide UI
 - **ALWAYS** use the `visible` prop instead: `<Component visible={condition} />`
 
+`{condition && <JSX/>}` does **not** give reactive conditional rendering in CxJS.
+The JSX tree is built **once**, so `condition` is evaluated a single time at
+construction and never re-runs when the store changes. Worse, accessor chains are
+proxy **objects** (always truthy — see the `!!` gotcha), so `{$page.isOpen && <JSX/>}`
+renders unconditionally. The `visible` prop is the reactive mechanism: CxJS
+re-evaluates it and only mounts/explores the subtree while it is truthy (invisible
+subtrees are skipped via `scheduleExploreIfVisible`).
+
+> Note: in v26 a falsy child (`false`/`null` produced by `&&`) is silently
+> dropped rather than throwing — the older "VDOM is not defined" crash no longer
+> occurs — but the pattern is still wrong because it is non-reactive.
+
 ```tsx
-// ❌ WRONG - causes VDOM errors
+// ❌ WRONG - evaluated once at build time, not reactive; accessor chains are always truthy
 {isVisible && <div>Content</div>}
 {items.length > 0 && <List items={items} />}
 
-// ✅ CORRECT - CxJS way
+// ✅ CORRECT - CxJS way (reactive)
 <div visible={isVisible}>Content</div>
-<List items={items} visible={items.length > 0} />
-<PureContainer visible={!!config.option}>
+<List items={items} visible={expr($page.items, (items) => items.length > 0)} />
+<PureContainer visible={$page.showConfig}>
     <ChildComponent />
 </PureContainer>
 ```
@@ -127,7 +165,8 @@ In CxJS, raw HTML elements (`<div>`, `<span>`, etc.) **do support** the `visible
 </div>
 ```
 
-Do **not** flag `visible` on raw HTML elements as unsupported or needing to be replaced with `<Div>`.
+Do **not** flag `visible` on raw HTML elements as unsupported. (The old `<Div>`
+widget shortcut no longer exists in v26 — the raw `<div>` tag is the correct form.)
 
 ### `mod` on Raw HTML Elements
 
@@ -144,7 +183,17 @@ Do **not** flag `mod` on raw HTML elements as invalid or leaking to the DOM.
 
 When creating components that need to accept props, use `createFunctionalComponent` instead of exporting raw `<cx>` elements. This allows the component to be used with standard JSX prop syntax.
 
-**Note:** CxJS automatically inherits common props like `visible` and `className` - you don't need to explicitly define or pass them.
+**Note (verified against v26):** A functional component automatically inherits the
+`PureContainer` control props — `visible`, `if`, `controller`, `layout`, etc. —
+so you can write `<MyComponent visible={...} />` without declaring `visible` in
+the component's props.
+
+**`className` and `class` are NOT inherited automatically.** Unlike `visible`,
+passing `className`/`class` to a functional component is a **type error** unless
+the component declares the prop in its own props interface. If a component needs to
+forward a class from its parent, declare `className?: ClassProp` (from `cx/src/core`)
+in its props and apply it explicitly to an inner element (see the DataProxy
+section).
 
 ```tsx
 // ❌ WRONG - raw <cx> element cannot accept props
@@ -177,7 +226,8 @@ export const MyComponent = createFunctionalComponent(() => (
 **Rules:**
 
 - Use `createFunctionalComponent` for components that need to be used with JSX props
-- CxJS props like `visible`, `className` are inherited automatically - no need to define them
+- Control props like `visible`/`if`/`controller`/`layout` are inherited automatically — no need to define them
+- `className`/`class` are **not** inherited — declare `className?: ClassProp` in the props if the component must accept one, then apply it to an inner element
 - Only define custom props in `model.ts` when the component needs additional non-CxJS props
 
 ### Accessor Proxy: Single Source of Truth in `model.ts`
@@ -266,7 +316,9 @@ export const QuantityPicker = createFunctionalComponent(
                 <Restate
                     data={{ quantity }}
                     controller={{
-                        decreaseQuantity() {
+                        // `this` must be typed as Controller<Model> for `this.store`
+                        // to resolve — an inline controller object does not infer it.
+                        decreaseQuantity(this: Controller<QuantityPickerModel>) {
                             // Use local $m accessor inside Restate
                             this.store.update($m.quantity, (qty) => Math.max(minValue, qty - 1));
                         },
@@ -295,6 +347,7 @@ export const QuantityPicker = createFunctionalComponent(
 - `Restate data={{ propName }}` bridges external accessor to local `$m.propName`
 - Inside `Restate`, use the local accessor chain `$m.propName`
 - Changes in the component automatically update the external store (two-way binding)
+- **Inline controller methods need a typed `this`:** write `methodName(this: Controller<Model>)` so `this.store` resolves — an inline `controller={{ … }}` object literal does not infer `this` as a Controller. Import `Controller` from `cx/ui`.
 
 ### Presentation Components with DataProxy (No Controller)
 
@@ -369,22 +422,23 @@ export const MyComponent = createFunctionalComponent(
     ({ data, className }: MyComponentProps) => (
         <cx>
             <DataProxy data={{ data }}>
-                <Div class="internal-class">
+                <div class="internal-class">
                     <span text={$m.data.name} />
-                </Div>
+                </div>
             </DataProxy>
         </cx>
     ),
 );
 
 // ✅ CORRECT — className explicitly applied to the inner DOM element
+// (MyComponentProps must declare `className?: ClassProp` for the prop to type-check)
 export const MyComponent = createFunctionalComponent(
     ({ data, className }: MyComponentProps) => (
         <cx>
             <DataProxy data={{ data }}>
-                <Div class="internal-class" className={className}>
+                <div class="internal-class" className={className}>
                     <span text={$m.data.name} />
-                </Div>
+                </div>
             </DataProxy>
         </cx>
     ),
@@ -463,7 +517,7 @@ export const ItemsTab = createFunctionalComponent(
         <cx>
             <DataProxy data={{ details, parentId }}>
                 <PureContainer controller={Controller}>
-                    <Div
+                    <div
                         visible={expr(
                             details.data.isReady,
                             (ready) => !ready,
@@ -484,7 +538,7 @@ export const ItemsTab = createFunctionalComponent(
         <cx>
             <DataProxy data={{ details: detailsProp, parentId }}>
                 {/* Now details from model is used in JSX — confusing double rename */}
-                <Div
+                <div
                     visible={expr(
                         details.data.isReady,
                         (ready) => !ready,
@@ -541,28 +595,42 @@ const { $window } = createAccessorModelProxy<WindowModel>();
 value={$window.newField}
 ```
 
-### `LookupField.onQuery` Parameter Type
+### `LookupField`: `onQuery` vs `onQueryPage` (v26)
 
-The `onQuery` prop on CxJS `LookupField` is typed as:
+v26 split `LookupField` into two modes with **separate, non-union query callbacks**.
+The old single `onQuery` whose first arg was a `string | { query, page, pageSize }`
+union — and the "load-bearing `any`" workaround it required — **no longer exists**.
+
+**Standard mode** (`infinite` is false/absent): the query arg is a plain `string`.
 
 ```tsx
-onQuery?: string | ((query: string | { query: string; page: number; pageSize: number }, instance: Instance<any, any>) => T[] | Promise<T[]>)
+onQuery?: string | ((query: string, instance: Instance) => T[] | Promise<T[]>)
 ```
 
-Because the parameter is a **union** (`string | { query, page, pageSize }`), you cannot narrow the destructure to a specific object type — TypeScript rejects it with "Type 'string' is not assignable to type '{ query: string }'". The `any` annotation on the destructure is **load-bearing** and must be kept.
+```tsx
+// ✅ CORRECT — query is a string; no `any`, no destructure
+onQuery={async (query: string) => fetchOptions(query)}
+```
+
+**Infinite mode** (`infinite={true}`): use `onQueryPage`, whose arg is a typed
+`LookupFieldPagedQueryParams` — `{ query: string; page: number; pageSize: number }`.
 
 ```tsx
-// ✅ CORRECT — any is required here; string branch of the union prevents narrowing
+onQueryPage: string | ((params: LookupFieldPagedQueryParams, instance: Instance) => T[] | Promise<T[]>)
+```
+
+```tsx
+// ✅ CORRECT — paged params are a typed object; destructure freely
+<LookupField infinite pageSize={50} onQueryPage={async ({ query, page, pageSize }) => fetchPage(query, page, pageSize)} />
+```
+
+```tsx
+// ❌ WRONG — there is no union arg anymore; `{ query }` cannot be destructured from a string
 onQuery={async ({ query }: any) => { ... }}
-
-// ✅ CORRECT — include page/pageSize only if the handler actually uses them
-onQuery={async ({ query, page, pageSize }: any) => { ... }}
-
-// ❌ WRONG — causes TS error: Type 'string' is not assignable to type '{ query: string }'
-onQuery={async ({ query }: { query: string }) => { ... }}
 ```
 
-**Do NOT flag `any` on `onQuery` destructure parameters as a type-safety issue.**
+**Do NOT** reach for `any` on the query callback — both signatures are precisely
+typed now.
 
 ---
 
@@ -820,11 +888,11 @@ export const ProfileSection = createFunctionalComponent(
 ```tsx
 // ❌ WRONG - wrapper div just to add mb-6
 <div className="mb-6">
-    <Div className="title-overlay" text="Rejection Reason" />
+    <div className="title-overlay" text="Rejection Reason" />
 </div>
 
 // ✅ CORRECT - merge the class directly onto the child
-<Div className="title-overlay mb-6" text="Rejection Reason" />
+<div className="title-overlay mb-6" text="Rejection Reason" />
 
 // ❌ WRONG - flex container around a single element; flex-none on the child is also orphaned
 <div className="flex items-center gap-10">
@@ -845,13 +913,18 @@ export const ProfileSection = createFunctionalComponent(
 
 ### Forbidden: `disabled` on Non-Interactive Elements
 
-**Never** put `disabled` on a `Div` or container element that has no `onClick` handler. The `disabled` prop on a non-interactive element only adds visual opacity — it does **not** prevent child buttons from being clicked. Move the disabled logic directly onto the interactive child elements (`Button`, `TextField`, etc.).
+**Never** put `disabled` on a raw `<div>` or container element that has no `onClick`
+handler. In v26 `disabled` is **not even a valid prop on a raw `<div>`** — it is a
+type error (`disabled` is not in `HtmlElementConfig`). Even where a container widget
+does accept it, `disabled` on a non-interactive element only adds visual opacity — it
+does **not** prevent child buttons from being clicked. Move the disabled logic
+directly onto the interactive child elements (`Button`, `TextField`, etc.).
 
 ```tsx
-// ❌ WRONG - disabled on Div that has no onClick; Button only checks isReadOnly
-<Div className="flex items-center" disabled={computable(cmp.isEditable, (isEditable) => !isEditable)}>
+// ❌ WRONG - disabled on a non-interactive div (TYPE ERROR in v26); Button only checks isReadOnly
+<div className="flex items-center" disabled={computable(cmp.isEditable, (isEditable) => !isEditable)}>
     <Button onClick="addItem" disabled={cmp.isReadOnly} />
-</Div>
+</div>
 
 // ✅ CORRECT - disabled logic on the Button itself, plain div for layout
 <div className="flex items-center">
@@ -917,7 +990,7 @@ Do **not** flag reactive expressions on invisible components as a performance is
 // ✅ CORRECT - shorthand for true
 <RoleWithIcon showName />
 <Button disabled />
-<Div visible />
+<div visible />
 
 // ❌ WRONG - unnecessarily verbose
 <RoleWithIcon showName={true} />
@@ -944,21 +1017,31 @@ Do **not** flag reactive expressions on invisible components as a performance is
 <div visible={$window.isOpen}>Content</div>
 ```
 
-### `visible` with Non-Boolean Accessors
+### `visible` with Non-Boolean Accessors (v26: wrap in `expr()`)
 
-Passing a non-boolean accessor chain directly to `visible` is valid and acceptable. CxJS evaluates the runtime value — a truthy value (non-empty string, non-zero number) makes the component visible; falsy (`null`, `undefined`, empty string) hides it. No `expr()` wrapper is needed.
+In v26 `visible` is typed `BooleanProp` (i.e. `Prop<boolean>`), so passing a
+**non-boolean** accessor chain directly is a **type error** — an
+`AccessorChain<string>` is not assignable to `AccessorChain<boolean>`. (The older
+rule allowed `visible={$page.someStringAccessor}`; that no longer compiles.)
+Coerce to a boolean with `expr()`.
 
 ```tsx
 // $page.selectedRole is AccessorChain<string> (string union)
 
-// ✅ CORRECT — visible when role is set (non-empty string), hidden when null/undefined
+// ❌ WRONG — TS error: string accessor is not assignable to BooleanProp
 <AssignRoleWindow visible={$page.selectedRole} ... />
 
-// ✅ Also correct but unnecessary — expr() adds no value here
+// ✅ CORRECT — expr() coerces the string to a boolean
 <AssignRoleWindow visible={expr($page.selectedRole, (role) => !!role)} ... />
 ```
 
-**Do NOT flag** `visible={$page.someStringAccessor}` as needing an `expr()` wrapper.
+A **boolean** accessor chain still binds directly with no `expr()` — only
+non-boolean accessors need the wrapper:
+
+```tsx
+// $window.isOpen is AccessorChain<boolean>
+<div visible={$window.isOpen}>Content</div>   // ✅ fine, already boolean
+```
 
 ---
 
