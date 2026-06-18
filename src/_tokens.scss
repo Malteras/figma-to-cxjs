@@ -1,0 +1,105 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Telco Design System tokens — SCSS mirror (issue #5).
+//
+// For values that can't be expressed as a Tailwind utility in JSX. Consume from
+// any component SCSS with:  @use "../_tokens" as *;  then reference e.g.
+// `background: $color-surface-background;` or `gap: $space-30;`.
+//
+// • Color / radius / typography vars resolve to the SAME CSS custom properties
+//   declared in tailwind.css, so they stay mode-reactive (light/dark) at runtime
+//   — the @theme block is the single source of truth for their values.
+// • Spacing is the exception: tailwind.css emits no --spacing-* tokens (the DS
+//   scale is Tailwind's stock 4px grid — use p-3/m-4/… in JSX). These $space-*
+//   literals exist only for SCSS-only rules that can't use a utility. Values are
+//   the DS primitives in px.
+// • DS name typos kept verbatim: "warrning", "background-sublte",
+//   "backgorund-hover".
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Spacing — DS primitive scale (px literals; SCSS-only)
+$space-00: 1px;
+$space-05: 2px;
+$space-10: 4px;
+$space-15: 6px;
+$space-20: 8px;
+$space-30: 12px;
+$space-40: 16px;
+$space-50: 20px;
+$space-60: 24px;
+$space-70: 32px;
+$space-80: 40px;
+
+// Colors — semantic (mode-reactive via the CSS custom properties)
+$color-canvas-background: var(--color-canvas-background);
+$color-canvas-background-active: var(--color-canvas-background-active);
+$color-canvas-backgorund-hover: var(--color-canvas-backgorund-hover);
+
+$color-surface-background: var(--color-surface-background);
+$color-subtle-background: var(--color-subtle-background);
+
+$color-overlay-background: var(--color-overlay-background);
+$color-overlay-background-inverse: var(--color-overlay-background-inverse);
+$color-overlay-backdrop: var(--color-overlay-backdrop);
+
+$color-accent-background: var(--color-accent-background);
+$color-accent-background-hover: var(--color-accent-background-hover);
+$color-accent-background-active: var(--color-accent-background-active);
+
+$color-strong-background: var(--color-strong-background);
+$color-strong-background-alt: var(--color-strong-background-alt);
+$color-strong-background-hover: var(--color-strong-background-hover);
+$color-strong-background-active: var(--color-strong-background-active);
+$color-strong-background-indent: var(--color-strong-background-indent);
+
+$color-positive-background: var(--color-positive-background);
+$color-positive-border: var(--color-positive-border);
+$color-positive-text: var(--color-positive-text);
+$color-positive-background-subtle: var(--color-positive-background-subtle);
+
+$color-warrning-background: var(--color-warrning-background);
+$color-warrning-border: var(--color-warrning-border);
+$color-warrning-text: var(--color-warrning-text);
+$color-warrning-background-subtle: var(--color-warrning-background-subtle);
+
+$color-danger-background: var(--color-danger-background);
+$color-danger-text: var(--color-danger-text);
+$color-danger-border: var(--color-danger-border);
+$color-danger-background-hover: var(--color-danger-background-hover);
+$color-danger-background-active: var(--color-danger-background-active);
+$color-danger-background-sublte: var(--color-danger-background-sublte);
+
+$color-global-text: var(--color-global-text);
+$color-global-text-inverse: var(--color-global-text-inverse);
+$color-global-text-subtle: var(--color-global-text-subtle);
+$color-global-text-accent: var(--color-global-text-accent);
+$color-global-text-consistent: var(--color-global-text-consistent);
+$color-global-border: var(--color-global-border);
+
+// Radius
+$radius-xxs: var(--radius-xxs);
+$radius-xs: var(--radius-xs);
+$radius-sm: var(--radius-sm);
+$radius-md: var(--radius-md);
+
+// Typography — families
+$font-base: var(--font-base);
+$font-mono: var(--font-mono);
+
+// Typography — font sizes
+$font-size-xs: var(--text-xs);
+$font-size-sm: var(--text-sm);
+$font-size-md: var(--text-md);
+$font-size-lg: var(--text-lg);
+$font-size-xl: var(--text-xl);
+
+// Typography — line heights
+$line-height-xs: var(--leading-xs);
+$line-height-sm: var(--leading-sm);
+$line-height-md: var(--leading-md);
+$line-height-lg: var(--leading-lg);
+$line-height-xl: var(--leading-xl);
+
+// Typography — font weights
+$font-weight-regular: var(--font-weight-regular);
+$font-weight-medium: var(--font-weight-medium);
+$font-weight-semibold: var(--font-weight-semibold);

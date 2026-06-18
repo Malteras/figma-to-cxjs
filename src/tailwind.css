@@ -1,1 +1,200 @@
 @import "tailwindcss";
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Telco Design System tokens — generated from Figma (issue #5).
+
+   • Light mode is the default (values declared in @theme on :root); dark-mode
+     overrides re-declare only the semantic color vars below the @theme block.
+     Tailwind v4 utilities reference these via var(), so they follow the active
+     mode automatically — no rebuild, no per-utility dark: variants.
+   • SPACING has NO DS tokens on purpose. The DS scale (1/2/4/6/8/12/16/20/24/
+     32/40px) is exactly Tailwind's stock 4px grid, so stock utilities already
+     cover it: p-px(1) p-0.5(2) p-1(4) p-1.5(6) p-2(8) p-3(12) p-4(16) p-5(20)
+     p-6(24) p-8(32) p-10(40). Naming --spacing-30 etc. would shadow them — see
+     css-conventions Forbidden Pattern #5. SCSS-only spacing lives as $space-*
+     in _tokens.scss.
+   • DS name typos are reproduced verbatim (token-name rule): "warrning",
+     "background-sublte", "backgorund-hover".
+   • Elevation/shadow tokens are intentionally omitted from this pass (the DS
+     exposes them as both effect-styles and per-mode variables with diverging
+     values) — to be handled in a dedicated follow-up.
+   ────────────────────────────────────────────────────────────────────────── */
+@theme {
+  /* Colors — semantic (light mode) */
+  --color-canvas-background: #e6e6e7;
+  --color-canvas-background-active: #efeff0;
+  --color-canvas-backgorund-hover: #f2f2f3;
+
+  --color-surface-background: #f7f7f8;
+  --color-subtle-background: #fafafa;
+
+  --color-overlay-background: #fcfcfddf;
+  --color-overlay-background-inverse: #141415ba;
+  --color-overlay-backdrop: #ffffff;
+
+  --color-accent-background: #51515c;
+  --color-accent-background-hover: #595964;
+  --color-accent-background-active: #494950;
+
+  --color-strong-background: #fafafa;
+  --color-strong-background-alt: #02020306;
+  --color-strong-background-hover: #02020309;
+  --color-strong-background-active: #0202030d;
+  --color-strong-background-indent: #02020309;
+
+  --color-positive-background: #23be70;
+  --color-positive-border: #049d50;
+  --color-positive-text: #008040;
+  --color-positive-background-subtle: #cce8da;
+
+  --color-warrning-background: #986602;
+  --color-warrning-border: #e59900;
+  --color-warrning-text: #906000;
+  --color-warrning-background-subtle: #fee8bc;
+
+  --color-danger-background: #df2d2d;
+  --color-danger-text: #c20c0c;
+  --color-danger-border: #e92626;
+  --color-danger-background-hover: #f76d6d;
+  --color-danger-background-active: #f53d3d;
+  --color-danger-background-sublte: #f8dddd;
+
+  --color-global-text: #050505;
+  --color-global-text-inverse: #fafafa;
+  --color-global-text-subtle: #95999d;
+  --color-global-text-accent: #0f8c95;
+  --color-global-text-consistent: #ffffff;
+  --color-global-border: #e4e4e7;
+
+  /* Radius */
+  --radius-xxs: 4px;
+  --radius-xs: 8px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+
+  /* Typography — font families */
+  --font-base: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  /* Typography — font sizes */
+  --text-xs: 10px;
+  --text-sm: 13px;
+  --text-md: 13px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+
+  /* Typography — line heights */
+  --leading-xs: 14px;
+  --leading-sm: 16px;
+  --leading-md: 18px;
+  --leading-lg: 24px;
+  --leading-xl: 28px;
+
+  /* Typography — font weights */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+}
+
+/* ── Dark mode ───────────────────────────────────────────────────────────────
+   Overrides the runtime values of the semantic color vars. Applies on explicit
+   opt-in (.dark / [data-theme="dark"]) and automatically via the OS preference
+   (unless explicitly forced light). Non-color tokens (radius/typography) are
+   mode-independent and not repeated. The dark var list is kept identical in both
+   selectors below.
+   ──────────────────────────────────────────────────────────────────────────── */
+:where(.dark, [data-theme="dark"]) {
+  --color-canvas-background: #050505;
+  --color-canvas-background-active: #fcfcfd0f;
+  --color-canvas-backgorund-hover: #fcfcfd0a;
+
+  --color-surface-background: #0f0f10;
+  --color-subtle-background: #111213;
+
+  --color-overlay-background: #1b1c1de6;
+  --color-overlay-background-inverse: #fcfdfde6;
+  --color-overlay-backdrop: #ffffff;
+
+  --color-accent-background: #e4e5e7;
+  --color-accent-background-hover: #eaeaeb;
+  --color-accent-background-active: #cbcbcd;
+
+  --color-strong-background: #fcfcfd0a;
+  --color-strong-background-alt: #fcfcfd0a;
+  --color-strong-background-hover: #fcfcfd0d;
+  --color-strong-background-active: #fcfcfd12;
+  --color-strong-background-indent: #02030378;
+
+  --color-positive-background: #157c48;
+  --color-positive-border: #008040;
+  --color-positive-text: #09d770;
+  --color-positive-background-subtle: #2b503e;
+
+  --color-warrning-background: #986602;
+  --color-warrning-border: #f9c04d;
+  --color-warrning-text: #fed27c;
+  --color-warrning-background-subtle: #685a31;
+
+  --color-danger-background: #b73a3a;
+  --color-danger-text: #f56c6c;
+  --color-danger-border: #ff5d5d;
+  --color-danger-background-hover: #f06868;
+  --color-danger-background-active: #e74b4b;
+  --color-danger-background-sublte: #422929;
+
+  --color-global-text: #fafafa;
+  --color-global-text-inverse: #050505;
+  --color-global-text-subtle: #95999d;
+  --color-global-text-accent: #0cb1be;
+  --color-global-text-consistent: #ffffff;
+  --color-global-border: #fcfcfd17;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme="light"]) {
+    --color-canvas-background: #050505;
+    --color-canvas-background-active: #fcfcfd0f;
+    --color-canvas-backgorund-hover: #fcfcfd0a;
+
+    --color-surface-background: #0f0f10;
+    --color-subtle-background: #111213;
+
+    --color-overlay-background: #1b1c1de6;
+    --color-overlay-background-inverse: #fcfdfde6;
+    --color-overlay-backdrop: #ffffff;
+
+    --color-accent-background: #e4e5e7;
+    --color-accent-background-hover: #eaeaeb;
+    --color-accent-background-active: #cbcbcd;
+
+    --color-strong-background: #fcfcfd0a;
+    --color-strong-background-alt: #fcfcfd0a;
+    --color-strong-background-hover: #fcfcfd0d;
+    --color-strong-background-active: #fcfcfd12;
+    --color-strong-background-indent: #02030378;
+
+    --color-positive-background: #157c48;
+    --color-positive-border: #008040;
+    --color-positive-text: #09d770;
+    --color-positive-background-subtle: #2b503e;
+
+    --color-warrning-background: #986602;
+    --color-warrning-border: #f9c04d;
+    --color-warrning-text: #fed27c;
+    --color-warrning-background-subtle: #685a31;
+
+    --color-danger-background: #b73a3a;
+    --color-danger-text: #f56c6c;
+    --color-danger-border: #ff5d5d;
+    --color-danger-background-hover: #f06868;
+    --color-danger-background-active: #e74b4b;
+    --color-danger-background-sublte: #422929;
+
+    --color-global-text: #fafafa;
+    --color-global-text-inverse: #050505;
+    --color-global-text-subtle: #95999d;
+    --color-global-text-accent: #0cb1be;
+    --color-global-text-consistent: #ffffff;
+    --color-global-border: #fcfcfd17;
+  }
+}

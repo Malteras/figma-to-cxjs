@@ -2,3 +2,6 @@ node_modules
 dist
 .vite
 .probes
+
+# Figma token-export artifacts (input only; tokens live in src/tailwind.css + src/_tokens.scss)
+.claude/*.tokens.json

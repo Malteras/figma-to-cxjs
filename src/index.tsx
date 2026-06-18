@@ -9,7 +9,35 @@ import { renderThemeVariables, defaultPreset } from "cx-theme-variables";
 import "./tailwind.css";
 import "./index.scss";
 
-renderThemeVariables(defaultPreset);
+/**
+ * Bridge the Telco DS tokens onto CxJS v26 widget theming (issue #5).
+ *
+ * Each semantic key points at a DS `@theme` token (a CSS custom property from
+ * tailwind.css), so widgets inherit the DS look and follow light/dark mode at
+ * runtime — the DS stays the single source of truth. The core mapping mirrors
+ * the DS's own `CxTheme` collection (primary→accent, borderRadius→radius/sm,
+ * fontSize→text-md, danger→danger/background); the remaining semantic keys
+ * extend it where the DS left them unmapped.
+ */
+renderThemeVariables({
+  ...defaultPreset,
+  // Core — mirrors the DS CxTheme collection
+  primaryColor: "var(--color-accent-background)",
+  primaryTextColor: "var(--color-global-text)",
+  dangerColor: "var(--color-danger-background)",
+  dangerTextColor: "var(--color-global-text-inverse)",
+  borderRadius: "var(--radius-sm)",
+  fontSize: "var(--text-md)",
+  fontFamily: "var(--font-base)",
+  // Extensions — semantic keys the DS CxTheme collection leaves unmapped
+  accentColor: "var(--color-accent-background)",
+  warningColor: "var(--color-warrning-background)",
+  successColor: "var(--color-positive-background)",
+  textColor: "var(--color-global-text)",
+  backgroundColor: "var(--color-canvas-background)",
+  surfaceColor: "var(--color-surface-background)",
+  borderColor: "var(--color-global-border)",
+});
 
 Debug.enable("app-data");
 

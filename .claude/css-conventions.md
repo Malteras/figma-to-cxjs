@@ -5,10 +5,12 @@
 > widget theming (`cx-theme-variables` — issue #12). The naming/BEM rules are
 > stable.
 >
-> What is **not finalized** is the **token vocabulary**: the DS token names and
-> the exact spacing scale are enumerated and locked in during design-token
-> generation (issue #5). Wherever this file references a specific token or
-> spacing key, treat it as a **placeholder** until that phase lands.
+> The **token vocabulary** is now generated from the Telco Design System Figma
+> file (issue #5): the real tokens live in `src/tailwind.css` (`@theme`) and
+> `src/_tokens.scss` (SCSS `$` mirror). The examples below reference real DS
+> token names. Note the DS has **light + dark modes** (light is the default;
+> dark re-declares the color vars), and a few DS names contain **typos that are
+> reproduced verbatim** (`warrning`, `background-sublte`, `backgorund-hover`).
 
 ## Design Tokens & Tailwind v4
 
@@ -35,16 +37,20 @@ pre-processes and mangles them before Tailwind ever sees them. See
 @import "tailwindcss";
 
 @theme {
-    /* DS tokens generated from Figma land here as custom properties */
-    --color-primary-700: #1a4fff;
-    --color-surface: #f5f5f5;
-    /* spacing keys are finalized in issue #5 — see the spacing rule below */
+    /* DS tokens generated from Figma as custom properties (light mode) */
+    --color-accent-background: #51515c;
+    --color-surface-background: #f7f7f8;
+    --color-danger-background: #df2d2d;
+    --radius-sm: 10px;
+    --text-lg: 16px;
+    /* no --spacing-* tokens: the DS scale is Tailwind's stock 4px grid */
 }
 ```
 
-> **Token names are placeholders until issue #5.** The DS's published names are
-> adopted verbatim, transformed deterministically (slash → namespaced
-> kebab-case). Do not invent a synthetic token namespace.
+> **DS published names are adopted verbatim**, transformed deterministically
+> (slash → namespaced kebab-case, e.g. `accent/background` →
+> `--color-accent-background`). Do not invent a synthetic namespace, and do not
+> "fix" DS typos — reproduce them (`warrning`, `background-sublte`).
 
 ### `@theme` namespace → utility-family map
 
@@ -65,8 +71,9 @@ correct namespace to be usable as utilities.
 | `--shadow-*`                       | `shadow-*`                                                                  |
 | `--breakpoint-*`                   | responsive variants `sm:` `md:` `lg:`                                       |
 
-When DS tokens are generated (issue #5): `--color-primary-700` → `bg-primary-700`
-/ `text-primary-700`; `--radius-card` → `rounded-card`.
+Real DS examples: `--color-accent-background` → `bg-accent-background` /
+`text-accent-background`; `--color-danger-border` → `border-danger-border`;
+`--radius-sm` → `rounded-sm`; `--text-lg` → `text-lg`; `--font-base` → `font-base`.
 
 ### Dynamic spacing scale
 
@@ -75,6 +82,13 @@ from the single `--spacing` base via `calc(var(--spacing) * n)` — no definitio
 required. Defining a **named** `--spacing-30` token therefore *shadows* the
 dynamic `p-30`/`m-30`. This is exactly why the standing rule (Forbidden Pattern
 #5) forbids bare-numeric DS spacing keys.
+
+**Outcome for the Telco DS (issue #5):** the DS spacing scale
+(`space/00`–`space/80` = 1/2/4/6/8/12/16/20/24/32/40px) is *exactly* Tailwind's
+stock 4px grid, so **no `--spacing-*` tokens are defined at all** — use stock
+utilities directly (`p-px`=1, `p-0.5`=2, `p-1`=4, `p-1.5`=6, `p-2`=8, `p-3`=12,
+`p-4`=16, `p-5`=20, `p-6`=24, `p-8`=32, `p-10`=40). SCSS-only rules that need a
+raw value use the `$space-*` literals in `src/_tokens.scss`.
 
 ## CxJS Widget Theming (v26)
 
@@ -117,23 +131,28 @@ keys at the DS `@theme` tokens (which are themselves CSS custom properties), so
 the DS stays the single source of truth:
 
 ```ts
+// src/index.tsx — the live DS → cx-theme bridge (mirrors the DS CxTheme collection)
 renderThemeVariables({
   ...defaultPreset,
-  primaryColor:  "var(--color-primary-700)",  // → --cx-theme-primary-color
-  surfaceColor:  "var(--color-surface)",       // → --cx-theme-surface-color
-  borderColor:   "var(--color-border)",        // → --cx-theme-border-color
-  borderRadius:  "var(--radius-md)",           // → --cx-theme-border-radius
-  fontFamily:    "var(--font-sans)",           // → --cx-theme-font-family
-  fontSize:      "var(--text-base)",           // → --cx-theme-font-size
+  primaryColor:    "var(--color-accent-background)",  // → --cx-theme-primary-color
+  dangerColor:     "var(--color-danger-background)",  // → --cx-theme-danger-color
+  surfaceColor:    "var(--color-surface-background)", // → --cx-theme-surface-color
+  borderColor:     "var(--color-global-border)",      // → --cx-theme-border-color
+  borderRadius:    "var(--radius-sm)",                // → --cx-theme-border-radius
+  fontFamily:      "var(--font-base)",                // → --cx-theme-font-family
+  fontSize:        "var(--text-md)",                  // → --cx-theme-font-size
 });
 ```
 
-> Token names above are **placeholders until issue #5**. The semantic preset keys
-> (`primaryColor`, `accentColor`, `dangerColor`, `textColor`, `backgroundColor`,
-> `surfaceColor`, `borderColor`, `borderRadius`, `fontFamily`, `fontSize`, …) are
-> the bridge points; the full `--cx-*` list is in
-> `node_modules/cx-theme-variables/src/ThemeVariables.ts`. When DS rounding or
-> density matches a tweak, prefer the tweak (e.g. `roundingLarge`) over a raw value.
+> The semantic preset keys (`primaryColor`, `accentColor`, `dangerColor`,
+> `warningColor`, `successColor`, `textColor`, `backgroundColor`, `surfaceColor`,
+> `borderColor`, `borderRadius`, `fontFamily`, `fontSize`, …) are the bridge
+> points; the full `--cx-*` list is in
+> `node_modules/cx-theme-variables/src/ThemeVariables.ts`. Pointing each at a DS
+> `var(--color-*)`/`var(--radius-*)` token keeps the DS the single source of
+> truth and inherits light/dark mode automatically. The DS radii (8/10/16px)
+> don't match the rounding tweaks (0/3/5/8/12px), so bridge `borderRadius` to a
+> raw `var(--radius-*)` rather than a tweak.
 
 ### Three token layers
 
@@ -141,9 +160,9 @@ One DS source feeds three consumers — keep them straight:
 
 | Layer              | Source                                       | Consumed in                              | Example                                                            |
 | ------------------ | -------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------ |
-| Tailwind utilities | DS tokens in `@theme` (`src/tailwind.css`)   | JSX `className` on your own markup        | `class="bg-surface text-primary-700"`                              |
-| SCSS `$` variables | DS `$` mirror                                | `.scss` rules for your own blocks         | `background: $color-surface;`                                      |
-| CxJS widget theme  | `--cx-theme-*`, bridged from the DS `@theme` | CxJS widget internals (no `className`)    | `renderThemeVariables({ ...defaultPreset, primaryColor: "var(--color-primary-700)" })` |
+| Tailwind utilities | DS tokens in `@theme` (`src/tailwind.css`)   | JSX `className` on your own markup        | `class="bg-surface-background text-global-text"`                   |
+| SCSS `$` variables | DS `$` mirror (`src/_tokens.scss`)           | `.scss` rules for your own blocks         | `background: $color-surface-background;`                           |
+| CxJS widget theme  | `--cx-theme-*`, bridged from the DS `@theme` | CxJS widget internals (no `className`)    | `renderThemeVariables({ ...defaultPreset, primaryColor: "var(--color-accent-background)" })` |
 
 ### Modern-CSS baseline
 
@@ -264,7 +283,7 @@ SCSS:
 ```css
 /* src/tailwind.css — custom utility, variants work */
 @utility custom-focus {
-    outline: 2px solid var(--color-primary-700);
+    outline: 2px solid var(--color-accent-background);
     outline-offset: 2px;
 }
 ```
@@ -381,10 +400,10 @@ bodyStyle={{
 
 ```tsx
 // ❌ WRONG - a standard Tailwind class or DS token exists for these values
-rounded-[4px]     // 4px = rounded-sm in v4 (rounded-xs is 2px) — use the named utility
-text-[#1A4FFF]    // Use the DS color token utility (e.g. text-primary-700)
-p-[16px]          // Use the spacing utility that maps to the DS step
-bg-[#F5F5F5]      // Use the DS surface token utility (e.g. bg-surface)
+rounded-[8px]     // 8px = rounded-xs in the DS — use the named utility
+text-[#51515C]    // Use the DS color token utility (e.g. text-accent-background)
+p-[16px]          // 16px = p-4 (stock 4px grid; the DS defines no spacing tokens)
+bg-[#F7F7F8]      // Use the DS surface token utility (e.g. bg-surface-background)
 
 // ✅ OK - no standard class or token maps to the exact value needed
 w-[calc(100%-2rem)]  // calc expressions can't be standard classes
@@ -410,8 +429,8 @@ w-[calc(100%-2rem)]  // calc expressions can't be standard classes
 
 // ✅ CORRECT - only rules that are actually referenced by className in JSX
 .searchtextfield {
-    min-height: var(--spacing-component-row);
-    max-height: var(--spacing-component-row);
+    border: 1px solid $color-global-border;
+    border-radius: $radius-sm;
 }
 ```
 
@@ -432,26 +451,27 @@ Before writing any SCSS rule, verify the class name is used in the component's J
 
 // ✅ CORRECT - use generated DS tokens (SCSS $ variables or @theme custom properties)
 .myblock {
-    gap: $space-sm;                  // DS spacing token
-    padding: $space-md;              // DS spacing token
-    min-height: var(--spacing-component-row);
-    border: 1px solid $color-border; // DS color token
-    background-color: $color-primary-700;
+    gap: $space-10;                          // DS spacing literal (4px)
+    padding: $space-40;                      // DS spacing literal (16px)
+    border: 1px solid $color-global-border;  // DS color token (mode-reactive)
+    background-color: $color-surface-background;
     font-size: $font-size-lg;
 }
 ```
 
 Use the **generated DS tokens** for all sizing, spacing, color, and font-size
-values — never raw `px` or hex. Tokens are available both as SCSS `$` variables
-(inside `.scss`) and as `@theme` custom properties / utility classes (in JSX
-`className`). The exact token names are finalized in issue #5.
+values — never raw `px` or hex. Color/radius/typography tokens are available both
+as SCSS `$` variables (`src/_tokens.scss`, mode-reactive `var()` refs) and as
+`@theme` custom properties / utility classes (in JSX `className`). Spacing has no
+`@theme` token (stock 4px grid) — use Tailwind utilities in JSX, or the
+`$space-*` literals for SCSS-only rules.
 
 ### 5. Raw off-grid spacing values — NEVER write raw `px` values off the DS grid
 
-The design system is built on a fixed spacing grid (the exact base step is
-enumerated from Figma in issue #5). Raw values like `3px`, `5px`, `7px` written
-directly in CSS/SCSS are forbidden. Use Tailwind utility classes or DS spacing
-tokens instead.
+The design system is built on a fixed 4px spacing grid (DS `space/00`–`space/80`
+= 1/2/4/6/8/12/16/20/24/32/40px). Raw values like `3px`, `5px`, `7px` written
+directly in CSS/SCSS are forbidden. Use Tailwind utility classes or the
+`$space-*` SCSS literals instead.
 
 ```scss
 // ❌ WRONG - raw px values in CSS/SCSS
@@ -474,11 +494,12 @@ tokens instead.
 If a design spec shows an on-grid value, use the matching spacing utility in
 `className` — do not hardcode the `px` value in SCSS.
 
-> **Spacing-key naming is deferred to issue #5.** A standing rule already
-> applies: **no DS token may take a bare-numeric Tailwind spacing key** that
-> shadows stock Tailwind spacing (e.g. do not map a DS `space/30` token to
-> `--spacing-30`, because that would redefine Tailwind's `p-30`). Final spacing
-> key names are decided against the full enumerated DS scale.
+> **Spacing tokens (resolved in issue #5).** **No DS token may take a
+> bare-numeric Tailwind spacing key** that shadows stock spacing (e.g. mapping
+> DS `space/30` to `--spacing-30` would redefine Tailwind's `p-30`). Since the
+> Telco DS scale *is* Tailwind's stock 4px grid, the resolution was to define
+> **no `--spacing-*` tokens at all** — use stock utilities (`p-3`=12px, …) in JSX
+> and the `$space-*` literals (`src/_tokens.scss`) for SCSS-only rules.
 
 **Exception — border widths:** `border`, `border-width`, `outline-width` values like `1px` and `2px` are NOT required to be on the spacing grid. Borders are not spacing and 1–2px borders are standard design practice.
 
