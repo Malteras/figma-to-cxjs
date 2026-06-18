@@ -170,6 +170,93 @@ One DS source feeds three consumers — keep them straight:
 blending) and `oklch(from …)` (automatic text-contrast). v26 theming assumes a
 browser baseline that supports both.
 
+## Styling from a Figma Layout Frame
+
+> The component-mapping side of the frame-in → CxJS-out workflow lives in
+> `.claude/cxjs-conventions.md` (which Figma node becomes which widget/component).
+> This section covers the **CSS/token** side: how a frame's bound values become
+> styles. Layout frames keep DS variables **bound**, so `get_variable_defs`
+> returns DS **token names** — styling is a lookup, not a guess.
+
+### Binding → token lookup
+
+A frame property bound to a DS variable resolves through the three layers:
+DS token name → our generated token → Tailwind utility (`className`, preferred) or
+`$` var (SCSS-only). E.g. `global/text` → `text-global-text`; `radius/sm` →
+`rounded-sm`; `space/20` (8px) → `p-2` (stock 4px grid — **never** a `space-20`
+class; see Forbidden #5). A `cx-*`-prefixed binding (`cx-button/*`) belongs to the
+widget theme — it's applied globally, **never** hand-applied on an instance.
+
+### Layout comes from auto-layout, never from coordinates
+
+Reproduce layout from Figma **auto-layout** → flex/grid + bound `space/*` tokens
+(direction, gap, padding, align — as returned by `get_design_context`). The
+absolute `x/y/width/height` from `get_metadata` is for understanding **structure
+only** — **never** emit it as positions or hardcoded widths.
+
+```tsx
+// ❌ WRONG — pixel-copy from metadata coordinates (off-grid, non-token, brittle)
+<div class="absolute left-[300px] top-0 w-[226.5px]">…</div>
+
+// ✅ CORRECT — flow layout from auto-layout, gaps/padding via space tokens
+<div class="flex gap-2 p-3">…</div>   // gap-2 = space/20 (8px), p-3 = space/30 (12px)
+```
+
+Proportional widths (e.g. the `226.5px` table columns) → Grid column config /
+flex-grow, never `w-[226.5px]`. Use absolute positioning **only** for a genuinely
+floating DS node.
+
+### Typography: one bundled `@utility` per DS text style
+
+DS **text styles** are composite bundles (family + size + weight + line-height,
+e.g. `text/body/md`). Author **one Tailwind `@utility` per text style** in
+`tailwind.css`, named after the DS style — mirroring the DS contract, keeping call
+sites clean, and localizing change. The atomic utilities stay available for one-offs.
+
+```css
+/* src/tailwind.css — one @utility per DS text style */
+@utility text-body-md {
+    font-family: var(--font-base);
+    font-size: var(--text-md);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--leading-md);
+}
+```
+
+```tsx
+// ✅ CORRECT — call site references the bundled style
+<span class="text-body-md">…</span>
+
+// ❌ AVOID — re-decomposing the bundle at every call site
+<span class="font-base text-md font-weight-regular leading-md">…</span>
+```
+
+### Missing tokens — generate or report, split by mode-dependence
+
+A frame may bind a DS token absent from our layers. A frame carries only **one
+mode's** value, so the policy splits:
+
+- **Mode-independent** (spacing / radius / type / border / font-weight) →
+  **auto-generate** into `tailwind.css` + `_tokens.scss` from the frame value,
+  following the naming transform (slash → namespaced kebab-case). Proceed.
+- **Mode-dependent** (color / shadow) → the frame can't supply the dark value.
+  **Never fabricate it** or reuse the light value for dark (breaks dark mode —
+  see token-migration issue 7.1). First try to source the dark value **from the
+  layout design** (a dark-mode frame, or the same frame re-inspected with the page
+  switched to dark). Only if unavailable → **stop and report** as needing a DS
+  reconciliation pass.
+
+### Icon color is token-driven (`currentColor`)
+
+Icons render through the CxJS `Icon` widget (see `cxjs-conventions.md`), authored
+to inherit `currentColor` so a token text-color utility drives them. **Never** bake
+a hex into an icon or hand-write inline `<svg>` with a fixed `fill`.
+
+```tsx
+// ✅ CORRECT — icon inherits color from the token text utility on the parent
+<span class="text-global-text-subtle"><Icon name="search" /></span>
+```
+
 ## Block/Element Naming
 
 ### Block/element names do NOT contain dashes

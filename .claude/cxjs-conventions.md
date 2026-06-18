@@ -14,6 +14,127 @@ This project uses CxJS, **NOT React**. Follow these rules.
 > `createFunctionalComponent(() => <div>…</div>)`, not `(() => <cx><div>…</div></cx>)`.
 > The wrapper still compiles for backward compatibility, but don't add it.
 
+## Figma Layout → CxJS: Implementation Workflow
+
+> This is the **entry-point workflow** for the generator: a Figma **layout frame**
+> (built only from Telco DS component instances) comes in, convention-compliant
+> CxJS comes out. The rules below decide *what each Figma node becomes*; the rest
+> of this doc governs *how to write* the resulting CxJS. The full rationale is in
+> [`docs/adr/0001-frame-to-component-mapping-and-lazy-catalog.md`](../docs/adr/0001-frame-to-component-mapping-and-lazy-catalog.md)
+> and `CONTEXT.md`.
+>
+> **The DS Figma file is sealed.** Tokens + the mapping table below are the
+> authoritative substitute for it; only **layout frames** are read at
+> implementation time, never the DS file.
+
+### Widget-first decomposition
+
+Map every DS element to a **real CxJS widget wherever one exists**; hand-author
+custom markup **only** for layout and for DS elements with no widget equivalent.
+The global `cx-theme-variables` theme (bridged from the DS in `src/index.tsx`)
+already makes widgets match the DS — a vanilla widget instance needs **no**
+styling. Minimal hand-styling is the goal.
+
+### Identification is by mapping table, NOT by node name
+
+DS component instances are named in **design terms** (`Button`, `Table`, `Tag`,
+`Select Field`, `App Layout`), **not** `cx/*`. CxJS alignment lives at the *token*
+level (`cx-button/*`, `cx-input/*`), not the component name. **Never** infer the
+target widget from the node name alone — *design names lie* (`Table` is a CxJS
+`Grid`, not a thing to hand-build). Always resolve through the mapping table.
+
+### The three mapping kinds
+
+1. **leaf → widget (1:1)** — the node maps to one CxJS widget; variants become
+   `mod`/props (see below). `Button`→`Button`, `Link`→`Link`.
+2. **subtree → one widget + config** — a whole DS subtree collapses into a single
+   widget. `Table` + `Table Row` + `Table Cell` + `Table Header Cell` → one
+   `Grid` (columns array + records binding). **The inner Row/Cell instances are
+   structural scaffolding — do NOT generate components for them.**
+3. **no widget → project catalog component** — `Tag`, `Breadcrumbs`, etc. become
+   reusable `createFunctionalComponent`s (see Catalog protocol).
+
+### Seed mapping table
+
+Authoritative DS-component → CxJS target. **Seeded** below; **grown** by
+report-and-classify (see Unknowns). Confirmed entries:
+
+| DS component(s) | CxJS target | Kind |
+| --- | --- | --- |
+| `Button` | `Button` | leaf |
+| `Link` | `Link` | leaf |
+| `Pagination` | `Pagination` | leaf |
+| `Select Field` | `Select` (or `LookupField` if searchable) | leaf |
+| `Table` (+ `Row` / `Cell` / `Header Cell`) | `Grid` (columns + records) | subtree |
+| `Nav Item` / `Nav Group` / `Nav Title` | `Menu` / `MenuItem` | subtree *(proposed — confirm on first use)* |
+| List rows | `List` | subtree |
+| `Section` | `Section` | leaf |
+| `Window`, `Toast`, `Tooltip`, `Dropdown` | `Window` / `Toast` / `Tooltip` / `Dropdown` | leaf |
+| `TextField`, `NumberField`, `TextArea`, `Checkbox`, `Radio`, `Switch`, `Calendar`, `DateTimePicker`, `MonthPicker`, `ColorField`, `Wheel`, `Label` | matching `cx/widgets` form widget | leaf |
+| `Tag`, `Breadcrumbs`, `Spotlight`, `Notifications` | **catalog component** | kind-3 |
+| `App Layout`, `Aside`, generic containers | custom markup (`FlexBox` / `<div>`) | layout |
+
+> The form-widget row is the DS **Components** collection (the 18 `cx-*` widgets
+> from issue #15) — they are already DS-themed globally; just pick the widget.
+
+### Variants → `mod` / props (never CSS overrides)
+
+A frame instance carries a Figma **variant** (Type / Size / State). Map it to the
+widget's CxJS **`mod`/prop**, never to `className` overrides on widget internals.
+
+| Figma variant (Button) | CxJS |
+| --- | --- |
+| `Type = Primary` | `mod="primary"` |
+| `Type = Danger` | `mod="danger"` |
+| `Type = Hollow` / `Outline` | `mod="hollow"` / `mod="outline"` |
+| `State = Disabled` | `disabled` |
+
+Each widget's variant→`mod` translation is added to this section as it's used. A
+variant value with **no `mod` equivalent**, or any **off-variant instance tweak**,
+is a *slight alteration* → **report it** (see below), never recreate it with custom CSS.
+
+### Slight alterations are reported, not reproduced
+
+Layout frames keep DS variables **bound**, so `get_variable_defs` returns DS token
+names. A property arriving as a **raw value with no binding** is the signal of a
+deliberate instance-level alteration. **Do not** snap it to the nearest token and
+**do not** emulate it with overrides — **stop and report it** to the user.
+
+### Catalog protocol (kind-3 components)
+
+- Catalog lives in `components/<name>/` (kebab-case, per Component Folder Structure).
+- **Grown lazily:** the first frame needing a `Tag` authors `components/tag/`;
+  later frames import it.
+- **Catalog-first check (mandatory):** before authoring any kind-3 element, check
+  whether `components/<name>/` already exists and **reuse** it.
+- **No-rebuild guard (load-bearing):** author a catalog entry **only after**
+  confirming no CxJS widget covers it — *including under another name*. If unsure,
+  it's an Unknown → report.
+- **API mirrors the DS variant set:** props derive from the DS component's Figma
+  variants (`Tag` → `status: active | in-design | rejected | …`), not ad hoc per frame.
+- Styled with DS tokens per `css-conventions.md`; sourced from the **frame**
+  (carries bindings), so no DS-file access is needed.
+
+### Unknowns → stop and report (never guess)
+
+A DS component **not in the mapping table** must **not** be classified on the fly
+(guessing risks rebuilding an existing widget). **Stop, propose a classification
+with reasoning** (e.g. "`Breadcrumbs` — no CxJS widget; recommend catalog
+component"), and add the table entry on user confirmation. Classify from the
+**frame instance** (structure + bindings) — never reopen the sealed DS file.
+
+### Acceptance bar
+
+- **Hard gate (must pass):** `vite build` green + convention audit (no raw px/hex,
+  flex+`space/*` layout, widgets use `mod`s not overrides) + every frame binding
+  resolved-to-token or reported. Passing this = matching the DS **by construction**.
+- **Advisory:** run the app, compare the rendered route side-by-side with the
+  Figma `get_screenshot` of the same frame by eye.
+- **Rejected:** pixel-diffing — chasing pixel-equality pushes toward off-grid hacks
+  that defeat the token discipline.
+
+---
+
 ## Component Folder Structure
 
 When a component has its own SCSS file or needs separate type definitions, create a **folder** for it using kebab-case naming:
