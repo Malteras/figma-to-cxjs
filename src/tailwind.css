@@ -15,9 +15,15 @@
      in _tokens.scss.
    • DS name typos are reproduced verbatim (token-name rule): "warrning",
      "background-sublte", "backgorund-hover".
-   • Elevation/shadow tokens are intentionally omitted from this pass (the DS
-     exposes them as both effect-styles and per-mode variables with diverging
-     values) — to be handled in a dedicated follow-up.
+   • Elevation/shadow tokens (--shadow-*) are generated from the DS elevation
+     scale. The DS effect-styles (elevation/10..50) are NOT an independent source
+     — each is a composition bound to the per-mode elevation/* variables, so the
+     variables are the single source of truth. Values are mode-aware (dark uses
+     much higher shadow alpha); dark is re-declared below alongside the colors.
+     The DS elevation includes a 1px inset "highlight" edge — reproduced here.
+     NOTE: elevation/50 also carries a 14px BACKGROUND_BLUR in the DS — that's a
+     backdrop-filter, not expressible in box-shadow; apply backdrop-blur-[14px]
+     on overlay surfaces separately.
    ────────────────────────────────────────────────────────────────────────── */
 @theme {
   /* Colors — semantic (light mode) */
@@ -94,6 +100,15 @@
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
+
+  /* Elevation — box-shadow composites (DS elevation/10..50, light mode).
+     Each = DS drop shadow + the DS 1px inset highlight edge. → shadow-* utilities. */
+  --shadow-10: inset 0 0 0 1px #fcfcfdf2;
+  --shadow-20: 0 2px 4px -2px #02020340, inset 0 0 0 1px #fcfcfdf2;
+  --shadow-30: 0 0 2px 1px #02020313, inset 0 0 0 1px #fcfcfdf2;
+  --shadow-40: 0 1px 7px 0 #0202032d, inset 0 0 0 1px #fcfcfdf2;
+  --shadow-50: 0 5px 20px 0 #02020326, inset 0 0 0 1px #fcfcfdf2;
+  --shadow-indent: inset 0 0 0 1px #0202030d;
 }
 
 /* ── Dark mode ───────────────────────────────────────────────────────────────
@@ -148,6 +163,14 @@
   --color-global-text-accent: #0cb1be;
   --color-global-text-consistent: #ffffff;
   --color-global-border: #fcfcfd17;
+
+  /* Elevation — dark mode (higher shadow alpha; dimmer highlight edge) */
+  --shadow-10: inset 0 0 0 1px #fcfcfd14;
+  --shadow-20: 0 3px 5px -1px #020303cc, inset 0 0 0 1px #fcfcfd14;
+  --shadow-30: 0 0 4px 0 #02030366, inset 0 0 0 1px #fcfcfd14;
+  --shadow-40: 0 1px 8px 1px #020303a6, inset 0 0 0 1px #fcfcfd14;
+  --shadow-50: 0 4px 20px -1px #020303e6, inset 0 0 0 1px #fcfcfd14;
+  --shadow-indent: inset 0 0 0 1px #0203034d;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -196,5 +219,13 @@
     --color-global-text-accent: #0cb1be;
     --color-global-text-consistent: #ffffff;
     --color-global-border: #fcfcfd17;
+
+    /* Elevation — dark mode (kept identical to the .dark block above) */
+    --shadow-10: inset 0 0 0 1px #fcfcfd14;
+    --shadow-20: 0 3px 5px -1px #020303cc, inset 0 0 0 1px #fcfcfd14;
+    --shadow-30: 0 0 4px 0 #02030366, inset 0 0 0 1px #fcfcfd14;
+    --shadow-40: 0 1px 8px 1px #020303a6, inset 0 0 0 1px #fcfcfd14;
+    --shadow-50: 0 4px 20px -1px #020303e6, inset 0 0 0 1px #fcfcfd14;
+    --shadow-indent: inset 0 0 0 1px #0203034d;
   }
 }

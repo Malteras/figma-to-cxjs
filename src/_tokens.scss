@@ -103,3 +103,11 @@ $line-height-xl: var(--leading-xl);
 $font-weight-regular: var(--font-weight-regular);
 $font-weight-medium: var(--font-weight-medium);
 $font-weight-semibold: var(--font-weight-semibold);
+
+// Elevation — box-shadow composites (mode-reactive via the CSS custom properties)
+$shadow-10: var(--shadow-10);
+$shadow-20: var(--shadow-20);
+$shadow-30: var(--shadow-30);
+$shadow-40: var(--shadow-40);
+$shadow-50: var(--shadow-50);
+$shadow-indent: var(--shadow-indent);

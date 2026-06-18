@@ -20,63 +20,98 @@ import "./index.scss";
  * extend it where the DS left them unmapped.
  */
 renderThemeVariables({
-  ...defaultPreset,
-  // Core — mirrors the DS CxTheme collection
-  primaryColor: "var(--color-accent-background)",
-  primaryTextColor: "var(--color-global-text)",
-  dangerColor: "var(--color-danger-background)",
-  dangerTextColor: "var(--color-global-text-inverse)",
-  borderRadius: "var(--radius-sm)",
-  fontSize: "var(--text-md)",
-  fontFamily: "var(--font-base)",
-  // Extensions — semantic keys the DS CxTheme collection leaves unmapped
-  accentColor: "var(--color-accent-background)",
-  warningColor: "var(--color-warrning-background)",
-  successColor: "var(--color-positive-background)",
-  textColor: "var(--color-global-text)",
-  backgroundColor: "var(--color-canvas-background)",
-  surfaceColor: "var(--color-surface-background)",
-  borderColor: "var(--color-global-border)",
+    ...defaultPreset,
+    // Core — mirrors the DS CxTheme collection
+    primaryColor: "var(--color-accent-background)",
+    primaryTextColor: "var(--color-global-text)",
+    dangerColor: "var(--color-danger-background)",
+    dangerTextColor: "var(--color-global-text-inverse)",
+    borderRadius: "var(--radius-sm)",
+    fontSize: "var(--text-md)",
+    fontFamily: "var(--font-base)",
+    // Extensions — semantic keys the DS CxTheme collection leaves unmapped
+    accentColor: "var(--color-accent-background)",
+    warningColor: "var(--color-warrning-background)",
+    successColor: "var(--color-positive-background)",
+    textColor: "var(--color-global-text)",
+    backgroundColor: "var(--color-canvas-background)",
+    surfaceColor: "var(--color-surface-background)",
+    borderColor: "var(--color-global-border)",
+    // Elevation — mirrors the DS cx/* box-shadow effect styles onto the matching
+    // elevation step. The remaining shadow keys cascade via defaultPreset's own
+    // var() refs (toast/tooltip→overlay, switch→box-shadow, slider→button).
+    boxShadow: "var(--shadow-30)", // DS cx/section + general resting
+    buttonBoxShadow: "var(--shadow-30)", // DS cx/button/box-shadow
+    buttonHoverBoxShadow: "var(--shadow-40)", // DS cx/button/hover-box-shadow
+    overlayBoxShadow: "var(--shadow-50)", // DS cx/overlay/box-shadow
+    sectionBoxShadow: "var(--shadow-30)", // DS cx/section/box-shadow
 });
 
 Debug.enable("app-data");
 
 interface Model {
-  name: string;
+    name: string;
+    theme: "light" | "dark";
 }
 
 const store = new Store<Model>();
 
 const m = createAccessorModelProxy<Model>();
 
+/**
+ * Toggle the active color mode by setting `data-theme` on <html> — the same hook
+ * `tailwind.css` keys off (`[data-theme="dark"]` turns dark on; `[data-theme="light"]`
+ * suppresses the OS `prefers-color-scheme` dark rule). One attribute covers both
+ * directions. `theme` in the store keeps the button label in sync.
+ */
 const App = (
-  <div class="p-16 m-8 border border-gray-200 rounded-2xl bg-gray-50">
-    <h1 class="font-bold text-5xl">CxJS Vite App</h1>
-    <p class="mt-4">
-      Hello <span text={expr(m.name, (name) => name ?? "Unnamed Explorer")} />!
-    </p>
-    <div class="mt-5">
-      <TextField value={m.name} placeholder="Enter your name" />
+    <div>
+        <div class="fixed top-4 right-4 z-10">
+            <Button
+                text={expr(m.theme, (theme) =>
+                    theme === "dark" ? "☀ Light mode" : "🌙 Dark mode",
+                )}
+                onClick={(e, { store }) => {
+                    let theme = store.get(m.theme) === "dark" ? "light" : "dark";
+                    store.set(m.theme, theme);
+                    document.documentElement.dataset.theme = theme;
+                }}
+            />
+        </div>
+        <div class="p-16 m-8 border border-global-border rounded-md bg-surface-background text-global-text shadow-30">
+            <h1 class="font-bold text-5xl">CxJS Vite App</h1>
+            <p class="mt-4">
+                Hello{" "}
+                <span
+                    text={expr(m.name, (name) => name ?? "Unnamed Explorer")}
+                />
+                !
+            </p>
+            <div class="mt-5">
+                <TextField value={m.name} placeholder="Enter your name" />
+            </div>
+            <div class="mt-5">
+                <Button
+                    onClick={(e, { store }) =>
+                        alert("Hello " + store.get(m.name))
+                    }
+                    disabled={expr(m.name, (name) => !name)}
+                >
+                    Click Me
+                </Button>
+            </div>
+        </div>
     </div>
-    <div class="mt-5">
-      <Button
-        onClick={(e, { store }) => alert("Hello " + store.get(m.name))}
-        disabled={expr(m.name, (name) => !name)}
-      >
-        Click Me
-      </Button>
-    </div>
-  </div>
 );
 
 // remove later
 if (!import.meta.hot.data.state) import.meta.hot.data.state = {};
 
 startHotAppLoop(
-  { hot: import.meta.hot },
-  document.getElementById("app")!,
-  store,
-  App,
+    { hot: import.meta.hot },
+    document.getElementById("app")!,
+    store,
+    App,
 );
 
 // this is required even though startHotAppLoop calls it too
