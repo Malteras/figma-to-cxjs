@@ -10,16 +10,29 @@ import "./tailwind.css";
 import "./index.scss";
 
 /**
- * Bridge the Telco DS tokens onto CxJS v26 widget theming (issue #5).
+ * Bridge the Telco DS tokens onto CxJS v26 widget theming (issues #5 + #15).
  *
- * Each semantic key points at a DS `@theme` token (a CSS custom property from
- * tailwind.css), so widgets inherit the DS look and follow light/dark mode at
- * runtime — the DS stays the single source of truth. The core mapping mirrors
- * the DS's own `CxTheme` collection (primary→accent, borderRadius→radius/sm,
- * fontSize→text-md, danger→danger/background); the remaining semantic keys
- * extend it where the DS left them unmapped.
+ * Two layers feed the widget theme:
+ *
+ * 1. **Global / semantic bridge (#5)** — the keys set explicitly below point each
+ *    `cx-theme-variables` semantic key at a DS `@theme` token (a CSS custom
+ *    property from tailwind.css), mirroring the DS's own `CxTheme` collection
+ *    (primary→accent, borderRadius→radius/sm, fontSize→text-md, danger→danger),
+ *    plus extensions where the DS left a key unmapped, plus the elevation map.
+ *
+ * 2. **Per-widget component layer (#15)** — the DS `Components` collection (115
+ *    vars / 18 cx-* widgets) is emitted as a static `--cx-*` token layer in
+ *    tailwind.css, using the exact custom-property names the widget CSS reads.
+ *    Because `renderThemeVariables(defaultPreset)` would re-emit those same
+ *    `--cx-*` vars at runtime and win the cascade, every DS-covered per-widget
+ *    key is stripped from the preset below (`dsCoveredWidgetKeys`) — leaving the
+ *    static DS layer authoritative. Keys the DS does NOT cover (grid/chart/slider/
+ *    progressBar/button hover-active state-mix/radio size/…) stay on defaultPreset.
+ *
+ * Everything resolves at runtime from CSS custom properties, so the DS stays the
+ * single source of truth and widgets follow light/dark mode automatically.
  */
-renderThemeVariables({
+const themePreset = {
     ...defaultPreset,
     // Core — mirrors the DS CxTheme collection
     primaryColor: "var(--color-accent-background)",
@@ -45,7 +58,49 @@ renderThemeVariables({
     buttonHoverBoxShadow: "var(--shadow-40)", // DS cx/button/hover-box-shadow
     overlayBoxShadow: "var(--shadow-50)", // DS cx/overlay/box-shadow
     sectionBoxShadow: "var(--shadow-30)", // DS cx/section/box-shadow
-});
+};
+
+/**
+ * DS-covered per-widget keys — their values live in the static `--cx-*` token
+ * layer in tailwind.css. Stripping them from the preset means renderThemeVariables
+ * does not re-emit (and override) them at runtime, so the DS layer wins. Mirrors
+ * the DS `Components` collection 1:1 onto `cx-theme-variables`' variableMap names.
+ */
+const dsCoveredWidgetKeys = [
+    "buttonBackgroundColor", "buttonColor", "buttonBorderColor", "buttonFontSize",
+    "buttonLineHeight", "buttonPaddingX", "buttonPaddingY", "buttonBorderWidth",
+    "buttonFontWeight", "buttonBorderRadius", "listItemPaddingX", "listItemPaddingY",
+    "menuItemPaddingX", "menuItemPaddingY", "tooltipBackgroundColor", "tooltipBorderColor",
+    "tooltipFontSize", "tooltipPadding", "tooltipBorderWidth", "tooltipBorderRadius",
+    "tooltipArrowSize", "tooltipColor", "tooltipErrorBackgroundColor", "tooltipErrorBorderColor",
+    "tooltipErrorColor", "toastBackgroundColor", "toastBorderColor", "toastBorderWidth",
+    "toastBorderRadius", "toastPadding", "windowBorderColor", "windowBorderWidth",
+    "windowBackgroundColor", "windowColor", "windowFontSize", "windowHeaderColor",
+    "windowHeaderBackgroundColor", "windowHeaderPadding", "windowHeaderMargin", "windowHeaderFontSize",
+    "windowHeaderFontWeight", "windowHeaderBorderWidth", "labelPaddingY", "labelPaddingX",
+    "labelFontSize", "labelFontFamily", "labelFontWeight", "labelLineHeight",
+    "labelColor", "placeholderColor", "inputWidth", "inputColor",
+    "inputBackgroundColor", "inputBorderColor", "inputFontSize", "inputLineHeight",
+    "inputBorderWidth", "inputTagBackgroundColor", "inputTagFontSize", "inputTagSpacing",
+    "inputTagBorderRadius", "inputTagBorderWidth", "inputTagPadding", "checkboxSize",
+    "checkboxCheckedBackgroundColor", "checkboxCheckedBorderColor", "checkboxCheckedColor", "radioCheckedBorderColor",
+    "radioCheckedColor", "switchAxisSize", "switchAxisBackgroundColor", "switchRangeBackgroundColor",
+    "switchHandleSize", "switchWidth", "switchHandleBackgroundColor", "switchHandleBorderColor",
+    "calendarBorderWidth", "calendarPadding", "calendarHeaderFontWeight", "calendarBackgroundColor",
+    "calendarHeaderBackgroundColor", "calendarDayPaddingX", "calendarDayPaddingY", "calendarDayLineHeight",
+    "calendarDayFontSize", "dateTimePickerBorderWidth", "dateTimePickerBackgroundColor", "dateTimePickerPadding",
+    "wheelBorderWidth", "wheelBorderColor", "wheelOptionPaddingX", "wheelOptionPaddingY",
+    "monthPickerBorderWidth", "monthPickerBackgroundColor", "monthPickerPadding", "monthPickerYearFontWeight",
+    "monthPickerQuarterColor", "monthPickerCellLineHeight", "monthPickerFontSize", "monthPickerWidth",
+    "monthPickerCellFontSize", "monthPickerCellPadding", "monthPickerYearFontSize", "monthPickerYearColor",
+    "sectionBorderWidth", "sectionBackgroundColor", "sectionHeaderPadding", "sectionHeaderMargin",
+    "sectionColor", "sectionBorderRadius", "sectionHeaderFontWeight", "sectionBorderColor",
+    "dropdownPadding", "dropdownBorderWidth",
+] as const;
+
+for (const key of dsCoveredWidgetKeys) delete themePreset[key];
+
+renderThemeVariables(themePreset);
 
 Debug.enable("app-data");
 

@@ -78,6 +78,10 @@
   --radius-sm: 10px;
   --radius-md: 16px;
 
+  /* Border — DS primitive (border.base = 1px). Referenced by the component-token
+     layer below for every per-widget border-width that isn't a raw 0. */
+  --border-base: 1px;
+
   /* Typography — font families */
   --font-base: "Inter", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
@@ -109,6 +113,181 @@
   --shadow-40: 0 1px 7px 0 #0202032d, inset 0 0 0 1px #fcfcfdf2;
   --shadow-50: 0 5px 20px 0 #02020326, inset 0 0 0 1px #fcfcfdf2;
   --shadow-indent: inset 0 0 0 1px #0202030d;
+}
+
+/* ── DS component-token layer (issue #15) ────────────────────────────────────
+   The DS "Components" collection — 115 vars across 18 cx-* widgets — purpose-built
+   to feed CxJS v26 `cx-theme-variables`. Each token is an alias to a primitive/
+   semantic token, emitted here as a CSS custom property so it stays mode-reactive
+   via the var() it points at (colors follow light/dark automatically; radius/type/
+   border are mode-independent). The 9 DS raw literals are emitted directly. DS name
+   typos are reproduced verbatim.
+
+   NAMES are the exact `--cx-*` custom properties the cx widget CSS reads (per
+   cx-theme-variables' variableMap), so widgets pick these up directly — no JSX
+   wiring needed (e.g. cx-checkbox/checkbox-size feeds `--cx-checkbox-size`, the
+   cx var name, not the raw DS slug). `renderThemeVariables(defaultPreset)` would
+   normally re-emit these `--cx-*` vars at runtime and win the cascade, so index.tsx
+   strips every DS-covered key from the preset — leaving this layer authoritative
+   while uncovered keys stay on defaultPreset.
+
+   `--cx-radio-radio-size` is the one DS token with no cx variable (cx v26 derives
+   radio size from `--cx-checkbox-size`); it's emitted for completeness but unread.
+
+   Plain `:root` (not `@theme`) so Tailwind emits it verbatim — these generate no
+   utilities and must not be tree-shaken.
+   ──────────────────────────────────────────────────────────────────────────── */
+:root {
+  /* cx-button */
+  --cx-button-background-color: var(--color-strong-background);
+  --cx-button-color: var(--color-global-text);
+  --cx-button-border-color: var(--color-global-border);
+  --cx-button-font-size: var(--text-sm);
+  --cx-button-line-height: var(--leading-sm);
+  --cx-button-padding-x: 8px;
+  --cx-button-padding-y: 8px;
+  --cx-button-border-width: var(--border-base);
+  --cx-button-font-weight: var(--font-weight-medium);
+  --cx-button-border-radius: var(--radius-xs);
+
+  /* cx-list */
+  --cx-list-item-padding-x: 8px;
+  --cx-list-item-padding-y: 8px;
+
+  /* cx-menu */
+  --cx-menu-item-padding-x: 8px;
+  --cx-menu-item-padding-y: 8px;
+
+  /* cx-tooltip */
+  --cx-tooltip-background-color: var(--color-overlay-background-inverse);
+  --cx-tooltip-border-color: #ffffff00;
+  --cx-tooltip-font-size: var(--text-sm);
+  --cx-tooltip-padding: 8px;
+  --cx-tooltip-border-width: 0;
+  --cx-tooltip-border-radius: var(--radius-sm);
+  --cx-tooltip-arrow-size: 4px;
+  --cx-tooltip-color: var(--color-global-text-inverse);
+  --cx-tooltip-error-background-color: var(--color-danger-background);
+  --cx-tooltip-error-border-color: var(--color-danger-border);
+  --cx-tooltip-error-color: var(--color-global-text-inverse);
+
+  /* cx-toast */
+  --cx-toast-background-color: var(--color-overlay-background-inverse);
+  --cx-toast-border-color: var(--color-global-border);
+  --cx-toast-border-width: 0;
+  --cx-toast-border-radius: var(--radius-sm);
+  --cx-toast-padding: 8px;
+
+  /* cx-window */
+  --cx-window-border-color: #ffffffff;
+  --cx-window-border-width: 0;
+  --cx-window-background-color: var(--color-overlay-background);
+  --cx-window-color: var(--color-global-text);
+  --cx-window-font-size: var(--text-md);
+  --cx-window-header-color: var(--color-global-text-inverse);
+  --cx-window-header-background-color: var(--color-global-text-inverse);
+  --cx-window-header-padding: 8px;
+  --cx-window-header-margin: 12px;
+  --cx-window-header-font-size: var(--text-md);
+  --cx-window-header-font-weight: var(--font-weight-semibold);
+  --cx-window-header-border-width: 0;
+
+  /* cx-label */
+  --cx-label-padding-y: 12px;
+  --cx-label-padding-x: 8px;
+  --cx-label-font-size: var(--text-sm);
+  --cx-label-font-family: var(--font-base);
+  --cx-label-font-weight: var(--font-weight-medium);
+  --cx-label-line-height: var(--leading-lg);
+  --cx-label-color: var(--color-global-text-subtle);
+
+  /* cx-placeholder */
+  --cx-placeholder-color: var(--color-global-text-subtle);
+
+  /* cx-input */
+  --cx-input-width: 220px;
+  --cx-input-color: var(--color-global-text);
+  --cx-input-background-color: #02020300;
+  --cx-input-border-color: var(--color-global-border);
+  --cx-input-font-size: var(--text-md);
+  --cx-input-line-height: var(--leading-sm);
+  --cx-input-border-width: var(--border-base);
+  --cx-input-tag-background-color: var(--color-strong-background-indent);
+  --cx-input-tag-font-size: var(--text-md);
+  --cx-input-tag-spacing: 4px;
+  --cx-input-tag-border-radius: var(--radius-xs);
+  --cx-input-tag-border-width: var(--border-base);
+  --cx-input-tag-padding: 6px;
+
+  /* cx-checkbox */
+  --cx-checkbox-size: 16px;
+  --cx-checkbox-checked-background-color: var(--color-accent-background);
+  --cx-checkbox-checked-border-color: var(--color-global-border);
+  --cx-checkbox-checked-color: var(--color-global-border);
+
+  /* cx-radio */
+  --cx-radio-radio-size: 16px;
+  --cx-radio-checked-border-color: var(--color-global-border);
+  --cx-radio-checked-color: var(--color-accent-background);
+
+  /* cx-switch */
+  --cx-switch-axis-size: 20px;
+  --cx-switch-axis-background-color: var(--color-accent-background);
+  --cx-switch-range-background-color: var(--color-accent-background);
+  --cx-switch-handle-size: 16px;
+  --cx-switch-width: 32px;
+  --cx-switch-handle-background-color: var(--color-global-border);
+  --cx-switch-handle-border-color: var(--color-global-border);
+
+  /* cx-calendar */
+  --cx-calendar-border-width: var(--border-base);
+  --cx-calendar-padding: 12px;
+  --cx-calendar-header-font-weight: var(--font-weight-regular);
+  --cx-calendar-background-color: var(--color-surface-background);
+  --cx-calendar-header-background-color: var(--color-surface-background);
+  --cx-calendar-day-padding-x: 2px;
+  --cx-calendar-day-padding-y: 2px;
+  --cx-calendar-day-line-height: var(--leading-md);
+  --cx-calendar-day-font-size: var(--text-md);
+
+  /* cx-datetimepicker */
+  --cx-datetimepicker-border-width: var(--border-base);
+  --cx-datetimepicker-background-color: var(--color-surface-background);
+  --cx-datetimepicker-padding: 12px;
+
+  /* cx-wheel */
+  --cx-wheel-border-width: var(--border-base);
+  --cx-wheel-border-color: var(--color-global-border);
+  --cx-wheel-option-padding-x: 4px;
+  --cx-wheel-option-padding-y: 4px;
+
+  /* cx-monthpicker */
+  --cx-monthpicker-border-width: var(--border-base);
+  --cx-monthpicker-background-color: var(--color-surface-background);
+  --cx-monthpicker-padding: 2px;
+  --cx-monthpicker-year-font-weight: var(--font-weight-semibold);
+  --cx-monthpicker-quarter-color: var(--color-global-text-accent);
+  --cx-monthpicker-cell-line-height: var(--leading-sm);
+  --cx-monthpicker-font-size: var(--text-md);
+  --cx-monthpicker-width: 40px;
+  --cx-monthpicker-cell-font-size: var(--text-md);
+  --cx-monthpicker-cell-padding: 2px;
+  --cx-monthpicker-year-font-size: var(--text-md);
+  --cx-monthpicker-year-color: var(--color-global-text-accent);
+
+  /* cx-section */
+  --cx-section-border-width: var(--border-base);
+  --cx-section-background-color: var(--color-subtle-background);
+  --cx-section-header-padding: 12px;
+  --cx-section-header-margin: 8px;
+  --cx-section-color: var(--color-global-text);
+  --cx-section-border-radius: var(--radius-md);
+  --cx-section-header-font-weight: var(--font-weight-semibold);
+  --cx-section-border-color: var(--color-global-border);
+
+  /* cx-dropdown */
+  --cx-dropdown-padding: 8px;
+  --cx-dropdown-border-width: 0;
 }
 
 /* ── Dark mode ───────────────────────────────────────────────────────────────
