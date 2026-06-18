@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 01 — One value, three layers</title>
+<style>
+  :root {
+    --ink: #16161a;
+    --ink-soft: #55555f;
+    --line: #e4e4e7;
+    --bg: #fbfbfc;
+    --card: #ffffff;
+    --accent: #0f8c95;
+    --code-bg: #f5f5f7;
+    --good: #008040;
+    --bad: #c20c0c;
+    --warn: #906000;
+    --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.6;
+    margin: 0;
+    padding: 0 20px 120px;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 760px; margin: 0 auto; }
+  header.hero {
+    padding: 56px 0 28px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 40px;
+  }
+  .kicker {
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700; margin: 0 0 12px;
+  }
+  h1 { font-size: 38px; line-height: 1.12; margin: 0 0 14px; letter-spacing: -.02em; }
+  h2 {
+    font-size: 24px; margin: 52px 0 14px; letter-spacing: -.01em;
+    padding-top: 12px;
+  }
+  h3 { font-size: 17px; margin: 28px 0 8px; }
+  p { margin: 14px 0; }
+  .lede { font-size: 18px; color: var(--ink-soft); }
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  code {
+    font-family: var(--mono); font-size: .88em;
+    background: var(--code-bg); padding: .12em .4em; border-radius: 5px;
+  }
+  pre {
+    font-family: var(--mono); font-size: 13px; line-height: 1.55;
+    background: #1d1d22; color: #e6e6ea; padding: 18px 20px; border-radius: 12px;
+    overflow-x: auto; margin: 16px 0;
+  }
+  pre .c { color: #7a8290; }       /* comment */
+  pre .v { color: #88d3df; }       /* var */
+  pre .s { color: #c3e88d; }       /* string */
+  pre .k { color: #c792ea; }       /* keyword */
+  .muted { color: var(--ink-soft); }
+  /* ── callouts ─────────────────────────────────────── */
+  .callout {
+    border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    background: var(--card); border-radius: 10px; padding: 14px 18px; margin: 22px 0;
+  }
+  .callout.warn { border-left-color: var(--warn); }
+  .callout .tag { font-weight: 700; font-size: 13px; letter-spacing: .04em; }
+  /* ── interactive cards ────────────────────────────── */
+  .ix {
+    border: 1px solid var(--line); background: var(--card);
+    border-radius: 16px; padding: 22px 22px 24px; margin: 26px 0;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  }
+  .ix h3 { margin-top: 0; }
+  .ix .hint { font-size: 13px; color: var(--ink-soft); }
+  /* ── the live sandbox ─────────────────────────────── */
+  .sandbox {
+    /* These are the REAL Telco DS @theme values, scoped here.
+       Light is the default; .dark re-declares only the colors. */
+    --color-canvas-background: #e6e6e7;
+    --color-surface-background: #f7f7f8;
+    --color-accent-background: #51515c;
+    --color-positive-background: #23be70;
+    --color-danger-background: #df2d2d;
+    --color-global-text: #050505;
+    --color-global-text-inverse: #fafafa;
+    --color-global-border: #e4e4e7;
+    --radius-sm: 10px;
+    --text-md: 13px;
+    --font-base: "Inter", sans-serif;
+
+    /* Layer 3: the CxJS bridge — variables pointing at variables */
+    --cx-theme-primary-color: var(--color-accent-background);
+    --cx-theme-text-color: var(--color-global-text);
+    --cx-theme-surface-color: var(--color-surface-background);
+    --cx-theme-border-color: var(--color-global-border);
+    --cx-theme-border-radius: var(--radius-sm);
+    --cx-theme-font-size: var(--text-md);
+    --cx-theme-danger-color: var(--color-danger-background);
+
+    background: var(--color-canvas-background);
+    color: var(--color-global-text);
+    border: 1px solid var(--color-global-border);
+    border-radius: 16px; padding: 22px; transition: background .25s, color .25s;
+  }
+  .sandbox.dark {
+    --color-canvas-background: #050505;
+    --color-surface-background: #0f0f10;
+    --color-accent-background: #e4e5e7;
+    --color-positive-background: #157c48;
+    --color-danger-background: #b73a3a;
+    --color-global-text: #fafafa;
+    --color-global-text-inverse: #050505;
+    --color-global-border: #fcfcfd17;
+  }
+  .sandbox .sb-surface {
+    background: var(--color-surface-background);
+    border: 1px solid var(--color-global-border);
+    border-radius: var(--radius-sm); padding: 16px; margin-top: 12px;
+  }
+  /* a mock CxJS <Button> — styled ONLY from --cx-theme-* (layer 3) */
+  .cx-button {
+    font-family: var(--cx-theme-font-family, var(--font-base));
+    font-size: var(--cx-theme-font-size);
+    background: var(--cx-theme-primary-color);
+    color: var(--color-global-text-inverse);
+    border: none; border-radius: var(--cx-theme-border-radius);
+    padding: 8px 16px; cursor: pointer; font-weight: 500;
+    transition: background .25s;
+  }
+  .cx-button.danger { background: var(--cx-theme-danger-color); color: #fff; }
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .swatch {
+    width: 64px; text-align: center; font-size: 10px; font-family: var(--mono);
+  }
+  .swatch i {
+    display: block; height: 40px; border-radius: 8px; border: 1px solid var(--color-global-border);
+    margin-bottom: 4px;
+  }
+  .toggle-row { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  button.mode {
+    font-family: var(--sans); font-size: 13px; font-weight: 600;
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    padding: 7px 14px; border-radius: 8px; cursor: pointer;
+  }
+  button.mode.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .live-readout {
+    font-family: var(--mono); font-size: 12px; color: var(--ink-soft);
+    margin-top: 14px; padding: 10px 12px; background: var(--code-bg); border-radius: 8px;
+  }
+  .live-readout b { color: var(--ink); }
+  /* ── quiz ─────────────────────────────────────────── */
+  .opt {
+    display: block; width: 100%; text-align: left; font-family: var(--sans);
+    font-size: 14.5px; border: 1px solid var(--line); background: #fff; color: var(--ink);
+    padding: 11px 14px; border-radius: 10px; margin: 8px 0; cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .opt:hover { border-color: #c9c9cf; }
+  .opt.correct { border-color: var(--good); background: #eefaf2; }
+  .opt.wrong { border-color: var(--bad); background: #fdecec; }
+  .opt:disabled { cursor: default; }
+  .feedback { font-size: 14px; margin-top: 10px; min-height: 1.2em; }
+  .feedback.ok { color: var(--good); }
+  .feedback.no { color: var(--bad); }
+  /* ── match game ───────────────────────────────────── */
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; align-items: center; }
+  .match-grid .col-h { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); font-weight: 700; }
+  .chip {
+    font-family: var(--mono); font-size: 12.5px; border: 1px solid var(--line);
+    background: #fff; border-radius: 8px; padding: 9px 11px; cursor: pointer;
+  }
+  .chip.src { }
+  .chip.src.selected { border-color: var(--accent); background: #e9f7f8; }
+  .chip.src.done { opacity: .4; cursor: default; }
+  .chip.target { background: var(--code-bg); }
+  .chip.target.hot { border-color: var(--accent); }
+  .chip.target.solved { border-color: var(--good); background: #eefaf2; color: var(--good); }
+  /* ── footer ───────────────────────────────────────── */
+  .teacher {
+    margin-top: 56px; padding: 22px; border-radius: 16px;
+    background: linear-gradient(135deg,#0f8c95,#0c6f76); color: #fff;
+  }
+  .teacher h3 { margin-top: 0; color: #fff; }
+  .teacher code { background: rgba(255,255,255,.18); color: #fff; }
+  .pill { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.05em;
+    background:#eef7f8; color:var(--accent); padding:3px 9px; border-radius:999px; text-transform:uppercase; }
+  .cite { font-size: 12.5px; color: var(--ink-soft); }
+  ol.steps { padding-left: 20px; }
+  ol.steps li { margin: 6px 0; }
+  hr.soft { border: none; border-top: 1px solid var(--line); margin: 40px 0; }
+  @media print {
+    body { background: #fff; }
+    .ix, .callout, .teacher { break-inside: avoid; }
+    button.mode, .opt, .chip { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header class="hero">
+  <p class="kicker">figma-to-cxjs · Lesson 01</p>
+  <h1>One value, three layers</h1>
+  <p class="lede">How a single Telco DS color flows from a Tailwind v4 <code>@theme</code>
+  declaration out to your JSX utilities, your SCSS, <em>and</em> CxJS v26 widget internals —
+  and why dark mode comes for free.</p>
+  <p class="muted" style="font-size:14px">⏱ ~8 minutes · <span class="pill">core mental model</span></p>
+</header>
+
+<p>Issue&nbsp;#5 shipped a token layer you'll be extending. Before you touch it, you need
+one picture in your head: <strong>a DS value is declared once, and three consumers read it.</strong>
+The consumers are stacked so the lower ones reference the top one — that single fact explains
+almost everything else, including the dark-mode trick.</p>
+
+<pre><span class="c">// the whole model in four lines</span>
+DS value  ──▶  <span class="v">@theme</span> custom property        <span class="c">(src/tailwind.css)  ← source of truth</span>
+                 ├──▶ Tailwind utility       <span class="c">bg-accent-background   (in your JSX)</span>
+                 ├──▶ SCSS $ mirror          <span class="c">$color-accent-background (in .scss)</span>
+                 └──▶ CxJS <span class="v">--cx-theme-*</span>        <span class="c">bridged in src/index.tsx</span></pre>
+
+<h2>Why two new mechanisms at once</h2>
+<p>This project moved to <strong>Tailwind v4</strong> and <strong>CxJS v26</strong> together. Both
+made the <em>same</em> architectural move — from build-time config to <strong>runtime CSS custom
+properties</strong> — which is exactly why a single DS value can feed both.</p>
+
+<table style="width:100%; border-collapse:collapse; font-size:14px; margin:16px 0">
+  <thead><tr style="text-align:left; border-bottom:2px solid var(--line)">
+    <th style="padding:8px 10px">&nbsp;</th><th style="padding:8px 10px">Old way (gone)</th><th style="padding:8px 10px">New way (this repo)</th>
+  </tr></thead>
+  <tbody>
+  <tr style="border-bottom:1px solid var(--line)">
+    <td style="padding:8px 10px"><b>Tailwind</b></td>
+    <td style="padding:8px 10px">v3: tokens in <code>tailwind.config.js</code> (a JS object)</td>
+    <td style="padding:8px 10px">v4: tokens in CSS via <code>@theme</code>; no config file</td>
+  </tr>
+  <tr>
+    <td style="padding:8px 10px"><b>CxJS</b></td>
+    <td style="padding:8px 10px">v25: SASS themes, recompiled to restyle</td>
+    <td style="padding:8px 10px">v26: widget CSS reads <code>var(--cx-*)</code> at runtime</td>
+  </tr>
+  </tbody>
+</table>
+<p class="cite">Sources:
+<a href="https://tailwindcss.com/docs/theme" target="_blank">Tailwind v4 — Theme variables</a> ·
+<a href="https://tailwindcss.com/blog/tailwindcss-v4" target="_blank">Tailwind v4 launch post</a> ·
+local: <code>node_modules/cx-theme-variables/src/ThemeVariables.ts</code></p>
+
+<!-- ════════════════ INTERACTIVE 1: live cascade ════════════════ -->
+<div class="ix">
+  <h3>▶ Try it: flip the mode, watch one declaration cascade</h3>
+  <p class="hint">This sandbox uses the <strong>real</strong> DS values from <code>src/tailwind.css</code>.
+  Only the <code>--color-*</code> variables are re-declared in dark mode — nothing else. Watch the
+  Tailwind-style surfaces <em>and</em> the mock CxJS button (which is styled <u>only</u> from
+  <code>--cx-theme-*</code>) both follow.</p>
+
+  <div class="sandbox" id="sandbox">
+    <div class="toggle-row">
+      <span style="font-size:13px; font-weight:600">Mode:</span>
+      <button class="mode active" data-mode="light" onclick="setMode('light')">light</button>
+      <button class="mode" data-mode="dark" onclick="setMode('dark')">dark</button>
+    </div>
+
+    <div class="swatches">
+      <div class="swatch"><i style="background:var(--color-accent-background)"></i>accent</div>
+      <div class="swatch"><i style="background:var(--color-surface-background)"></i>surface</div>
+      <div class="swatch"><i style="background:var(--color-positive-background)"></i>positive</div>
+      <div class="swatch"><i style="background:var(--color-danger-background)"></i>danger</div>
+    </div>
+
+    <div class="sb-surface">
+      <div style="font-size:13px; margin-bottom:10px">A surface using <code>var(--color-surface-background)</code> + DS text.</div>
+      <button class="cx-button">CxJS Button</button>
+      <button class="cx-button danger">Delete</button>
+      <span style="font-size:12px; margin-left:8px" class="muted">← these read <code>--cx-theme-primary-color</code> / <code>--cx-theme-danger-color</code></span>
+    </div>
+
+    <div class="live-readout" id="readout"></div>
+  </div>
+
+  <p class="hint" style="margin-top:14px">Notice: the button never names a color. It reads
+  <code>--cx-theme-primary-color</code>, which is set to <code>var(--color-accent-background)</code>.
+  When the mode flips, only <code>--color-accent-background</code> changes — the button updates
+  with <strong>zero</strong> extra rules. <b>No <code>dark:</code> variants. No preset re-run.</b></p>
+</div>
+
+<h2>Layer 1 — Tailwind v4 <code>@theme</code> (the source of truth)</h2>
+<p>In v4 there is no <code>tailwind.config.js</code>. You configure Tailwind <em>in CSS</em>.
+Each <code>--&lt;namespace&gt;-&lt;key&gt;</code> does <strong>two</strong> things: it emits a real
+<code>:root</code> custom property, <em>and</em> it generates a matching utility family. The
+namespace prefix picks the family.</p>
+
+<pre><span class="k">@import</span> <span class="s">"tailwindcss"</span>;
+
+<span class="k">@theme</span> {
+  <span class="v">--color-accent-background</span>: #51515c;   <span class="c">→ bg-/text-/border-accent-background</span>
+  <span class="v">--radius-sm</span>: 10px;                  <span class="c">→ rounded-sm</span>
+  <span class="v">--text-md</span>: 13px;                    <span class="c">→ text-md (font-size)</span>
+  <span class="v">--leading-md</span>: 18px;                 <span class="c">→ leading-md</span>
+  <span class="v">--font-weight-medium</span>: 500;          <span class="c">→ font-medium</span>
+}</pre>
+<p class="cite">Real file: <code>src/tailwind.css:22</code> ·
+<a href="https://tailwindcss.com/docs/theme" target="_blank">docs: namespace → utility-family map</a></p>
+
+<div class="callout warn">
+  <span class="tag">⚠ Gotcha — utilities are tree-shaken</span>
+  <p style="margin:8px 0 0">v4 only emits CSS for utilities you actually <em>use</em>. If you
+  <code>npm run build</code> and grep the output for <code>--leading-md</code> and don't find it,
+  it isn't broken — nothing referenced <code>leading-md</code> yet. The <code>@theme</code> var
+  still exists.</p>
+</div>
+
+<div class="callout warn">
+  <span class="tag">⚠ Gotcha — never define <code>--spacing-30</code></span>
+  <p style="margin:8px 0 0">v4 generates <em>every</em> spacing step from one base:
+  <code>p-30</code> = <code>calc(var(--spacing) * 30)</code>. The DS spacing scale already equals
+  Tailwind's stock 4px grid, so there are <strong>no <code>--spacing-*</code> tokens at all</strong>.
+  Defining a named one would <em>shadow</em> the dynamic utility. SCSS-only spacing lives as
+  <code>$space-*</code> px literals in <code>_tokens.scss</code> instead.</p>
+  <p class="cite" style="margin:8px 0 0"><a href="https://tailwindcss.com/blog/tailwindcss-v4" target="_blank">docs: dynamic spacing scale</a> · <code>src/tailwind.css:10</code></p>
+</div>
+
+<!-- ════════════════ QUIZ 1 ════════════════ -->
+<div class="ix">
+  <h3>✓ Check: the spacing trap</h3>
+  <p>A teammate wants the DS <code>space/30</code> (12px) available as <code>p-30</code> in JSX and
+  adds <code>--spacing-30: 12px;</code> to the <code>@theme</code> block. What happens?</p>
+  <div data-quiz="q1">
+    <button class="opt" data-correct="false">Nothing — it's a harmless alias for the existing utility.</button>
+    <button class="opt" data-correct="true">It <em>shadows</em> the dynamic <code>p-30</code>; worse, <code>p-30</code> already = 120px, not 12px — the name is just wrong.</button>
+    <button class="opt" data-correct="false">It breaks the build because <code>@theme</code> rejects spacing keys.</button>
+  </div>
+  <div class="feedback" data-fb="q1"></div>
+</div>
+
+<h2>Layer 2 — the SCSS <code>$</code> mirror</h2>
+<p>Only for styles that <em>can't</em> be a JSX utility. The trick: the color/radius/type
+mirrors are <code>var()</code> references, not copied values — so they stay mode-reactive.</p>
+<pre><span class="c">// src/_tokens.scss</span>
+$color-accent-background: <span class="v">var(--color-accent-background)</span>;  <span class="c">// reactive ✓</span>
+$space-30: 12px;                                  <span class="c">// literal — no --spacing-* to point at</span></pre>
+<p class="cite">Real file: <code>src/_tokens.scss:32</code></p>
+
+<h2>Layer 3 — CxJS v26 widget theme (the bridge)</h2>
+<p>CxJS v26 widgets are compiled to read <code>var(--cx-*)</code> at runtime. You set those
+variables by calling <code>renderThemeVariables(preset)</code> <strong>once</strong> at startup.
+It takes a camelCase preset, looks each key up in a ~288-entry <code>variableMap</code>, and
+injects a <code>&lt;style&gt;</code> tag like <code>:root { --cx-theme-primary-color: …; }</code>.</p>
+
+<pre><span class="c">// src/index.tsx — the bridge</span>
+<span class="k">renderThemeVariables</span>({
+  ...defaultPreset,
+  primaryColor: <span class="s">"var(--color-accent-background)"</span>,  <span class="c">// → --cx-theme-primary-color</span>
+  dangerColor:  <span class="s">"var(--color-danger-background)"</span>,  <span class="c">// → --cx-theme-danger-color</span>
+  borderRadius: <span class="s">"var(--radius-sm)"</span>,                <span class="c">// → --cx-theme-border-radius</span>
+  fontSize:     <span class="s">"var(--text-md)"</span>,                  <span class="c">// → --cx-theme-font-size</span>
+});</pre>
+<p>The values are <strong>variables pointing at variables</strong>. The emitted rule is literally
+<code>--cx-theme-primary-color: var(--color-accent-background)</code>. That indirection is the
+whole reason dark mode is free: re-declare <code>--color-accent-background</code> once, and it
+flows through the <code>--cx-theme-*</code> chain into every widget.</p>
+<p class="cite">Real files: <code>src/index.tsx:22</code> ·
+<code>node_modules/cx-theme-variables/src/ThemeVariables.ts:293</code> (the map) &amp; <code>:625</code> (<code>renderThemeVariables</code>)</p>
+
+<!-- ════════════════ INTERACTIVE 2: match game ════════════════ -->
+<div class="ix">
+  <h3>▶ Build the bridge: match each preset key to the CSS variable it sets</h3>
+  <p class="hint">Click a preset key on the left, then its <code>--cx-*</code> target on the right.
+  This is exactly what <code>variableMap</code> does.</p>
+  <div class="match-grid">
+    <div class="col-h">preset key (camelCase)</div>
+    <div class="col-h">CSS variable written</div>
+
+    <div class="chip src" data-k="primaryColor" onclick="pick(this)">primaryColor</div>
+    <div class="chip target" data-t="primaryColor" onclick="drop(this)">--cx-theme-primary-color</div>
+
+    <div class="chip src" data-k="borderRadius" onclick="pick(this)">borderRadius</div>
+    <div class="chip target" data-t="borderRadius" onclick="drop(this)">--cx-theme-border-radius</div>
+
+    <div class="chip src" data-k="fontSize" onclick="pick(this)">fontSize</div>
+    <div class="chip target" data-t="fontSize" onclick="drop(this)">--cx-theme-font-size</div>
+
+    <div class="chip src" data-k="dangerColor" onclick="pick(this)">dangerColor</div>
+    <div class="chip target" data-t="dangerColor" onclick="drop(this)">--cx-theme-danger-color</div>
+  </div>
+  <div class="feedback" data-fb="match"></div>
+</div>
+
+<!-- ════════════════ QUIZ 2 ════════════════ -->
+<div class="ix">
+  <h3>✓ Check: why dark mode needs no <code>dark:</code> variants</h3>
+  <p>Dark mode in <code>src/tailwind.css</code> re-declares <strong>only</strong> the
+  <code>--color-*</code> variables under <code>.dark</code> / <code>[data-theme=dark]</code>. Why
+  does that automatically restyle Tailwind utilities, SCSS rules, <em>and</em> CxJS widgets?</p>
+  <div data-quiz="q2">
+    <button class="opt" data-correct="false">A build step regenerates all three layers when the class changes.</button>
+    <button class="opt" data-correct="false"><code>renderThemeVariables</code> re-runs on the class change and re-injects the preset.</button>
+    <button class="opt" data-correct="true">All three layers reference the same <code>--color-*</code> custom properties via <code>var()</code>, so re-declaring those values cascades at runtime — no rebuild, no re-run.</button>
+  </div>
+  <div class="feedback" data-fb="q2"></div>
+</div>
+
+<!-- ════════════════ QUIZ 3 ════════════════ -->
+<div class="ix">
+  <h3>✓ Check: which layer?</h3>
+  <p>You're styling a generated component. You need a <code>::before</code> pseudo-element's
+  background to be the DS surface color. You can't put a class on a pseudo-element. Where does
+  the value come from?</p>
+  <div data-quiz="q3">
+    <button class="opt" data-correct="false">A Tailwind utility like <code>bg-surface-background</code>.</button>
+    <button class="opt" data-correct="true">The SCSS mirror: <code>background: $color-surface-background;</code> (which is <code>var(--color-surface-background)</code>, so still mode-reactive).</button>
+    <button class="opt" data-correct="false">Hardcode <code>#f7f7f8</code> — it's only one value.</button>
+    <button class="opt" data-correct="false">The CxJS preset bridge in <code>index.tsx</code>.</button>
+  </div>
+  <div class="feedback" data-fb="q3"></div>
+</div>
+
+<hr class="soft">
+
+<h2>The five things you should now be able to say</h2>
+<ol class="steps">
+  <li>A DS value is declared once in <code>@theme</code> and read by <strong>three</strong> consumers: Tailwind utilities, the SCSS mirror, CxJS <code>--cx-theme-*</code>.</li>
+  <li>Defining <code>--spacing-30</code> is a bug — it shadows the dynamic <code>calc(var(--spacing)*n)</code> scale.</li>
+  <li>Dark mode is free because every layer points at the same <code>--color-*</code> via <code>var()</code>; you re-declare colors in one place.</li>
+  <li><code>renderThemeVariables({...})</code> maps camelCase keys → <code>--cx-*</code> and injects one <code>&lt;style&gt;</code> tag.</li>
+  <li>New style need? Utility in JSX → SCSS <code>$</code> mirror if no utility fits → preset bridge only for widget internals.</li>
+</ol>
+
+<div class="teacher">
+  <h3>I'm your teacher — ask me anything</h3>
+  <p style="margin:8px 0 0">Stuck, or want to go deeper? Ask in chat. Good next moves:</p>
+  <ul style="margin:10px 0 0">
+    <li>"Walk one value through all three layers <em>in the running app</em>" — I'll wire a DS utility into the demo and we'll watch it in the browser.</li>
+    <li>"Show me the elevation/shadow tokens that were deferred" — the natural Lesson&nbsp;02.</li>
+    <li>"Quiz me harder" — scenario questions, no multiple choice.</li>
+  </ul>
+  <p style="margin:12px 0 0; font-size:13px; opacity:.9">Real practitioners (for the stuff lessons can't settle):
+  <a style="color:#fff" href="https://github.com/codaxy/cxjs/issues" target="_blank">CxJS issues</a> ·
+  <a style="color:#fff" href="https://github.com/tailwindlabs/tailwindcss/discussions" target="_blank">Tailwind discussions</a></p>
+</div>
+
+</main>
+
+<script>
+  /* ── live cascade demo ── */
+  function setMode(m) {
+    const sb = document.getElementById('sandbox');
+    sb.classList.toggle('dark', m === 'dark');
+    document.querySelectorAll('button.mode').forEach(b =>
+      b.classList.toggle('active', b.dataset.mode === m));
+    const cs = getComputedStyle(sb);
+    const accent = cs.getPropertyValue('--color-accent-background').trim();
+    document.getElementById('readout').innerHTML =
+      '<b>--color-accent-background</b> resolves to <b>' + accent + '</b> &nbsp;⟶&nbsp; ' +
+      '<b>--cx-theme-primary-color</b> = <b>var(--color-accent-background)</b> ' +
+      '(unchanged) &nbsp;⟶&nbsp; button repaints automatically.';
+  }
+  setMode('light');
+
+  /* ── multiple choice ── */
+  document.querySelectorAll('[data-quiz]').forEach(q => {
+    const fb = document.querySelector('[data-fb="' + q.dataset.quiz + '"]');
+    q.querySelectorAll('.opt').forEach(opt => {
+      opt.addEventListener('click', () => {
+        const right = opt.dataset.correct === 'true';
+        q.querySelectorAll('.opt').forEach(o => {
+          o.disabled = true;
+          if (o.dataset.correct === 'true') o.classList.add('correct');
+        });
+        if (!right) opt.classList.add('wrong');
+        fb.className = 'feedback ' + (right ? 'ok' : 'no');
+        fb.textContent = right
+          ? '✓ Correct.'
+          : '✗ Not quite — the highlighted answer is right. Re-read the section above, or ask me why.';
+      });
+    });
+  });
+
+  /* ── match game ── */
+  let selected = null, solved = 0, total = document.querySelectorAll('.chip.src').length;
+  function pick(el) {
+    if (el.classList.contains('done')) return;
+    document.querySelectorAll('.chip.src').forEach(s => s.classList.remove('selected'));
+    document.querySelectorAll('.chip.target').forEach(t => t.classList.remove('hot'));
+    el.classList.add('selected');
+    selected = el;
+    document.querySelectorAll('.chip.target:not(.solved)').forEach(t => t.classList.add('hot'));
+  }
+  function drop(t) {
+    const fb = document.querySelector('[data-fb="match"]');
+    if (!selected) { fb.className = 'feedback no'; fb.textContent = 'Pick a preset key on the left first.'; return; }
+    if (t.classList.contains('solved')) return;
+    if (selected.dataset.k === t.dataset.t) {
+      selected.classList.add('done'); selected.classList.remove('selected');
+      t.classList.add('solved'); t.classList.remove('hot');
+      solved++;
+      document.querySelectorAll('.chip.target').forEach(x => x.classList.remove('hot'));
+      selected = null;
+      if (solved === total) { fb.className = 'feedback ok'; fb.textContent = '✓ All matched — that mapping is literally the variableMap in ThemeVariables.ts.'; }
+      else { fb.className = 'feedback ok'; fb.textContent = '✓ ' + solved + '/' + total + ' matched.'; }
+    } else {
+      fb.className = 'feedback no';
+      fb.textContent = '✗ Not that one. The CSS var name is the kebab-case of the preset key, prefixed --cx-theme-.';
+    }
+  }
+</script>
+</body>
+</html>
