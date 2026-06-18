@@ -81,6 +81,9 @@ $radius-xs: var(--radius-xs);
 $radius-sm: var(--radius-sm);
 $radius-md: var(--radius-md);
 
+// Border — DS primitive (border.base = 1px)
+$border-base: var(--border-base);
+
 // Typography — families
 $font-base: var(--font-base);
 $font-mono: var(--font-mono);
@@ -111,3 +114,163 @@ $shadow-30: var(--shadow-30);
 $shadow-40: var(--shadow-40);
 $shadow-50: var(--shadow-50);
 $shadow-indent: var(--shadow-indent);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DS component-token layer (issue #15) — SCSS mirror of the `--cx-*` custom
+// properties in tailwind.css. Each points at the same `--cx-*` property, so
+// values stay mode-reactive via the semantic var() refs that layer resolves to.
+// These are the DS "Components" collection (115 vars / 18 cx-* widgets) that feeds
+// `cx-theme-variables` — the names match cx's own widget variables (see the note
+// in tailwind.css). DS name typos kept verbatim.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// cx-button
+$cx-button-background-color: var(--cx-button-background-color);
+$cx-button-color: var(--cx-button-color);
+$cx-button-border-color: var(--cx-button-border-color);
+$cx-button-font-size: var(--cx-button-font-size);
+$cx-button-line-height: var(--cx-button-line-height);
+$cx-button-padding-x: var(--cx-button-padding-x);
+$cx-button-padding-y: var(--cx-button-padding-y);
+$cx-button-border-width: var(--cx-button-border-width);
+$cx-button-font-weight: var(--cx-button-font-weight);
+$cx-button-border-radius: var(--cx-button-border-radius);
+
+// cx-list
+$cx-list-item-padding-x: var(--cx-list-item-padding-x);
+$cx-list-item-padding-y: var(--cx-list-item-padding-y);
+
+// cx-menu
+$cx-menu-item-padding-x: var(--cx-menu-item-padding-x);
+$cx-menu-item-padding-y: var(--cx-menu-item-padding-y);
+
+// cx-tooltip
+$cx-tooltip-background-color: var(--cx-tooltip-background-color);
+$cx-tooltip-border-color: var(--cx-tooltip-border-color);
+$cx-tooltip-font-size: var(--cx-tooltip-font-size);
+$cx-tooltip-padding: var(--cx-tooltip-padding);
+$cx-tooltip-border-width: var(--cx-tooltip-border-width);
+$cx-tooltip-border-radius: var(--cx-tooltip-border-radius);
+$cx-tooltip-arrow-size: var(--cx-tooltip-arrow-size);
+$cx-tooltip-color: var(--cx-tooltip-color);
+$cx-tooltip-error-background-color: var(--cx-tooltip-error-background-color);
+$cx-tooltip-error-border-color: var(--cx-tooltip-error-border-color);
+$cx-tooltip-error-color: var(--cx-tooltip-error-color);
+
+// cx-toast
+$cx-toast-background-color: var(--cx-toast-background-color);
+$cx-toast-border-color: var(--cx-toast-border-color);
+$cx-toast-border-width: var(--cx-toast-border-width);
+$cx-toast-border-radius: var(--cx-toast-border-radius);
+$cx-toast-padding: var(--cx-toast-padding);
+
+// cx-window
+$cx-window-border-color: var(--cx-window-border-color);
+$cx-window-border-width: var(--cx-window-border-width);
+$cx-window-background-color: var(--cx-window-background-color);
+$cx-window-color: var(--cx-window-color);
+$cx-window-font-size: var(--cx-window-font-size);
+$cx-window-header-color: var(--cx-window-header-color);
+$cx-window-header-background-color: var(--cx-window-header-background-color);
+$cx-window-header-padding: var(--cx-window-header-padding);
+$cx-window-header-margin: var(--cx-window-header-margin);
+$cx-window-header-font-size: var(--cx-window-header-font-size);
+$cx-window-header-font-weight: var(--cx-window-header-font-weight);
+$cx-window-header-border-width: var(--cx-window-header-border-width);
+
+// cx-label
+$cx-label-padding-y: var(--cx-label-padding-y);
+$cx-label-padding-x: var(--cx-label-padding-x);
+$cx-label-font-size: var(--cx-label-font-size);
+$cx-label-font-family: var(--cx-label-font-family);
+$cx-label-font-weight: var(--cx-label-font-weight);
+$cx-label-line-height: var(--cx-label-line-height);
+$cx-label-color: var(--cx-label-color);
+
+// cx-placeholder
+$cx-placeholder-color: var(--cx-placeholder-color);
+
+// cx-input
+$cx-input-width: var(--cx-input-width);
+$cx-input-color: var(--cx-input-color);
+$cx-input-background-color: var(--cx-input-background-color);
+$cx-input-border-color: var(--cx-input-border-color);
+$cx-input-font-size: var(--cx-input-font-size);
+$cx-input-line-height: var(--cx-input-line-height);
+$cx-input-border-width: var(--cx-input-border-width);
+$cx-input-tag-background-color: var(--cx-input-tag-background-color);
+$cx-input-tag-font-size: var(--cx-input-tag-font-size);
+$cx-input-tag-spacing: var(--cx-input-tag-spacing);
+$cx-input-tag-border-radius: var(--cx-input-tag-border-radius);
+$cx-input-tag-border-width: var(--cx-input-tag-border-width);
+$cx-input-tag-padding: var(--cx-input-tag-padding);
+
+// cx-checkbox
+$cx-checkbox-size: var(--cx-checkbox-size);
+$cx-checkbox-checked-background-color: var(--cx-checkbox-checked-background-color);
+$cx-checkbox-checked-border-color: var(--cx-checkbox-checked-border-color);
+$cx-checkbox-checked-color: var(--cx-checkbox-checked-color);
+
+// cx-radio
+$cx-radio-radio-size: var(--cx-radio-radio-size);
+$cx-radio-checked-border-color: var(--cx-radio-checked-border-color);
+$cx-radio-checked-color: var(--cx-radio-checked-color);
+
+// cx-switch
+$cx-switch-axis-size: var(--cx-switch-axis-size);
+$cx-switch-axis-background-color: var(--cx-switch-axis-background-color);
+$cx-switch-range-background-color: var(--cx-switch-range-background-color);
+$cx-switch-handle-size: var(--cx-switch-handle-size);
+$cx-switch-width: var(--cx-switch-width);
+$cx-switch-handle-background-color: var(--cx-switch-handle-background-color);
+$cx-switch-handle-border-color: var(--cx-switch-handle-border-color);
+
+// cx-calendar
+$cx-calendar-border-width: var(--cx-calendar-border-width);
+$cx-calendar-padding: var(--cx-calendar-padding);
+$cx-calendar-header-font-weight: var(--cx-calendar-header-font-weight);
+$cx-calendar-background-color: var(--cx-calendar-background-color);
+$cx-calendar-header-background-color: var(--cx-calendar-header-background-color);
+$cx-calendar-day-padding-x: var(--cx-calendar-day-padding-x);
+$cx-calendar-day-padding-y: var(--cx-calendar-day-padding-y);
+$cx-calendar-day-line-height: var(--cx-calendar-day-line-height);
+$cx-calendar-day-font-size: var(--cx-calendar-day-font-size);
+
+// cx-datetimepicker
+$cx-datetimepicker-border-width: var(--cx-datetimepicker-border-width);
+$cx-datetimepicker-background-color: var(--cx-datetimepicker-background-color);
+$cx-datetimepicker-padding: var(--cx-datetimepicker-padding);
+
+// cx-wheel
+$cx-wheel-border-width: var(--cx-wheel-border-width);
+$cx-wheel-border-color: var(--cx-wheel-border-color);
+$cx-wheel-option-padding-x: var(--cx-wheel-option-padding-x);
+$cx-wheel-option-padding-y: var(--cx-wheel-option-padding-y);
+
+// cx-monthpicker
+$cx-monthpicker-border-width: var(--cx-monthpicker-border-width);
+$cx-monthpicker-background-color: var(--cx-monthpicker-background-color);
+$cx-monthpicker-padding: var(--cx-monthpicker-padding);
+$cx-monthpicker-year-font-weight: var(--cx-monthpicker-year-font-weight);
+$cx-monthpicker-quarter-color: var(--cx-monthpicker-quarter-color);
+$cx-monthpicker-cell-line-height: var(--cx-monthpicker-cell-line-height);
+$cx-monthpicker-font-size: var(--cx-monthpicker-font-size);
+$cx-monthpicker-width: var(--cx-monthpicker-width);
+$cx-monthpicker-cell-font-size: var(--cx-monthpicker-cell-font-size);
+$cx-monthpicker-cell-padding: var(--cx-monthpicker-cell-padding);
+$cx-monthpicker-year-font-size: var(--cx-monthpicker-year-font-size);
+$cx-monthpicker-year-color: var(--cx-monthpicker-year-color);
+
+// cx-section
+$cx-section-border-width: var(--cx-section-border-width);
+$cx-section-background-color: var(--cx-section-background-color);
+$cx-section-header-padding: var(--cx-section-header-padding);
+$cx-section-header-margin: var(--cx-section-header-margin);
+$cx-section-color: var(--cx-section-color);
+$cx-section-border-radius: var(--cx-section-border-radius);
+$cx-section-header-font-weight: var(--cx-section-header-font-weight);
+$cx-section-border-color: var(--cx-section-border-color);
+
+// cx-dropdown
+$cx-dropdown-padding: var(--cx-dropdown-padding);
+$cx-dropdown-border-width: var(--cx-dropdown-border-width);
