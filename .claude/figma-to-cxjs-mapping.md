@@ -15,7 +15,7 @@
 > the Telco DS, its file key, `Button`, its mods (`primary`/`danger`/`subtle`/…) —
 > is a **worked example** marked _“Example”_, showing *how* to apply a rule.
 > **None of it is a hardcoded mapping.** Substitute the DS / component / widget /
-> tokens you are actually working on. §6 is a running **log of past mappings** —
+> tokens you are actually working on. §7 is a running **log of past mappings** —
 > records of the process in action, not a table to copy.
 
 ---
@@ -175,7 +175,60 @@ $cx-<widget>-mods: cx-deep-map-merge($cx-<widget>-mods, (
 
 ---
 
-## 6. Findings log (per component, as mapped)
+## 6. The DS frame is a SUBSET — audit & strip the cx default superset (HARD RULE)
+
+**What you read from a DS component node is only the styling the DS *chose to
+define*. The CxJS widget you map onto ships a FULL stylesheet — a superset. cx
+adds props and states the DS never specified (motion, press affordances, hover
+tints, focus rings, resets). Reconciling the DS-defined properties is NOT enough:
+you must also audit what cx adds and decide, per prop, whether it stays or is
+stripped.** Missing this is invisible in a token audit (every DS value *is*
+correct) yet visibly wrong in the running app (e.g. the button dips on press, a
+faint border tints on hover — neither is in the DS).
+
+**Procedure (run once per widget you map):**
+
+1. **Dump the widget's full default CSS** — every rule for the base selector and
+   each state (`:hover`, `:focus`, `:active`/`.cxs-pressed`, `[disabled]`). Read
+   it from the running app's computed styles or the widget's `*.maps.scss` in
+   `node_modules/cx/src/widgets/`.
+2. **Classify every property into three buckets:**
+   - **A — Framework plumbing** (`position`, `box-sizing`, `display`,
+     `appearance`, `user-select`, `cursor`, `border-style`, `white-space`, derived
+     `height`, `font-family: inherit`). The DS has no concept for these; they are
+     required and harmless. **Keep.**
+   - **B — Accessibility the DS frame omits** (typically `:focus` / focus-visible
+     ring). DS spec sheets routinely show no focus state. **Keep — a11y is the one
+     exception to strict-strip.** Reconcile its token to a DS focus spec if one
+     exists; else leave the cx default and **report** it as un-reconciled.
+   - **C — Visual / motion cx adds that the DS never sanctioned** (`transition`,
+     `:active { top }` press shifts, hover/border `color-mix` tints, default
+     elevations). **This is the decision bucket.**
+3. **Decide Bucket C with the user** (it's a policy call, like a mod collision —
+   don't decide silently). Two stances:
+   - **Strict strip — DS only:** null every Bucket-C prop so the widget renders
+     *exactly* the DS static spec (no motion, no press shift, no tint). The
+     default for a DS-faithful sandbox.
+   - **Keep framework polish:** retain universal enhancements (`transition`) and
+     deliberate affordances (press shift), stripping only clearly-wrong visible
+     leaks. Use when the team wants cx's interaction feel.
+4. **Strip via the same map-merge as §5** — null the prop in the relevant state
+   key of `$cx-<widget>-state-style-map` (e.g. `transition: none` in `default`,
+   `top: 0` in `active`, `border-color: transparent` in `hover`). Never with a
+   `className` override on the widget. Verify in the **compiled** CSS.
+
+> **Worked example (Telco `Button`, strict-strip chosen with the user):** cx's
+> default Button added three things absent from DS node `28:5` — `transition:
+> var(--cx-theme-transition)` (DS frames are static), `:active { top: 1px }` (DS
+> active is a bg change, no shift), and `:hover { border-color: color-mix(…) }`
+> (DS neutral hover border is transparent). All three nulled in
+> `src/theme/maps/button.scss` (`transition: none` / `top: 0` / `border-color:
+> transparent`). The `:focus` ring (Bucket B) was **kept** for accessibility and
+> flagged for DS reconciliation. See the §7 findings entry.
+
+---
+
+## 7. Findings log (per component, as mapped)
 
 Running record of what specific DS nodes actually said and what it changed —
 **records of applying §1–§5, not rules to copy.** Append a dated-ish entry per
@@ -202,3 +255,39 @@ component (Symptom → Cause → Resolution).
   would otherwise inherit the mod's default bg).
 - **Adjacent component sets exist** and are distinct future entries, not Button
   mods: `Floating Button`, `Inner Button` (under the same `24:19` "Buttons" page).
+
+#### Reconciliation pass — app vs DS side-by-side (the visible diffs)
+
+A later pass compared the rendered app Button against the DS frame `28:5` and
+classified every visible difference (re-pulled `get_design_context` on `28:5`):
+
+- **Neutral *idle* was the only real token fault.** The DS Neutral idle has **no
+  solid border** — its resting look is the `cx/button/box-shadow` composite (DROP
+  `elevation/30` + INNER `elevation/highlight`), which is exactly our `--shadow-30`
+  token. The #15 layer had left idle with a solid `global-border` and no shadow.
+  → **Fix:** `default: ( box-shadow: var(--shadow-30), border-color: transparent )`
+  merged into `$cx-button-state-style-map` (border kept 1px-wide for unchanged box
+  size; mods set their own idle box-shadow/border, so only Neutral is touched).
+  Verified in compiled CSS (`.cxb-button{box-shadow:var(--shadow-30);border-color:#0000}`).
+- **Everything else was already faithful:** all mod colors, hover/active bgs, the
+  uniform disabled, hover box-shadow (`--shadow-40` = `elevation/40` + highlight),
+  and all metrics (radius 8 / border 1 / padding 8 / font 13·500 / line-height 16).
+- **The leading alert-triangle icon is a DS *placeholder glyph*, not part of the
+  Button's identity** (`showIcon`/`showText` are toggles; `icon` defaults to a
+  placeholder). The app correctly renders text-only; a single `icon="search"` demo
+  was added to prove the slot (bundled cx glyph, `currentColor` — Q10). See the new
+  **Placeholder content** principle in `CONTEXT.md`.
+- **State columns & mod order in the Figma frame are a spec-sheet layout, not the
+  component.** The showcase demos idle + disabled and was reordered to the DS mod
+  order (Neutral · Subtle · Primary · Danger · Link); Hover/Active are token-verified,
+  not faked statically.
+- **cx default superset stripped (§6 audit, strict-strip chosen with the user).**
+  cx's default Button carried three behaviors absent from node `28:5`:
+  `transition: var(--cx-theme-transition)`, `:active { top: 1px }` (press dip), and
+  `:hover { border-color: color-mix(…hover-state-mix…) }` (faint tint on the
+  transparent neutral border). Nulled in the base state map (`transition: none` /
+  `top: 0` / `border-color: transparent`); verified in compiled CSS
+  (`transition:none`, `.cxb-button:active{…top:0}`, `:hover{…border-color:#0000}`).
+  Bucket-B `:focus` ring **kept** (a11y) — DS frame defined no focus state, so the
+  cx `--cx-theme-focus-box-shadow` stands un-reconciled. **Status: OPEN** — confirm
+  a DS focus spec or accept the cx focus ring.

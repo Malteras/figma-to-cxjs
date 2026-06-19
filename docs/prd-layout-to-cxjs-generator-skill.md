@@ -166,6 +166,26 @@ conditions**. Steps run in order; later steps assume earlier outputs. The skill
 - **Output:** the `mod`/prop set per component; any new/updated `src/theme/maps/*`.
 - **Stop if:** a mod collision is detected → prompt; proceed only after the choice.
 
+### Step 4b — Audit & strip the widget's default-CSS superset
+
+- **Input:** the target widget (Step 3) + its DS node spec (Step 2).
+- **Action:** the DS node defines only a **subset** of the widget's styling; the
+  CxJS widget ships a **superset**. Dump the widget's full default CSS (base +
+  `:hover`/`:focus`/`:active`/`[disabled]`, from computed styles or
+  `node_modules/cx/src/widgets/<W>.maps.scss`) and classify every prop:
+  **A — plumbing** (`position`/`box-sizing`/`appearance`/`cursor`/… → keep),
+  **B — a11y the DS frame omits** (`:focus` ring → keep, reconcile-or-report),
+  **C — visual/motion cx adds that the DS never sanctioned** (`transition`,
+  `:active{top}` press shift, hover `color-mix` border tint → the decision bucket).
+- **Rules:** Bucket C is a **policy call — prompt the user** (`AskUserQuestion`):
+  *strict-strip (DS only)* vs *keep framework polish*. Strip via the §5/§6
+  map-merge (`transition: none`, `top: 0`, `border-color: transparent` in the
+  state key), never a `className` override. a11y (Bucket B) is the exception to
+  strict-strip. Verify in the **compiled** CSS. Full rule: mapping doc §6.
+- **Output:** the stripped/kept disposition per prop; the updated
+  `src/theme/maps/<widget>.scss`.
+- **Stop if:** Bucket C is non-empty → prompt; proceed only after the choice.
+
 ### Step 5 — Resolve styling from bound tokens
 
 - **Input:** the bound DS tokens from Step 2.
@@ -208,7 +228,7 @@ conditions**. Steps run in order; later steps assume earlier outputs. The skill
 - **Action:** produce a findings summary: missing tokens (generated vs reported),
   impl-vs-design deltas, mod decisions taken (and which were user-confirmed),
   unknowns surfaced, and any CxJS quirks hit. Append component findings to the
-  log in `.claude/figma-to-cxjs-mapping.md` §6.
+  log in `.claude/figma-to-cxjs-mapping.md` §7.
 - **Output:** the report to the user.
 
 ## 7. Requirements
@@ -260,7 +280,8 @@ conditions**. Steps run in order; later steps assume earlier outputs. The skill
 
 - `CLAUDE.md` — top-level rules incl. **Drill Through the DS** (source of truth).
 - `.claude/figma-to-cxjs-mapping.md` — generic DS→CxJS mapping method, mod-collision
-  prompt rule, SCSS map-merge mechanism, findings log.
+  prompt rule, SCSS map-merge mechanism, DS-subset / cx-default-superset audit (§6),
+  findings log.
 - `.claude/cxjs-conventions.md` — Figma Layout → CxJS workflow + how to write CxJS.
 - `.claude/css-conventions.md` — tokens, widget theming, the custom theme chain.
 - `CONTEXT.md` — glossary + resolved decisions Q1–Q11.

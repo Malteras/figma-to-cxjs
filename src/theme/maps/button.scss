@@ -55,18 +55,34 @@ $ds-button-subtle: (
     disabled: $ds-button-disabled,
 );
 
-// Base = DS "Neutral". Idle is owned by the #15 cx-button token layer; refine
-// the interaction/disabled states the DS specifies explicitly.
+// Base = DS "Neutral". The DS Neutral *idle* has NO solid border — its resting
+// look is the `cx/button/box-shadow` composite (drop elevation/30 + inner
+// elevation/highlight), which is exactly our --shadow-30 token. The #15 layer
+// left idle with a solid global-border and no shadow, so reconcile it here:
+// apply --shadow-30 and null the border (kept 1px-wide for unchanged box size,
+// but transparent). The mods below all set their own idle box-shadow/border, so
+// only Neutral is affected.
 $cx-button-state-style-map: cx-deep-map-merge(
     $cx-button-state-style-map,
     (
+        // DS-subset strip: cx ships behavior the DS never defines. The DS Button
+        // frame has NO motion (`transition`), NO press shift (`:active { top: 1px }`),
+        // and NO hover border tint (its neutral hover border is transparent, but cx
+        // color-mixes a faint edge). Strict-strip policy → null all three here.
+        default: (
+            box-shadow: var(--shadow-30),
+            border-color: transparent,
+            transition: none,
+        ),
         hover: (
             background-color: var(--color-strong-background),
             box-shadow: var(--shadow-40),
+            border-color: transparent,
         ),
         active: (
             background-color: var(--color-strong-background-active),
             box-shadow: none,
+            top: 0,
         ),
         disabled: $ds-button-disabled,
     )

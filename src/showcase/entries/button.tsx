@@ -1,5 +1,9 @@
 import { createFunctionalComponent } from "cx/ui";
 import { Button } from "cx/widgets";
+// Register the bundled `search` glyph so `icon="search"` resolves. The icon SVG
+// uses `fill="currentColor"`, so it inherits the button's text color (Q10) — no
+// per-icon color, no inline <svg>.
+import "cx/widgets/icons/search";
 
 /**
  * Showcase entry for the DS **Button** — a leaf widget mapping 1:1 to the CxJS
@@ -37,10 +41,19 @@ export const ButtonShowcase = createFunctionalComponent(() => (
             </h2>
             <div class="flex flex-wrap items-center gap-3 p-5 rounded-md border border-global-border bg-surface-background">
                 <Button text="Neutral" />
-                <Button mod="primary" text="Primary" />
                 <Button mod="subtle" text="Subtle" />
+                <Button mod="primary" text="Primary" />
                 <Button mod="danger" text="Danger" />
                 <Button mod="link" text="Link Button" />
+            </div>
+        </section>
+
+        <section class="flex flex-col gap-3">
+            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
+                With icon
+            </h2>
+            <div class="flex flex-wrap items-center gap-3 p-5 rounded-md border border-global-border bg-surface-background">
+                <Button icon="search" text="Button" />
             </div>
         </section>
 
@@ -50,8 +63,8 @@ export const ButtonShowcase = createFunctionalComponent(() => (
             </h2>
             <div class="flex flex-wrap items-center gap-3 p-5 rounded-md border border-global-border bg-surface-background">
                 <Button disabled text="Neutral" />
-                <Button mod="primary" disabled text="Primary" />
                 <Button mod="subtle" disabled text="Subtle" />
+                <Button mod="primary" disabled text="Primary" />
                 <Button mod="danger" disabled text="Danger" />
                 <Button mod="link" disabled text="Link Button" />
             </div>

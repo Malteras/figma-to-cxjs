@@ -50,8 +50,11 @@ pick. Full rule + the worked Button example live in the mapping doc below.
 ## Figma → CxJS Mapping
 
 **The full mapping workflow — which DS node becomes which widget, DS variants →
-CxJS `mod`s, the mod-collision prompt rule, the SCSS map-merge mechanism, and the
-per-component findings log — is in
+CxJS `mod`s, the mod-collision prompt rule, the SCSS map-merge mechanism, the
+**DS-subset / cx-default-superset audit** (§6 — a DS frame defines only a *subset*
+of a widget's styling; cx ships a *superset*, so you must audit & strip the extras
+cx adds: motion, press shifts, hover tints — keeping only plumbing and a11y), and
+the per-component findings log — is in
 [.claude/figma-to-cxjs-mapping.md](.claude/figma-to-cxjs-mapping.md).** Read it
 before mapping any DS component.
 

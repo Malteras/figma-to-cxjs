@@ -297,6 +297,33 @@ is unresolved or only partially solved).
 
 ---
 
+## 9. cx widget defaults are a SUPERSET of the DS (not just a token gap)
+
+### 9.1 The DS frame defines only a subset of a widget's styling
+- **Symptom:** after every DS **token** was reconciled (colors, shadows, metrics all
+  correct, build green, audit clean), the rendered Button still **behaved** unlike
+  the DS — it dipped on press and grew a faint border on hover. A token audit could
+  never catch it: every token value *was* right.
+- **Cause:** the migration layers (#5/#15) reconcile the **values the DS defines**.
+  But a CxJS widget ships a **full stylesheet** — a *superset* — with props and
+  states the DS frame never specified: `transition: var(--cx-theme-transition)`
+  (DS frames are static), `:active { top: 1px }` (DS active is a bg change only),
+  `:hover { border-color: color-mix(…hover-state-mix…) }` (DS neutral hover border
+  is transparent), and a `:focus` ring (DS spec sheets show no focus state). These
+  are **not tokens we mis-mapped** — they're cx defaults with no DS counterpart.
+- **Resolution:** a per-widget **default-superset audit** is now a mapping step —
+  classify each cx default as plumbing (keep) / a11y (keep, reconcile-or-report) /
+  cx-added visual+motion (decide with the user), and strip the unsanctioned ones via
+  the `src/theme/maps/<widget>.scss` map-merge. Full rule + buckets in
+  `.claude/figma-to-cxjs-mapping.md` §6; PRD Step 4b.
+- **Worked (Button):** strict-strip chosen — `transition: none` / `top: 0` /
+  `border-color: transparent` nulled in the base state map (verified in compiled
+  CSS); `:focus` ring kept for a11y.
+- **Status: PARTIAL (per-widget, ongoing).** Only Button has been audited. Every
+  future widget needs the same pass. The Button `:focus` token
+  (`--cx-theme-focus-box-shadow`) is **un-reconciled** — DS defined no focus state;
+  confirm a DS focus spec or accept the cx default.
+
 ## Quick status summary
 
 | Area | Status |
@@ -318,3 +345,4 @@ is unresolved or only partially solved).
 | Missing `border.base` | Solved (added `--border-base`) |
 | Verification vs minifier | Solved (check minified forms) |
 | Pre-existing `import.meta.hot` tsc error | **Unresolved** (out of scope, scaffold) |
+| cx default superset (motion/press/tint/focus not in DS) | **Partial** — Button stripped (strict); per-widget audit ongoing; Button `:focus` token un-reconciled |

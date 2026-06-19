@@ -154,6 +154,31 @@ registry-first check** (parallel to the component catalog). Icons inherit
 Logo / raster assets → repo-stored, referenced via `Url.resolve` (the sanctioned
 inline-`backgroundImage` exception).
 
+### Placeholder content (resolved — Button reconciliation)
+DS component frames render **placeholder content** to fill slots — a stand-in icon
+glyph (the Button's alert-triangle), dummy label text, sample rows. This is **not
+part of the component's identity**; it is how Figma fills a toggleable slot
+(`showIcon`/`showText`). Do **not** reproduce placeholder content as if it were
+required. A slot is demonstrated **once** (e.g. one `icon="search"` button via the
+CxJS `Icon` widget — Q10), never baked onto every variant to match a screenshot.
+Distinguish placeholder content (ignore) from a **DS-sanctioned variant** (map to a
+`mod`/prop — Q6). Corollary: a Figma frame's **spec-sheet layout** (a variant ×
+state grid) is documentation of the component, not the component — don't recreate
+the grid; demo the states the medium can honestly show.
+
+### DS subset / widget superset (resolved — Button reconciliation)
+A DS component node defines only a **subset** of a widget's styling — the values
+the designer chose to specify. The CxJS widget mapped onto it ships a **superset**:
+a full stylesheet with props/states the DS never defined (`transition`, `:active`
+press shifts, hover `color-mix` tints, `:focus` rings, CSS resets). Reconciling the
+DS-defined tokens is **necessary but not sufficient** — a token audit passes while
+the widget still *behaves* wrong. So mapping a widget includes a **default-superset
+audit**: classify every cx default as **plumbing** (keep), **a11y the DS omits**
+(keep — the one exception to strict-strip — reconcile or report), or **cx-added
+visual/motion** (decide with the user: strict-strip to the DS, or keep framework
+polish). Strip via the SCSS map-merge, never a `className` override. _Avoid_:
+"the tokens match, so it's faithful" — behavior the DS never sanctioned still leaks.
+
 ### Fidelity acceptance bar (resolved — Q11)
 - **Hard gate — token/convention correctness:** build green + conventions audit
   (no raw px/hex, flex+`space/*` layout, widgets use `mod`s not overrides) + every
