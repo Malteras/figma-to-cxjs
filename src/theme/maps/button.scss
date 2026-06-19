@@ -1,0 +1,135 @@
+// Button mods — merged on top of the cx-theme-variables button maps.
+//
+// Source of truth: the Telco DS Button node (file YNlF4oqlgUjnRPRW7AWVZg,
+// node 24:19 → frame 28:5). The real DS `Mod` set is:
+//
+//   Neutral · Primary · Subtle · Danger · Link Button
+//
+// (There is NO `Hollow` and NO `Outline` — earlier docs were wrong; the node
+// is truth.) Mapping:
+//   - Neutral      → the default (no-mod) cx button — refined in the base map below
+//   - Primary      → mod="primary"   (reconciled to exact DS accent tokens)
+//   - Danger       → mod="danger"    (reconciled to exact DS danger tokens)
+//   - Subtle       → mod="subtle"    (new)
+//   - Link Button  → mod="link"      (new)
+//
+// v26 map-merge path: cx compiles each key into `.cxb-button.cxm-<name>`, called
+// as a clean `mod="<name>"`. All values are DS semantic tokens (mode-reactive).
+//
+// cx generates `:hover` / `[disabled]` as SEPARATE rules from a mod's `default`,
+// so a mod's default bg/box-shadow bleeds into those states unless the state
+// overrides them — hence the explicit `box-shadow: none` in hover blocks and the
+// full disabled block on every mod. The DS disabled look is uniform across mods
+// (strong/background-alt fill, global/text-subtle text), so it's shared.
+@use "cx/src/maps" as *;
+@use "cx/src/util/scss/deep-merge" as *;
+
+$ds-button-disabled: (
+    background-color: var(--color-strong-background-alt),
+    border-color: var(--color-strong-background-alt),
+    color: var(--color-global-text-subtle),
+    box-shadow: none,
+    opacity: 1,
+);
+
+// DS "Mod = Subtle" styling. It overlaps CxJS's stock `hollow` mod (both:
+// transparent, neutral text, fills on hover), so per the mod-collision decision
+// it is applied to BOTH keys below — `hollow` (the cx stock name, reconciled to
+// the DS) and `subtle` (the DS-faithful alias). One map, two call-site names.
+$ds-button-subtle: (
+    default: (
+        background-color: transparent,
+        border-color: transparent,
+        color: var(--color-global-text),
+        box-shadow: none,
+    ),
+    hover: (
+        background-color: var(--color-strong-background-hover),
+        border-color: transparent,
+        box-shadow: none,
+    ),
+    active: (
+        background-color: var(--color-strong-background-active),
+        border-color: transparent,
+    ),
+    disabled: $ds-button-disabled,
+);
+
+// Base = DS "Neutral". Idle is owned by the #15 cx-button token layer; refine
+// the interaction/disabled states the DS specifies explicitly.
+$cx-button-state-style-map: cx-deep-map-merge(
+    $cx-button-state-style-map,
+    (
+        hover: (
+            background-color: var(--color-strong-background),
+            box-shadow: var(--shadow-40),
+        ),
+        active: (
+            background-color: var(--color-strong-background-active),
+            box-shadow: none,
+        ),
+        disabled: $ds-button-disabled,
+    )
+);
+
+$cx-button-mods: cx-deep-map-merge(
+    $cx-button-mods,
+    (
+        primary: (
+            default: (
+                background-color: var(--color-accent-background),
+                border-color: var(--color-accent-background),
+                color: var(--color-global-text-inverse),
+                box-shadow: none,
+            ),
+            hover: (
+                background-color: var(--color-accent-background-hover),
+                box-shadow: none,
+            ),
+            active: (
+                background-color: var(--color-accent-background-active),
+            ),
+            disabled: $ds-button-disabled,
+        ),
+        danger: (
+            default: (
+                background-color: var(--color-danger-background),
+                border-color: var(--color-danger-background),
+                color: var(--color-global-text-inverse),
+                box-shadow: none,
+            ),
+            hover: (
+                background-color: var(--color-danger-background-hover),
+                box-shadow: none,
+            ),
+            active: (
+                background-color: var(--color-danger-background-active),
+            ),
+            disabled: $ds-button-disabled,
+        ),
+        // DS "Subtle" → cx stock `hollow` reconciled, plus a `subtle` alias.
+        hollow: $ds-button-subtle,
+        subtle: $ds-button-subtle,
+        // DS "Link Button" — accent text, transparent idle, elevated card on hover.
+        link: (
+            default: (
+                background-color: transparent,
+                border-color: transparent,
+                color: var(--color-global-text-accent),
+                box-shadow: none,
+            ),
+            hover: (
+                background-color: var(--color-strong-background),
+                border-color: transparent,
+                box-shadow: var(--shadow-40),
+                color: var(--color-global-text-accent),
+            ),
+            active: (
+                background-color: var(--color-strong-background-active),
+                border-color: transparent,
+                color: var(--color-global-text-accent),
+            ),
+            disabled: $ds-button-disabled,
+        ),
+    )
+);

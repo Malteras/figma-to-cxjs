@@ -614,33 +614,84 @@ some-section/
 - Parent `index.scss` imports child folder's `index.scss`
 - The chain flows from parent to child through `@import` statements
 
-### Theme bootstrap (`cx-theme-variables`)
+### Theme bootstrap — custom chain (`src/theme/`)
 
 The CxJS widget theme is loaded **once**, at the SCSS entry (`src/index.scss`),
 into the Tailwind `components` cascade layer — so Tailwind utilities (which land
-in the later `utilities` layer) reliably win over widget defaults:
+in the later `utilities` layer) reliably win over widget defaults. Rather than
+`load-css`-ing the `cx-theme-variables` package entry directly, the app loads its
+**own** theme chain so it can inject app-level map extensions:
 
 ```scss
 // src/index.scss
 @use "sass:meta";
 
 @layer components {
-  @include meta.load-css("cx-theme-variables/src/index");
+  @include meta.load-css("./theme/index");
 }
 ```
 
-Inside the package the chain is **order-sensitive** and uses modern Sass modules
-(`@use` / `@forward`) — variable/map configuration must run *before* the widget
-CSS is generated:
+```scss
+// src/theme/index.scss — reproduces the package chain, inserts ./maps before cx/src/index
+@use "cx-theme-variables/src/variables" as *;
+@use "cx-theme-variables/src/maps" as *;
+@use "./maps" as *;                         // ← app-level mod/state merges
+@use "cx-theme-variables/src/functions" as *;
+@use "cx/src/index" as *;                    // generates widget CSS from the maps as they now stand
+@use "cx-theme-variables/src/overrides";
+```
 
-1. `variables.scss` — forwards `cx/src/variables` with `var(--cx-*)` values
-2. `maps.scss` — configures cx maps (`color-mix()` state styling lives here)
-3. `functions.scss`
-4. `cx/src/index` — generates widget CSS from the configured values
-5. `overrides.scss`
+The chain is **order-sensitive** (modern Sass modules): every map/variable
+configuration must run *before* `cx/src/index` generates the widget CSS. The DS →
+`cx-theme-*` bridge (issues #5/#15) is untouched — the package's
+variables/maps/overrides are reused verbatim; the app only adds the `./maps` step.
 
-App code never reproduces this chain — it `load-css`-es the package entry. If you
-build a **custom** theme, preserve the ordering (config before `cx/src/index`).
+### Adding a widget `mod` the DS has but CxJS lacks (map-merge)
+
+When a confirmed DS variant has no stock CxJS mod (cx Button ships only
+`primary` / `danger` / `hollow` / `secondary`), **add it as a real mod via the
+SCSS map-merge** — never with `className` overrides on widget internals, and never
+by faking it per-instance. One file per widget under `src/theme/maps/`, registered
+in `src/theme/maps/index.scss`:
+
+```scss
+// src/theme/maps/button.scss — DS Button "Mod = Subtle" (transparent, fills on hover)
+@use "cx/src/maps" as *;
+@use "cx/src/util/scss/deep-merge" as *;
+
+$cx-button-mods: cx-deep-map-merge(
+    $cx-button-mods,
+    (
+        subtle: (
+            default: ( background-color: transparent, border-color: transparent,
+                       color: var(--color-global-text), box-shadow: none ),
+            hover:   ( background-color: var(--color-strong-background-hover),
+                       border-color: transparent, box-shadow: none ),
+            active:  ( background-color: var(--color-strong-background-active),
+                       border-color: transparent ),
+            disabled: ( background-color: var(--color-strong-background-alt),
+                        color: var(--color-global-text-subtle),
+                        border-color: var(--color-strong-background-alt) ),
+        ),
+    )
+);
+```
+
+cx compiles this to `.cxb-button.cxm-subtle { … }`, so call sites use a clean
+`<Button mod="subtle" />` — identical ergonomics to the stock mods. **Rules:**
+
+- Merge into the widget's mods map (`$cx-button-mods`) or state-style map
+  (`$cx-button-state-style-map`) with `cx-deep-map-merge` — see
+  `node_modules/cx/src/widgets/Button.maps.scss` for the map shape and the stock
+  state keys (`default`/`hover`/`focus`/`active`/`disabled`).
+- Values are DS **semantic** custom properties (`var(--color-*)`,
+  `var(--cx-theme-*)`), never raw hex/px — so the mod follows light/dark mode.
+- **cx generates `:hover` / `[disabled]` as separate rules from `default`**, so a
+  mod's `default` bg/box-shadow leaks into those states unless re-set. Null them
+  explicitly (e.g. `box-shadow: none` in `hover`, a full `disabled` block) — see
+  `src/theme/maps/button.scss` for the worked 5-mod Button.
+- Only for a **confirmed DS variant**, read from the DS node. An unverified mod is
+  a guess; confirm the variant (and its exact spec) against the DS first.
 
 ## Example Component
 

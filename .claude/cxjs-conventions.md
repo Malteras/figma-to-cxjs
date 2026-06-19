@@ -82,16 +82,42 @@ report-and-classify (see Unknowns). Confirmed entries:
 A frame instance carries a Figma **variant** (Type / Size / State). Map it to the
 widget's CxJS **`mod`/prop**, never to `className` overrides on widget internals.
 
+Verified against the DS Button node (`24:19` → `28:5`). The DS property is
+`Mod` (values below) × `State` (Idle / Hover / Active / Disabled):
+
 | Figma variant (Button) | CxJS |
 | --- | --- |
-| `Type = Primary` | `mod="primary"` |
-| `Type = Danger` | `mod="danger"` |
-| `Type = Hollow` / `Outline` | `mod="hollow"` / `mod="outline"` |
+| `Mod = Neutral` | default (no `mod`) |
+| `Mod = Primary` | `mod="primary"` |
+| `Mod = Subtle` | `mod="subtle"` (= cx `hollow`, reconciled — both names work) |
+| `Mod = Danger` | `mod="danger"` |
+| `Mod = Link Button` | `mod="link"` (app-added mod) |
 | `State = Disabled` | `disabled` |
 
-Each widget's variant→`mod` translation is added to this section as it's used. A
-variant value with **no `mod` equivalent**, or any **off-variant instance tweak**,
-is a *slight alteration* → **report it** (see below), never recreate it with custom CSS.
+> There is **no `Hollow` and no `Outline`** Button mod in the DS — an earlier
+> version of this table listed them and it was wrong. This row set comes from the
+> node (see the [Drill Through the DS](../CLAUDE.md) rule). `Subtle` maps onto the
+> CxJS stock `hollow` mod (same concept), exposed under both names; `link` is
+> app-added; `primary`/`danger` are reconciled to the exact DS hover/active/text
+> tokens. All live in `src/theme/maps/button.scss`. Whenever a DS mod overlaps an
+> existing CxJS mod like this, **ask the user first** — see
+> [figma-to-cxjs-mapping.md § Mod collisions](figma-to-cxjs-mapping.md).
+
+Each widget's variant→`mod` translation is added to this section as it's used.
+
+**A DS variant with no stock CxJS `mod` is added as a real mod, not reported and
+not faked per-instance.** When a confirmed DS variant (e.g. Button `Mod =
+Subtle`) has no built-in CxJS mod, add it via the widget **SCSS map-merge** —
+`cx-deep-map-merge` into `$cx-button-mods` in `src/theme/maps/<widget>.scss`,
+styled with DS **semantic** tokens. cx compiles it to a `.cxb-<widget>.cxm-<name>`
+rule, so call sites use a clean `mod="<name>"` exactly like the stock mods. See
+[css-conventions.md → CxJS Widget Theming](css-conventions.md) for the chain and
+the worked Button `outline` example. (`outline` is implemented this way.) Never
+express a variant with `className` overrides on widget internals.
+
+What still gets **reported** (next section) is an **off-variant instance tweak** —
+a one-off property change on a single frame instance, not part of the component's
+DS variant set.
 
 ### Slight alterations are reported, not reproduced
 

@@ -1,0 +1,6 @@
+// App-level widget map extensions.
+//
+// Each file merges a DS-driven mod/state into a `$cx-*` map *before*
+// `cx/src/index` generates the widget CSS (see ../index.scss for the ordering).
+// Add one `@use` per widget whose DS variant set needs a mod CxJS doesn't ship.
+@use "./button" as *;

@@ -11,6 +11,50 @@ System go in, convention-compliant CxJS (`index.tsx` / `index.scss` / `model.ts`
 comes out. It is not a product app — there is no backend, API layer, or routing
 as a product surface.
 
+## Drill Through the DS — Inspect, Never Assume (HARD RULE)
+
+**Before designing or implementing ANY DS component, drill through the Figma DS
+file and inspect the actual component node. Do not stop at the page list, and do
+NOT trust the mapping table / docs / memory as a substitute for the real node.**
+
+- Telco DS file: `YNlF4oqlgUjnRPRW7AWVZg` (the Button component set lives at
+  node `24:19` → frame `28:5`). It is the SAME file as the tokens — components
+  and variables are both in there. "Only a Colors page showed up" means **keep
+  drilling** (`get_metadata` on the node id, then child nodes), not "give up."
+- Use the MCP read tools to walk nodes: `get_metadata` (structure) →
+  `get_design_context` / `get_variable_defs` / `get_screenshot` on the component
+  node. Read-only always (see memory `never-modify-figma`).
+- The actual variant set is whatever the **node** says — not what a doc claims.
+  (Real example: the docs listed Button mods `Hollow`/`Outline`; the node shows
+  the real set is `Primary` / `Neutral` / `Subtle` / `Danger` / `Link Button`.
+  The docs were wrong; the node is truth.)
+- If a doc/mapping-table entry contradicts the node, **the node wins** — fix the
+  doc.
+
+**Layout URL → resolve every instance back to its DS component node.** When the
+user sends a Figma **layout** URL, the Telco DS is connected to it (its component
+instances are instances of DS master components). For each DS component you find
+in the layout (e.g. a `Button` instance), do NOT design from the layout instance
+alone — **go to the design system, find that component's master node, and inspect
+it there** (`get_metadata` → `get_design_context` / `get_variable_defs` on the DS
+component node) to get the full variant set + bound tokens. The layout shows
+*which* component and *which* variant is used; the DS node is the source of truth
+for *what the component is*.
+
+**Mod collision → ALWAYS prompt, never decide silently.** When a DS variant
+resembles a `mod` CxJS already ships (e.g. DS Button `Error`/`Danger` vs cx
+`mod="danger"`), stop and ask the user whether to **map/override the existing
+CxJS mod** or **create a new mod via the SCSS map-merge**. Only proceed after they
+pick. Full rule + the worked Button example live in the mapping doc below.
+
+## Figma → CxJS Mapping
+
+**The full mapping workflow — which DS node becomes which widget, DS variants →
+CxJS `mod`s, the mod-collision prompt rule, the SCSS map-merge mechanism, and the
+per-component findings log — is in
+[.claude/figma-to-cxjs-mapping.md](.claude/figma-to-cxjs-mapping.md).** Read it
+before mapping any DS component.
+
 ## Communication Style
 
 - Be direct. Say the hard thing first, not last.

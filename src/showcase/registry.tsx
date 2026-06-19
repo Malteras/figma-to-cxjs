@@ -1,0 +1,49 @@
+import { CxFunctionalComponent } from "cx/ui";
+import { ButtonShowcase } from "./entries/button";
+
+/**
+ * One entry in the component catalog. A single registry drives both the tree
+ * nav (left) and the content area (right), so adding a DS component to the
+ * showcase is a one-line append here plus its `entries/<name>.tsx` component.
+ */
+export interface ShowcaseEntry {
+    /** unique id, used as the active-selection key */
+    id: string;
+    /** label shown in the tree nav */
+    label: string;
+    /** nav group heading this entry sits under */
+    group: string;
+    /** the showcase component rendered (visible-gated) when this entry is active */
+    component: CxFunctionalComponent;
+}
+
+/** A nav group header plus the entries beneath it. */
+export interface ShowcaseNavGroup {
+    group: string;
+    items: ShowcaseEntry[];
+}
+
+/**
+ * The catalog. Grown one DS component at a time (per the per-component
+ * discovery pass) — append an entry as each component lands.
+ */
+export const showcaseEntries: ShowcaseEntry[] = [
+    { id: "button", label: "Button", group: "Components", component: ButtonShowcase },
+];
+
+/**
+ * Entries grouped for the tree nav, preserving first-seen group order. Built
+ * once at module load from the static registry — not reactive store data.
+ */
+export const showcaseNavGroups: ShowcaseNavGroup[] = showcaseEntries.reduce(
+    (groups, entry) => {
+        let group = groups.find((g) => g.group === entry.group);
+        if (!group) {
+            group = { group: entry.group, items: [] };
+            groups.push(group);
+        }
+        group.items.push(entry);
+        return groups;
+    },
+    [] as ShowcaseNavGroup[],
+);

@@ -1,10 +1,12 @@
 /// <reference types="vite/client" />
 
-import { createAccessorModelProxy, Store } from "cx/data";
-import { expr, startHotAppLoop } from "cx/ui";
+import { Store } from "cx/data";
+import { startHotAppLoop } from "cx/ui";
 import { Debug } from "cx/util";
-import { Button, TextField } from "cx/widgets";
 import { renderThemeVariables, defaultPreset } from "cx-theme-variables";
+
+import { Showcase } from "./showcase";
+import { $page, ShowcaseModel } from "./showcase/model";
 
 import "./tailwind.css";
 import "./index.scss";
@@ -104,60 +106,15 @@ renderThemeVariables(themePreset);
 
 Debug.enable("app-data");
 
-interface Model {
-    name: string;
-    theme: "light" | "dark";
-}
+const store = new Store<ShowcaseModel>();
 
-const store = new Store<Model>();
+// Seed the catalog selection + color mode. The theme toggle (in the showcase
+// shell) flips `$page.theme` and mirrors it onto `<html data-theme>`, the hook
+// `tailwind.css` keys off for the DS light/dark token swap.
+store.init($page.active, "button");
+store.init($page.theme, "light");
 
-const m = createAccessorModelProxy<Model>();
-
-/**
- * Toggle the active color mode by setting `data-theme` on <html> — the same hook
- * `tailwind.css` keys off (`[data-theme="dark"]` turns dark on; `[data-theme="light"]`
- * suppresses the OS `prefers-color-scheme` dark rule). One attribute covers both
- * directions. `theme` in the store keeps the button label in sync.
- */
-const App = (
-    <div>
-        <div class="fixed top-4 right-4 z-10">
-            <Button
-                text={expr(m.theme, (theme) =>
-                    theme === "dark" ? "☀ Light mode" : "🌙 Dark mode",
-                )}
-                onClick={(e, { store }) => {
-                    let theme = store.get(m.theme) === "dark" ? "light" : "dark";
-                    store.set(m.theme, theme);
-                    document.documentElement.dataset.theme = theme;
-                }}
-            />
-        </div>
-        <div class="p-16 m-8 border border-global-border rounded-md bg-surface-background text-global-text shadow-30">
-            <h1 class="font-bold text-5xl">CxJS Vite App</h1>
-            <p class="mt-4">
-                Hello{" "}
-                <span
-                    text={expr(m.name, (name) => name ?? "Unnamed Explorer")}
-                />
-                !
-            </p>
-            <div class="mt-5">
-                <TextField value={m.name} placeholder="Enter your name" />
-            </div>
-            <div class="mt-5">
-                <Button
-                    onClick={(e, { store }) =>
-                        alert("Hello " + store.get(m.name))
-                    }
-                    disabled={expr(m.name, (name) => !name)}
-                >
-                    Click Me
-                </Button>
-            </div>
-        </div>
-    </div>
-);
+const App = <Showcase />;
 
 // remove later
 if (!import.meta.hot.data.state) import.meta.hot.data.state = {};

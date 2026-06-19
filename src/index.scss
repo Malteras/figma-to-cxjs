@@ -1,5 +1,8 @@
 @use "sass:meta";
+@use "./showcase";
 
 @layer components {
-  @include meta.load-css("cx-theme-variables/src/index");
+  // Custom widget-theme chain — the DS bridge plus app-level mod extensions
+  // (e.g. Button `outline`). See ./theme/index.scss.
+  @include meta.load-css("./theme/index");
 }

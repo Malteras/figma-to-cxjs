@@ -1,0 +1,32 @@
+@use "../_tokens" as *;
+
+// Tree-nav group heading — small, subtle, uppercased section label.
+.showcase_groupheading {
+    padding: $space-30 $space-20 $space-10;
+    font-size: $font-size-xs;
+    font-weight: $font-weight-semibold;
+    color: $color-global-text-subtle;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+// Tree-nav leaf — one selectable catalog entry. `.active` is toggled reactively
+// from the store (`equal($page.active, id)`); base layout/colors come from DS
+// tokens so the nav follows light/dark mode.
+.showcase_navitem {
+    padding: $space-15 $space-20;
+    border-radius: $radius-sm;
+    color: $color-global-text;
+    font-size: $font-size-sm;
+    cursor: pointer;
+    user-select: none;
+
+    &:hover {
+        background-color: $color-canvas-backgorund-hover;
+    }
+
+    &.active {
+        background-color: $color-accent-background;
+        color: $color-global-text-inverse;
+    }
+}

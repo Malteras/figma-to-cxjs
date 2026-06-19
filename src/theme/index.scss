@@ -1,0 +1,20 @@
+// Custom CxJS widget-theme chain (v26).
+//
+// Replaces a bare `load-css("cx-theme-variables/src/index")`. It reproduces the
+// package's ordered chain — variables → maps → functions → cx/src/index →
+// overrides — but inserts an app-level maps layer (`./maps`) AFTER the package
+// maps and BEFORE `cx/src/index`. That insertion point is the only place an
+// app can merge a new mod into a `$cx-*` map so it compiles into the generated
+// widget CSS (cx generates the widget CSS from the maps as they stand when
+// `cx/src/index` runs).
+//
+// The DS → `cx-theme-*` bridge (issues #5/#15) is untouched: the package's
+// variables / maps / overrides are reused verbatim; we only add the `./maps`
+// step. Loaded once, via `meta.load-css` from `src/index.scss`, into the
+// `components` cascade layer.
+@use "cx-theme-variables/src/variables" as *;
+@use "cx-theme-variables/src/maps" as *;
+@use "./maps" as *;
+@use "cx-theme-variables/src/functions" as *;
+@use "cx/src/index" as *;
+@use "cx-theme-variables/src/overrides";
