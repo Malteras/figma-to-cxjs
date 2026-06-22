@@ -4,7 +4,8 @@
 //
 // Only the floating-card shell + the rest-state divider are styled here; the two
 // inner regions are CxJS `Button` widgets and the overlay is a CxJS `Dropdown`,
-// already DS-themed globally. All values are DS tokens (mode-reactive).
+// already DS-themed globally. All values are DS tokens (mode-reactive). Elements
+// nest under the `.splitbutton` block via `&_*`.
 
 // Floating card — strong/background fill, radius/sm, elevation/40 (the "floating"
 // elevation, which already bundles the 1px inner highlight edge), border/base pad.
@@ -14,51 +15,54 @@
     border-radius: $radius-sm;
     box-shadow: $shadow-40;
     padding: $border-base;
-}
 
-// Inner container — holds the two regions; space/05 inset, 1px gap (DS gap-px).
-.splitbutton_container {
-    display: flex;
-    align-items: center;
-    gap: $space-00;
-    padding: $space-05;
-}
-
-// 1px divider shown only at rest — fades out as soon as either region is hovered
-// (matches the DS, where the divider appears only in the Idle state).
-.splitbutton_divider {
-    width: $border-base;
-    height: $space-50;
-    background-color: $color-global-border;
-    align-self: center;
-    transition: opacity $duration-base $easing-standard;
-
-    .splitbutton_container:hover & {
-        opacity: 0;
+    // Inner container — holds the two regions; space/05 inset, 1px gap (DS gap-px).
+    &_container {
+        display: flex;
+        align-items: center;
+        gap: $space-00;
+        padding: $space-05;
     }
-}
 
-// Chevron toggle wrapper — positioning context for the inline Dropdown overlay.
-.splitbutton_dropwrap {
-    position: relative;
-    display: flex;
-    align-items: center;
-}
+    // 1px divider shown only at rest — fades out as soon as either region is
+    // hovered (matches the DS, where the divider appears only in the Idle state).
+    &_divider {
+        width: $border-base;
+        height: $space-50;
+        background-color: $color-global-border;
+        align-self: center;
+        transition: opacity $duration-base $easing-standard;
 
-// Chevron flips 180° when the dropdown is open. Targets the icon inside our own
-// toggle button (a state animation on our composition, not a widget-theme
-// override). Motion uses the DS prototype timing tokens.
-.splitbutton_toggle .cxe-button-icon {
-    transition: transform $duration-base $easing-standard;
-}
-.splitbutton_toggle.open .cxe-button-icon {
-    transform: rotate(180deg);
-}
+        .splitbutton_container:hover & {
+            opacity: 0;
+        }
+    }
 
-// Dropdown panel — neutral vertical stack holding the consumer-supplied content
-// (not a `Menu`: the slot is open, so this imposes no menu semantics). Width is
-// governed by the Dropdown's `matchWidth` (spans the whole split-button card).
-.splitbutton_panel {
-    display: flex;
-    flex-direction: column;
+    // Chevron toggle wrapper — positioning context for the inline Dropdown overlay.
+    &_dropwrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    // Chevron flips 180° when the dropdown is open. Targets the icon inside our own
+    // toggle button (a state animation on our composition, not a widget-theme
+    // override). Motion uses the DS prototype timing tokens.
+    &_toggle {
+        .cxe-button-icon {
+            transition: transform $duration-base $easing-standard;
+        }
+
+        &.open .cxe-button-icon {
+            transform: rotate(180deg);
+        }
+    }
+
+    // Dropdown panel — neutral vertical stack holding the consumer-supplied content
+    // (not a `Menu`: the slot is open, so this imposes no menu semantics). Width is
+    // governed by the Dropdown's `matchWidth` (spans the whole split-button card).
+    &_panel {
+        display: flex;
+        flex-direction: column;
+    }
 }
