@@ -1,6 +1,8 @@
 import { createFunctionalComponent } from "cx/ui";
 import { Button } from "cx/widgets";
 
+import { SplitButton } from "../../components/split-button";
+
 /**
  * Showcase entry for the DS **Button** — a leaf widget mapping 1:1 to the CxJS
  * `Button` (see the seed mapping table). Each instance is a vanilla, unstyled
@@ -19,6 +21,12 @@ import { Button } from "cx/widgets";
  * names; `link` is app-added; primary/danger are reconciled to the exact DS
  * tokens — all in `src/theme/maps/button.scss`. State = Disabled → `disabled`
  * (uniform DS disabled look across every mod).
+ *
+ * The page also showcases the composed **Split Button** (DS "Floating Button",
+ * node `818:1865`): a floating card + two `mod="subtle"` Buttons + a `Dropdown`
+ * with an open content slot. No CxJS widget covers a split button, so it lives
+ * as a catalog component in `src/components/split-button/`; its DS "States" are
+ * interaction states (hover the halves; click the chevron), demonstrated live.
  */
 export const ButtonShowcase = createFunctionalComponent(() => (
     <div class="flex flex-col gap-8 max-w-3xl">
@@ -72,6 +80,42 @@ export const ButtonShowcase = createFunctionalComponent(() => (
                 <Button mod="primary" disabled text="Primary" />
                 <Button mod="danger" disabled text="Danger" />
                 <Button mod="link" disabled text="Link Button" />
+            </div>
+        </section>
+
+        <section class="flex flex-col gap-3">
+            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
+                Split button
+            </h2>
+            <p class="text-sm text-global-text-subtle">
+                Composed catalog component → floating card + two{" "}
+                <code class="font-mono">mod="subtle"</code> Buttons + a CxJS{" "}
+                <code class="font-mono">Dropdown</code> with an open content slot.
+                Hover the halves; click the chevron to open.
+            </p>
+            <div class="flex flex-wrap items-start gap-3 p-5 rounded-md border border-global-border bg-surface-background">
+                <SplitButton
+                    text="Split Button"
+                    icon="search"
+                    onClick={() => alert("Primary action")}
+                >
+                    <Button
+                        mod="hollow"
+                        className="text-left w-full"
+                        icon="search"
+                        text="First action"
+                    />
+                    <Button
+                        mod="hollow"
+                        className="text-left w-full"
+                        text="Second action"
+                    />
+                    <Button
+                        mod="hollow"
+                        className="text-left w-full"
+                        text="Third action"
+                    />
+                </SplitButton>
             </div>
         </section>
     </div>

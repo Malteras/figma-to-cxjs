@@ -1,6 +1,5 @@
 import { CxFunctionalComponent } from "cx/ui";
 import { ButtonShowcase } from "./entries/button";
-import { SplitButtonShowcase } from "./entries/split-button";
 
 /**
  * One entry in the component catalog. A single registry drives both the tree
@@ -30,7 +29,6 @@ export interface ShowcaseNavGroup {
  */
 export const showcaseEntries: ShowcaseEntry[] = [
     { id: "button", label: "Button", group: "Components", component: ButtonShowcase },
-    { id: "split-button", label: "Split Button", group: "Components", component: SplitButtonShowcase },
 ];
 
 /**
