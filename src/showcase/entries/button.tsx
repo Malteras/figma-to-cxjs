@@ -1,9 +1,5 @@
 import { createFunctionalComponent } from "cx/ui";
 import { Button } from "cx/widgets";
-// Register the bundled `search` glyph so `icon="search"` resolves. The icon SVG
-// uses `fill="currentColor"`, so it inherits the button's text color (Q10) — no
-// per-icon color, no inline <svg>.
-import "cx/widgets/icons/search";
 
 /**
  * Showcase entry for the DS **Button** — a leaf widget mapping 1:1 to the CxJS

@@ -10,12 +10,12 @@
 > theming, the custom theme chain). This file is the single place for the
 > **mapping + mod** rules; it links out for the deep framework/CSS mechanics.
 
-> ⚠️ **Examples are examples, not law.** §1–§5 are the **generic rules** — they
+> ⚠️ **Examples are examples, not law.** §1–§7 are the **generic rules** — they
 > apply to every DS component you map. Every concrete reference in this file —
 > the Telco DS, its file key, `Button`, its mods (`primary`/`danger`/`subtle`/…) —
 > is a **worked example** marked _“Example”_, showing *how* to apply a rule.
 > **None of it is a hardcoded mapping.** Substitute the DS / component / widget /
-> tokens you are actually working on. §7 is a running **log of past mappings** —
+> tokens you are actually working on. §8 is a running **log of past mappings** —
 > records of the process in action, not a table to copy.
 
 ---
@@ -289,11 +289,63 @@ faint border tints on hover — neither is in the DS).
 > `.cxm-hollow:focus` leaked a list-item `background-color` (cx's stock `hollow`
 > ships a `focus` map; `subtle` is aliased onto it) → nulled to `transparent`.
 > cx's stock `secondary` mod (no DS equivalent) is left **unexposed**, not
-> reconciled. See the §7 findings entry.
+> reconciled. See the §8 findings entry.
 
 ---
 
-## 7. Findings log (per component, as mapped)
+## 7. Not every Figma property is a CxJS prop (decision rule)
+
+A Figma component property exists to serve **Figma's** authoring model — every
+layer always renders, one master serves many states, instances are configured on a
+canvas. Several such properties have a **more idiomatic CxJS expression** than a
+passed-in prop. **Do not reflexively mirror every Figma component property as a
+prop.** For each one, ask: *is this real consumer-facing API, or a Figma authoring
+artifact that CxJS expresses natively?* If the latter, **drop the prop and use the
+idiom** — and, because dropping a DS-defined property is a deviation, **propose it
+and confirm with the user** (like a §4 mod collision), recording the reasoning in
+the component's `model.ts` doc + the §8 log.
+
+The test is **who owns the concept.** Figma rendering-mechanics → drop the prop;
+genuine consumer intent (`text`, `icon`, `onClick`, menu `items`) → keep it as real
+prop surface. Recurring drop-categories (examples, not exhaustive):
+
+- **Layer-visibility booleans** (`show<Slot>`, e.g. `showIcon` / `showText`) —
+  Figma needs them because the slot's layer always exists, so a boolean hides it.
+  In CxJS the **content prop's presence is the signal**: pass the value to show it,
+  omit it to hide it (a widget renders nothing for an undefined `icon`/`text`). The
+  `show*` flag is a redundant second control → **drop it**, keep only the content
+  prop (`icon={icon}`, no `show*` ternary, no `visible`).
+- **Identity toggles** — a boolean that changes *what the component is*, not just
+  its content. Figma reuses one master for two variants; in CxJS a prop that lets a
+  component **stop being itself** is wrong. Model the other variant as a **separate
+  component** → **drop the prop**.
+- **Internal interaction state** exposed as a Figma variant/`State` (open/closed,
+  pressed, expanded) — Figma can only show these as static variants. In CxJS they
+  are **runtime state the component owns**, not consumer API: keep them in a
+  `PrivateStore` (private sub-store) behind a local accessor, so consumers neither
+  declare nor wire them. (PrivateStore pattern: [`cxjs-conventions.md`](cxjs-conventions.md).)
+
+> **Worked example (Telco `Floating Button` → catalog `SplitButton`, all decided
+> _with_ the user).** The DS master `818:1865` exposes `showIcon` / `showText` /
+> `showDropdownButton` booleans + a `State` variant. **None became props:**
+> - `showIcon` / `showText` → **layer-visibility**; dropped. The component takes
+>   `icon` / `text` and passes them straight through (`<Button icon={icon}>` renders
+>   nothing when undefined).
+> - `showDropdownButton` → **identity toggle** (split button ↔ plain button);
+>   dropped. A chevron-less floating button is a separate component (a `Button` with
+>   floating-card styling), not a mode of `SplitButton`.
+> - `State` (Idle / Hover Button / Hover Dropdown / Active Dropdown) → **internal
+>   interaction state**; not a prop. Hover is CSS; the dropdown open/closed flag
+>   lives in a `PrivateStore` as `$local.menuOpen`.
+>
+> Net prop surface: `icon` / `text` / `items` / `onClick` / `className` — consumer
+> content + behaviour only. (The component was also renamed from the DS's "Floating
+> Button" to the behavioural `SplitButton`: the DS node is a split button — two
+> click targets — never a single-target "dropdown button".)
+
+---
+
+## 8. Findings log (per component, as mapped)
 
 Running record of what specific DS nodes actually said and what it changed —
 **records of applying §1–§5, not rules to copy.** Append a dated-ish entry per

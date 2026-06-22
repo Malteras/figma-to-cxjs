@@ -1,5 +1,6 @@
 @use "sass:meta";
 @use "./showcase";
+@use "./components";
 
 @layer components {
   // Custom widget-theme chain — the DS bridge plus app-level mod extensions

@@ -72,6 +72,7 @@ report-and-classify (see Unknowns). Confirmed entries:
 | `Window`, `Toast`, `Tooltip`, `Dropdown` | `Window` / `Toast` / `Tooltip` / `Dropdown` | leaf |
 | `TextField`, `NumberField`, `TextArea`, `Checkbox`, `Radio`, `Switch`, `Calendar`, `DateTimePicker`, `MonthPicker`, `ColorField`, `Wheel`, `Label` | matching `cx/widgets` form widget | leaf |
 | `Tag`, `Breadcrumbs`, `Spotlight`, `Notifications` | **catalog component** | kind-3 |
+| `Floating Button` (DS split button, node `818:1865`) | **catalog component** `split-button` (built) | kind-3 |
 | `App Layout`, `Aside`, generic containers | custom markup (`FlexBox` / `<div>`) | layout |
 
 > The form-widget row is the DS **Components** collection (the 18 `cx-*` widgets
@@ -1200,6 +1201,28 @@ export const MyComponent = createFunctionalComponent(({ className }: Props) => (
 ```
 
 Do **not** flag this pattern as a code smell or refactor it into a single attribute.
+
+### Bundled cx icons need NO import
+
+Reference a bundled cx glyph by name directly (`icon="search"`, `icon="drop-down"`,
+`icon="close"`, `icon="check"`, `icon="clear"`, …) — it is **already registered**.
+
+**Never** write `import "cx/widgets/icons/<name>"`: the side-effect import is a
+**no-op** (the glyph is registered regardless) and it **throws TS2882**
+("Cannot find module or type declarations for side-effect import …"). Remove any
+such import on sight.
+
+```tsx
+// ❌ WRONG — unnecessary, and throws TS2882
+import "cx/widgets/icons/search";
+<Button icon="search" text="Search" />
+
+// ✅ CORRECT — reference the bundled glyph by name, no import
+<Button icon="search" text="Search" />
+```
+
+The lazy **register-once** rule (CONTEXT.md → Icons & assets / Q10) applies **only
+to exported DS SVGs**, never to bundled cx glyphs.
 
 ### Invisible Components Skip Reactive Subscriptions
 

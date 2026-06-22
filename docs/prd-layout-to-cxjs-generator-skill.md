@@ -203,6 +203,32 @@ conditions**. Steps run in order; later steps assume earlier outputs. The skill
   `src/theme/maps/<widget>.scss`.
 - **Stop if:** Bucket C is non-empty → prompt; proceed only after the choice.
 
+### Step 4c — Curate the prop surface (Figma property ≠ CxJS prop)
+
+- **Input:** the DS component's full property set (Step 2) + the target (Step 3).
+- **Action:** for **catalog/kind-3** components, decide which Figma component
+  properties become CxJS props and which are **dropped for a native CxJS idiom**. A
+  Figma property serves Figma's authoring model (every layer always renders, one
+  master serves many states); not all of it is real consumer API. Drop:
+  - **layer-visibility booleans** (`show<Slot>`, e.g. `showIcon`/`showText`) — the
+    content prop's *presence* is the signal (`icon={icon}`; undefined = hidden), so
+    the `show*` flag is a redundant second control.
+  - **identity toggles** — a boolean that flips *what the component is*
+    (e.g. `showDropdownButton`: split button ↔ plain button) → model the other
+    variant as a **separate component**, not a prop.
+  - **internal interaction state** exposed as a Figma `State`/variant (open,
+    pressed, expanded) → own it in a `PrivateStore` behind a local accessor (the
+    component, not the consumer, owns it).
+- **Rules:** keep genuine consumer **content/behaviour** (`text` / `icon` /
+  `onClick` / `items`) as real props — the test is *who owns the concept* (Figma
+  rendering-mechanics → drop; consumer intent → keep). Dropping a DS-defined
+  property is a deviation → **propose it and confirm with the user**
+  (`AskUserQuestion`), recording the reasoning in the component's `model.ts` doc.
+  Full rule: mapping doc **§7**.
+- **Output:** the final prop surface (typically consumer content + behaviour only).
+- **Stop if:** a property's category is ambiguous (Figma artifact vs real API) →
+  ask before dropping.
+
 ### Step 5 — Resolve styling from bound tokens
 
 - **Input:** the bound DS tokens from Step 2.
@@ -245,7 +271,7 @@ conditions**. Steps run in order; later steps assume earlier outputs. The skill
 - **Action:** produce a findings summary: missing tokens (generated vs reported),
   impl-vs-design deltas, mod decisions taken (and which were user-confirmed),
   unknowns surfaced, and any CxJS quirks hit. Append component findings to the
-  log in `.claude/figma-to-cxjs-mapping.md` §7.
+  log in `.claude/figma-to-cxjs-mapping.md` §8.
 - **Output:** the report to the user.
 
 ## 7. Requirements
@@ -298,7 +324,7 @@ conditions**. Steps run in order; later steps assume earlier outputs. The skill
 - `CLAUDE.md` — top-level rules incl. **Drill Through the DS** (source of truth).
 - `.claude/figma-to-cxjs-mapping.md` — generic DS→CxJS mapping method, mod-collision
   prompt rule, SCSS map-merge mechanism, DS-subset / cx-default-superset audit (§6),
-  findings log.
+  Figma-property ≠ CxJS-prop curation (§7), findings log (§8).
 - `.claude/cxjs-conventions.md` — Figma Layout → CxJS workflow + how to write CxJS.
 - `.claude/css-conventions.md` — tokens, widget theming, the custom theme chain.
 - `CONTEXT.md` — glossary + resolved decisions Q1–Q11.
