@@ -179,6 +179,16 @@ with the user: strict-strip to the DS, or keep framework polish). Strip via the 
 map-merge, never a `className` override. _Avoid_: "the tokens match, so it's
 faithful" — behavior the DS never sanctioned still leaks.
 
+**Omission ≠ none (the sharp edge of the above).** A property the DS does *not*
+show is not "nothing" — cx renders its default for it, and the base `default`
+(border, etc.) **leaks into every state/mod you don't override**. You must
+reconcile what the DS **omits**, not just what it shows: set each undefined prop to
+its **no-op** (`border-color: transparent`, `box-shadow: none`, `top: 0`). The no-op
+is the neutral value, never an approximation — a border set to a *semi-transparent
+fill color* stacks over the same-color bg and paints a visible 1px ring (the
+disabled-Button bug). Enumerate cx's full surface (compiled `.cxb-<widget>*` rules,
+incl. `state-mix` and stock mods), verify per state **and per mod**.
+
 ### The MCP is a subset too — prototype motion is invisible (resolved — Button)
 A second, sharper trap under the above: the Figma **MCP** read tools return only
 the **static** design. A component's **motion** (transition type / easing /

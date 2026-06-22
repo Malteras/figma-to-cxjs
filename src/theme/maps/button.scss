@@ -26,7 +26,13 @@
 
 $ds-button-disabled: (
     background-color: var(--color-strong-background-alt),
-    border-color: var(--color-strong-background-alt),
+    // DS disabled has NO border (the whole node is a flat strong/background-alt
+    // fill). border-color MUST be `transparent`, NOT the fill color: the fill is
+    // semi-transparent (#02020306) and backgrounds paint under the border
+    // (border-box), so a same-color border STACKS at the 1px edge → a darker ring.
+    // `transparent` lets the bg show through the 1px uniformly. (Omission ≠ none —
+    // see mapping doc §6.)
+    border-color: transparent,
     color: var(--color-global-text-subtle),
     box-shadow: none,
     opacity: 1,
@@ -50,6 +56,15 @@ $ds-button-subtle: (
     ),
     active: (
         background-color: var(--color-strong-background-active),
+        border-color: transparent,
+    ),
+    // cx's stock `hollow` mod ships a `focus` map (merged from the list-item
+    // styles) that sets a background-color. Since `subtle` is aliased onto
+    // `hollow`, that bg leaks on focus. The DS defines no focus state, so null it
+    // back to the idle look + the standard focus ring (box-shadow comes from the
+    // base :focus). (Omission ≠ none — mapping doc §6.)
+    focus: (
+        background-color: transparent,
         border-color: transparent,
     ),
     disabled: $ds-button-disabled,

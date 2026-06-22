@@ -185,11 +185,20 @@ conditions**. Steps run in order; later steps assume earlier outputs. The skill
   (`GET /v1/files/:key/nodes?ids=…`, `file_content:read` token) or the **Prototype
   tab**, and **reconcile** the CSS `transition` to that timing (e.g. Smart Animate
   Ease-Out 300ms → `transition: all var(--duration-base) var(--easing-standard)`).
+- **Rules — OMISSION ≠ none (🛑):** a property the DS doesn't show is not nothing —
+  cx renders its default, and the base `default` (border, …) **leaks into every
+  state/mod** not overridden. Reconcile what the DS **omits**, not just what it
+  shows: set each undefined prop to its **no-op** (`border-color: transparent`,
+  `box-shadow: none`, `top: 0`) — never an approximation (a semi-transparent
+  fill-colored border **stacks** into a visible ring). Enumerate cx's full surface
+  from the compiled `.cxb-<widget>*` rules (incl. `state-mix` and stock mods like
+  `secondary`/`hollow`); don't expose stock mods with no DS equivalent.
 - **Rules — Bucket C is a policy call — prompt the user** (`AskUserQuestion`):
   *strict-strip (DS only)* vs *keep framework polish*. Apply via the §5/§6
   map-merge (`top: 0`, `border-color: transparent` in the state key), never a
   `className` override. a11y (Bucket B) is the exception to strict-strip; motion is
-  reconciled-not-stripped. Verify in the **compiled** CSS. Full rule: mapping doc §6.
+  reconciled-not-stripped. Verify in the **compiled** CSS, **per state and per mod**.
+  Full rule: mapping doc §6.
 - **Output:** the stripped/kept disposition per prop; the updated
   `src/theme/maps/<widget>.scss`.
 - **Stop if:** Bucket C is non-empty → prompt; proceed only after the choice.

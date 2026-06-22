@@ -32,10 +32,14 @@ is unresolved or only partially solved).
   `overlay/backdrop`, `global/text-subtle`) weren't returned for light mode.
 - **Resolution (partial):** filled them from name semantics / reused the dark value where
   the name implies it's mode-constant.
-- **Status: UNRESOLVED (flagged assumptions).** Three light values are assumptions, not
-  read from Figma: `global/text-consistent` = `#ffffff`, `overlay/backdrop` = `#ffffff`
-  (constant by name), and `global/text-subtle` = `#95999d` (dark value reused). Confirm in
-  Figma if exact light `text-subtle` ever matters.
+- **`global/text-subtle` light value — RESOLVED (2026-06-22).** The assumed `#95999d`
+  (dark value reused) was **wrong** and rendered disabled/subtle text too blue-grey. The
+  Button frame binds it, so `get_variable_defs` on `28:5` in light mode returned the real
+  value: **`#7a7a85`**. Fixed the light `--color-global-text-subtle` (dark stays `#95999d`,
+  the genuine exported dark value). Surfaced by a disabled-Button visual mismatch.
+- **Status: PARTIAL.** Two light values remain assumptions (not bound on any inspected
+  frame yet): `global/text-consistent` = `#ffffff` and `overlay/backdrop` = `#ffffff`
+  (both constant by name). Confirm if a frame ever binds them.
 
 ### 1.3 DS name typos
 - **Symptom:** several DS token names are misspelled (`warrning`, `background-sublte`,
@@ -352,7 +356,7 @@ is unresolved or only partially solved).
 | Area | Status |
 | --- | --- |
 | Plugin export default-mode quirk | Solved (use as dark source) |
-| MCP missing light values | **Unresolved** — 3 flagged light-color assumptions |
+| MCP missing light values | **Partial** — `text-subtle` resolved to `#7a7a85` (was `#95999d`); 2 assumptions remain (`text-consistent`, `overlay/backdrop`) |
 | DS name typos | Solved (reproduced verbatim) |
 | Tailwind v4 namespaces / tree-shaking | Solved (understood + leveraged) |
 | Spacing shadowing `--spacing-30` | Solved (emit no spacing tokens) |

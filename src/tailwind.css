@@ -67,7 +67,10 @@
 
     --color-global-text: #050505;
     --color-global-text-inverse: #fafafa;
-    --color-global-text-subtle: #95999d;
+    /* light value confirmed from the DS (get_variable_defs on the Button frame,
+       light mode); was previously #95999d — the dark value wrongly reused per the
+       unresolved assumption in token-migration issue 1.2. */
+    --color-global-text-subtle: #7a7a85;
     --color-global-text-accent: #0f8c95;
     --color-global-text-consistent: #ffffff;
     --color-global-border: #e4e4e7;

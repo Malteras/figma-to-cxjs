@@ -186,6 +186,35 @@ stripped.** Missing this is invisible in a token audit (every DS value *is*
 correct) yet visibly wrong in the running app (e.g. the button dips on press, a
 faint border tints on hover — neither is in the DS).
 
+> **🛑 HARD RULE — OMISSION ≠ NONE. A property the DS does not show is NOT
+> "nothing": cx's default for it still renders.** This is the most common leak and
+> the easiest to miss, because you only reconcile what you *see* in Figma — and the
+> DS is silent on everything else. cx ships a value for **every** CSS property, in
+> the base `default` **and inherited into every state**, plus a `state-mix`
+> mechanism and **stock mods you never asked for**. So:
+>
+> - **You must reconcile what the DS OMITS, not just what it shows.** For each
+>   property the DS leaves undefined in a state/mod, **explicitly set it to the DS's
+>   implied no-op** — `border-color: transparent`, `box-shadow: none`, `top: 0`,
+>   `background-color: transparent` — in that state's map key. Do **not** rely on
+>   "I didn't set a border, so there's no border": the base `default` sets
+>   `border-color`/`border-width: 1px`/`border-style: solid`, and it **leaks into
+>   `:hover` / `:focus` / `:active` / `[disabled]` / every mod** you don't override.
+> - **No-op means the neutral value, NOT an approximation.** Setting a border to the
+>   *fill color* is wrong when the fill is **semi-transparent**: backgrounds paint
+>   under the border (`background-clip: border-box`), so a same-color border
+>   **stacks** at the 1px edge and renders a darker ring. Use `transparent`.
+> - **Enumerate cx's COMPLETE surface, then diff against the DS:** read the widget's
+>   `*.maps.scss` (base `default` + every state) AND the compiled CSS for the widget
+>   (it also shows `state-mix` `color-mix(...)` rules and **every stock mod** cx
+>   compiles — e.g. Button ships `secondary`, `hollow`). Any property/state/mod cx
+>   emits that the DS doesn't sanction is a leak: null it, or (for a whole stock mod
+>   with no DS equivalent) **do not expose it** and document that only the DS-mapped
+>   mods are supported.
+> - **Verify in the COMPILED CSS, per state and per mod** — `grep` the
+>   `.cxb-<widget>*` rules and confirm every leak-prone prop (`border-color`,
+>   `box-shadow`, `background-color`, `top`, `cursor`) is the DS value or a no-op.
+
 > **⚠️ The MCP is itself a subset of the DS — MOTION is the trap.** The Figma MCP
 > read tools (`get_design_context` / `get_metadata` / `get_variable_defs` /
 > `get_screenshot`) only return the **static** design. A component's **motion**
@@ -228,11 +257,17 @@ faint border tints on hover — neither is in the DS).
      sandbox. (Motion is still reconciled to the prototype, not stripped.)
    - **Keep framework polish:** retain cx's deliberate affordances (press shift),
      stripping only clearly-wrong visible leaks. Use when the team wants cx's feel.
-4. **Apply via the same map-merge as §5** — set the prop in the relevant state key
-   of `$cx-<widget>-state-style-map`: null a cx leak (`top: 0` in `active`,
-   `border-color: transparent` in `hover`) **or** reconcile motion to the DS
-   prototype (`transition: all var(--duration-base) var(--easing-standard)` in
-   `default`). Never a `className` override. Verify in the **compiled** CSS.
+4. **Null every property the DS omits (the 🛑 rule above).** For each state/mod,
+   walk cx's property list and set every prop the DS doesn't define to its no-op
+   (`border-color: transparent`, `box-shadow: none`, `top: 0`, …) — not just the
+   props cx visibly adds. Inherited base props (`border-*`) leak into states you
+   don't touch; a stock mod with no DS equivalent is not exposed.
+5. **Apply via the same map-merge as §5** — set the prop in the relevant state key
+   of `$cx-<widget>-state-style-map`: null a cx leak/omission (`top: 0` in `active`,
+   `border-color: transparent` in `hover`/`disabled`) **or** reconcile motion to the
+   DS prototype (`transition: all var(--duration-base) var(--easing-standard)` in
+   `default`). Never a `className` override. Verify in the **compiled** CSS,
+   per state **and per mod**.
 
 > **Worked example (Telco `Button`, strict-strip chosen with the user):** cx's
 > default Button had two genuine cx-added leaks absent from DS node `28:5` —
@@ -245,7 +280,16 @@ faint border tints on hover — neither is in the DS).
 > (`transition: all var(--duration-base) var(--easing-standard)`, tokenized in
 > `tailwind.css`). The `:focus` ring (Bucket B) was **kept** for accessibility and
 > flagged — the DS prototype has no focus state (a designer comment on the file
-> even asks "focus state is missing?"). See the §7 findings entry.
+> even asks "focus state is missing?").
+>
+> **Omission leaks later found (the 🛑 rule in action):** `[disabled]` rendered a
+> faint 1px ring — its `border-color` had been set to the *fill* color
+> (`strong/background-alt`, semi-transparent), which stacked over the same-color bg.
+> Fixed to `border-color: transparent` (uniform fill, matches the DS). And
+> `.cxm-hollow:focus` leaked a list-item `background-color` (cx's stock `hollow`
+> ships a `focus` map; `subtle` is aliased onto it) → nulled to `transparent`.
+> cx's stock `secondary` mod (no DS equivalent) is left **unexposed**, not
+> reconciled. See the §7 findings entry.
 
 ---
 
@@ -322,3 +366,28 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   "focus state is missing?"), so cx's `--cx-theme-focus-box-shadow` stands
   un-reconciled. **Status: OPEN** — reconcile when the DS adds a focus spec, else
   accept the cx focus ring.
+- **Disabled text color was a forgotten wrong token (not a cx leak).** The disabled
+  state's `global/text-subtle` rendered too blue-grey: our light token was `#95999d`
+  (the dark value, wrongly reused — token-migration issue 1.2). `get_variable_defs`
+  on `28:5` (light) gave the real value **`#7a7a85`**; fixed the light
+  `--color-global-text-subtle` (global change — every light subtle text, correct per
+  the DS). Disabled fill/shadow were faithful (`strong/background-alt` = `#02020306`
+  matches; `box-shadow: none`; `opacity: 1`; `pointer-events: none` is cx plumbing).
+  → *Lesson: re-check token VALUES against the node, not just whether a token is
+  wired — a stale value passes every structural audit.*
+- **Omission leaks — disabled border ring + hollow focus bg (the §6 🛑 rule).** A
+  full per-state/per-mod sweep of the compiled `.cxb-button*` rules found two cx
+  defaults leaking where the DS defines nothing:
+  - **`[disabled]` border:** had been set to the *fill* color (`strong/background-
+    alt`, semi-transparent), which **stacks** over the same-color bg (border-box) →
+    a darker 1px ring the DS doesn't have. Fixed to `border-color: transparent` (all
+    6 disabled rules now `#0000`; uniform fill).
+  - **`.cxm-hollow:focus` bg:** cx's stock `hollow` mod ships a `focus` map (from the
+    list-item styles) setting `background-color: var(--cx-item-hover-background-color)`;
+    `subtle` is aliased onto `hollow`, so it leaked. Added a `focus` key nulling bg +
+    border to `transparent` (the standard focus ring stays).
+  - **`.cxm-secondary`:** a cx stock mod with no DS equivalent, compiled with raw cx
+    theme defaults. Left **unexposed** (only DS mods are supported), not reconciled.
+  → *Lesson: omission ≠ none. Reconcile what the DS OMITS, not just what it shows;
+  cx's base / `state-mix` / stock-mod defaults leak into every state & mod you don't
+  explicitly null. Verify in compiled CSS per state AND per mod.*

@@ -58,6 +58,18 @@ the per-component findings log — is in
 [.claude/figma-to-cxjs-mapping.md](.claude/figma-to-cxjs-mapping.md).** Read it
 before mapping any DS component.
 
+> **🛑 OMISSION ≠ NONE (the §6 hard rule, easiest to miss).** A property the DS
+> does **not** show is not "nothing" — cx renders its **default** for it, and the
+> base `default` (`border-color`, `border-width: 1px`, `border-style: solid`, …)
+> **leaks into every state/mod** (`:hover`/`:focus`/`:active`/`[disabled]`) you
+> don't override. You must reconcile what the DS **OMITS**, not just what it shows:
+> explicitly set each undefined prop to its **no-op** (`border-color: transparent`,
+> `box-shadow: none`, `top: 0`). The no-op is the *neutral* value, never an
+> approximation — a border set to a **semi-transparent fill color stacks** over the
+> same-color bg and paints a visible ring. Enumerate cx's full surface from the
+> compiled `.cxb-<widget>*` CSS (incl. `state-mix` `color-mix(...)` rules and stock
+> mods like `secondary`/`hollow`) and verify per state **and per mod**.
+
 ## Communication Style
 
 - Be direct. Say the hard thing first, not last.
