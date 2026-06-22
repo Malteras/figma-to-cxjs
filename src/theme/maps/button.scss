@@ -38,6 +38,17 @@ $ds-button-disabled: (
     opacity: 1,
 );
 
+// Focus ring. The DS frame defines NO focus state (a designer comment on the node
+// even asks "focus state is missing?"), so per the §6 Bucket-B a11y rule we render
+// cx's standard ring (`--cx-theme-focus-box-shadow`). It MUST be set per mod: a
+// mod's `default` box-shadow (`.cxb-button.cxm-<name>`, specificity 0,2,0)
+// outranks the base `.cxb-button:focus` (0,1,1) and suppresses the ring (this is
+// why `subtle` rendered `box-shadow: none` on focus). The per-mod focus rule
+// (`.cxb-button.cxm-<name>:focus`, 0,2,1) wins; the base map covers plain Neutral.
+$ds-button-focus: (
+    box-shadow: var(--cx-theme-focus-box-shadow),
+);
+
 // DS "Mod = Subtle" styling. It overlaps CxJS's stock `hollow` mod (both:
 // transparent, neutral text, fills on hover), so per the mod-collision decision
 // it is applied to BOTH keys below — `hollow` (the cx stock name, reconciled to
@@ -60,12 +71,14 @@ $ds-button-subtle: (
     ),
     // cx's stock `hollow` mod ships a `focus` map (merged from the list-item
     // styles) that sets a background-color. Since `subtle` is aliased onto
-    // `hollow`, that bg leaks on focus. The DS defines no focus state, so null it
-    // back to the idle look + the standard focus ring (box-shadow comes from the
-    // base :focus). (Omission ≠ none — mapping doc §6.)
+    // `hollow`, that bg leaks on focus → null it back to the idle look. The focus
+    // RING must be set here too (not just the base `:focus`): the mod's `default`
+    // `box-shadow: none` (0,2,0) would otherwise suppress the base ring (0,1,1).
+    // (Omission ≠ none — mapping doc §6.)
     focus: (
         background-color: transparent,
         border-color: transparent,
+        box-shadow: var(--cx-theme-focus-box-shadow),
     ),
     disabled: $ds-button-disabled,
 );
@@ -107,6 +120,7 @@ $cx-button-state-style-map: cx-deep-map-merge(
             box-shadow: none,
             top: 0,
         ),
+        focus: $ds-button-focus,
         disabled: $ds-button-disabled,
     )
 );
@@ -128,6 +142,7 @@ $cx-button-mods: cx-deep-map-merge(
             active: (
                 background-color: var(--color-accent-background-active),
             ),
+            focus: $ds-button-focus,
             disabled: $ds-button-disabled,
         ),
         danger: (
@@ -144,6 +159,7 @@ $cx-button-mods: cx-deep-map-merge(
             active: (
                 background-color: var(--color-danger-background-active),
             ),
+            focus: $ds-button-focus,
             disabled: $ds-button-disabled,
         ),
         // DS "Subtle" → cx stock `hollow` reconciled, plus a `subtle` alias.
@@ -168,6 +184,7 @@ $cx-button-mods: cx-deep-map-merge(
                 border-color: transparent,
                 color: var(--color-global-text-accent),
             ),
+            focus: $ds-button-focus,
             disabled: $ds-button-disabled,
         ),
     )

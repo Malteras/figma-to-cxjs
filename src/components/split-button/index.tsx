@@ -57,9 +57,21 @@ export const SplitButton = createFunctionalComponent(
                             placementOrder="down-left down-right up-left up-right"
                             offset={4}
                             matchWidth
+                            // Anchor the (portal'd) dropdown to the whole card,
+                            // not the chevron it's declared next to. cx positions
+                            // relative to a "related element": by default it walks
+                            // up from the beacon (the marker left where <Dropdown>
+                            // sits, here inside .splitbutton_dropwrap), which would
+                            // anchor under just the chevron. Resolve up to
+                            // .splitbutton instead so the panel drops under the
+                            // full button (with matchWidth + placement down-left).
+                            // `!`: closest() is Element|null but the prop wants
+                            // Element — safe, the beacon is always inside .splitbutton.
                             onResolveRelatedElement={(beaconEl) =>
                                 beaconEl.closest(".splitbutton")!
                             }
+                            focusable
+                            autoFocus
                             dismissOnFocusOut
                         >
                             <div class="splitbutton_panel">{children}</div>
