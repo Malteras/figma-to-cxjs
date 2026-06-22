@@ -25,7 +25,17 @@
      backdrop-filter, not expressible in box-shadow; apply backdrop-blur-[14px]
      on overlay surfaces separately.
    ────────────────────────────────────────────────────────────────────────── */
-@theme {
+@theme static {
+    /* `static` — emit EVERY token below to :root regardless of whether a scanned
+       utility references it. Required because most DS colors are consumed only via
+       hand-written `var(--color-*)` inside the SCSS map-merges (e.g.
+       theme/maps/button.scss) and cx's compiled widget CSS — places Tailwind's
+       content scanner never sees. Without `static`, Tailwind tree-shakes those
+       "unused" tokens out of :root, the var() falls back to its initial value
+       (transparent for background-color), and states silently break. The
+       disabled-Button bug under this exact cause: Primary/Danger lost their
+       hover/active fill because --color-accent-background-hover/-active and
+       --color-danger-background-hover/-active were dropped. */
     /* Colors — semantic (light mode) */
     --color-canvas-background: #e6e6e7;
     --color-canvas-background-active: #efeff0;

@@ -32,6 +32,20 @@ One DS source feeds three consumers (see `.claude/css-conventions.md`):
 - **SCSS `$` mirror** — `src/_tokens.scss`, for own-markup `.scss` that can't use a utility.
 - **CxJS widget theme** — `cx-theme-variables`, drives CxJS widget internals globally.
 
+### `@theme static` — tree-shaking trap (resolved — Button hover bug)
+The DS palette is declared with **`@theme static`** (not plain `@theme`) in
+`tailwind.css`. Tailwind v4 tree-shakes any `@theme` token no **scanned utility**
+references — but most DS color tokens are consumed only via hand-written
+`var(--color-*)` inside the SCSS map-merges (`theme/maps/*.scss`) and cx's compiled
+widget CSS, which the content scanner never sees. Without `static`, those "unused"
+tokens are dropped from `:root`, the `var()` falls back to its **initial value**
+(`background-color` → `transparent`), and states silently break. Real failure:
+Primary/Danger lost their hover/active fill (white label on transparent → invisible
+outline) because `--color-accent-background-hover/-active` and
+`--color-danger-background-hover/-active` were tree-shaken out. `static` force-emits
+every token (utilities still generate), inoculating every future component. Cost:
+a few unused vars ride along — acceptable for a DS where all tokens must be live.
+
 ### Widget-first decomposition (resolved — Q1)
 When a layout frame is implemented, every element is mapped to a **real CxJS
 widget** wherever a DS element corresponds to one; custom markup is hand-styled

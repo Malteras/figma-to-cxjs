@@ -53,7 +53,16 @@ export const ButtonShowcase = createFunctionalComponent(() => (
                 With icon
             </h2>
             <div class="flex flex-wrap items-center gap-3 p-5 rounded-md border border-global-border bg-surface-background">
-                <Button icon="search" text="Button" />
+                <Button icon="search" text="Neutral" />
+                <Button mod="subtle" icon="search" text="Subtle" />
+                <Button mod="primary" icon="search" text="Primary" />
+                <Button mod="danger" icon="search" text="Danger" />
+                <Button mod="link" icon="search" text="Link Button" />
+                <Button icon="search" />
+                <Button mod="subtle" icon="search" />
+                <Button mod="primary" icon="search" />
+                <Button mod="danger" icon="search" />
+                <Button mod="link" icon="search" />
             </div>
         </section>
 
