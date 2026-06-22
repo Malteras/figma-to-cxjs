@@ -172,16 +172,24 @@ conditions**. Steps run in order; later steps assume earlier outputs. The skill
 - **Action:** the DS node defines only a **subset** of the widget's styling; the
   CxJS widget ships a **superset**. Dump the widget's full default CSS (base +
   `:hover`/`:focus`/`:active`/`[disabled]`, from computed styles or
-  `node_modules/cx/src/widgets/<W>.maps.scss`) and classify every prop:
+  `node_modules/cx/src/widgets/<W>.maps.scss`) **and the DS component's prototype
+  motion** (next bullet), then classify every prop:
   **A — plumbing** (`position`/`box-sizing`/`appearance`/`cursor`/… → keep),
   **B — a11y the DS frame omits** (`:focus` ring → keep, reconcile-or-report),
-  **C — visual/motion cx adds that the DS never sanctioned** (`transition`,
-  `:active{top}` press shift, hover `color-mix` border tint → the decision bucket).
-- **Rules:** Bucket C is a **policy call — prompt the user** (`AskUserQuestion`):
-  *strict-strip (DS only)* vs *keep framework polish*. Strip via the §5/§6
-  map-merge (`transition: none`, `top: 0`, `border-color: transparent` in the
-  state key), never a `className` override. a11y (Bucket B) is the exception to
-  strict-strip. Verify in the **compiled** CSS. Full rule: mapping doc §6.
+  **C — genuinely-cx-added visual** (`:active{top}` press shift, hover `color-mix`
+  border tint → the decision bucket).
+- **Rules — MOTION is not a static prop (the MCP-is-a-subset trap):** a widget's
+  `transition` (type/easing/duration) is defined in the DS **prototype** as
+  `reactions[].transition`, which **no MCP tool exposes**. Never infer "no motion"
+  from MCP silence — read the prototype via the **REST API**
+  (`GET /v1/files/:key/nodes?ids=…`, `file_content:read` token) or the **Prototype
+  tab**, and **reconcile** the CSS `transition` to that timing (e.g. Smart Animate
+  Ease-Out 300ms → `transition: all var(--duration-base) var(--easing-standard)`).
+- **Rules — Bucket C is a policy call — prompt the user** (`AskUserQuestion`):
+  *strict-strip (DS only)* vs *keep framework polish*. Apply via the §5/§6
+  map-merge (`top: 0`, `border-color: transparent` in the state key), never a
+  `className` override. a11y (Bucket B) is the exception to strict-strip; motion is
+  reconciled-not-stripped. Verify in the **compiled** CSS. Full rule: mapping doc §6.
 - **Output:** the stripped/kept disposition per prop; the updated
   `src/theme/maps/<widget>.scss`.
 - **Stop if:** Bucket C is non-empty → prompt; proceed only after the choice.

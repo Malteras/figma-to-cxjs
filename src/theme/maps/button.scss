@@ -66,13 +66,21 @@ $cx-button-state-style-map: cx-deep-map-merge(
     $cx-button-state-style-map,
     (
         // DS-subset strip: cx ships behavior the DS never defines. The DS Button
-        // frame has NO motion (`transition`), NO press shift (`:active { top: 1px }`),
-        // and NO hover border tint (its neutral hover border is transparent, but cx
-        // color-mixes a faint edge). Strict-strip policy → null all three here.
+        // STATIC frame has NO press shift (`:active { top: 1px }`) and NO hover
+        // border tint (its neutral hover border is transparent, but cx color-mixes
+        // a faint edge) → both nulled below.
+        //
+        // Motion is the exception: the DS does NOT define it in the static frame,
+        // but its PROTOTYPE does — Smart Animate · Ease Out · 300ms on idle→hover
+        // (read via the Figma REST API `reactions[].transition`; invisible to the
+        // MCP). So `transition` is RESTORED to the DS prototype timing, not nulled.
+        // `all` mirrors Smart Animate (interpolate every changing prop: bg, shadow,
+        // border, color). Danger snaps in the DS (no transition set) — normalized
+        // to 300ms here, treating that as prototype WIP.
         default: (
             box-shadow: var(--shadow-30),
             border-color: transparent,
-            transition: none,
+            transition: all var(--duration-base) var(--easing-standard),
         ),
         hover: (
             background-color: var(--color-strong-background),

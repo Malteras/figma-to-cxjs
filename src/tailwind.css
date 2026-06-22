@@ -137,6 +137,15 @@
    Plain `:root` (not `@theme`) so Tailwind emits it verbatim — these generate no
    utilities and must not be tree-shaken.
    ──────────────────────────────────────────────────────────────────────────── */
+/* Motion — sourced from the DS Button's PROTOTYPE (Smart Animate · Ease Out ·
+   300ms on idle→hover). Not a published DS variable (prototype-only, invisible to
+   the Figma MCP — read via the REST API `reactions[].transition`), so tokenized
+   here. Mode-independent. Plain :root, consumed via var() only (no utility). */
+:root {
+    --duration-base: 0.3s;
+    --easing-standard: ease-out;
+}
+
 :root {
     /* cx-button */
     --cx-button-background-color: var(--color-strong-background);

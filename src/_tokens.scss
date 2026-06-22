@@ -115,6 +115,10 @@ $shadow-40: var(--shadow-40);
 $shadow-50: var(--shadow-50);
 $shadow-indent: var(--shadow-indent);
 
+// Motion — DS Button prototype (Smart Animate · Ease Out · 300ms), mode-independent
+$duration-base: var(--duration-base);
+$easing-standard: var(--easing-standard);
+
 // ─────────────────────────────────────────────────────────────────────────────
 // DS component-token layer (issue #15) — SCSS mirror of the `--cx-*` custom
 // properties in tailwind.css. Each points at the same `--cx-*` property, so

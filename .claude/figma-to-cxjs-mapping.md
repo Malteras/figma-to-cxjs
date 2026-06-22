@@ -186,12 +186,27 @@ stripped.** Missing this is invisible in a token audit (every DS value *is*
 correct) yet visibly wrong in the running app (e.g. the button dips on press, a
 faint border tints on hover — neither is in the DS).
 
+> **⚠️ The MCP is itself a subset of the DS — MOTION is the trap.** The Figma MCP
+> read tools (`get_design_context` / `get_metadata` / `get_variable_defs` /
+> `get_screenshot`) only return the **static** design. A component's **motion**
+> (transition type / easing / duration on hover/press) lives in the **prototype
+> layer** as `reactions[].transition` (Figma "Smart Animate · Ease Out · 300ms"),
+> which **none of the MCP tools expose.** So "the MCP shows no `transition`" does
+> **NOT** mean the DS has no motion — it usually means the DS *does* define motion
+> and you can't see it through the MCP. Before treating a `transition` as a cx
+> default to strip, **check the prototype**: the Figma **REST API**
+> (`GET /v1/files/:key/nodes?ids=…` → each node's `interactions`/`reactions` carry
+> `transition: { type, easing, duration }`; needs a `file_content:read` token) or,
+> manually, the **Prototype tab** on the component. Reconcile the CSS `transition`
+> to that timing — do not null it.
+
 **Procedure (run once per widget you map):**
 
 1. **Dump the widget's full default CSS** — every rule for the base selector and
    each state (`:hover`, `:focus`, `:active`/`.cxs-pressed`, `[disabled]`). Read
    it from the running app's computed styles or the widget's `*.maps.scss` in
-   `node_modules/cx/src/widgets/`.
+   `node_modules/cx/src/widgets/`. **Also pull the DS component's prototype motion**
+   (per the ⚠️ above) so you can tell DS-defined motion from a cx default.
 2. **Classify every property into three buckets:**
    - **A — Framework plumbing** (`position`, `box-sizing`, `display`,
      `appearance`, `user-select`, `cursor`, `border-style`, `white-space`, derived
@@ -201,30 +216,36 @@ faint border tints on hover — neither is in the DS).
      ring). DS spec sheets routinely show no focus state. **Keep — a11y is the one
      exception to strict-strip.** Reconcile its token to a DS focus spec if one
      exists; else leave the cx default and **report** it as un-reconciled.
-   - **C — Visual / motion cx adds that the DS never sanctioned** (`transition`,
-     `:active { top }` press shifts, hover/border `color-mix` tints, default
-     elevations). **This is the decision bucket.**
+   - **C — Genuinely-cx-added visual the DS never sanctioned** (`:active { top }`
+     press shifts, hover/border `color-mix` tints, default elevations). **This is
+     the decision bucket.** NB: `transition`/motion does **not** belong here by
+     default — it's usually DS-defined in the prototype (see ⚠️); resolve it
+     against the prototype timing, not as a strip.
 3. **Decide Bucket C with the user** (it's a policy call, like a mod collision —
    don't decide silently). Two stances:
    - **Strict strip — DS only:** null every Bucket-C prop so the widget renders
-     *exactly* the DS static spec (no motion, no press shift, no tint). The
-     default for a DS-faithful sandbox.
-   - **Keep framework polish:** retain universal enhancements (`transition`) and
-     deliberate affordances (press shift), stripping only clearly-wrong visible
-     leaks. Use when the team wants cx's interaction feel.
-4. **Strip via the same map-merge as §5** — null the prop in the relevant state
-   key of `$cx-<widget>-state-style-map` (e.g. `transition: none` in `default`,
-   `top: 0` in `active`, `border-color: transparent` in `hover`). Never with a
-   `className` override on the widget. Verify in the **compiled** CSS.
+     *exactly* the DS spec (no press shift, no tint). The default for a DS-faithful
+     sandbox. (Motion is still reconciled to the prototype, not stripped.)
+   - **Keep framework polish:** retain cx's deliberate affordances (press shift),
+     stripping only clearly-wrong visible leaks. Use when the team wants cx's feel.
+4. **Apply via the same map-merge as §5** — set the prop in the relevant state key
+   of `$cx-<widget>-state-style-map`: null a cx leak (`top: 0` in `active`,
+   `border-color: transparent` in `hover`) **or** reconcile motion to the DS
+   prototype (`transition: all var(--duration-base) var(--easing-standard)` in
+   `default`). Never a `className` override. Verify in the **compiled** CSS.
 
 > **Worked example (Telco `Button`, strict-strip chosen with the user):** cx's
-> default Button added three things absent from DS node `28:5` — `transition:
-> var(--cx-theme-transition)` (DS frames are static), `:active { top: 1px }` (DS
-> active is a bg change, no shift), and `:hover { border-color: color-mix(…) }`
-> (DS neutral hover border is transparent). All three nulled in
-> `src/theme/maps/button.scss` (`transition: none` / `top: 0` / `border-color:
-> transparent`). The `:focus` ring (Bucket B) was **kept** for accessibility and
-> flagged for DS reconciliation. See the §7 findings entry.
+> default Button had two genuine cx-added leaks absent from DS node `28:5` —
+> `:active { top: 1px }` (DS active is a bg change, no shift) and `:hover {
+> border-color: color-mix(…) }` (DS neutral hover border is transparent) — both
+> **nulled** (`top: 0` / `border-color: transparent`). `transition` was the trap:
+> the MCP showed none, so it was first wrongly nulled — but the DS **prototype**
+> defines **Smart Animate · Ease Out · 300ms** on idle→hover (confirmed via the
+> REST API), so it was **restored** to that timing
+> (`transition: all var(--duration-base) var(--easing-standard)`, tokenized in
+> `tailwind.css`). The `:focus` ring (Bucket B) was **kept** for accessibility and
+> flagged — the DS prototype has no focus state (a designer comment on the file
+> even asks "focus state is missing?"). See the §7 findings entry.
 
 ---
 
@@ -281,13 +302,23 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   component.** The showcase demos idle + disabled and was reordered to the DS mod
   order (Neutral · Subtle · Primary · Danger · Link); Hover/Active are token-verified,
   not faked statically.
-- **cx default superset stripped (§6 audit, strict-strip chosen with the user).**
-  cx's default Button carried three behaviors absent from node `28:5`:
-  `transition: var(--cx-theme-transition)`, `:active { top: 1px }` (press dip), and
-  `:hover { border-color: color-mix(…hover-state-mix…) }` (faint tint on the
-  transparent neutral border). Nulled in the base state map (`transition: none` /
-  `top: 0` / `border-color: transparent`); verified in compiled CSS
-  (`transition:none`, `.cxb-button:active{…top:0}`, `:hover{…border-color:#0000}`).
-  Bucket-B `:focus` ring **kept** (a11y) — DS frame defined no focus state, so the
-  cx `--cx-theme-focus-box-shadow` stands un-reconciled. **Status: OPEN** — confirm
-  a DS focus spec or accept the cx focus ring.
+- **cx default superset audited (§6, strict-strip chosen with the user).** Two
+  genuine cx-added leaks absent from node `28:5` were **nulled**: `:active { top:
+  1px }` (press dip → `top: 0`) and `:hover { border-color: color-mix(…hover-state-
+  mix…) }` (faint tint on the transparent neutral border → `border-color:
+  transparent`). Verified in compiled CSS (`.cxb-button:active{…top:0}`,
+  `:hover{…border-color:#0000}`).
+- **`transition` — first wrongly stripped, then corrected.** It was initially
+  nulled (`transition: none`) on the reasoning "the DS frame is static." **Wrong:**
+  the MCP only shows the static design; the DS **prototype** defines the motion. A
+  REST API read (`reactions[].transition`) showed **Smart Animate · Ease Out ·
+  300ms** on idle→hover for Neutral/Primary/Subtle/Link (Danger had none set →
+  normalized to 300ms as prototype WIP). So `transition` was **restored** to
+  `all var(--duration-base) var(--easing-standard)` (300ms ease-out, tokenized in
+  `tailwind.css`/`_tokens.scss`). Verified: `.cxb-button{transition:all var(--duration-base) var(--easing-standard)}`.
+  → *Lesson: never infer "no motion" from MCP silence; check the prototype (§6 ⚠️).*
+- **Bucket-B `:focus` ring kept (a11y).** The DS prototype defines **no focus
+  state** (only Idle/Hover/Active/Disabled; a designer comment on the file asks
+  "focus state is missing?"), so cx's `--cx-theme-focus-box-shadow` stands
+  un-reconciled. **Status: OPEN** — reconcile when the DS adds a focus spec, else
+  accept the cx focus ring.

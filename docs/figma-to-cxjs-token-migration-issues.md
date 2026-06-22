@@ -306,23 +306,46 @@ is unresolved or only partially solved).
   never catch it: every token value *was* right.
 - **Cause:** the migration layers (#5/#15) reconcile the **values the DS defines**.
   But a CxJS widget ships a **full stylesheet** — a *superset* — with props and
-  states the DS frame never specified: `transition: var(--cx-theme-transition)`
-  (DS frames are static), `:active { top: 1px }` (DS active is a bg change only),
-  `:hover { border-color: color-mix(…hover-state-mix…) }` (DS neutral hover border
-  is transparent), and a `:focus` ring (DS spec sheets show no focus state). These
-  are **not tokens we mis-mapped** — they're cx defaults with no DS counterpart.
+  states the DS frame never specified: `:active { top: 1px }` (DS active is a bg
+  change only), `:hover { border-color: color-mix(…hover-state-mix…) }` (DS neutral
+  hover border is transparent), and a `:focus` ring (DS spec sheets show no focus
+  state). These are **not tokens we mis-mapped** — they're cx defaults with no DS
+  counterpart.
 - **Resolution:** a per-widget **default-superset audit** is now a mapping step —
   classify each cx default as plumbing (keep) / a11y (keep, reconcile-or-report) /
-  cx-added visual+motion (decide with the user), and strip the unsanctioned ones via
-  the `src/theme/maps/<widget>.scss` map-merge. Full rule + buckets in
+  cx-added visual (decide with the user), and strip the unsanctioned ones via the
+  `src/theme/maps/<widget>.scss` map-merge. Full rule + buckets in
   `.claude/figma-to-cxjs-mapping.md` §6; PRD Step 4b.
-- **Worked (Button):** strict-strip chosen — `transition: none` / `top: 0` /
-  `border-color: transparent` nulled in the base state map (verified in compiled
-  CSS); `:focus` ring kept for a11y.
+- **Worked (Button):** strict-strip chosen — `top: 0` / `border-color: transparent`
+  nulled in the base state map (verified in compiled CSS); `:focus` ring kept for
+  a11y.
 - **Status: PARTIAL (per-widget, ongoing).** Only Button has been audited. Every
   future widget needs the same pass. The Button `:focus` token
   (`--cx-theme-focus-box-shadow`) is **un-reconciled** — DS defined no focus state;
   confirm a DS focus spec or accept the cx default.
+
+### 9.2 The Figma MCP is itself a subset — prototype MOTION is invisible to it
+- **Symptom:** the Button's `transition` was first stripped to `none` (§6 audit) on
+  the reasoning "the DS frame is static, so there's no motion." In the running app
+  the hover then snapped instead of fading — *less* DS-faithful, not more.
+- **Cause:** the Figma **MCP** read tools (`get_design_context` / `get_metadata` /
+  `get_variable_defs` / `get_screenshot`) return only the **static** design. A
+  component's motion lives in the **prototype layer** as `reactions[].transition`
+  (Smart Animate · easing · duration), which **no MCP tool exposes**. "MCP shows no
+  `transition`" was misread as "the DS has no motion" — the DS *did* define it.
+- **Resolution:** read the prototype via the **Figma REST API** —
+  `GET /v1/files/:key/nodes?ids=…` returns each node's `interactions`/`reactions`
+  with `transition: { type, easing, duration }` (needs a `file_content:read` token)
+  — or off the **Prototype tab**. The Button's idle→hover is **Smart Animate · Ease
+  Out · 300ms** (Neutral/Primary/Subtle/Link; Danger unset → normalized). Tokenized
+  as `--duration-base: 0.3s` / `--easing-standard: ease-out` (mode-independent,
+  plain `:root`) and `transition` **restored** to `all var(--duration-base)
+  var(--easing-standard)`. The §6 audit rule now carries a ⚠️: never infer absent
+  motion from MCP silence.
+- **Status: NOTE (general).** Any animated widget needs its motion read from the
+  prototype, not the MCP. The DS exposes motion only as prototype settings, not as
+  published variable tokens, so our `--duration-*`/`--easing-*` are observed values,
+  not mirrored DS token names.
 
 ## Quick status summary
 
@@ -345,4 +368,5 @@ is unresolved or only partially solved).
 | Missing `border.base` | Solved (added `--border-base`) |
 | Verification vs minifier | Solved (check minified forms) |
 | Pre-existing `import.meta.hot` tsc error | **Unresolved** (out of scope, scaffold) |
-| cx default superset (motion/press/tint/focus not in DS) | **Partial** — Button stripped (strict); per-widget audit ongoing; Button `:focus` token un-reconciled |
+| cx default superset (press/tint/focus not in DS) | **Partial** — Button leaks stripped (strict); per-widget audit ongoing; Button `:focus` token un-reconciled |
+| Prototype motion invisible to MCP | Solved (read via REST API) — Button transition restored to DS prototype timing (Smart Animate · Ease Out · 300ms), tokenized; rule carries a ⚠️ |

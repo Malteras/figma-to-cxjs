@@ -169,15 +169,27 @@ the grid; demo the states the medium can honestly show.
 ### DS subset / widget superset (resolved — Button reconciliation)
 A DS component node defines only a **subset** of a widget's styling — the values
 the designer chose to specify. The CxJS widget mapped onto it ships a **superset**:
-a full stylesheet with props/states the DS never defined (`transition`, `:active`
-press shifts, hover `color-mix` tints, `:focus` rings, CSS resets). Reconciling the
-DS-defined tokens is **necessary but not sufficient** — a token audit passes while
-the widget still *behaves* wrong. So mapping a widget includes a **default-superset
-audit**: classify every cx default as **plumbing** (keep), **a11y the DS omits**
-(keep — the one exception to strict-strip — reconcile or report), or **cx-added
-visual/motion** (decide with the user: strict-strip to the DS, or keep framework
-polish). Strip via the SCSS map-merge, never a `className` override. _Avoid_:
-"the tokens match, so it's faithful" — behavior the DS never sanctioned still leaks.
+a full stylesheet with props/states the DS never defined (`:active` press shifts,
+hover `color-mix` tints, `:focus` rings, CSS resets). Reconciling the DS-defined
+tokens is **necessary but not sufficient** — a token audit passes while the widget
+still *behaves* wrong. So mapping a widget includes a **default-superset audit**:
+classify every cx default as **plumbing** (keep), **a11y the DS omits** (keep — the
+one exception to strict-strip — reconcile or report), or **cx-added visual** (decide
+with the user: strict-strip to the DS, or keep framework polish). Strip via the SCSS
+map-merge, never a `className` override. _Avoid_: "the tokens match, so it's
+faithful" — behavior the DS never sanctioned still leaks.
+
+### The MCP is a subset too — prototype motion is invisible (resolved — Button)
+A second, sharper trap under the above: the Figma **MCP** read tools return only
+the **static** design. A component's **motion** (transition type / easing /
+duration) lives in the **prototype layer** (`reactions[].transition`, Figma "Smart
+Animate · Ease Out · 300ms") and **no MCP tool exposes it.** So MCP silence on
+`transition` is *not* evidence the DS lacks motion — usually the DS defines it and
+the MCP can't show it. **Read motion from the prototype** — the Figma **REST API**
+(`GET /v1/files/:key/nodes` → `reactions[].transition`, `file_content:read` token)
+or the **Prototype tab** — and **reconcile** the CSS `transition` to that timing
+(tokenized as `--duration-*` / `--easing-*`, mode-independent). _Avoid_: "the MCP
+shows no transition, so strip it" — that nulls real DS motion.
 
 ### Fidelity acceptance bar (resolved — Q11)
 - **Hard gate — token/convention correctness:** build green + conventions audit
