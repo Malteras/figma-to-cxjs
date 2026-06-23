@@ -67,12 +67,96 @@ export const AccordionItem = createFunctionalComponent(
                         }
                     }}
                 >
-                    <span class="accordionitem_label" text={text} />
+                    <span class="text-label-md" text={text} />
                     <Icon class="accordionitem_chevron size-4" name="drop-down" />
                 </div>
 
-                <div class="accordionitem_content" visible={$local.expanded}>
-                    {children}
+                <div class="accordionitem_content">{children}</div>
+            </div>
+        </PrivateStore>
+    ),
+);
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * PRESENTATION-ONLY: the Tailwind-only twin (why we DON'T build it this way)
+ *
+ * `AccordionTailwind` re-implements the exact same component above with **zero
+ * SCSS** — every rule is a Tailwind v4 utility/variant, reusing the same model
+ * (`$local`, `AccordionProps`, `AccordionItemProps`). It exists ONLY as a live,
+ * side-by-side reference in the showcase. It is NOT the pattern to copy.
+ *
+ * It proves Tailwind v4 *can* express the lot: reactive state through the cx
+ * `class` map, the chevron driven off a named group (`group/accordionitem` +
+ * `group-[.expanded]/accordionitem:rotate-180`), a `focus-visible:` ring, and DS
+ * motion tokens via the custom-property shorthand (`duration-(--duration-base)`).
+ * Custom-property refs point AT tokens, so they're allowed — not Forbidden #2.
+ *
+ * We still ship the SCSS/BEM version above. Three concrete reasons (full write-up
+ * in `.claude/figma-to-cxjs-mapping.md`, Accordion findings):
+ *   1. **cx's `class` prop fights utility-first.** It can't take a static utility
+ *      string AND a reactive toggle together, so the card collapses into the ugly
+ *      `class={{ "…10 utilities…": true, expanded: $local.expanded }}` seen below.
+ *      Plain React (`className={cn("…", expanded && "…")}`) wouldn't have this.
+ *      This is the deciding factor.
+ *   2. **Arbitrary-variant strings don't read.**
+ *      `group-[.expanded]/accordionitem:rotate-180` must be mentally compiled; the
+ *      SCSS `.accordionitem.expanded &_chevron { … }` reads at a glance.
+ *   3. **This repo documents DS mappings.** The SCSS file's named elements +
+ *      per-rule comments tie each rule to its DS node and §6 reasoning; the
+ *      utility version has nowhere natural for that to live.
+ *
+ * The verdict is partly about **cx**, not Tailwind — utility-only would win in
+ * plain React with a `cn()` helper, or for a small static/stateless leaf. Delete
+ * this block (and its showcase section) once the reference is no longer useful.
+ * ─────────────────────────────────────────────────────────────────────────── */
+
+/** Presentation-only Tailwind-only Accordion container — see the block comment above. */
+export const AccordionTailwind = createFunctionalComponent(
+    ({ children, className }: AccordionProps) => (
+        <div class="accordiontailwind flex flex-col gap-4" className={className}>
+            {children}
+        </div>
+    ),
+);
+
+/** Presentation-only Tailwind-only Accordion Item — see the block comment above. */
+export const AccordionTailwindItem = createFunctionalComponent(
+    ({ text, children, className }: AccordionItemProps) => (
+        <PrivateStore>
+            <div
+                class={{
+                    "group/accordionitem border border-global-border rounded-sm p-px text-global-text transition-colors duration-(--duration-base) ease-(--easing-standard) [&.expanded]:bg-strong-background":
+                        true,
+                    expanded: $local.expanded,
+                }}
+                className={className}
+            >
+                <div
+                    class="flex items-center justify-between w-full p-2 cursor-pointer focus-visible:outline-none focus-visible:rounded-sm focus-visible:shadow-(--cx-theme-focus-box-shadow)"
+                    role="button"
+                    tabIndex={0}
+                    aria-expanded={expr($local.expanded, (v) =>
+                        v ? "true" : "false",
+                    )}
+                    onClick={(e, { store }) => store.toggle($local.expanded)}
+                    onKeyDown={(e, { store }) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            store.toggle($local.expanded);
+                        }
+                    }}
+                >
+                    <span class="text-label-md" text={text} />
+                    <Icon
+                        class="size-4 shrink-0 transition-transform duration-(--duration-base) ease-(--easing-standard) group-[.expanded]/accordionitem:rotate-180"
+                        name="drop-down"
+                    />
+                </div>
+
+                <div class="grid grid-rows-[0fr] group-[.expanded]/accordionitem:grid-rows-[1fr] transition-[grid-template-rows] duration-(--duration-base) ease-(--easing-standard)">
+                    <div class="overflow-hidden invisible group-[.expanded]/accordionitem:visible transition-[visibility] duration-(--duration-base) ease-(--easing-standard)">
+                        <div class="px-2 pb-2 text-sm leading-sm">{children}</div>
+                    </div>
                 </div>
             </div>
         </PrivateStore>

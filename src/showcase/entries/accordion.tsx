@@ -1,7 +1,12 @@
 import { createFunctionalComponent } from "cx/ui";
 import { Button } from "cx/widgets";
 
-import { Accordion, AccordionItem } from "../../components/accordion";
+import {
+    Accordion,
+    AccordionItem,
+    AccordionTailwind,
+    AccordionTailwindItem,
+} from "../../components/accordion";
 
 /**
  * Showcase entry for the catalog **Accordion** — the DS "Accordion" (node
@@ -49,6 +54,40 @@ export const AccordionShowcase = createFunctionalComponent(() => (
                         </div>
                     </AccordionItem>
                 </Accordion>
+            </div>
+        </section>
+
+        <section class="flex flex-col gap-3">
+            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
+                Accordion — Tailwind-only (no SCSS)
+            </h2>
+            <p class="text-sm text-global-text-subtle">
+                Same component, styled entirely with Tailwind v4 utilities (zero
+                SCSS file): reactive open state, chevron rotation, focus ring, and
+                DS motion tokens all expressed as utilities/variants.
+            </p>
+            <div class="p-5 rounded-md border border-global-border bg-surface-background">
+                <AccordionTailwind>
+                    <AccordionTailwindItem text="What is included in the plan?">
+                        <p class="text-sm text-global-text">
+                            Answer the frequently asked question in a simple
+                            sentence, a longish paragraph, or even in a list.
+                        </p>
+                    </AccordionTailwindItem>
+                    <AccordionTailwindItem text="Which devices are supported?">
+                        <ul class="flex flex-col gap-1 text-sm text-global-text list-disc pl-5">
+                            <li>Mobile (iOS and Android)</li>
+                            <li>Tablet</li>
+                            <li>Desktop browser</li>
+                        </ul>
+                    </AccordionTailwindItem>
+                    <AccordionTailwindItem text="How do I get help?">
+                        <div class="flex flex-wrap gap-3">
+                            <Button mod="primary" text="Contact support" />
+                            <Button mod="hollow" text="Read the docs" />
+                        </div>
+                    </AccordionTailwindItem>
+                </AccordionTailwind>
             </div>
         </section>
     </div>

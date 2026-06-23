@@ -468,8 +468,10 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   *entire* item — including the Content — as one `<button>`, which is invalid once
   the body holds interactive content (the DS examples put `Tag`s in it). Resolved:
   only the **header row** is the control; the content is a sibling region inside
-  the card, `visible`-gated so it leaves the DOM when collapsed (no stray tab
-  stops; matches the two discrete DS states). The control is a `<div role="button">`
+  the card, hidden when collapsed (no stray tab stops; matches the two discrete DS
+  states) — originally via `visible` DOM-removal, now via `visibility: hidden` when
+  collapsed (see the open/close animation bullet). The control is a
+  `<div role="button">`
   (`tabIndex` + `aria-expanded` + Enter/Space `onKeyDown`), **not** a raw `<button>`
   element — house style is the cx `Button` widget or a `<div onClick>` when the
   Button theme would fight the layout (see cxjs-conventions).
@@ -492,7 +494,67 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   custom markup (native `<button>`), so there's no cx widget superset to strip. The
   DS defines no focus state (same gap as Button §8) → applied the cx theme focus
   ring on `:focus-visible` (keyboard-only). **Same OPEN focus item as Button.**
-- **Verified live** (dev-browser): click toggles `aria-expanded` false→true, the
-  content enters/leaves the DOM, the chevron computed transform becomes
+- **Verified live** (dev-browser, *pre-animation build*): click toggles
+  `aria-expanded` false→true, the chevron computed transform becomes
   `matrix(-1,0,0,-1,0,0)` (= rotate 180°), and the expanded card bg resolves to
-  `rgb(250,250,250)` = `strong/background` (#fafafa).
+  `rgb(250,250,250)` = `strong/background` (#fafafa). The body then *entered/left
+  the DOM*; that step changed with the animation below (now mounted + `visibility`)
+  and is **pending fresh live re-verification**.
+- **Open/close animation (added later; supersedes the `visible` DOM-removal).**
+  Two techniques were tried:
+  - *Grid-rows `0fr→1fr` trick* (first attempt). Works, broadly supported (Chrome
+    107+/FF 66+/Safari 16+), but **clips padding** if the padding sits on the
+    animating `overflow: hidden` item — that gave a stuck 8px sliver closed + a
+    clipped-open height until the structure became 3-level (grid → clip → padded
+    body). Verified live (closed 0 → open full). The **Tailwind twin still uses
+    this** (`grid-rows-[0fr]` + `group-[.expanded]/accordionitem:grid-rows-[1fr]` —
+    more arbitrary-variant noise, reinforcing the "why we don't ship Tailwind here"
+    finding).
+  - *`@starting-style` + `display: none`* (tried, **rejected — stutters**). Toggled
+    `display: none ↔ block` with `allow-discrete` + `@starting-style { height: 0 }`,
+    animating `height: 0 ↔ auto`. Single element and free a11y removal, BUT visibly
+    janky: frame-sampling the expand showed height **stuck at 8px for ~70ms**
+    (flat 2→68ms) before moving. Cause: `display: none` keeps the body out of the
+    layout tree, so opening pays a from-scratch layout + the `@starting-style`
+    two-pass recalc before the transition can start (~4 dropped frames). The 8px
+    floor was the padding rendering instantly. The `display:none`→relayout is
+    inherent to `@starting-style` entry, so it can't be both display-toggled and
+    smooth.
+  - *`interpolate-size` height auto, element kept laid out* (**shipped on the SCSS
+    accordion**). Drop `display: none`/`@starting-style`; the `.accordionitem_content`
+    stays in layout and animates `height: 0 ↔ auto` (auto interpolatable via
+    `interpolate-size: allow-keywords` on the item) plus `padding-bottom: 0 ↔ space/20`
+    for a true-0 collapse, with `visibility: hidden ↔ visible` for tab-order/a11y.
+    **Single element, no wrapper, and smooth** — frame-sampling showed height moving
+    by ~20ms from a true 0 with no stall (expand) and a clean 32→0 descent
+    (collapse). **Caveat:** `interpolate-size` is Chromium-led; where a browser
+    lacks it the open/close **snaps** (function still fine). The grid trick animates
+    everywhere, so the **Tailwind twin keeps the grid trick** — and the two now
+    differ by technique on purpose (one more entry in the "why we don't ship
+    Tailwind here" column: the twin can't cleanly express `interpolate-size`/auto
+    without yet more arbitrary-value noise).
+- **Tailwind-only twin built, then rejected (decided with the user).** We built a
+  zero-SCSS variant (`components/accordion-tailwind/`) to test how far Tailwind v4
+  carries a stateful + animated + composed component. It *works* — and it corrected
+  the css-conventions doc (reactive state, pseudo-classes, group/peer descendant
+  rules, and motion tokens are all cleanly expressible as utilities; custom-property
+  refs like `shadow-(--cx-theme-focus-box-shadow)` are token references, not
+  Forbidden #2 raw literals). But the **SCSS/BEM version is the better build for
+  this codebase**, for three concrete reasons:
+  1. **cx's `class` prop fights utility-first.** cx's reactive `class` map can't
+     cleanly take a static utility string *and* a reactive toggle, so the card
+     collapses into a `class={{ "…10 utilities…": true, expanded: $local.expanded }}`
+     shape — the worst of both worlds. Plain React (`className={cn("…", expanded && "…")}`)
+     wouldn't have this; cx does. This is the deciding factor.
+  2. **Arbitrary-variant strings don't read.** `group-[.expanded]/accordionitem:rotate-180`
+     and `focus-visible:shadow-(--cx-theme-focus-box-shadow)` are correct and allowed,
+     but must be mentally compiled; the SCSS equivalents (`.accordionitem.expanded
+     &_chevron { … }`) are plain CSS read at a glance. The cost grows with the
+     element's state/relationship logic.
+  3. **This repo's job is documenting DS mappings.** The SCSS file's named elements
+     + per-element comments tie each rule to its DS node and §6 reasoning; the
+     utility version has nowhere natural for that documentation to live.
+  Tailwind-only would win in a plain-React DS with a `cn()` helper, or for a small
+  static/stateless leaf — so this verdict is partly a verdict on **cx**, not on
+  Tailwind. The `accordion-tailwind/` folder is kept only as the reference demo for
+  this finding and can be removed once the lesson is recorded here.

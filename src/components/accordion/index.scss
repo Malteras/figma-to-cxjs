@@ -29,6 +29,10 @@
     background-color: transparent;
     transition: background-color $duration-base $easing-standard;
 
+    // Let the body's height animate to/from the intrinsic `auto` keyword (the
+    // collapsible body below). Inherited, so it covers `&_content`.
+    interpolate-size: allow-keywords;
+
     &.expanded {
         background-color: $color-strong-background;
     }
@@ -54,14 +58,6 @@
         }
     }
 
-    // Label — DS text style text/label/md (Inter Medium 13 / line-height 16).
-    &_label {
-        font-family: $font-base;
-        font-size: $font-size-sm;
-        font-weight: $font-weight-medium;
-        line-height: $line-height-sm;
-    }
-
     // Chevron (drop-down glyph) — inherits currentColor; rotates 180° on expand.
     // Motion uses the DS prototype timing tokens (the rotation is prototype
     // behaviour, invisible to the MCP static — §6 ⚠️).
@@ -74,12 +70,36 @@
         transform: rotate(180deg);
     }
 
-    // Content — collapsible body (the open slot), shown only when expanded. Sits
-    // below the header with space/20 (8px) separation (the header's bottom pad),
-    // padded space/20 on the sides + bottom to match the DS expanded container.
+    // Content — collapsible body (the open slot). Animated open/close via the
+    // grid-rows 0fr→1fr trick: the row transitions with the DS motion tokens, so
+    // the body grows/shrinks to its natural height with no magic max-height. The
+    // element stays mounted (required to transition), so `visibility` on the inner
+    // — not a `visible` DOM-removal — keeps collapsed content out of the tab order
+    // and a11y tree.
+    // Content — collapsible body (the open slot). Animated open/close the modern
+    // way: the element toggles `display: none ↔ block` with `allow-discrete` (so
+    // `display` participates in the transition), and its height animates 0 ↔ auto
+    // (auto is interpolatable via the item's `interpolate-size`). `@starting-style`
+    // gives height a 0 start the first frame it appears, so opening animates rather
+    // than snapping. `display: none` when collapsed keeps the body out of the tab
+    // order + a11y tree for free — no wrapper, no visibility toggle. Top pad 0; the
+    // header's bottom pad already provides the space/20 separation.
     &_content {
-        padding: 0 $space-20 $space-20;
+        height: 0;
+        overflow: hidden;
+        visibility: hidden;
+        padding: 0 $space-20;
         font-size: $font-size-sm;
         line-height: $line-height-sm;
+        transition:
+            height $duration-base $easing-standard,
+            padding-bottom $duration-base $easing-standard,
+            visibility $duration-base $easing-standard;
+    }
+
+    &.expanded &_content {
+        height: auto;
+        visibility: visible;
+        padding-bottom: $space-20;
     }
 }

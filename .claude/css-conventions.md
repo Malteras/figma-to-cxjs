@@ -257,6 +257,87 @@ a hex into an icon or hand-write inline `<svg>` with a fixed `fill`.
 <span class="text-global-text-subtle"><Icon name="search" /></span>
 ```
 
+## Utilities vs Component Classes — Escape Hatch, Not Count
+
+The two style homes — Tailwind utilities in JSX `class`/`className` and BEM rules
+in `.scss` — do **not** split by how many utilities a rule would add up to. A count
+threshold ("switch to a class once you'd write 6+ utilities") is the **wrong** test.
+
+They also do **not** split by "anything dynamic must be SCSS." Tailwind v4 is far
+more capable than static layout — the following are all expressible **cleanly** as
+utilities/variants, and none of them, on its own, forces a SCSS block:
+
+- **Reactive state** — toggle a utility through the cx `class` map
+  (`class={{ "bg-strong-background": $local.expanded }}`), or toggle one marker
+  (`class={{ expanded: $local.expanded }}`) that children read via a (named) group:
+  `group/accordionitem` on the parent, `group-[.expanded]/accordionitem:rotate-180`
+  on a descendant.
+- **Pseudo-classes** — `hover:`, `focus-visible:`, `active:`, … are first-class
+  variants.
+- **Descendant / sibling relationships** — `group`/`peer`, their `*-hover:` /
+  `*-checked:` forms, named groups, and arbitrary `group-[.foo]:` selectors.
+- **Motion tokens** — the custom-property shorthand `duration-(--duration-base)`
+  / `ease-(--easing-standard)` points utilities straight at the DS motion vars.
+
+See `src/components/accordion-tailwind/` — the whole accordion (open state, chevron
+rotation, focus ring, motion) is built with **zero SCSS**.
+
+### What actually forces — or favours — a SCSS block
+
+The real line is **not capability** — it's whether the markup is yours to put a
+class on at all:
+
+1. **Framework-private DOM you don't own → SCSS (hard rule).** You can't put a
+   `className` on a CxJS widget's internal element (`.cxe-button-icon`,
+   `.cxe-button-text`, …). The arbitrary-descendant-variant route
+   (`[&_.cxe-button-icon]:rotate-180`) *technically* reaches it, but it hardcodes
+   cx's private class into a utility and breaks silently if cx renames it. Style
+   widget internals from a SCSS block on a wrapper you own. (Same surface as the
+   §6 cx-default audit — you're reasoning about widget CSS either way.)
+
+That is essentially the **only** hard trigger. In particular, **referencing a
+DS/cx variable is not a reason to drop to SCSS**: the custom-property shorthand
+(`shadow-(--cx-theme-focus-box-shadow)`, `duration-(--duration-base)`,
+`ease-(--easing-standard)`, and the `*-[var(--…)]` long form) is a **token
+reference**, not a raw arbitrary value — it points *at* the design system, so it is
+allowed in utilities (see Forbidden Pattern #2's clarification). It is the supported
+way to reach a token that has **no named utility** — e.g. a `--cx-theme-*` var that
+lives outside the `@theme` namespaces. The only value that belongs nowhere is a
+**raw literal with no token** (`shadow-[0_2px_4px_#000]`, `p-[15px]`) — and that is
+forbidden in *both* homes equally; the fix is to add a token, not to pick SCSS.
+
+### Don't split one element across both homes
+
+Whichever home an element lands in, keep **all** of that element's styling there.
+Do not put its layout in `class`/`className` and strand one rule — a focus ring, a
+state — in SCSS. Reading one element then means reading two files.
+
+```scss
+// ✅ Header lives in SCSS (its chosen home) — layout AND focus ring together
+.accordionitem_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: $space-20;
+
+    &:focus-visible { box-shadow: var(--cx-theme-focus-box-shadow); }
+}
+```
+
+```tsx
+// ✅ …or the same header lives entirely in utilities — layout AND focus ring together
+<div class="flex items-center justify-between w-full p-2 focus-visible:shadow-(--cx-theme-focus-box-shadow)" …>
+
+// ❌ straddling — layout in utilities, focus ring stranded in a SCSS rule
+<div class="accordionitem_header flex items-center justify-between w-full p-2" …>
+```
+
+A genuinely static, stateless element may go either way; prefer a BEM block when
+its name documents a DS node (and on a component's **top element**, as an
+identification hook), otherwise utilities are fine. **Additive one-offs** layered on
+a widget or BEM element stay utilities: `<Icon class="accordionitem_chevron size-4" />`.
+
 ## Block/Element Naming
 
 ### Block/element names do NOT contain dashes
@@ -494,6 +575,11 @@ bg-[#F7F7F8]      // Use the DS surface token utility (e.g. bg-surface-backgroun
 
 // ✅ OK - no standard class or token maps to the exact value needed
 w-[calc(100%-2rem)]  // calc expressions can't be standard classes
+
+// ✅ OK - custom-property references point AT a token, they don't bypass it
+shadow-(--cx-theme-focus-box-shadow)  // cx-theme var with no --shadow-* utility
+duration-(--duration-base)            // DS motion var (plain :root, no @theme)
+bg-[var(--color-surface-background)]  // long form of the above (paren form preferred)
 ```
 
 > **v4 scale shift.** The `rounded` / `shadow` / `blur` families each dropped one
@@ -502,6 +588,13 @@ w-[calc(100%-2rem)]  // calc expressions can't be standard classes
 > over from v3 now renders a *smaller* value. Always use the explicit step.
 
 **Rule of thumb:** Before using an arbitrary value, check whether a standard Tailwind utility **or a generated DS token utility** already covers it. If yes, use that. Only fall back to bracket notation when nothing maps to the exact value needed.
+
+> **Custom-property references are NOT arbitrary values.** The paren shorthand
+> `*-(--token)` (and its `*-[var(--token)]` long form) points *at* a DS/cx token,
+> so it is always allowed — it's the supported way to reach a token that has no
+> named utility (e.g. a `--cx-theme-*` var outside the `@theme` namespaces, or a
+> motion var on plain `:root`). This rule targets **raw literals** (`p-[15px]`,
+> `bg-[#f7f7f8]`, `shadow-[0_2px_4px_#000]`) that bypass the DS — not token refs.
 
 ### 3. Dead/unused CSS classes — NEVER keep rules not referenced in JSX
 

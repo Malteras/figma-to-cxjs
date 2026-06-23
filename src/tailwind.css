@@ -128,6 +128,16 @@
     --shadow-indent: inset 0 0 0 1px #0202030d;
 }
 
+/* DS text styles — one bundled @utility per composite text style (css-conventions
+   "Typography: one bundled @utility per DS text style"). text/label/md = Inter
+   Medium 13 / line-height 16. */
+@utility text-label-md {
+    font-family: var(--font-base);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-sm);
+}
+
 /* ── DS component-token layer (issue #15) ────────────────────────────────────
    The DS "Components" collection — 115 vars across 18 cx-* widgets — purpose-built
    to feed CxJS v26 `cx-theme-variables`. Each token is an alias to a primitive/
