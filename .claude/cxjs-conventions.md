@@ -73,6 +73,7 @@ report-and-classify (see Unknowns). Confirmed entries:
 | `TextField`, `NumberField`, `TextArea`, `Checkbox`, `Radio`, `Switch`, `Calendar`, `DateTimePicker`, `MonthPicker`, `ColorField`, `Wheel`, `Label` | matching `cx/widgets` form widget | leaf |
 | `Tag`, `Breadcrumbs`, `Spotlight`, `Notifications` | **catalog component** | kind-3 |
 | `Floating Button` (DS split button, node `818:1865`) | **catalog component** `split-button` (built) | kind-3 |
+| `Accordion` + `Accordion Item` (DS nodes `1244:2676` / `683:1642`) | **catalog component** `accordion` (built) | kind-3 |
 | `App Layout`, `Aside`, generic containers | custom markup (`FlexBox` / `<div>`) | layout |
 
 > The form-widget row is the DS **Components** collection (the 18 `cx-*` widgets

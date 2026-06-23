@@ -1,4 +1,5 @@
 import { CxFunctionalComponent } from "cx/ui";
+import { AccordionShowcase } from "./entries/accordion";
 import { ButtonShowcase } from "./entries/button";
 
 /**
@@ -29,6 +30,7 @@ export interface ShowcaseNavGroup {
  */
 export const showcaseEntries: ShowcaseEntry[] = [
     { id: "button", label: "Button", group: "Components", component: ButtonShowcase },
+    { id: "accordion", label: "Accordion", group: "Components", component: AccordionShowcase },
 ];
 
 /**

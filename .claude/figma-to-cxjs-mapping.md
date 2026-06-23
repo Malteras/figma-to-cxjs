@@ -443,3 +443,53 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   → *Lesson: omission ≠ none. Reconcile what the DS OMITS, not just what it shows;
   cx's base / `state-mix` / stock-mod defaults leak into every state & mod you don't
   explicitly null. Verify in compiled CSS per state AND per mod.*
+
+### Telco `Accordion` (`680:1560` → `1244:2676` + `683:1642`)
+
+- **Kind-3 (no CxJS widget).** Full `cx/widgets` inventory checked — there is no
+  Accordion / Expander / Collapsible / Disclosure widget (Section exists but is a
+  titled container, not collapsible). → built as a composed catalog component
+  `components/accordion/`, mirroring the split-button pattern.
+- **Two DS assets, two components.** The DS splits it into an **Accordion**
+  container (`1244:2676` — a plain vertical stack, gap `space/40` = 16px, of
+  independent rounded item cards) and an **Accordion Item** variant set
+  (`683:1642`, `State = Closed | Expanded`). Mapped 1:1 → `Accordion` (open
+  `children` slot) + `AccordionItem` (`text` + `children`). The item's `Content`
+  is a Figma **slot** → an open `children` slot, not an `items` array (§7, same as
+  the split button's dropdown).
+- **Expansion behaviour: independent, not single-open (decided with the user).**
+  The DS doesn't encode single-open; each item toggles only itself. So the
+  container holds no state and each item owns a private `$local.expanded`
+  (`PrivateStore`) — the split-button internal-state precedent, no cross-item
+  coordination.
+- **`State` is interaction state, not a prop** (§7). Dropped from the prop surface
+  exactly like the split button's `show*` booleans; lives in the sub-store.
+- **Header semantics reconciled (§6 structure-vs-semantics).** The DS marks the
+  *entire* item — including the Content — as one `<button>`, which is invalid once
+  the body holds interactive content (the DS examples put `Tag`s in it). Resolved:
+  only the **header row** is the `<button aria-expanded>`; the content is a sibling
+  region inside the card, `visible`-gated so it leaves the DOM when collapsed (no
+  stray tab stops; matches the two discrete DS states).
+- **🛑 Token gap — `strong/border` is not in our layer. OPEN.** The item border
+  binds DS `strong/border` (#e4e4e7), absent from issue #5's output. Its **light**
+  value equals `global/border` (#e4e4e7) but its **dark** value is unknown — per
+  the css-conventions missing-token policy (mode-dependent color → never fabricate
+  the dark value) we did **not** invent it. Provisionally using the existing
+  `global/border` token and flagging: confirm whether `strong/border` is the same
+  physical variable as `global/border` or has a distinct dark value, in the token
+  pass (issue #5/#15). → *Same lesson as the Button disabled-text value: verify the
+  token VALUE/identity against the node, don't assume two same-light-value tokens
+  are one.*
+- **Chevron rotation is prototype motion (§6 ⚠️).** The static `Closed`/`Expanded`
+  variants both render a *down* chevron; rotation, if any, is Smart-Animate motion
+  invisible to the MCP. Implemented rotate-180°-on-expand with the DS prototype
+  timing tokens (`--duration-base`/`--easing-standard`) — the same treatment given
+  the split-button chevron — rather than reading "no rotation" from the still.
+- **Focus: `:focus-visible` ring via `--cx-theme-focus-box-shadow`.** The header is
+  custom markup (native `<button>`), so there's no cx widget superset to strip. The
+  DS defines no focus state (same gap as Button §8) → applied the cx theme focus
+  ring on `:focus-visible` (keyboard-only). **Same OPEN focus item as Button.**
+- **Verified live** (dev-browser): click toggles `aria-expanded` false→true, the
+  content enters/leaves the DOM, the chevron computed transform becomes
+  `matrix(-1,0,0,-1,0,0)` (= rotate 180°), and the expanded card bg resolves to
+  `rgb(250,250,250)` = `strong/background` (#fafafa).

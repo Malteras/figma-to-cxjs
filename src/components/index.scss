@@ -1,4 +1,5 @@
 // Catalog components — SCSS aggregator. Each kind-3 catalog component chains its
 // styles here (never imported from TSX); this file is @use'd once from
 // src/index.scss. Grown lazily as components land.
+@use "./accordion";
 @use "./split-button";

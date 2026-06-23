@@ -1,0 +1,88 @@
+@use "../../_tokens" as *;
+
+// Catalog Accordion — DS "Accordion" (node 1244:2676) + "Accordion Item"
+// (683:1642). Composed kind-3 component (no CxJS widget covers an accordion).
+// Each item is an independent rounded card: a clickable header row + a
+// collapsible body (open content slot). Closed = header only; Expanded = header
+// + content + fill. All values are DS tokens (mode-reactive).
+
+// Container — vertical stack of independent item cards (DS gap space/40 = 16px).
+.accordion {
+    display: flex;
+    flex-direction: column;
+    gap: $space-40;
+}
+
+// Item card — 1px border + radius/sm, border/base (1px) outer pad. Expanded fills
+// the card with strong/background (transition tokenized from the DS prototype).
+//
+// NOTE: the DS binds the item border to `strong/border` (#e4e4e7), a token absent
+// from our layer (issue #5). Its light value equals `global/border` (#e4e4e7) and
+// its DARK value is unknown — per the missing-token policy we do NOT fabricate a
+// dark value, so we use the existing `global/border` token and flag the naming gap
+// for the token-reconciliation pass (see the findings log §8).
+.accordionitem {
+    border: $border-base solid $color-global-border;
+    border-radius: $radius-sm;
+    padding: $border-base;
+    color: $color-global-text;
+    background-color: transparent;
+    transition: background-color $duration-base $easing-standard;
+
+    &.expanded {
+        background-color: $color-strong-background;
+    }
+
+    // Header row — the click target (full-width <button>): label left, chevron
+    // right. Inner padding space/20 (8px); transparent over the card. Focus ring
+    // uses the cx theme focus token on :focus-visible (DS defines no focus state —
+    // same OPEN a11y item as Button; §8). The DS has no hover state either, so
+    // none is added (omission ≠ none — only cursor affordance, which is plumbing).
+    &_header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: $space-20;
+        border: 0;
+        background-color: transparent;
+        color: inherit;
+        cursor: pointer;
+        text-align: left;
+
+        &:focus-visible {
+            outline: none;
+            border-radius: $radius-sm;
+            box-shadow: var(--cx-theme-focus-box-shadow);
+        }
+    }
+
+    // Label — DS text style text/label/md (Inter Medium 13 / line-height 16).
+    &_label {
+        font-family: $font-base;
+        font-size: $font-size-sm;
+        font-weight: $font-weight-medium;
+        line-height: $line-height-sm;
+    }
+
+    // Chevron (drop-down glyph) — inherits currentColor; rotates 180° on expand.
+    // Motion uses the DS prototype timing tokens (the rotation is prototype
+    // behaviour, invisible to the MCP static — §6 ⚠️).
+    &_chevron {
+        flex-shrink: 0;
+        transition: transform $duration-base $easing-standard;
+    }
+
+    &.expanded &_chevron {
+        transform: rotate(180deg);
+    }
+
+    // Content — collapsible body (the open slot), shown only when expanded. Sits
+    // below the header with space/20 (8px) separation (the header's bottom pad),
+    // padded space/20 on the sides + bottom to match the DS expanded container.
+    &_content {
+        padding: 0 $space-20 $space-20;
+        font-size: $font-size-sm;
+        line-height: $line-height-sm;
+    }
+}
