@@ -33,22 +33,19 @@
         background-color: $color-strong-background;
     }
 
-    // Header row — the click target (full-width <button>): label left, chevron
-    // right. Inner padding space/20 (8px); transparent over the card. Focus ring
-    // uses the cx theme focus token on :focus-visible (DS defines no focus state —
-    // same OPEN a11y item as Button; §8). The DS has no hover state either, so
-    // none is added (omission ≠ none — only cursor affordance, which is plumbing).
+    // Header row — the click target (a <div role="button">, per house style: no
+    // raw <button> element): label left, chevron right. Inner padding space/20
+    // (8px). Focus ring uses the cx theme focus token on :focus-visible (DS
+    // defines no focus state — same OPEN a11y item as Button; §8). The DS has no
+    // hover state either, so none is added (omission ≠ none — only the cursor
+    // affordance, which is plumbing).
     &_header {
         display: flex;
         align-items: center;
         justify-content: space-between;
         width: 100%;
         padding: $space-20;
-        border: 0;
-        background-color: transparent;
-        color: inherit;
         cursor: pointer;
-        text-align: left;
 
         &:focus-visible {
             outline: none;

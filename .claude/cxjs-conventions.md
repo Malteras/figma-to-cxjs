@@ -1159,6 +1159,48 @@ export const ProfileSection = createFunctionalComponent(
 
 **Spacer div caveat:** An empty `<div class="flex-1 ml-auto" />` between sibling elements is **not** an unnecessary wrapper. When one or more siblings have conditional `visible` props, a spacer div avoids needing conditional `ml-auto` on multiple elements. Without the spacer, hiding one element would require adding `ml-auto` to the next visible sibling — the spacer handles this unconditionally. Do **not** flag these as unnecessary wrappers.
 
+### Forbidden: the raw `<button>` element — use the `Button` widget or `<div onClick>`
+
+**Never render a raw `<button>` HTML element.** CxJS ships its own `Button` widget
+(DS-themed globally via `cx-theme-variables`), so there is no reason to hand-roll a
+`<button>` — use the widget for anything that is a button.
+
+When the element is **not** really a button but just a small clickable region whose
+layout the `Button` widget's theme would fight — e.g. a full-width row with a
+space-between label + trailing icon, transparent over a parent card (the Accordion
+item header) — use a **simple `<div>` with `onClick`** instead.
+
+A `<div onClick>` that acts as a **control** must re-add the accessibility a native
+`<button>` gave for free: `role="button"`, `tabIndex={0}`, the relevant `aria-*`
+(`aria-expanded`, …), and an `onKeyDown` that activates on `Enter` / `Space`. CxJS
+forwards all of these on a raw element — any `on*` prop becomes a DOM listener
+(`HtmlElement` collects them into its `events` map), and `role` / `tabIndex` /
+`aria-*` forward as attributes. Reach for `<div onClick>` only when `Button` doesn't
+fit; otherwise default to the widget.
+
+```tsx
+// ❌ WRONG — raw <button> element (never do this)
+<button type="button" onClick={(e, { store }) => store.toggle($local.open)}>…</button>
+
+// ✅ CORRECT — the cx Button widget
+<Button mod="subtle" text="Save" onClick={(e, i) => i.getControllerByType(Ctrl).save()} />
+
+// ✅ CORRECT — a simple clickable region the Button theme would fight, kept operable
+<div
+    class="accordionitem_header"
+    role="button"
+    tabIndex={0}
+    aria-expanded={expr($local.expanded, (v) => (v ? "true" : "false"))}
+    onClick={(e, { store }) => store.toggle($local.expanded)}
+    onKeyDown={(e, { store }) => {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            store.toggle($local.expanded);
+        }
+    }}
+>…</div>
+```
+
 ### Forbidden: `disabled` on Non-Interactive Elements
 
 **Never** put `disabled` on a raw `<div>` or container element that has no `onClick`

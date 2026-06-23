@@ -211,7 +211,9 @@ $cx-input-tag-padding: var(--cx-input-tag-padding);
 
 // cx-checkbox
 $cx-checkbox-size: var(--cx-checkbox-size);
-$cx-checkbox-checked-background-color: var(--cx-checkbox-checked-background-color);
+$cx-checkbox-checked-background-color: var(
+    --cx-checkbox-checked-background-color
+);
 $cx-checkbox-checked-border-color: var(--cx-checkbox-checked-border-color);
 $cx-checkbox-checked-color: var(--cx-checkbox-checked-color);
 
@@ -234,7 +236,9 @@ $cx-calendar-border-width: var(--cx-calendar-border-width);
 $cx-calendar-padding: var(--cx-calendar-padding);
 $cx-calendar-header-font-weight: var(--cx-calendar-header-font-weight);
 $cx-calendar-background-color: var(--cx-calendar-background-color);
-$cx-calendar-header-background-color: var(--cx-calendar-header-background-color);
+$cx-calendar-header-background-color: var(
+    --cx-calendar-header-background-color
+);
 $cx-calendar-day-padding-x: var(--cx-calendar-day-padding-x);
 $cx-calendar-day-padding-y: var(--cx-calendar-day-padding-y);
 $cx-calendar-day-line-height: var(--cx-calendar-day-line-height);

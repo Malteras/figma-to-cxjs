@@ -467,9 +467,12 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
 - **Header semantics reconciled (§6 structure-vs-semantics).** The DS marks the
   *entire* item — including the Content — as one `<button>`, which is invalid once
   the body holds interactive content (the DS examples put `Tag`s in it). Resolved:
-  only the **header row** is the `<button aria-expanded>`; the content is a sibling
-  region inside the card, `visible`-gated so it leaves the DOM when collapsed (no
-  stray tab stops; matches the two discrete DS states).
+  only the **header row** is the control; the content is a sibling region inside
+  the card, `visible`-gated so it leaves the DOM when collapsed (no stray tab
+  stops; matches the two discrete DS states). The control is a `<div role="button">`
+  (`tabIndex` + `aria-expanded` + Enter/Space `onKeyDown`), **not** a raw `<button>`
+  element — house style is the cx `Button` widget or a `<div onClick>` when the
+  Button theme would fight the layout (see cxjs-conventions).
 - **🛑 Token gap — `strong/border` is not in our layer. OPEN.** The item border
   binds DS `strong/border` (#e4e4e7), absent from issue #5's output. Its **light**
   value equals `global/border` (#e4e4e7) but its **dark** value is unknown — per
