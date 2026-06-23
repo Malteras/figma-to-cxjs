@@ -1245,6 +1245,28 @@ export const MyComponent = createFunctionalComponent(({ className }: Props) => (
 
 Do **not** flag this pattern as a code smell or refactor it into a single attribute.
 
+**A boolean-flag value in the `class` object takes a bare accessor chain — no
+`truthy()`.** `class` is a `structured` prop, so cx **binds** each object value to
+its store value (`StructuredSelector` → `Binding.get(path).value` for an accessor
+chain). So `class={{ expanded: $local.expanded }}` toggles on the runtime boolean
+directly. The `!!accessorChain`-always-truthy gotcha (CLAUDE.md gotcha #1) bites
+only in **raw JS** (`!!chain`, `chain && …`), never in a cx-bound prop. The same
+holds for `visible={$local.expanded}`, `disabled={$m.flag}`, `value={$m.x}`, etc. —
+a bare chain is auto-resolved. Reserve `truthy()` / `expr()` for **compound**
+predicates or genuine raw-JS truthiness, not for a single already-boolean flag.
+
+```tsx
+// ✅ PREFER — bare chain; cx binds it to the boolean value
+<div class={{ expanded: $local.expanded }} />
+<div visible={$local.expanded} />
+
+// ❌ REDUNDANT — truthy() adds a no-op !! coercion in a bound prop
+<div class={{ expanded: truthy($local.expanded) }} />
+
+// ✅ truthy()/expr() still correct for compound or non-boolean predicates
+<div visible={expr($m.count, $m.open, (c, o) => c > 0 && o)} />
+```
+
 ### Bundled cx icons need NO import
 
 Reference a bundled cx glyph by name directly (`icon="search"`, `icon="drop-down"`,

@@ -1,4 +1,4 @@
-import { createFunctionalComponent, expr, truthy } from "cx/ui";
+import { createFunctionalComponent, expr } from "cx/ui";
 import { Icon, PrivateStore } from "cx/widgets";
 
 import { $local, AccordionItemProps, AccordionProps } from "./model";
@@ -48,7 +48,7 @@ export const AccordionItem = createFunctionalComponent(
             <div
                 class={{
                     accordionitem: true,
-                    expanded: truthy($local.expanded),
+                    expanded: $local.expanded,
                 }}
                 className={className}
             >

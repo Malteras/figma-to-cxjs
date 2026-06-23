@@ -1,4 +1,4 @@
-import { createFunctionalComponent, truthy } from "cx/ui";
+import { createFunctionalComponent } from "cx/ui";
 import { Button, Dropdown, PrivateStore } from "cx/widgets";
 
 import { $local, SplitButtonProps } from "./model";
@@ -43,7 +43,7 @@ export const SplitButton = createFunctionalComponent(
                     <PrivateStore>
                         <Button
                             className="splitbutton_toggle"
-                            class={{ open: truthy($local.menuOpen) }}
+                            class={{ open: $local.menuOpen }}
                             mod="subtle"
                             icon="drop-down"
                             onClick={(e, { store }) =>
