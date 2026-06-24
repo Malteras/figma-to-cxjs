@@ -95,6 +95,10 @@
      layer below for every per-widget border-width that isn't a raw 0. */
     --border-base: 1px;
 
+    /* Opacity — DS primitive (opacity/disabled = 50). Mode-independent: the DS
+     disabled look is the normal element dimmed to 50%, in both light and dark. */
+    --opacity-disabled: 0.5;
+
     /* Typography — font families */
     --font-base: "Inter", sans-serif;
     --font-mono: "JetBrains Mono", monospace;

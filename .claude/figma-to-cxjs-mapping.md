@@ -574,3 +574,56 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   static/stateless leaf — so this verdict is partly a verdict on **cx**, not on
   Tailwind. The `accordion-tailwind/` folder is kept only as the reference demo for
   this finding and can be removed once the lesson is recorded here.
+
+### Telco `Checkbox` (`61:62`, page "Form Elements")
+
+- **Kind-1 (1:1 CxJS widget) — themed, NOT wrapped.** Maps directly to the CxJS
+  `Checkbox`, so it follows the **Button** model, not Accordion/Split-Button:
+  **no `components/checkbox/` folder.** The DS look is achieved entirely by
+  reconciling the widget's `$cx-checkbox-state-style-map` in
+  `src/theme/maps/checkbox.scss` (registered in `theme/maps/index.scss`), then
+  using `<Checkbox value=… text=… disabled />` directly in the showcase. Variants
+  are props, never per-instance CSS.
+- **Variant set = Value × State, FOUR variants** (`Selected`/`Unselected` ×
+  `Default`/`Disabled`). The node has **NO Hover, Focus, Error, or Indeterminate**
+  variant — confirmed on the node, so none are invented (an earlier guess of an
+  indeterminate state was wrong; the node is truth). Drill path note: the file's
+  page-list call only surfaces "Colors"; the real pages (incl. **Form Elements**
+  `32:179`) appear once you call `get_metadata` on a stale/instance node id — it
+  errors but dumps the full page list. Component sets live on `Form Elements`, not
+  the `Examples` page (`0:1`, which is a layout page full of instances).
+- **First consumer of the `cx-checkbox/*` component-token layer (issue #15).** The
+  DS box binds `cx-checkbox/checked-background-color` (#51515c = `accent/background`,
+  the checked fill), `cx-checkbox/checked-color` (#e4e4e7 = `global/border`, the
+  checkmark — the `CheckIcon` SVG is `fill: currentColor`, so it follows the box's
+  `color`), `cx-checkbox/checked-border-color` (#e4e4e7, the **unselected** box
+  border), `cx-checkbox/checkbox-size` (16), `radius/xxs` (4), `border/base` (1).
+  All were already emitted as `--cx-checkbox-*` in `tailwind.css` (#15) but unread
+  until now; they point at mode-reactive color tokens, so the checkbox is
+  mode-reactive for free. `opacity/disabled` (50) was the one missing primitive →
+  added as `--opacity-disabled: 0.5` / `$opacity-disabled` (mode-independent).
+- **§6 DS-subset strip — cx ships a superset the DS never defines.** Reconciled in
+  the state map:
+  - cx's `checked` = the checkmark glyph only, **no box fill** → DS fills the box
+    (#51515c) via the `checked` key; `border-color` matched to the fill so no
+    lighter 1px edge shows (omission ≠ none).
+  - cx `:hover` tints the box border (`--cx-theme-border-color`) and `:focus`
+    paints a hardcoded **blue** ring (`rgba(77,144,254,.8)`). The DS has neither
+    variant → `hover` pins the border back to the idle DS border; `focus` replaces
+    the blue with the cx theme ring (`--cx-theme-focus-box-shadow`), same a11y rule
+    as Button. The non-native checkbox is focusable on the `.cxe-checkbox-input`
+    span itself (`native=false`), so the map `focus` key reaches it — **no raw CSS
+    needed**, the whole reconciliation fits in the map.
+  - cx disabled recolors the box **beige** (#ebebe4) + grey text → DS disabled is
+    just the normal look at 50% opacity. `disabled` nulls the beige + sets
+    `opacity: var(--opacity-disabled)`; `disabled-checked` keeps the #51515c fill
+    (then dimmed). cx already drops the **label** to `.5` opacity, so box + label
+    dim evenly.
+- **Verified live** (dev-browser, dev server). Computed styles: checked box
+  `rgb(81,81,92)` (#51515c) fill + `rgb(228,228,231)` (#e4e4e7) checkmark, radius
+  `4px`, size `16px`; unselected transparent + `#e4e4e7` border; disabled box
+  `opacity: 0.5` with the beige stripped; all labels `rgb(5,5,5)` / Inter / 13px
+  (= DS `global/text` + `cx-label`). Live binding toggles correctly and shows the
+  theme focus ring. **Gotcha:** `vite preview` served a stale `dist` mid-rebuild
+  and threw a minified `reading 'data'` at load — `vite dev` rendered cleanly. Use
+  the dev server for live checks, not a preview of a just-rebuilt dist.

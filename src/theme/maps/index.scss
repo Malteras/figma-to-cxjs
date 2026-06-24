@@ -2,5 +2,7 @@
 //
 // Each file merges a DS-driven mod/state into a `$cx-*` map *before*
 // `cx/src/index` generates the widget CSS (see ../index.scss for the ordering).
-// Add one `@use` per widget whose DS variant set needs a mod CxJS doesn't ship.
+// Add one `@use` per widget whose DS variant set needs a mod CxJS doesn't ship,
+// or whose base state map needs reconciling to the DS (e.g. checkbox).
 @use "./button" as *;
+@use "./checkbox" as *;

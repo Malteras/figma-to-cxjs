@@ -84,6 +84,9 @@ $radius-md: var(--radius-md);
 // Border — DS primitive (border.base = 1px)
 $border-base: var(--border-base);
 
+// Opacity — DS primitive (opacity/disabled = 50, mode-independent)
+$opacity-disabled: var(--opacity-disabled);
+
 // Typography — families
 $font-base: var(--font-base);
 $font-mono: var(--font-mono);
