@@ -453,7 +453,8 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
 - **Two DS assets, two components.** The DS splits it into an **Accordion**
   container (`1244:2676` — a plain vertical stack, gap `space/40` = 16px, of
   independent rounded item cards) and an **Accordion Item** variant set
-  (`683:1642`, `State = Closed | Expanded`). Mapped 1:1 → `Accordion` (open
+  (`683:1642`, `State = Collapsed | Expanded | Hover Collapsed | Hover Expanded`
+  — re-checked; the set has four states, see the hover bullet below). Mapped 1:1 → `Accordion` (open
   `children` slot) + `AccordionItem` (`text` + `children`). The item's `Content`
   is a Figma **slot** → an open `children` slot, not an `items` array (§7, same as
   the split button's dropdown).
@@ -490,6 +491,21 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   invisible to the MCP. Implemented rotate-180°-on-expand with the DS prototype
   timing tokens (`--duration-base`/`--easing-standard`) — the same treatment given
   the split-button chevron — rather than reading "no rotation" from the still.
+- **Hover state — corrected on re-check (was wrongly recorded as "no hover").**
+  An earlier pass read the set as two states (`Closed`/`Expanded`) and the SCSS
+  claimed "the DS has no hover state". Re-inspecting the node shows **four**
+  states: `Collapsed` / `Expanded` / `Hover Collapsed` (`4511:777`) / `Hover
+  Expanded` (`4511:783`). Both hover variants set the **whole item card's**
+  background to `strong/background-hover` (`#02020309` light / `#fcfcfd0d` dark —
+  the token IS in our layer). In the expanded state the hover tint **replaces**
+  the `strong/background` (#fafafa) fill, not layers over it (the node carries
+  only the hover fill). → Implemented as `.accordionitem:hover` (after `&.expanded`
+  so it wins on an expanded+hovered card by source order), animated by the existing
+  `background-color` transition. The Tailwind twin mirrors it with
+  `hover:bg-strong-background-hover` + `[&.expanded:hover]:bg-strong-background-hover`
+  (explicit specificity since Tailwind variant order isn't source-order). *Lesson:
+  the §6 "drill the node, don't trust the recorded variant list" rule applies to
+  one's OWN prior findings too — the state list had been under-counted.*
 - **Focus: `:focus-visible` ring via `--cx-theme-focus-box-shadow`.** The header is
   custom markup (native `<button>`), so there's no cx widget superset to strip. The
   DS defines no focus state (same gap as Button §8) → applied the cx theme focus

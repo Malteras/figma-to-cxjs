@@ -20,8 +20,10 @@ export const Accordion = createFunctionalComponent(
 
 /**
  * Catalog **Accordion Item** — the DS "Accordion Item" set (`683:1642`, states
- * `Closed` / `Expanded`). An independent rounded card whose header row (label +
- * chevron) is the click target; clicking toggles the collapsible body.
+ * `Collapsed` / `Expanded` / `Hover Collapsed` / `Hover Expanded`). An
+ * independent rounded card whose header row (label + chevron) is the click
+ * target; clicking toggles the collapsible body. Hovering tints the whole card
+ * (`strong/background-hover`) in both states — see `index.scss`.
  *
  * - **Header** is the click target covering only the title row — NOT the whole
  *   card. Per house style we don't render a raw `<button>` element (use the cx
@@ -33,9 +35,9 @@ export const Accordion = createFunctionalComponent(
  *   body holds interactive content; the honest semantic split makes the header
  *   the control and the content a sibling region (a §6 structure-vs-semantics
  *   reconciliation).
- * - **Body** is the consumer-supplied `children`, gated by `visible` so it leaves
- *   the DOM when collapsed (no stray tab stops) — matching the DS's two discrete
- *   `Closed` / `Expanded` states exactly.
+ * - **Body** is the consumer-supplied `children`, animated open/closed (see
+ *   `index.scss`) and kept out of the tab order while collapsed (no stray tab
+ *   stops) — matching the DS's `Collapsed` / `Expanded` states.
  * - **Chevron** rotates 180° on expand (the DS prototype's motion is invisible to
  *   the MCP static — §6 ⚠️ — so we don't read "no rotation" from the still).
  *
@@ -125,7 +127,7 @@ export const AccordionTailwindItem = createFunctionalComponent(
         <PrivateStore>
             <div
                 class={{
-                    "group/accordionitem border border-global-border rounded-sm p-px text-global-text transition-colors duration-(--duration-base) ease-(--easing-standard) [&.expanded]:bg-strong-background":
+                    "group/accordionitem border border-global-border rounded-sm p-px text-global-text transition-colors duration-(--duration-base) ease-(--easing-standard) [&.expanded]:bg-strong-background hover:bg-strong-background-hover [&.expanded:hover]:bg-strong-background-hover":
                         true,
                     expanded: $local.expanded,
                 }}

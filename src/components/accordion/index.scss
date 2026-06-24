@@ -14,7 +14,9 @@
 }
 
 // Item card — 1px border + radius/sm, border/base (1px) outer pad. Expanded fills
-// the card with strong/background (transition tokenized from the DS prototype).
+// the card with strong/background; hovering tints the whole card to
+// strong/background-hover in BOTH states (transition tokenized from the DS
+// prototype).
 //
 // NOTE: the DS binds the item border to `strong/border` (#e4e4e7), a token absent
 // from our layer (issue #5). Its light value equals `global/border` (#e4e4e7) and
@@ -37,12 +39,22 @@
         background-color: $color-strong-background;
     }
 
+    // Hover — the DS tints the WHOLE card to strong/background-hover in BOTH
+    // states (nodes Hover Collapsed 4511:777 / Hover Expanded 4511:783). In the
+    // expanded state the hover tint REPLACES the strong/background fill, so this
+    // rule sits after `&.expanded` to win on an expanded+hovered card (equal
+    // specificity → source order). The tint is a mode-reactive token; the
+    // background-color transition above animates it.
+    &:hover {
+        background-color: $color-strong-background-hover;
+    }
+
     // Header row — the click target (a <div role="button">, per house style: no
     // raw <button> element): label left, chevron right. Inner padding space/20
     // (8px). Focus ring uses the cx theme focus token on :focus-visible (DS
-    // defines no focus state — same OPEN a11y item as Button; §8). The DS has no
-    // hover state either, so none is added (omission ≠ none — only the cursor
-    // affordance, which is plumbing).
+    // defines no focus state — same OPEN a11y item as Button; §8). The DS hover
+    // lives on the whole card (`.accordionitem:hover` above), not the header, so
+    // nothing hover-specific is added here beyond the cursor affordance.
     &_header {
         display: flex;
         align-items: center;
