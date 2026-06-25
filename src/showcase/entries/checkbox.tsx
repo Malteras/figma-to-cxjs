@@ -1,5 +1,5 @@
 import { createModel } from "cx/data";
-import { createFunctionalComponent } from "cx/ui";
+import { createFunctionalComponent, expr } from "cx/ui";
 import { Checkbox, PrivateStore } from "cx/widgets";
 
 /**
@@ -18,9 +18,22 @@ import { Checkbox, PrivateStore } from "cx/widgets";
  *
  * The static gallery uses literal `value` to display the four variants; the live
  * section binds to a `PrivateStore` so the checked + focus interactions are real.
+ *
+ * **Indeterminate (third state).** The DS has no indeterminate variant — it's added
+ * on request for the select-all pattern (a column header that's neither fully on nor
+ * off). cx renders it from `indeterminate` + `value == null`; the look (filled box +
+ * dash) is reconciled in `theme/maps/checkbox.scss`. The header drives it with a
+ * two-way `GetSet` bind: `get` derives true/false/null from the rows, `set` writes
+ * all rows (a read-only `expr` would no-op on click).
  */
 const { $local } = createModel<{
-    $local: { terms: boolean; newsletter: boolean };
+    $local: {
+        terms: boolean;
+        newsletter: boolean;
+        rowMobile: boolean;
+        rowTablet: boolean;
+        rowDesktop: boolean;
+    };
 }>();
 
 export const CheckboxShowcase = createFunctionalComponent(() => (
@@ -65,6 +78,51 @@ export const CheckboxShowcase = createFunctionalComponent(() => (
                         value={$local.newsletter}
                         text="Send me the newsletter"
                     />
+                </PrivateStore>
+            </div>
+        </section>
+
+        <section class="flex flex-col gap-3">
+            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
+                Indeterminate (third state)
+            </h2>
+            <p class="text-sm text-global-text-subtle">
+                Not in the DS — added for the select-all pattern: a column header
+                that's neither fully on nor off when only some rows are checked. The
+                indicator is a dash inside the filled box.
+            </p>
+            <div class="flex flex-col gap-4 p-5 rounded-md border border-global-border bg-surface-background w-fit">
+                <Checkbox indeterminate value={null} text="Indeterminate" />
+
+                <PrivateStore>
+                    <div class="flex flex-col gap-3">
+                        <Checkbox
+                            indeterminate
+                            text="Select all devices"
+                            value={{
+                                get: expr(
+                                    $local.rowMobile,
+                                    $local.rowTablet,
+                                    $local.rowDesktop,
+                                    (a, b, c) => {
+                                        const n = [a, b, c].filter(Boolean).length;
+                                        return n === 0 ? false : n === 3 ? true : null;
+                                    },
+                                ),
+                                set: (v, instance) => {
+                                    instance.store.set($local.rowMobile, !!v);
+                                    instance.store.set($local.rowTablet, !!v);
+                                    instance.store.set($local.rowDesktop, !!v);
+                                    return true;
+                                },
+                            }}
+                        />
+                        <div class="flex flex-col gap-2 pl-6">
+                            <Checkbox value={$local.rowMobile} text="Mobile" />
+                            <Checkbox value={$local.rowTablet} text="Tablet" />
+                            <Checkbox value={$local.rowDesktop} text="Desktop" />
+                        </div>
+                    </div>
                 </PrivateStore>
             </div>
         </section>

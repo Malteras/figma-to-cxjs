@@ -627,3 +627,22 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   theme focus ring. **Gotcha:** `vite preview` served a stale `dist` mid-rebuild
   and threw a minified `reading 'data'` at load — `vite dev` rendered cleanly. Use
   the dev server for live checks, not a preview of a just-rebuilt dist.
+- **Indeterminate (third) state — ADDED beyond the DS, on request (not a §6
+  reconciliation).** The DS node has no indeterminate variant; it was added for the
+  select-all pattern (a column header that's partial when only some rows are
+  checked). cx renders it natively when `value == null` **and** `indeterminate` is
+  set (`Checkbox.tsx:281-283`), drawing its `SquareIcon` (a filled `<rect>`). The
+  box gets `.cxs-checked` for indeterminate too (`{ checked: check }`,
+  `Checkbox.tsx:293`), so the `checked` map's #51515c fill + #e4e4e7 glyph colour
+  apply **for free** — no new state-map keys, no new tokens (disabled+indeterminate
+  rides on `disabled-checked`). **Glyph = a dash, not cx's square (user choice).**
+  The two glyphs share the `.cxe-checkbox-input-check` class, differing only in SVG
+  shape (`<rect>` vs the checkmark's `<path>`), so the dash is the **one sliver of
+  raw CSS** this kind-1 widget needs: `.cxe-checkbox-input-check rect { y: 28px;
+  height: 8px }` reshapes the square into a centered bar and can't touch the
+  checkmark. **Select-all wiring:** the header uses a two-way **`GetSet`** value bind
+  (`Prop<T>` ⊇ `GetSet<T>`, `ui/Prop.ts`) — `get` = `expr(rows…)` → true/false/null,
+  `set` writes all rows. A read-only `expr` alone would no-op on click, since the
+  widget's `handleChange` does `instance.set("value", …)` (`Checkbox.tsx:236`). No
+  controller, no sync loop. **Verified live:** 1–2 of 3 rows → header dash; all 3 →
+  header check; none → empty; header click toggles all rows on/off.
