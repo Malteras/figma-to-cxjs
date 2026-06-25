@@ -2,6 +2,7 @@ import { CxFunctionalComponent } from "cx/ui";
 import { AccordionShowcase } from "./entries/accordion";
 import { ButtonShowcase } from "./entries/button";
 import { CheckboxShowcase } from "./entries/checkbox";
+import { RadioShowcase } from "./entries/radio";
 
 /**
  * One entry in the component catalog. A single registry drives both the tree
@@ -33,6 +34,7 @@ export const showcaseEntries: ShowcaseEntry[] = [
     { id: "button", label: "Button", group: "Components", component: ButtonShowcase },
     { id: "accordion", label: "Accordion", group: "Components", component: AccordionShowcase },
     { id: "checkbox", label: "Checkbox", group: "Components", component: CheckboxShowcase },
+    { id: "radio", label: "Radio button", group: "Components", component: RadioShowcase },
 ];
 
 /**

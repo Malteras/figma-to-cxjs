@@ -1,0 +1,106 @@
+// Radio — DS reconciliation merged onto the cx-theme-variables radio map.
+//
+// Source of truth: the Telco DS Radio button node (file YNlF4oqlgUjnRPRW7AWVZg,
+// node 110:274, page "Form Elements"). The real variant set is
+//
+//   Value (Selected · Unselected) × State (Default · Disabled)  → FOUR variants
+//
+// with NO Hover, Focus, Error, or Indeterminate state — those are genuine DS
+// omissions, not states to build (the node is truth; the set has exactly four).
+//
+// Radio maps 1:1 to the CxJS `Radio` widget (kind-1, like Button/Checkbox), so
+// there is NO component folder: the DS look is achieved purely by reconciling the
+// widget's `$cx-radio-state-style-map` here, then using <Radio> directly in the
+// showcase (variants are expressed via props, never CSS overrides).
+//
+// The DS binds the circle to the cx-* component-token layer (issue #15):
+//   cx-radio/checked-color         #51515c (= accent/background)  → the dot AND the
+//                                                                   SELECTED ring
+//   cx-radio/checked-border-color  #e4e4e7 (= global/border)      → the RESTING ring
+//                                                                   (unselected only)
+//   cx-radio/radio-size  16  → DEAD token (see below)   ·   border/base  1
+//
+// TOKEN-NAME TRAP: `checked-border-color` (#e4e4e7) is NOT the checked ring — it is
+// the RESTING/unselected ring. The selected ring is the dark #51515c (`checked-color`),
+// confirmed on the rendered node: the selected circle has a dark ring + dark dot with
+// a thin light gap, while the unselected circle has a light #e4e4e7 ring. The token
+// VALUE + the render are truth; the token NAME lies.
+//
+// SIZE: untouched on purpose. cx v26 derives the radio size from `--cx-checkbox-size`
+// (16px, already set globally for the Checkbox); the `cx-radio/radio-size` token is
+// dead/unread. So the radio is 16px for free — do NOT wire `--cx-radio-radio-size`.
+//
+// HOW THE DOT IS DRAWN: cx renders the dot as `.cxe-radio-input:before`, an inner
+// circle with `background-color: currentColor` (calc(100% - 6px), 3px margin),
+// shown only when `.cxs-checked`. So colouring the dot is just setting `color` on
+// the `checked` state — no raw glyph CSS (unlike the Checkbox dash). The 1px DS ring
+// is the box border itself, kept on every state.
+//
+// §6 DS-subset strip (cx ships a superset the DS never defines):
+//   - cx checked map is empty → the checked circle keeps the default transparent
+//     fill and just shows the dot. The DS keeps the transparent fill too (no box
+//     fill, ≠ Checkbox) but DARKENS the ring to #51515c when selected, so `checked`
+//     sets BOTH the dot `color` and the `border-color` to #51515c.
+//   - cx `:focus` paints a hardcoded BLUE ring (border + box-shadow). The DS has no
+//     focus variant → per the §6 a11y rule (same as Button/Checkbox) replace it with
+//     the cx theme focus ring (`--cx-theme-focus-box-shadow`); pin the border back to
+//     the idle DS ring so it reads cleanly. The non-native radio is focusable on the
+//     `.cxe-radio-input` span (native=false), so the map `focus` key reaches it.
+//   - cx ships NO hover rule for the radio (verified in compiled widgets.css — there
+//     is no `.cxe-radio-input:hover`), so there is nothing to strip → no `hover` key.
+//   - cx disabled recolours the circle BEIGE (#ebebe4) + grey text/dot. The DS
+//     disabled is simply the normal look at 50% opacity (opacity/disabled) → null the
+//     beige and dim via `opacity`; `disabled-checked` re-asserts the #51515c dot
+//     colour (its selector out-specifies the grey from `disabled`) so a disabled
+//     selected dot stays on-brand, merely dimmed. cx already drops the LABEL to 0.5
+//     opacity, so circle + label dim evenly.
+@use "cx/src/maps" as *;
+@use "cx/src/util/scss/deep-merge" as *;
+
+$cx-radio-state-style-map: cx-deep-map-merge(
+    $cx-radio-state-style-map,
+    (
+        // Unselected circle: transparent fill, 1px DS ring (cx default is white bg /
+        // #bfbfbf border). border-radius is left alone — cx's input override already
+        // makes the box a circle (50%).
+        default: (
+            background-color: transparent,
+            border-color: var(--cx-radio-checked-border-color),
+            border-width: var(--border-base),
+        ),
+        // Selected: the ring goes DARK — the DS paints the selected ring with the
+        // SAME #51515c as the dot (`cx-radio/checked-color`), NOT the resting
+        // #e4e4e7. There is no separate "selected ring" token; reuse the dot token
+        // for the border too. cx paints the dot via `:before`
+        // (background-color: currentColor), so `color` covers the dot; the thin
+        // light gap between ring and dot is the transparent box bg showing through.
+        checked: (
+            color: var(--cx-radio-checked-color),
+            border-color: var(--cx-radio-checked-color),
+        ),
+        // No DS focus variant → cx theme ring instead of cx's blue; resting ring kept
+        // so the focus ring reads cleanly.
+        focus: (
+            border-color: var(--cx-radio-checked-border-color),
+            box-shadow: var(--cx-theme-focus-box-shadow),
+            outline: none,
+        ),
+        // Focused + selected: keep the dark #51515c ring (don't let `focus` drop it
+        // back to the resting #e4e4e7); the theme box-shadow still comes from `focus`.
+        checked-focus: (
+            border-color: var(--cx-radio-checked-color),
+            box-shadow: var(--cx-theme-focus-box-shadow),
+            outline: none,
+        ),
+        // Disabled = the normal look at 50% opacity (null cx's beige recolor).
+        disabled: (
+            background: transparent,
+            opacity: var(--opacity-disabled),
+        ),
+        // Selected + disabled: re-assert the dot colour (this selector out-specifies
+        // the grey `disabled` sets), then it rides the inherited 0.5 opacity.
+        disabled-checked: (
+            color: var(--cx-radio-checked-color),
+        ),
+    )
+);

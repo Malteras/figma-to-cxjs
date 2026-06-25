@@ -58,6 +58,12 @@ the per-component findings log — is in
 [.claude/figma-to-cxjs-mapping.md](.claude/figma-to-cxjs-mapping.md).** Read it
 before mapping any DS component.
 
+**Also read [.claude/figma-migration-pitfalls.md](.claude/figma-migration-pitfalls.md)**
+— concrete migration mistakes already made (e.g. trusting a token NAME over the
+rendered node, mapping a per-state color wrong). The render is truth, not the token
+name; tokens give VALUES, not element/state bindings. Diff your live result against
+the Figma render before declaring done.
+
 > **🛑 OMISSION ≠ NONE (the §6 hard rule, easiest to miss).** A property the DS
 > does **not** show is not "nothing" — cx renders its **default** for it, and the
 > base `default` (`border-color`, `border-width: 1px`, `border-style: solid`, …)

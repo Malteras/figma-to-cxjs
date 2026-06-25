@@ -646,3 +646,74 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   widget's `handleChange` does `instance.set("value", …)` (`Checkbox.tsx:236`). No
   controller, no sync loop. **Verified live:** 1–2 of 3 rows → header dash; all 3 →
   header check; none → empty; header click toggles all rows on/off.
+
+### Telco `Radio button` (`110:274`, page "Form Elements")
+
+- **Kind-1 (1:1 CxJS widget) — themed, NOT wrapped.** Maps directly to the CxJS
+  `Radio`, so it follows the **Button/Checkbox** model: **no `components/radio/`
+  folder.** The DS look is achieved entirely by reconciling the widget's
+  `$cx-radio-state-style-map` in `src/theme/maps/radio.scss` (registered in
+  `theme/maps/index.scss`), then using `<Radio value=… option=… text=… disabled />`
+  directly in the showcase. A radio is "selected" when its `option` equals its
+  bound `value`; variants are props, never per-instance CSS.
+- **Variant set = Value × State, FOUR variants** (`Selected`/`Unselected` ×
+  `Default`/`Disabled`) — node `110:273`/`116:294`/`116:289`/`116:299`. The node has
+  **NO Hover, Focus, Error, or Indeterminate** variant (radios don't have
+  indeterminate at all) — confirmed on the node, so none are invented.
+- **Consumer of the `cx-radio/*` component-token layer (issue #15).** The DS circle
+  binds `cx-radio/checked-color` (#51515c = `accent/background`) to the **dot AND the
+  selected ring**, and `cx-radio/checked-border-color` (#e4e4e7 = `global/border`) to
+  the **resting/unselected ring only**, `border/base` (1). Reuses `--opacity-disabled`
+  (0.5) added for the Checkbox; no new tokens.
+  - **⚠️ TOKEN-NAME TRAP (mistake made & fixed 2026-06-25, see
+    `figma-migration-pitfalls.md` P1).** First pass painted the selected ring #e4e4e7
+    because the token is *named* `checked-border-color`. Wrong: the rendered node shows
+    the **selected** ring is the dark #51515c (same as the dot), and #e4e4e7 is the
+    **resting** ring. The token name is misleading; the render is truth. So `checked`
+    sets `border-color: var(--cx-radio-checked-color)` (dark), `default` keeps
+    `--cx-radio-checked-border-color` (light), and `checked-focus` re-asserts the dark
+    ring so focus doesn't drop it back to light.
+- **SIZE gotcha — do nothing.** `cx-radio/radio-size` (16) is a **dead token**: cx
+  v26 derives the radio box size from `--cx-checkbox-size` (already 16px globally for
+  the Checkbox), NOT from `--cx-radio-radio-size`. So the radio is 16px for free —
+  the map touches no size. Verified live: `width/height = 16px`.
+- **How the dot is drawn (≠ Checkbox).** cx renders the dot as
+  `.cxe-radio-input:before`, an inner circle with `background-color: currentColor`
+  (calc(100% − 6px), 3px margin), shown only on `.cxs-checked`. So colouring the dot
+  is just setting `color` on the `checked` state — **no raw glyph CSS** (the Checkbox
+  needed a raw `rect` reshape; the Radio needs none). The 1px DS ring is the box
+  border itself. cx's `checked` map is empty, so the checked circle keeps the
+  **transparent fill** (no box fill, ≠ Checkbox) but the DS **darkens the ring** to
+  #51515c when selected, so `checked` sets `border-color` too (not just the dot
+  `color`). The thin light gap between ring and dot is the transparent box bg showing.
+- **§6 DS-subset strip — cx ships a superset the DS never defines.** Reconciled in
+  the state map:
+  - cx `:focus` paints a hardcoded **blue** ring (border + box-shadow,
+    `rgba(77,144,254,.8)`). The DS has no focus variant → `focus` replaces the blue
+    with the cx theme ring (`--cx-theme-focus-box-shadow`) and pins the border to the
+    resting #e4e4e7, same a11y rule as Button/Checkbox. `checked-focus` re-asserts the
+    dark #51515c ring (+ the theme shadow) so a focused *selected* radio keeps its dark
+    ring instead of dropping to #e4e4e7. The non-native radio is focusable on the
+    `.cxe-radio-input` span (`native=false`), so the map keys reach it — **no raw CSS**.
+    (The native `.cxe-radio-radio:focus` blue shadow is on the hidden native element in
+    non-native mode, so it never paints — same as the Checkbox, left as-is.)
+  - cx ships **NO hover rule** for the radio (verified: there is no
+    `.cxe-radio-input:hover` in compiled `widgets.css`), so unlike the Checkbox there
+    is nothing to strip → **no `hover` key**.
+  - cx disabled recolours the circle **beige** (#ebebe4) + grey dot/text → DS disabled
+    is just the normal look at 50% opacity. `disabled` nulls the beige + sets
+    `opacity: var(--opacity-disabled)`; `disabled-checked` re-asserts the #51515c dot
+    colour — its selector (`.cxs-disabled > .cxe-radio-input.cxs-checked`, 0,3,0)
+    out-specifies the grey `disabled` sets, so a disabled selected dot stays on-brand
+    and merely dims. cx already drops the **label** to `.5`, so circle + label dim
+    evenly.
+- **Verified live** (dev-browser, dev server), diffed against the Figma render.
+  Computed styles: 16px box, `50%` radius; unselected transparent fill +
+  `rgb(228,228,231)` (#e4e4e7) 1px ring, dot `visibility: hidden`; selected ring AND
+  dot both `rgb(81,81,92)` (#51515c), dot `visible`; disabled `opacity: 0.5` with the
+  beige stripped, and disabled+selected ring + dot stay `rgb(81,81,92)`. Focus ring
+  resolves to `color(srgb .318 .318 .361 / 0.4) 0 0 0 2px` (= #51515c @ 40%, the theme
+  ring — **not** cx blue), `outline: none`. Live group is single-select (clicking Pro
+  deselects Basic and vice-versa).
+  `vite build` green. **Gotcha:** use `vite dev` for live checks — `vite preview`
+  serves a stale `dist` mid-rebuild.
