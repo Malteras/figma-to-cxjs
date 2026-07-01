@@ -1,0 +1,134 @@
+// Input Field — DS reconciliation merged onto the cx standard-field state map.
+//
+// Source of truth: the Telco DS "Input Field" node (file YNlF4oqlgUjnRPRW7AWVZg,
+// node 203:316, page "Form Elements", section "Inputs"). This is the FIRST DS
+// component that actually defines Hover, Focus AND Error — so, unlike the toggles
+// (Checkbox/Radio/Switch, which omit them and get a11y defaults), here we RECONCILE
+// real DS states rather than supply-and-flag. Drilled PER-VARIANT (P1/P2 — the set
+// dump merges states; the render is truth, token NAMES lie):
+//
+//   State = Idle · Hover · Focus · Disabled · Read-only · Error  → SIX variants
+//
+// Input Field maps 1:1 to the CxJS `TextField` (kind-1, like Button/Checkbox/Radio/
+// Switch), so there is NO component folder: <TextField> is used directly, variants
+// are props (disabled / readOnly / required+visited), the look lives here.
+//
+// ── WHICH MAP ────────────────────────────────────────────────────────────────
+// TextField reads `$cx-std-field-state-style-map` (TextField.scss:14), NOT the base
+// `$cx-input-state-style-map`. The std map is derived once, at Field.maps load time
+// (`cx-deep-map-merge($cx-input-state-style-map, ()) !default`), so a late merge into
+// the BASE map would not reach it (snapshot). We therefore merge the DERIVED std map.
+// COLLATERAL: the std map is SHARED by the whole standard-field family — NumberField,
+// Select, LookupField, MonthField, ColorField, DateTimeField — so they inherit this
+// DS input look too (intended: one field look). It is NOT the base map, so Slider /
+// Switch / Textarea (which read `$cx-input-state-style-map` directly) are untouched.
+//
+// ── TOKENS (issue #15 `cx-input/*` layer + primitives, all mode-reactive) ──────
+//   cx-input/background-color  #02020300 (near-transparent) → idle/focus/read-only bg
+//   cx-input/border-color      = global/border #e4e4e7      → idle border
+//   global/border              #e4e4e7                      → read-only border
+//   strong/background          #fafafa                      → HOVER fill
+//   shadow-30 (= elevation/30: DROP #02020313 + INNER highlight #fcfcfdf2) → HOVER shadow
+//   global/text-accent         #0f8c95 (teal)               → FOCUS border  (P1: named
+//                                                            "text-accent", IS the focus
+//                                                            border — the render is truth)
+//   danger/border              #e92626 (red)                → ERROR border
+//   opacity/disabled           0.5                          → DISABLED (whole field)
+//   radius/sm                  10px                         → border-radius (all states)
+//   cx-input/border-width      1px  ·  cx-input/color / font-size / line-height
+//
+// ── §6 DS-subset strip (cx ships a superset the DS never sanctions) ────────────
+//   - Radius: cx's default input radius ≠ DS → pin `radius/sm` (10px) on default.
+//   - HOVER: the DS drops the 1px border and instead paints a #fafafa fill + the
+//     elevation/30 composite (identical to the Button neutral-idle look = --shadow-30).
+//     Border-WIDTH stays 1px but border-COLOR goes transparent (omission ≠ none — a
+//     0-width border would jitter the box on hover; a transparent 1px one holds size).
+//   - FOCUS: cx paints a hardcoded BLUE ring (border rgba(77,144,254,.8) + blue
+//     box-shadow). The DS focus is a TEAL border ONLY, no ring → replace the blue
+//     border with global/text-accent and NULL the box-shadow. Focus also re-pins bg
+//     transparent + box-shadow none so a focused-while-hovered field reads as the clean
+//     DS focus (teal border, no fill/shadow), not a hover/focus blend.
+//     ⚠️ NOTE: the DS focus is a 1px teal border with NO ring — a weak a11y affordance
+//     on light backgrounds. Matched to the DS as specced; flagged to the designer (P6).
+//   - DISABLED: cx stock recolours the input BEIGE (rgb(235,235,228)) + grey text
+//     (rgb(84,84,84)); we null both back to the idle bg/text. The 50%-opacity DIM the DS
+//     wants is ALREADY supplied by cx and needs no rule here — the LabelsTopLayout puts
+//     the DS "Label" in a SEPARATE table cell (`.cxb-label`, not inside `.cxb-textfield`),
+//     and cx dims each half to 0.5 on its own: the label via `.cxb-label.cxs-disabled
+//     { opacity: .5 }` and the input via cx-theme-variables' `:disabled { opacity: .5 }`.
+//     So we must NOT add a widget-level opacity (an early attempt did — it stacked with
+//     the input's own 0.5 → the input rendered at 0.25 while the label stayed 0.5). cx's
+//     `pointer-events: none` is kept (plumbing).
+//   - READ-ONLY: the DS read-only is visually IDENTICAL to idle (transparent bg,
+//     global/border #e4e4e7). cx has no stock read-only styling, so it would inherit
+//     default — but it also inherits `:hover` (readonly inputs still fire :hover), which
+//     would wrongly show the hover fill/shadow. Pin read-only back to the idle look so a
+//     hovered read-only field stays flat (read-only is emitted AFTER hover → it wins).
+//   - ERROR: cx marks `.cxs-error` with a red-ish border (rgba(220,0,9,.8)); cx-theme-
+//     variables also tints the error bg pink (`color-mix(danger 10%, bg)`) and adds a red
+//     box-shadow on focus (`error-focus`). The DS error is a red border on a TRANSPARENT
+//     box, no ring → reconcile the border to danger/border (#e92626), NULL the pink tint
+//     back to the idle transparent bg, and NULL the error-focus glow. error-focus
+//     re-asserts the red border (highest specificity) so a focused errored field stays
+//     red, never dropping to the teal focus border.
+//   - The DS Error frame carries a raw `opacity: 0.9` on the box (unbound, no token) —
+//     a barely-perceptible fade of a transparent red-bordered box. Not reproduced: no
+//     token exists and conventions forbid a hardcoded 0.9 (noted, not silently dropped),
+//     same policy as the un-tokened Switch knob shadow.
+@use "cx/src/maps" as *;
+@use "cx/src/util/scss/deep-merge" as *;
+
+$cx-std-field-state-style-map: cx-deep-map-merge(
+    $cx-std-field-state-style-map,
+    (
+        // Idle: transparent fill, 1px global/border ring, 10px radius, no shadow.
+        default: (
+            background-color: var(--cx-input-background-color),
+            border-color: var(--cx-input-border-color),
+            border-width: var(--cx-input-border-width),
+            border-radius: var(--radius-sm),
+            box-shadow: none,
+        ),
+        // Hover: #fafafa fill + elevation/30 (= --shadow-30); border goes transparent
+        // (kept 1px-wide so the box does not jitter — the shadow provides the edge).
+        hover: (
+            background-color: var(--color-strong-background),
+            border-color: transparent,
+            box-shadow: var(--shadow-30),
+        ),
+        // Focus: teal border ONLY (no ring). Re-pin bg/box-shadow so focus overrides a
+        // simultaneous hover and reads as the clean DS focus.
+        focus: (
+            background-color: var(--cx-input-background-color),
+            border-color: var(--color-global-text-accent),
+            box-shadow: none,
+            outline: none,
+        ),
+        // Disabled = idle look; null cx's beige fill + grey text (keep pointer-events
+        // none). The 50% dim is supplied by cx itself (input via cx-theme-variables,
+        // label via `.cxb-label.cxs-disabled`) — do NOT add a widget-level opacity here
+        // or it double-dims the input (see the header note).
+        disabled: (
+            background: var(--cx-input-background-color),
+            color: var(--cx-input-color),
+        ),
+        // Read-only = idle look; pinned so a hovered read-only field stays flat.
+        read-only: (
+            background-color: var(--cx-input-background-color),
+            border-color: var(--cx-input-border-color),
+            box-shadow: none,
+        ),
+        // Error: red border (danger/border) on a TRANSPARENT box. cx-theme-variables
+        // tints the error bg pink (`color-mix(danger 10%, bg)`) — the DS error box has
+        // no fill, so null the tint back to the idle transparent bg (§6 leak strip).
+        error: (
+            border-color: var(--color-danger-border),
+            background-color: var(--cx-input-background-color),
+        ),
+        // Focused error: keep the red border (wins over the teal focus border), no glow.
+        error-focus: (
+            border-color: var(--color-danger-border),
+            box-shadow: none,
+        ),
+    )
+);

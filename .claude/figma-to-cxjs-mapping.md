@@ -788,3 +788,93 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   `opacity: 0.5`; focus ring on the pill is the theme ring (**not** blue), no hover glow.
   **Live dev-browser diff vs Figma pending** for the new colours (prior verification was
   against the superseded single-#51515c spec).
+
+### Telco `Input Field` (`203:316`, page "Form Elements", section "Inputs")
+
+- **Kind-1 (1:1 CxJS widget) — themed, NOT wrapped.** Maps directly to CxJS
+  `TextField` (Button/Checkbox/Radio/Switch model): **no `components/input/` folder**.
+  `<TextField>` used directly in the showcase; variants are props (`disabled`,
+  `readOnly`, `required`/`error`+`visited`). DS look lives in
+  `src/theme/maps/input.scss`, registered in `theme/maps/index.scss`.
+- **First DS component that actually defines Hover, Focus AND Error.** Unlike the
+  toggles (which omit hover/focus → a11y defaults + designer flag), the six DS states
+  are **reconciled to the real spec**, drilled **per-variant** (P1/P2): Idle `203:315`,
+  Hover `1548:2462`, Focus `215:120`, Disabled `215:124`, Read-only `215:128`, Error
+  `215:159`.
+- **WHICH MAP — the shared std-field map, not the base input map.** `TextField.scss`
+  reads `$cx-std-field-state-style-map` (its default `$state-style-map` arg), which is
+  derived once at `Field.maps` load time
+  (`cx-deep-map-merge($cx-input-state-style-map, ()) !default`). A late merge into the
+  **base** `$cx-input-state-style-map` would NOT reach it (snapshot), so the map file
+  merges the **derived** `$cx-std-field-state-style-map`. → **Collateral (intended):**
+  that map is SHARED by the whole standard-field family — `NumberField`, `Select`,
+  `LookupField`, `MonthField`, `ColorField`, `DateTimeField` — so they inherit this DS
+  input look too. It is NOT the base map, so `Slider` / `Switch` / `Textarea` (which
+  read `$cx-input-state-style-map` directly) are untouched. No other field widget is in
+  the showcase, so there is no visible collateral to regress.
+- **Consumer of the `cx-input/*` component-token layer (issue #15) — first text field.**
+  Bound tokens confirmed on the render, not by name: `cx-input/background-color`
+  **#02020300** (near-transparent — idle/focus/read-only fill), `cx-input/border-color`
+  (= `global/border` #e4e4e7, idle border), `cx-input/border-width` 1, plus
+  `cx-input/color` / `font-size` (text-md 13) / `line-height` (leading-sm 16).
+  `radius/sm` **10px** is the border-radius (cx's default input radius differs → pinned
+  on `default`).
+- **Per-state DS bindings (render is truth; several token NAMES mislead, P1):**
+  - **Hover** binds NO `cx-input/*` — it drops the border and paints `strong/background`
+    (#fafafa) + the **elevation/30** composite (DROP `#02020313` + INNER highlight
+    `#fcfcfdf2`) — i.e. exactly our **`--shadow-30`** token (same look as the Button
+    neutral idle). Reconciled: `background-color: var(--color-strong-background)`,
+    `box-shadow: var(--shadow-30)`, `border-color: transparent` (border kept 1px-WIDE so
+    the box doesn't jitter — a 0-width hover border would shift layout; omission ≠ none).
+  - **Focus** binds `global/text-accent` **#0f8c95** (teal) as the border. The token is
+    *named* "text-accent" but the render shows it IS the focus border (P1). Reconciled:
+    replace cx's hardcoded **blue** ring (border `rgba(77,144,254,.8)` + blue box-shadow)
+    with the teal border and **NULL the ring**; focus also re-pins bg transparent +
+    box-shadow none so a focused-while-hovered field reads as the clean DS focus.
+  - **Disabled** binds `strong/border` (#e4e4e7) + `opacity/disabled` **0.5**, applied to
+    the WHOLE component (label + box). cx already dims each half to 0.5 on its own — input
+    via cx-theme-variables' `:disabled { opacity: .5 }`, label via `.cxb-label.cxs-disabled
+    { opacity: .5 }` (the `LabelsTopLayout` puts the DS "Label" in a SEPARATE table cell,
+    NOT inside `.cxb-textfield`). So NO widget-level opacity rule is added — an early
+    attempt at `.cxb-textfield.cxs-disabled { opacity }` **stacked** with the input's own
+    0.5 → the input rendered at 0.25 while the label stayed 0.5 (caught live, removed).
+    The `disabled` map key only nulls cx's stock **beige** fill (rgb(235,235,228)) + grey
+    text back to the idle bg/text; `pointer-events: none` kept.
+  - **Read-only** binds `global/border` (#e4e4e7) and is visually IDENTICAL to idle
+    (transparent bg). cx has no stock read-only styling (inherits default) but readonly
+    inputs still fire `:hover` — so a `read-only` map key pins the idle look; since cx
+    emits `:read-only` AFTER `:hover` at equal specificity, it wins → a hovered read-only
+    field stays flat. (Note: a `:disabled` input ALSO matches `:read-only`, but both
+    resolve to the idle look here, so no conflict.)
+  - **Error** binds `danger/border` **#e92626** (red) on a TRANSPARENT box. cx-theme-
+    variables leaks a pink error fill (`background-color: color-mix(in oklch, danger 10%,
+    bg)`) and a red focus glow (`error-focus`) → **stripped** (§6): `error` sets the red
+    border + nulls the pink back to the idle transparent bg; `error-focus` re-asserts the
+    red border (highest specificity → wins over the teal focus border) + nulls the glow.
+    The DS Error frame also carries a raw unbound `opacity: 0.9` on the box — **not
+    reproduced** (no token; conventions forbid a hardcoded 0.9; noted, not silently
+    dropped), same policy as the un-tokened Switch knob shadow.
+- **⚠️ A11Y NOTE — the DS focus is weak (flag to designer).** The DS focus is a **1px
+  teal border with NO ring / box-shadow** — a low-contrast focus affordance on light
+  backgrounds. Matched to the DS as specced (not swapped for the theme ring), but the
+  gap is flagged to UI designer **Marko Sikirica**
+  (https://codaxy.slack.com/archives/D1NJF4TS6) per pitfalls P6: hover/focus/error ARE
+  defined here (no missing-state flag needed), but the focus treatment should be
+  strengthened for a11y in the DS.
+- **Verified live** (dev-browser, `vite dev`), diffed per-state vs the Figma render.
+  Computed styles: **Idle** border `rgb(228,228,231)` (#e4e4e7), bg `rgba(2,2,3,0)`,
+  radius 10px, box-shadow none, font 13px / line-height 16px; **Hover** bg
+  `rgb(250,250,250)` (#fafafa), border transparent, box-shadow = the shadow-30 composite
+  (`rgba(2,2,3,.075) 0 0 2px 1px, rgba(252,252,253,.95) 0 0 0 1px inset`); **Focus**
+  border `rgb(15,140,149)` (#0f8c95), bg transparent, box-shadow none, outline none;
+  **Disabled** idle look at effective opacity 0.5 (label + input uniform, beige stripped);
+  **Read-only** idle look (#e4e4e7 border, transparent, flat on hover); **Error**
+  `.cxs-error` border `rgb(233,38,38)` (#e92626), bg transparent (pink stripped), no ring,
+  inline "…error" message via `validationMode="help"`. `vite build` green.
+  **Gotchas:** (1) an unbound literal `value=` doesn't reliably raise `.cxs-error` from
+  `required` alone — use the `error` prop (+ `visited`) to force the static Error demo.
+  (2) CDP `:hover` releases between the hover action and the read, so hover reads flap
+  idle↔hover — trust the frame that catches it + the compiled rule; `:focus` needs the
+  window to hold OS focus. (3) Static gallery shows only the prop-driven states (Idle,
+  Disabled, Read-only, Error); Hover/Focus are interaction states → demonstrated in the
+  live/bound section (per user request, the static Hover/Focus cells were removed).
