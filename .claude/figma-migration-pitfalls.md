@@ -82,6 +82,53 @@ and throw a minified `reading 'data'` error. Verify against the dev server.
 
 ---
 
+## P6. default + hover + focus are always covered — and if Figma omits them, NOTIFY the designer (HARD RULE)
+
+Every interactive DS component (Button, Checkbox, Radio, Switch, Input, Select, …) is
+built to **cover `default`, `hover`, and `focus`** — focus especially, for keyboard/a11y.
+When the Figma node omits them (the Telco DS often ships only `Default`/`Disabled` —
+Checkbox, Radio, Switch all omit hover/focus), apply the sensible a11y default: `focus`
+→ the cx theme focus ring (`--cx-theme-focus-box-shadow`), plus a neutral/on-brand
+`hover`. **That is already the established, correct approach — keep doing it. Do NOT
+rework shipped components over this.**
+
+**The required ADDITION: when hover/focus (or default) is MISSING from the component's
+Figma node, also NOTIFY the user about the gap.** Applying the a11y default is right, but
+the missing state is a DS gap the designer still needs to close — so it must be surfaced,
+not left implicit.
+
+When you notice a missing state:
+1. Apply the interactive default as usual (focus ring, neutral hover) — no change to how
+   components are built.
+2. **VISIBLY notify the user in your response** — call it out, don't bury it: e.g.
+   "⚠️ The DS <Component> node defines no hover/focus state — I applied the a11y focus
+   ring + a neutral hover, but these aren't specced in the DS."
+3. **Route the gap to the UI designer, Marko Sikirica**, with this link:
+   **https://codaxy.slack.com/archives/D1NJF4TS6** — so the state gets specced in the DS.
+
+This is a notification/escalation rule, NOT a reason to change already-shipped work:
+Checkbox / Radio / Switch already carry the a11y focus ring + hover handling and are fine
+as built — they only lacked the *heads-up to the user + designer* that the DS omits those
+states.
+
+---
+
+## P7. The stock `node_modules/cx/dist` CSS is NOT what the project ships
+
+**Why.** The project recompiles cx from source through the theme chain
+(cx-theme-variables → app maps → `cx/src/index`), so `node_modules/cx/dist/widgets.css`
+is only the STOCK build — the themed output can differ. Concretely: the stock dist has no
+`.cxe-radio-input:hover` rule, so "cx ships no radio hover" looked true — but the THEMED
+build adds one (`--cx-theme-border-color` tint), which then washed out the selected
+radio's dark ring on hover. Auditing the §6 superset from the stock dist alone missed it.
+
+**Rule.** Use the stock dist only for a rough map of selectors. For what actually renders
+(and thus what you must reconcile), read the **live computed styles** in the running dev
+app — including the interaction pseudo-states (`:hover`, `:focus`, `:active`) by actually
+hovering/focusing the element, not just the resting state. Verify every state live.
+
+---
+
 ## The meta-rule
 
 Every kind-1 widget reconciliation has TWO inputs: the **token values** (`get_variable_defs`)

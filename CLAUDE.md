@@ -53,7 +53,11 @@ pick. Full rule + the worked Button example live in the mapping doc below.
 CxJS `mod`s, the mod-collision prompt rule, the SCSS map-merge mechanism, the
 **DS-subset / cx-default-superset audit** (§6 — a DS frame defines only a *subset*
 of a widget's styling; cx ships a *superset*, so you must audit & strip the extras
-cx adds: motion, press shifts, hover tints — keeping only plumbing and a11y), and
+cx adds: motion, press shifts, stray tints — keeping plumbing, a11y, **and the
+interactive states**. ⚠️ **hover + focus are always covered** (a11y focus ring +
+neutral hover) even when Figma omits them, and when Figma omits them you must NOTIFY
+the user + route the gap to the designer — see the mandatory-states HARD RULE (P6) in
+the pitfalls doc below), and
 the per-component findings log — is in
 [.claude/figma-to-cxjs-mapping.md](.claude/figma-to-cxjs-mapping.md).** Read it
 before mapping any DS component.
@@ -63,6 +67,14 @@ before mapping any DS component.
 rendered node, mapping a per-state color wrong). The render is truth, not the token
 name; tokens give VALUES, not element/state bindings. Diff your live result against
 the Figma render before declaring done.
+
+> **🛑 MANDATORY INTERACTIVE STATES (pitfalls P6).** Every interactive component MUST
+> ship **default + hover + focus**, even if the Figma node omits them (many Telco DS
+> components ship only Default/Disabled). Focus is non-negotiable (a11y). When hover or
+> focus is missing from the node, apply the a11y default (`focus` →
+> `--cx-theme-focus-box-shadow`), **VISIBLY flag it to the user**, and route the gap to
+> the UI designer **Marko Sikirica** (https://codaxy.slack.com/archives/D1NJF4TS6).
+> Never silently ship a component with no hover/focus.
 
 > **🛑 OMISSION ≠ NONE (the §6 hard rule, easiest to miss).** A property the DS
 > does **not** show is not "nothing" — cx renders its **default** for it, and the
