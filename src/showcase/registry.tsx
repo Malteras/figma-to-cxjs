@@ -3,6 +3,7 @@ import { AccordionShowcase } from "./entries/accordion";
 import { ButtonShowcase } from "./entries/button";
 import { CheckboxShowcase } from "./entries/checkbox";
 import { RadioShowcase } from "./entries/radio";
+import { SwitchShowcase } from "./entries/switch";
 
 /**
  * One entry in the component catalog. A single registry drives both the tree
@@ -35,6 +36,7 @@ export const showcaseEntries: ShowcaseEntry[] = [
     { id: "accordion", label: "Accordion", group: "Components", component: AccordionShowcase },
     { id: "checkbox", label: "Checkbox", group: "Components", component: CheckboxShowcase },
     { id: "radio", label: "Radio button", group: "Components", component: RadioShowcase },
+    { id: "switch", label: "Switch button", group: "Components", component: SwitchShowcase },
 ];
 
 /**

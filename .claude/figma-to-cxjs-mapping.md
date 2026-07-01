@@ -697,9 +697,14 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
     `.cxe-radio-input` span (`native=false`), so the map keys reach it — **no raw CSS**.
     (The native `.cxe-radio-radio:focus` blue shadow is on the hidden native element in
     non-native mode, so it never paints — same as the Checkbox, left as-is.)
-  - cx ships **NO hover rule** for the radio (verified: there is no
-    `.cxe-radio-input:hover` in compiled `widgets.css`), so unlike the Checkbox there
-    is nothing to strip → **no `hover` key**.
+  - cx tints the ring on `:hover` in the **themed** build (the stock `dist` has none,
+    but cx-theme-variables adds `.cxe-radio-input:hover` → `--cx-theme-border-color`
+    #e4e4e7). On a **selected** radio that tint out-ran the checked #51515c ring and
+    washed it back to light — a bad hover state. Fix: `hover` pins the resting #e4e4e7,
+    and `checked-hover` re-asserts #51515c (its `.cxe-radio-input.cxs-checked:hover`
+    selector, 0,3,0, beats the plain `:hover` at 0,2,0). ⚠️ **hover is a DS gap** (no
+    hover variant on the node) — flagged to the designer per P6; this is the neutral
+    default. (The Checkbox does NOT need this — its checked border already wins on hover.)
   - cx disabled recolours the circle **beige** (#ebebe4) + grey dot/text → DS disabled
     is just the normal look at 50% opacity. `disabled` nulls the beige + sets
     `opacity: var(--opacity-disabled)`; `disabled-checked` re-asserts the #51515c dot
@@ -717,3 +722,54 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   deselects Basic and vice-versa).
   `vite build` green. **Gotcha:** use `vite dev` for live checks — `vite preview`
   serves a stale `dist` mid-rebuild.
+
+### Telco `Switch button` (`110:171`, page "Form Elements")
+
+- **Kind-1 (1:1 CxJS widget) — themed, NOT wrapped.** Maps directly to the CxJS
+  `Switch` (Button/Checkbox/Radio model): **no `components/switch/` folder**. Used
+  directly in the showcase; variants are props (`value`, `disabled`).
+- **Variant set = Value × State, FOUR variants** (`Selected`/`Unselected` ×
+  `Default`/`Disabled`) — node `110:170`/`110:179`/`110:172`/`110:185`. NO Hover,
+  Focus, Error, or intermediate state (drilled **per-variant**, per the P1/P2 lesson).
+- **Colours/sizes need NO map — the `cx-switch/*` token layer (#15) covers them.**
+  Unlike Checkbox/Radio, cx's `Switch` takes colours/sizes as **SCSS mixin args**
+  (`$cx-default-switch-*`), and cx-theme-variables already bridges those to the
+  `--cx-switch-*` vars #15 emits. So the token layer alone themes the widget:
+  - `cx-switch/axis-background-color` #51515c (track/OFF) **and**
+    `cx-switch/range-background-color` #51515c (fill/ON) — **both** `accent/background`,
+    so the track is dark #51515c in BOTH states; the only on/off change is the knob
+    sliding. (Confirmed on the render — do NOT expect a track colour change.)
+  - `cx-switch/handle-background-color` / `handle-border-color` #e4e4e7 (`global/border`)
+    — the knob. `handle-size` 16 · `width` 32 · `axis-size` 20 (track is 20 tall, knob
+    16 — knob sits inset).
+- **§6 DS-subset strip — the ONLY thing `theme/maps/switch.scss` does.** cx's handle
+  has its own state map `$cx-switch-handle-styles` (separate from the field map) with
+  states the DS never defines:
+  - cx `hover` adds a grey glow (`0 0 3px rgba(128,128,128,.5)`) → **none**.
+  - cx `focus` paints a **blue** ring (`rgba(77,144,254,.8)`) on the knob → strip it
+    (handle `box-shadow: none`) and instead put the cx theme ring
+    (`--cx-theme-focus-box-shadow`) on the **whole track/pill** — the conventional,
+    far-more-visible switch focus affordance. The track has no state map (its colour is
+    a mixin arg), so this is one sliver of raw CSS: `.cxb-switch:focus .cxe-switch-axis {
+    box-shadow: var(--cx-theme-focus-box-shadow) }`. ⚠️ focus is a DS gap (no focus
+    variant) — flagged to the designer per P6; a11y-neutral default. NOTE: a dark
+    translucent ring on the dark #51515c pill is inherently soft — kept for consistency
+    with the other components' focus rather than a bespoke high-contrast ring.
+  - cx `active` greys the knob on press (`rgb(220,220,220)`) → pin back to idle #e4e4e7.
+  - cx `default` box-shadow = `var(--cx-switch-handle-box-shadow)`, a var #15 never
+    emitted (the DS knob elevation is a drop-shadow + background-blur **Effect** with no
+    scalar token) → set the no-op `none` rather than leave an invalid var. **The subtle
+    DS knob shadow is intentionally not reproduced** until a shadow token exists (noted,
+    not silently dropped). Conventions forbid hardcoding the px/rgba.
+  - Disabled needs no key: cx already does `.cxb-switch.cxs-disabled { opacity: 0.5 }`,
+    matching the DS "normal look at 50% opacity".
+  - **Toggle slide kept** (cx's 200ms handle transition) — the slide is the switch's core
+    affordance, not decorative motion; consistent with the Accordion keeping its
+    open/close animation. (§6 strips motion the DS doesn't *imply*, not essential
+    affordance.)
+- **Verified live** (dev-browser), diffed vs Figma. Computed styles: track (axis+range)
+  `rgb(81,81,92)` (#51515c) both states, height 20px; knob `rgb(228,228,231)` (#e4e4e7)
+  16×16, `left: 0` (OFF) → slid right (ON), `box-shadow: none`; disabled `opacity: 0.5`.
+  Toggle flips `.cxs-on`; focus ring on the handle resolves to `color(srgb .318 .318
+  .361 / 0.4) 0 0 0 2px` (#51515c @ 40%, theme ring — **not** blue); no hover glow.
+  `vite build` green.

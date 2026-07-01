@@ -1,0 +1,79 @@
+// Switch — DS reconciliation merged onto the cx-theme-variables switch handle map.
+//
+// Source of truth: the Telco DS Switch button node (file YNlF4oqlgUjnRPRW7AWVZg,
+// node 110:171, page "Form Elements"). The real variant set is
+//
+//   Value (Selected · Unselected) × State (Default · Disabled)  → FOUR variants
+//
+// with NO Hover, Focus, Error, or intermediate state — genuine DS omissions
+// (drilled per-variant; the render is truth).
+//
+// Switch maps 1:1 to the CxJS `Switch` widget (kind-1, like Button/Checkbox/Radio),
+// so there is NO component folder: used directly in the showcase, variants via props.
+//
+// COLOURS/SIZES come entirely from the cx-* token layer (issue #15) — NO map needed
+// for them. cx's Switch takes them as SCSS mixin args whose defaults cx-theme-variables
+// already bridges to the `--cx-switch-*` vars:
+//   cx-switch/axis-background-color   #51515c (= accent/background)  → the track (OFF)
+//   cx-switch/range-background-color  #51515c (= accent/background)  → the fill  (ON)
+//   cx-switch/handle-background-color #e4e4e7 (= global/border)      → the knob
+//   cx-switch/handle-border-color     #e4e4e7   ·   handle-size 16 · width 32 · axis-size 20
+// axis == range == #51515c, so the track stays dark #51515c in BOTH states — the ONLY
+// visible on/off change is the knob sliding left↔right (confirmed on the render).
+//
+// So this file only does the §6 strip: cx's handle carries hover/focus/active states
+// the DS never defines. `$cx-switch-handle-styles` is the handle's own state map
+// (default/hover/focus/active/on…), separate from the field state map.
+//   - cx `hover` adds a grey glow (`0 0 3px rgba(128,128,128,.5)`). No DS hover → none.
+//   - cx `focus` paints a BLUE ring (border + box-shadow `rgba(77,144,254,.8)`). No DS
+//     focus → per the §6 a11y rule (Button/Checkbox/Radio) replace with the cx theme
+//     ring (`--cx-theme-focus-box-shadow`); keep the idle handle border.
+//   - cx `active` greys the knob on press (`rgb(220,220,220)`). No DS press → pin the
+//     knob back to its idle #e4e4e7 fill.
+//   - cx `default` box-shadow reads `var(--cx-switch-handle-box-shadow)`, which #15
+//     never emitted (the DS knob's elevation is a drop-shadow + background-blur Effect
+//     with no scalar token) → set the no-op `none` (omission ≠ none) rather than leave
+//     an invalid var. The subtle DS knob shadow is intentionally not reproduced until a
+//     shadow token exists.
+// Disabled is already correct from cx (`.cxb-switch.cxs-disabled { opacity: 0.5 }`),
+// matching the DS "normal look at 50% opacity" — no key needed.
+@use "cx/src/maps" as *;
+@use "cx/src/util/scss/deep-merge" as *;
+
+$cx-switch-handle-styles: cx-deep-map-merge(
+    $cx-switch-handle-styles,
+    (
+        // No emitted knob-shadow token → explicit no-op (not an invalid var).
+        default: (
+            box-shadow: none,
+        ),
+        // No DS hover variant → strip cx's grey glow.
+        hover: (
+            box-shadow: none,
+        ),
+        // No DS focus variant → strip cx's blue on the knob. The focus ring goes on the
+        // whole track/pill instead (raw rule below), the standard switch affordance —
+        // so the knob itself gets NO ring (box-shadow none), just its idle border.
+        focus: (
+            border-color: var(--cx-switch-handle-border-color),
+            box-shadow: none,
+            outline: none,
+        ),
+        // No DS press variant → keep the idle #e4e4e7 knob (strip cx's grey press).
+        active: (
+            background: var(--cx-switch-handle-background-color),
+        ),
+    )
+);
+
+// Focus ring on the whole switch — the DS has no focus variant, so per the P6 a11y rule
+// we add the cx theme ring; a ring around the full pill (the `.cxe-switch-axis` track) is
+// the conventional switch affordance and far more visible than a ring on the small knob.
+// The track has no state map (its colour is a mixin arg, not a map), so this is the one
+// sliver of raw CSS the switch needs — scoped to `:focus` on the block, targeting the
+// pill only (not the label). ⚠️ hover/focus are a DS gap here — flagged to the designer
+// (pitfalls P6); this is the a11y-neutral default. Reuses `--cx-theme-focus-box-shadow`
+// (same ring as Button/Checkbox/Radio), so the pill's rounded box-shadow reads as a halo.
+.cxb-switch:focus .cxe-switch-axis {
+    box-shadow: var(--cx-theme-focus-box-shadow);
+}
