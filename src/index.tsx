@@ -46,6 +46,13 @@ const themePreset = {
     fontFamily: "var(--font-base)",
     // Extensions — semantic keys the DS CxTheme collection leaves unmapped
     accentColor: "var(--color-accent-background)",
+    // Text ON the accent fill (e.g. a selected LookupField/Menu option). Must contrast
+    // the accent, which is mode-adaptive (accent-background = #51515c light / #e4e5e7
+    // dark), so pin the mode-adaptive inverse (global/text-inverse = #fafafa light /
+    // #050505 dark) — mirrors primaryTextColor/dangerTextColor. Without this the key
+    // fell back to a default that resolved to the accent colour itself → invisible
+    // selected-option text (surfaced by the Select migration; fixes all accent lists).
+    accentTextColor: "var(--color-global-text-inverse)",
     warningColor: "var(--color-warrning-background)",
     successColor: "var(--color-positive-background)",
     textColor: "var(--color-global-text)",

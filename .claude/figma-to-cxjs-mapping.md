@@ -68,6 +68,28 @@ A DS component **not** in the mapping table is an **Unknown**: stop, propose a
 classification with reasoning, and add the table row on user confirmation. Never
 guess (it risks rebuilding an existing widget under another name).
 
+### Naming — after the cx WIDGET, not the DS name, when they diverge (ASK the user)
+
+When the DS component maps onto a cx widget whose name **differs** from the DS name —
+**especially** when cx *also* ships a widget carrying the DS's name that you are **not**
+using — name the code artifacts (showcase entry file + export, theme-map file, registry
+`id`, the `@use`) after the **cx widget you actually used**, never after the DS name. A
+`select.tsx` / `select.scss` / id `select` while the code drives cx `LookupField` misleads
+every reader into expecting the cx `Select` widget — a real collision, since cx has one.
+The DS name is *display* truth (keep it as the nav label / h1); the cx widget name is *code*
+truth.
+
+Because dropping the DS name is a deviation, **surface it with the widget-mapping choice** —
+when you `AskUserQuestion` which cx widget to map onto (e.g. Select→`Select` vs `LookupField`),
+**also ask how to name the new component**, stating plainly that although Figma calls it
+"Select" the code will be named after the cx widget (`LookupField`) because it fits
+styling-wise and avoids the cx-`Select` collision. Only proceed on the user's pick.
+
+> **Worked example (Telco "Select Field" → cx `LookupField`).** cx ships a `Select` widget
+> (native `<select>`) we did NOT use, so the files are `lookupfield.tsx` / `lookupfield.scss`,
+> export `LookupFieldShowcase`, registry id `lookupfield` — *not* `select.*`. Nav label / h1
+> stay "Select Field" (the DS name). See the §8 findings entry.
+
 ---
 
 ## 3. Variants → `mod` / props (never CSS overrides)
@@ -878,3 +900,101 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   window to hold OS focus. (3) Static gallery shows only the prop-driven states (Idle,
   Disabled, Read-only, Error); Hover/Focus are interaction states → demonstrated in the
   live/bound section (per user request, the static Hover/Focus cells were removed).
+
+### Telco `Select Field` (`224:1125`, page "Form Elements", section "Inputs")
+
+- **Kind-1 (1:1 CxJS widget) — themed, NOT wrapped — onto `LookupField`, NOT `Select`.**
+  The seed table read "`Select` (or `LookupField` if searchable)". cx's `Select` renders
+  a **native `<select>`**: its open list is OS-drawn and its multiselect is a native
+  listbox — **neither can be styled** to match the DS. The DS specs a **custom overlay**
+  ("Select Dropdown" `749:1704`) + **tag chips** ("Select Field Tag" `224:1243`), which
+  only `LookupField` (styleable `Dropdown` + `List` + tags) can reproduce. **Decided WITH
+  the user** (AskUserQuestion) → LookupField. No component folder; `<LookupField>` used
+  directly in the showcase, variants via props (`disabled`/`readOnly`/`required`).
+  Look lives in `src/theme/maps/lookupfield.scss` (registered in `theme/maps/index.scss`).
+  **Named after the cx widget, NOT the DS name** (files `lookupfield.tsx`/`lookupfield.scss`,
+  export `LookupFieldShowcase`, registry id `lookupfield`) — because cx ALSO ships a `Select`
+  widget we are NOT using, so `select.*` would mislead. The DS name "Select Field" is kept only
+  as the human-facing nav label / h1. See the naming rule in §2.
+- **Variant set = the SAME six field states as the Input Field**, drilled per-variant
+  (P1/P2): Idle `224:1162`, Hover `1548:2475`, Focus `224:1153`, Disabled `224:1144`,
+  Read-only `224:1135`, Error `224:1126`. Every state binds **token-for-token identical**
+  values to the Input Field (idle `cx-input/background-color` #02020300 + `global/border`
+  #e4e4e7 + `radius/sm` 10; hover `strong/background` #fafafa + elevation/30 = `--shadow-30`;
+  disabled `strong/border` + `opacity/disabled` 0.5; read-only `global/border`; error
+  `danger/border` #e92626).
+- **FIELD SHELL — inherited for free (ZERO rules).** LookupField reads the SHARED
+  `$cx-std-field-state-style-map` (LookupField.scss:14), the same map the **Input Field**
+  reconciled in `input.scss`. So the whole closed field shell (border/radius/fill + all
+  five reconciled states) was already correct on first render — verified live (border
+  `rgb(228,228,231)`/1px/radius 10, transparent fill, no shadow, error `rgb(233,38,38)`).
+  The **chevron tool is ALSO already right**: cx renders `.cxe-lookupfield-tool`/`-icon` at
+  `global/text` #050505, 16px — matching the DS "Chevron down" glyph, no rule needed.
+- **The ONE field-shell delta — focus FILL.** The DS SELECT focus node (`224:1155`) fills
+  `strong/background` #fafafa behind the teal (`global/text-accent` #0f8c95) border, where
+  the DS INPUT focus is transparent — a genuine per-node DS difference (render is truth).
+  Since Select shares the std map with Input, a **LookupField-scoped** raw rule adds the
+  #fafafa fill on `:focus`/`.cxs-focus` so the Input's transparent focus is untouched.
+  (Near-imperceptible — #fafafa vs transparent over the #f7f7f8 surface — but faithful.)
+- **OVERLAY (`749:1704`) — one delta: the surface.** cx's `.cxb-dropdown` already had the
+  DS `radius/sm` 10, `cx-dropdown/border-width` 0, and the elevation/50 drop+inner-highlight
+  shadow (= `--shadow-50`, verified live). The DS surface is **translucent** `overlay/background`
+  (#fcfcfddf light / #1b1c1de6 dark, an existing mode-reactive token) with the elevation/50
+  **14px BACKGROUND_BLUR**; cx paints an opaque grey with no blur. Reconciled with a raw rule
+  scoped to the LookupField dropdown (`.cxb-dropdown:has(> .cxe-lookupfield-dropdown)`):
+  `background-color: var(--color-overlay-background)` + `backdrop-filter: blur(...)`. The
+  blur radius `elevation/50/background blur` = 14 (read off the node) had **no token** (a
+  box-shadow can't carry a backdrop blur — a pre-existing `tailwind.css` note flagged exactly
+  this) → added `--elevation-50-background-blur: 14px` to `tailwind.css` + `_tokens.scss`
+  (mode-independent scalar, per the missing-token policy). Scoped, not global — whether
+  `overlay/background` should theme ALL dropdowns is a #15 token decision, out of scope here.
+- **MULTISELECT TAG chip (`224:1249`) — reconciled via the tag state map.** Live, cx's
+  `.cxe-lookupfield-tag` rendered wrong: `strong/background-indent` bg, a solid #e4e4e7
+  border, radius **10**, no shadow. (Both the #15 `--cx-input-tag-background-color` and
+  `--cx-input-tag-border-radius` tokens are **dead** here — cx's tag map reads
+  `$cx-default-input-tag-*` = the theme radius/colour, like the P4 dead radio-size token.)
+  The DS chip is `subtle/background` #fafafa, `radius/xs` **8**, `--shadow-30` (drop + inner
+  highlight), and **no solid border** (its edge IS the inner-highlight → `border-color:
+  transparent`, § omission ≠ none). Reconciled by merging `$cx-input-tag-state-style-map`
+  `default` (bg/border-color/border-radius/box-shadow). Verified live: bg `rgb(250,250,250)`,
+  radius 8, shadow-30, transparent border.
+- **TAG-CLEAR hover (`224:1244`) — a DS-specced interaction.** The DS tag's only hover change
+  is the clear (X) → a filled `accent/background` #51515c circle with a `global/text-inverse`
+  #fafafa glyph. Raw rule `.cxe-lookupfield-tag:hover > .cxe-lookupfield-tag-clear` sets bg
+  accent + `border-radius: 50%` + `color: inverse` (the svg is `currentColor`). Verified live.
+- **OPTION ROWS = a DS GAP (P6) — cx defaults kept + flagged.** The "Select Dropdown" master
+  (`749:1704`) is a search field + an **empty** option slot; the DS specs **no** option-row
+  hover/selected style. So the cx `List` defaults stand (8px padding, accent selected fill,
+  on-brand `#51515c`/`#e4e5e7` keyboard-cursor ring) and the gap is flagged to the designer.
+- **🛑 BUT the selected-option TEXT was invisible in BOTH modes — fixed at the BRIDGE.** cx's
+  themed list map (`cx-theme-variables/.../List.scss`) sets `selected: (background-color:
+  var(--cx-theme-accent-color), color: var(--cx-theme-accent-text-color))`. The bridge
+  (`src/index.tsx`) set `accentColor` but **not `accentTextColor`**, so the latter fell back
+  to a default that resolved to the accent colour ITSELF → light-on-light (dark) / dark-on-dark
+  (light) = **unreadable selected label**. Fixed at the correct layer: added
+  `accentTextColor: "var(--color-global-text-inverse)"` to the preset (mirrors the existing
+  `primaryTextColor`/`dangerTextColor`; text-inverse flips #fafafa↔#050505 by mode). Global
+  fix (any accent-selected list), surfaced by Select. Verified live: selected option is
+  `#51515c`+`#fafafa` (light) / `#e4e5e7`+`#050505` (dark) — legible both modes.
+- **§6 superset strip:** overlay opaque grey → translucent `overlay/background`+blur; tag grey
+  → `subtle/background`; tag solid grey border → transparent (shadow-30 edge). No cx motion to
+  strip (the field/overlay carry no press/tint the DS omits beyond the above). The **query
+  field** inside the overlay inherits the shared std map for free (transparent bg, #e4e4e7
+  border, teal focus) — no rule.
+- **Idle static demo:** cx shows the clear-X when a value is present, but the DS idle render
+  shows the **chevron** (the X is `hidden` in the DS master) → the Idle cell uses `hideClear`
+  to match the DS render. The bound/live fields keep the clear affordance.
+- **Verified live** (dev-browser, `vite dev` on the FRESH server — three stale servers were
+  running; confirmed the changes via computed styles on the right port), diffed per-state vs
+  the Figma render in **BOTH light and dark**: field shell, chevron, focus fill #fafafa,
+  translucent+blurred overlay, tag chips, tag-clear #51515c hover circle, and the
+  selected-option contrast fix all confirmed. `vite build` green.
+- **⚠️ FLAG TO THE DESIGNER — Marko Sikirica** (https://codaxy.slack.com/archives/D1NJF4TS6),
+  per pitfalls P6: (1) the DS **option-row** hover/selected states are unspecced (the Select
+  Dropdown slot is empty) — cx on-brand defaults applied, need a DS spec; (2) the DS **focus**
+  is a 1px teal border with **no ring** — the same weak a11y affordance already flagged for the
+  Input Field (shared std map), carried here.
+- **Minor, left as-is (noted):** tag padding is cx's 6px (DS pl `space/20` 8 / py `space/10` 4)
+  — a ≤2px difference; overlay inner padding is cx's 0 + the query's 5px margin (DS
+  `cx-dropdown/padding` 8) — both cosmetic and within the shared-field spacing already accepted
+  for the Input Field.

@@ -117,6 +117,8 @@ $shadow-30: var(--shadow-30);
 $shadow-40: var(--shadow-40);
 $shadow-50: var(--shadow-50);
 $shadow-indent: var(--shadow-indent);
+// elevation/50 BACKGROUND_BLUR radius — the backdrop-filter part of elevation/50.
+$elevation-50-background-blur: var(--elevation-50-background-blur);
 
 // Motion — DS Button prototype (Smart Animate · Ease Out · 300ms), mode-independent
 $duration-base: var(--duration-base);

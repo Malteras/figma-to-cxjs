@@ -64,7 +64,7 @@ report-and-classify (see Unknowns). Confirmed entries:
 | `Button` | `Button` | leaf |
 | `Link` | `Link` | leaf |
 | `Pagination` | `Pagination` | leaf |
-| `Select Field` | `Select` (or `LookupField` if searchable) | leaf |
+| `Select Field` | `LookupField` (chosen over `Select` — native `<select>` can't style the DS overlay/tags; see §8) | leaf |
 | `Table` (+ `Row` / `Cell` / `Header Cell`) | `Grid` (columns + records) | subtree |
 | `Nav Item` / `Nav Group` / `Nav Title` | `Menu` / `MenuItem` | subtree *(proposed — confirm on first use)* |
 | List rows | `List` | subtree |

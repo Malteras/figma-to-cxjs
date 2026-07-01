@@ -3,6 +3,7 @@ import { AccordionShowcase } from "./entries/accordion";
 import { ButtonShowcase } from "./entries/button";
 import { CheckboxShowcase } from "./entries/checkbox";
 import { InputShowcase } from "./entries/input";
+import { LookupFieldShowcase } from "./entries/lookupfield";
 import { RadioShowcase } from "./entries/radio";
 import { SwitchShowcase } from "./entries/switch";
 
@@ -39,6 +40,7 @@ export const showcaseEntries: ShowcaseEntry[] = [
     { id: "radio", label: "Radio button", group: "Components", component: RadioShowcase },
     { id: "switch", label: "Switch button", group: "Components", component: SwitchShowcase },
     { id: "input", label: "Input Field", group: "Components", component: InputShowcase },
+    { id: "lookupfield", label: "Select Field", group: "Components", component: LookupFieldShowcase },
 ];
 
 /**
