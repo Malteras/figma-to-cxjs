@@ -11,8 +11,11 @@ import { Switch, PrivateStore } from "cx/widgets";
  * Source of truth: the DS Switch node (file `YNlF4oqlgUjnRPRW7AWVZg`, node
  * `110:171`, page "Form Elements"). The real variant set is **Value (Selected /
  * Unselected) × State (Default / Disabled)** — four variants, with NO Hover,
- * Focus, or Error state. The track is dark `#51515c` in both states; the only
- * on/off change is the `#e4e4e7` knob sliding, driven by the `value` prop.
+ * Focus, or Error state in the DS; hover + focus are added as a11y-neutral
+ * defaults (P6, flagged to the designer). The track colour changes with the
+ * `value`: OFF is the subtle slate `#7a7a85`, ON is the near-black `#050505`,
+ * and the `#e4e4e7` knob slides — both driven by the `value` prop. On hover the
+ * visible track nudges toward the other state's colour. Disabled = 50% opacity.
  *
  * The static gallery uses literal `value` to show the four variants; the live
  * section binds to a `PrivateStore` so the toggle + focus ring are real.

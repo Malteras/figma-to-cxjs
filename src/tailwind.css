@@ -268,8 +268,11 @@
 
     /* cx-switch */
     --cx-switch-axis-size: 20px;
-    --cx-switch-axis-background-color: var(--color-accent-background);
-    --cx-switch-range-background-color: var(--color-accent-background);
+    /* Per-state track colours diverge (DS node 110:171): OFF track (axis) is the
+       subtle slate #7a7a85, ON fill (range) is the near-black text #050505 — no
+       longer a single accent-background in both states. */
+    --cx-switch-axis-background-color: var(--color-global-text-subtle);
+    --cx-switch-range-background-color: var(--color-global-text);
     --cx-switch-handle-size: 16px;
     --cx-switch-width: 32px;
     --cx-switch-handle-background-color: var(--color-global-border);

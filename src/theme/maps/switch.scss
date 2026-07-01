@@ -14,17 +14,20 @@
 // COLOURS/SIZES come entirely from the cx-* token layer (issue #15) — NO map needed
 // for them. cx's Switch takes them as SCSS mixin args whose defaults cx-theme-variables
 // already bridges to the `--cx-switch-*` vars:
-//   cx-switch/axis-background-color   #51515c (= accent/background)  → the track (OFF)
-//   cx-switch/range-background-color  #51515c (= accent/background)  → the fill  (ON)
-//   cx-switch/handle-background-color #e4e4e7 (= global/border)      → the knob
+//   cx-switch/axis-background-color   #7a7a85 (= global/text-subtle)  → the track (OFF)
+//   cx-switch/range-background-color  #050505 (= global/text)         → the fill  (ON)
+//   cx-switch/handle-background-color #e4e4e7 (= global/border)       → the knob
 //   cx-switch/handle-border-color     #e4e4e7   ·   handle-size 16 · width 32 · axis-size 20
-// axis == range == #51515c, so the track stays dark #51515c in BOTH states — the ONLY
-// visible on/off change is the knob sliding left↔right (confirmed on the render).
+// axis != range now: the OFF track is the subtle slate #7a7a85 and the ON fill is the
+// near-black #050505 — so BOTH the knob sliding AND the track darkening signal on/off
+// (updated spec, confirmed per-variant on the render). Disabled = same colours at 50%.
 //
 // So this file only does the §6 strip: cx's handle carries hover/focus/active states
 // the DS never defines. `$cx-switch-handle-styles` is the handle's own state map
 // (default/hover/focus/active/on…), separate from the field state map.
-//   - cx `hover` adds a grey glow (`0 0 3px rgba(128,128,128,.5)`). No DS hover → none.
+//   - cx `hover` adds a grey glow on the KNOB (`0 0 3px rgba(128,128,128,.5)`) → stripped
+//     (none). Hover feedback instead lives on the TRACK (raw rules below): the DS omits a
+//     hover variant, so this is an invented a11y-neutral default (flagged to the designer).
 //   - cx `focus` paints a BLUE ring (border + box-shadow `rgba(77,144,254,.8)`). No DS
 //     focus → per the §6 a11y rule (Button/Checkbox/Radio) replace with the cx theme
 //     ring (`--cx-theme-focus-box-shadow`); keep the idle handle border.
@@ -47,7 +50,7 @@ $cx-switch-handle-styles: cx-deep-map-merge(
         default: (
             box-shadow: none,
         ),
-        // No DS hover variant → strip cx's grey glow.
+        // Strip cx's grey knob glow — hover feedback goes on the track instead (below).
         hover: (
             box-shadow: none,
         ),
@@ -76,4 +79,35 @@ $cx-switch-handle-styles: cx-deep-map-merge(
 // (same ring as Button/Checkbox/Radio), so the pill's rounded box-shadow reads as a halo.
 .cxb-switch:focus .cxe-switch-axis {
     box-shadow: var(--cx-theme-focus-box-shadow);
+}
+
+// Track hover — DS omits a hover variant, so this is an invented a11y-neutral default
+// (⚠️ DS gap → flagged to the designer, pitfalls P6). Both states nudge the VISIBLE
+// track toward the OTHER state's colour, using ONLY the two switch track tokens already
+// in play (no invented hex, per the no-hardcoded-colour rule) via `color-mix` — the
+// sanctioned hover/active blend in this theme (css-conventions "Modern-CSS baseline"):
+//   OFF (`.cxe-switch-axis`)  darkens toward the ON near-black  (mix in 40% range)
+//   ON  (`.cxe-switch-range`) lightens toward the OFF slate     (mix in 50% axis)
+// Magnitudes are tuned for VISIBILITY (verified live): the ON pill is near-black, so a
+// small mix is imperceptible — it needs ~50% to read as a hover (#050505→rgb(63,63,69)).
+// Reading as a subtle "moving toward the other position" cue. `:not(.cxs-on)` keeps the
+// OFF rule off the ON pill (where the range covers the axis); disabled has
+// `pointer-events:none`, so neither hover fires there. The range already transitions
+// 200ms; the axis gets a matching transition so the OFF hover animates too.
+.cxb-switch .cxe-switch-axis {
+    transition: background-color 200ms;
+}
+.cxb-switch:not(.cxs-on):hover .cxe-switch-axis {
+    background-color: color-mix(
+        in srgb,
+        var(--cx-switch-axis-background-color),
+        var(--cx-switch-range-background-color) 40%
+    );
+}
+.cxb-switch.cxs-on:hover .cxe-switch-range {
+    background-color: color-mix(
+        in srgb,
+        var(--cx-switch-range-background-color),
+        var(--cx-switch-axis-background-color) 50%
+    );
 }

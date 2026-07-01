@@ -735,26 +735,39 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   Unlike Checkbox/Radio, cx's `Switch` takes colours/sizes as **SCSS mixin args**
   (`$cx-default-switch-*`), and cx-theme-variables already bridges those to the
   `--cx-switch-*` vars #15 emits. So the token layer alone themes the widget:
-  - `cx-switch/axis-background-color` #51515c (track/OFF) **and**
-    `cx-switch/range-background-color` #51515c (fill/ON) — **both** `accent/background`,
-    so the track is dark #51515c in BOTH states; the only on/off change is the knob
-    sliding. (Confirmed on the render — do NOT expect a track colour change.)
+  - `cx-switch/axis-background-color` #7a7a85 (track/OFF, = `global/text-subtle`) **and**
+    `cx-switch/range-background-color` #050505 (fill/ON, = `global/text`) — the two now
+    **diverge**: the OFF track is the subtle slate #7a7a85 and the ON fill is near-black
+    #050505, so BOTH the knob sliding AND the track darkening signal on/off. (Updated
+    spec — drilled per-variant `110:170`/`110:172`; the earlier "single #51515c in both
+    states" is superseded. Disabled = the same colours at 50% opacity.)
   - `cx-switch/handle-background-color` / `handle-border-color` #e4e4e7 (`global/border`)
     — the knob. `handle-size` 16 · `width` 32 · `axis-size` 20 (track is 20 tall, knob
     16 — knob sits inset).
 - **§6 DS-subset strip — the ONLY thing `theme/maps/switch.scss` does.** cx's handle
   has its own state map `$cx-switch-handle-styles` (separate from the field map) with
   states the DS never defines:
-  - cx `hover` adds a grey glow (`0 0 3px rgba(128,128,128,.5)`) → **none**.
+  - cx `hover` adds a grey glow on the **knob** (`0 0 3px rgba(128,128,128,.5)`) →
+    stripped. Hover feedback instead lives on the **track** (raw rules): both states
+    nudge the visible track toward the other state's colour via `color-mix` using ONLY
+    the two switch track tokens (no invented hex) — OFF (`.cxe-switch-axis`) darkens
+    toward the ON near-black (mix in 40% range → `rgb(75,75,82)`), ON (`.cxe-switch-range`)
+    lightens toward the OFF slate (mix in 50% axis → `rgb(63,63,69)`); `.cxe-switch-axis`
+    gets a 200ms `background-color` transition to match the range. **Magnitudes tuned for
+    visibility (verified live):** the ON pill is near-black, so a small mix is
+    imperceptible — the first pass (18%/22%) rendered but was invisible, hence ~40–50%.
+    ⚠️ the DS omits a hover variant — this is an invented a11y-neutral default, flagged to
+    the designer per P6 (same as focus below); the magnitude in particular needs Marko.
   - cx `focus` paints a **blue** ring (`rgba(77,144,254,.8)`) on the knob → strip it
     (handle `box-shadow: none`) and instead put the cx theme ring
     (`--cx-theme-focus-box-shadow`) on the **whole track/pill** — the conventional,
     far-more-visible switch focus affordance. The track has no state map (its colour is
     a mixin arg), so this is one sliver of raw CSS: `.cxb-switch:focus .cxe-switch-axis {
     box-shadow: var(--cx-theme-focus-box-shadow) }`. ⚠️ focus is a DS gap (no focus
-    variant) — flagged to the designer per P6; a11y-neutral default. NOTE: a dark
-    translucent ring on the dark #51515c pill is inherently soft — kept for consistency
-    with the other components' focus rather than a bespoke high-contrast ring.
+    variant) — flagged to the designer per P6; a11y-neutral default. NOTE: the
+    translucent ring reads soft on the ON near-black #050505 pill (and OK on the OFF
+    #7a7a85) — kept for consistency with the other components' focus rather than a
+    bespoke high-contrast ring.
   - cx `active` greys the knob on press (`rgb(220,220,220)`) → pin back to idle #e4e4e7.
   - cx `default` box-shadow = `var(--cx-switch-handle-box-shadow)`, a var #15 never
     emitted (the DS knob elevation is a drop-shadow + background-blur **Effect** with no
@@ -767,9 +780,11 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
     affordance, not decorative motion; consistent with the Accordion keeping its
     open/close animation. (§6 strips motion the DS doesn't *imply*, not essential
     affordance.)
-- **Verified live** (dev-browser), diffed vs Figma. Computed styles: track (axis+range)
-  `rgb(81,81,92)` (#51515c) both states, height 20px; knob `rgb(228,228,231)` (#e4e4e7)
-  16×16, `left: 0` (OFF) → slid right (ON), `box-shadow: none`; disabled `opacity: 0.5`.
-  Toggle flips `.cxs-on`; focus ring on the handle resolves to `color(srgb .318 .318
-  .361 / 0.4) 0 0 0 2px` (#51515c @ 40%, theme ring — **not** blue); no hover glow.
-  `vite build` green.
+- **Token change applied** (`tailwind.css`): `--cx-switch-axis-background-color` →
+  `--color-global-text-subtle` (#7a7a85), `--cx-switch-range-background-color` →
+  `--color-global-text` (#050505). `vite build` green. Expected computed styles: OFF
+  track `rgb(122,122,133)`, ON fill `rgb(5,5,5)`, height 20px; knob `rgb(228,228,231)`
+  (#e4e4e7) 16×16, `left: 0` (OFF) → slid right (ON), `box-shadow: none`; disabled
+  `opacity: 0.5`; focus ring on the pill is the theme ring (**not** blue), no hover glow.
+  **Live dev-browser diff vs Figma pending** for the new colours (prior verification was
+  against the superseded single-#51515c spec).
