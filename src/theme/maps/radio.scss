@@ -46,8 +46,14 @@
 //     the cx theme focus ring (`--cx-theme-focus-box-shadow`); pin the border back to
 //     the idle DS ring so it reads cleanly. The non-native radio is focusable on the
 //     `.cxe-radio-input` span (native=false), so the map `focus` key reaches it.
-//   - cx ships NO hover rule for the radio (verified in compiled widgets.css — there
-//     is no `.cxe-radio-input:hover`), so there is nothing to strip → no `hover` key.
+//   - cx DOES tint the ring on `:hover` in the THEMED build (the stock `dist` has no
+//     `.cxe-radio-input:hover`, but cx-theme-variables adds one → `--cx-theme-border-color`
+//     = #e4e4e7). On a SELECTED radio that hover tint out-ran the checked #51515c ring
+//     and washed it back to light — a bad state. The DS has no hover variant → pin both
+//     rings on hover: `hover` keeps the resting #e4e4e7, and `checked-hover` re-asserts
+//     the dark #51515c (its `.cxe-radio-input.cxs-checked:hover` selector, 0,3,0,
+//     out-specifies the plain `:hover` tint at 0,2,0). ⚠️ NOTE: hover is a DS gap here —
+//     flagged to the designer (see pitfalls P6); this is the a11y-neutral default.
 //   - cx disabled recolours the circle BEIGE (#ebebe4) + grey text/dot. The DS
 //     disabled is simply the normal look at 50% opacity (opacity/disabled) → null the
 //     beige and dim via `opacity`; `disabled-checked` re-asserts the #51515c dot
@@ -76,6 +82,15 @@ $cx-radio-state-style-map: cx-deep-map-merge(
         // light gap between ring and dot is the transparent box bg showing through.
         checked: (
             color: var(--cx-radio-checked-color),
+            border-color: var(--cx-radio-checked-color),
+        ),
+        // No DS hover variant → keep the resting #e4e4e7 ring (strip cx's theme tint).
+        hover: (
+            border-color: var(--cx-radio-checked-border-color),
+        ),
+        // Hovered + selected → keep the dark #51515c ring (the plain `:hover` tint would
+        // otherwise wash it back to #e4e4e7). Highest-specificity hover selector.
+        checked-hover: (
             border-color: var(--cx-radio-checked-color),
         ),
         // No DS focus variant → cx theme ring instead of cx's blue; resting ring kept
