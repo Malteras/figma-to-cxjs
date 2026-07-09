@@ -28,8 +28,10 @@ import "./index.scss";
  *    Because `renderThemeVariables(defaultPreset)` would re-emit those same
  *    `--cx-*` vars at runtime and win the cascade, every DS-covered per-widget
  *    key is stripped from the preset below (`dsCoveredWidgetKeys`) — leaving the
- *    static DS layer authoritative. Keys the DS does NOT cover (grid/chart/slider/
+ *    static DS layer authoritative. Keys the DS does NOT cover (grid/chart/
  *    progressBar/button hover-active state-mix/radio size/…) stay on defaultPreset.
+ *    (Slider colours aren't in the #15 layer either, but are mapped directly on
+ *    the preset below — see the `slider*` keys — since the DS slider is green.)
  *
  * Everything resolves at runtime from CSS custom properties, so the DS stays the
  * single source of truth and widgets follow light/dark mode automatically.
@@ -59,6 +61,18 @@ const themePreset = {
     backgroundColor: "var(--color-canvas-background)",
     surfaceColor: "var(--color-surface-background)",
     borderColor: "var(--color-global-border)",
+    // Slider — the DS Slider (node 4872:11286) uses the positive/* green, not the
+    // accent, so its cx theme colour keys can't inherit the defaults (axis→border,
+    // range/handle→primary). Map them to the DS tokens here (slider is NOT in the
+    // #15 layer, so this is the bridge point). Track = strong/background-active;
+    // fill + handle = positive/background; handle border = positive/border. Emits
+    // --cx-slider-axis-color / -range-color / -handle-color / -handle-border-color,
+    // which the generated Slider CSS reads — so no raw axis/range overrides needed,
+    // and the overrides layer's focus/active handle rules resolve green for free.
+    sliderAxisColor: "var(--color-strong-background-active)",
+    sliderRangeColor: "var(--color-positive-background)",
+    sliderHandleColor: "var(--color-positive-background)",
+    sliderHandleBorderColor: "var(--color-positive-border)",
     // Elevation — mirrors the DS cx/* box-shadow effect styles onto the matching
     // elevation step. The remaining shadow keys cascade via defaultPreset's own
     // var() refs (toast/tooltip→overlay, switch→box-shadow, slider→button).

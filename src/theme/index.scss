@@ -2,19 +2,24 @@
 //
 // Replaces a bare `load-css("cx-theme-variables/src/index")`. It reproduces the
 // package's ordered chain — variables → maps → functions → cx/src/index →
-// overrides — but inserts an app-level maps layer (`./maps`) AFTER the package
-// maps and BEFORE `cx/src/index`. That insertion point is the only place an
-// app can merge a new mod into a `$cx-*` map so it compiles into the generated
-// widget CSS (cx generates the widget CSS from the maps as they stand when
-// `cx/src/index` runs).
+// overrides — but inserts TWO app-level layers:
+//
+//   1. `./maps` — AFTER the package maps, BEFORE `cx/src/index`. The only place an
+//      app can merge a mod/state into a `$cx-*` map so it compiles INTO the
+//      generated widget CSS. `maps/*` files contain ONLY `cx-deep-map-merge`s.
+//   2. `./overrides` — LAST, AFTER `cx/src/index` (and the package overrides). Raw
+//      CSS that no cx map can carry (a shared-map delta needing widget scoping, a
+//      track/element/child-glyph with no map slot) goes here so it reliably wins the
+//      cascade. See the maps-vs-overrides rule in css-conventions.md.
 //
 // The DS → `cx-theme-*` bridge (issues #5/#15) is untouched: the package's
-// variables / maps / overrides are reused verbatim; we only add the `./maps`
-// step. Loaded once, via `meta.load-css` from `src/index.scss`, into the
-// `components` cascade layer.
+// variables / maps / overrides are reused verbatim; we only add the two app steps.
+// Loaded once, via `meta.load-css` from `src/index.scss`, into the `components`
+// cascade layer.
 @use "cx-theme-variables/src/variables" as *;
 @use "cx-theme-variables/src/maps" as *;
 @use "./maps" as *;
 @use "cx-theme-variables/src/functions" as *;
 @use "cx/src/index" as *;
 @use "cx-theme-variables/src/overrides";
+@use "./overrides" as *;

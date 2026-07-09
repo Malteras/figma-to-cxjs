@@ -1,0 +1,47 @@
+// Switch button (cx `Switch`) — raw-CSS overrides the cx SCSS maps can't carry.
+//
+// The switch TRACK (`.cxe-switch-axis` / `-range`) takes its colour from a mixin
+// ARG, not a state-style map, so track-level focus/hover feedback has no map slot —
+// it can only be raw CSS. The handle's own states ARE map-driven and live in
+// ../maps/switch.scss. Loaded AFTER cx/src/index so these override the widget CSS.
+
+// Focus ring on the whole switch — the DS has no focus variant, so per the P6 a11y rule
+// we add the cx theme ring; a ring around the full pill (the `.cxe-switch-axis` track) is
+// the conventional switch affordance and far more visible than a ring on the small knob.
+// ⚠️ hover/focus are a DS gap here — flagged to the designer (pitfalls P6); this is the
+// a11y-neutral default. Reuses `--cx-theme-focus-box-shadow` (same ring as
+// Button/Checkbox/Radio), so the pill's rounded box-shadow reads as a halo.
+.cxb-switch:focus .cxe-switch-axis {
+    box-shadow: var(--cx-theme-focus-box-shadow);
+}
+
+// Track hover — DS omits a hover variant, so this is an invented a11y-neutral default
+// (⚠️ DS gap → flagged to the designer, pitfalls P6). Both states nudge the VISIBLE
+// track toward the OTHER state's colour, using ONLY the two switch track tokens already
+// in play (no invented hex, per the no-hardcoded-colour rule) via `color-mix` — the
+// sanctioned hover/active blend in this theme (css-conventions "Modern-CSS baseline"):
+//   OFF (`.cxe-switch-axis`)  darkens toward the ON near-black  (mix in 40% range)
+//   ON  (`.cxe-switch-range`) lightens toward the OFF slate     (mix in 50% axis)
+// Magnitudes are tuned for VISIBILITY (verified live): the ON pill is near-black, so a
+// small mix is imperceptible — it needs ~50% to read as a hover (#050505→rgb(63,63,69)).
+// Reading as a subtle "moving toward the other position" cue. `:not(.cxs-on)` keeps the
+// OFF rule off the ON pill (where the range covers the axis); disabled has
+// `pointer-events:none`, so neither hover fires there. The range already transitions
+// 200ms; the axis gets a matching transition so the OFF hover animates too.
+.cxb-switch .cxe-switch-axis {
+    transition: background-color 200ms;
+}
+.cxb-switch:not(.cxs-on):hover .cxe-switch-axis {
+    background-color: color-mix(
+        in srgb,
+        var(--cx-switch-axis-background-color),
+        var(--cx-switch-range-background-color) 40%
+    );
+}
+.cxb-switch.cxs-on:hover .cxe-switch-range {
+    background-color: color-mix(
+        in srgb,
+        var(--cx-switch-range-background-color),
+        var(--cx-switch-axis-background-color) 50%
+    );
+}

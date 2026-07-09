@@ -1,0 +1,14 @@
+// App-level raw-CSS overrides — aggregator.
+//
+// A file in `theme/maps/` may contain ONLY `cx-deep-map-merge`s into existing cx
+// SCSS maps (see the maps-folder rule in css-conventions.md). Any styling that a cx
+// map can't carry — a shared-map delta that must be widget-scoped, a track/element
+// with no map slot, a child-glyph tweak, a `:has()`/`backdrop-filter` rule — lives
+// here instead, one file per widget.
+//
+// This layer is `@use`d LAST in `../index.scss` (after `cx/src/index` generates the
+// widget CSS and after the package overrides), so every rule here reliably wins the
+// cascade. Grown one file per widget as raw-CSS deltas land.
+@use "./checkbox";
+@use "./switch";
+@use "./lookupfield";

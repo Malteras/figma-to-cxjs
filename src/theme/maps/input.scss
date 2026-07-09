@@ -45,9 +45,12 @@
 //     0-width border would jitter the box on hover; a transparent 1px one holds size).
 //   - FOCUS: cx paints a hardcoded BLUE ring (border rgba(77,144,254,.8) + blue
 //     box-shadow). The DS focus is a TEAL border ONLY, no ring → replace the blue
-//     border with global/text-accent and NULL the box-shadow. Focus also re-pins bg
-//     transparent + box-shadow none so a focused-while-hovered field reads as the clean
-//     DS focus (teal border, no fill/shadow), not a hover/focus blend.
+//     border with global/text-accent and NULL the box-shadow. Focus re-pins bg to the
+//     #fafafa fill + box-shadow none so a focused-while-hovered field reads as the clean
+//     DS focus (teal border, #fafafa fill, no shadow), not a hover/focus blend.
+//     ⚠️ DECISION: focus fill is now UNIFORM across all std fields (= DS Select focus),
+//     overriding the DS *Input* focus node which is transparent — an explicit user call
+//     for consistency, not a render error (see the `focus:` key note below).
 //     ⚠️ NOTE: the DS focus is a 1px teal border with NO ring — a weak a11y affordance
 //     on light backgrounds. Matched to the DS as specced; flagged to the designer (P6).
 //   - DISABLED: cx stock recolours the input BEIGE (rgb(235,235,228)) + grey text
@@ -96,10 +99,15 @@ $cx-std-field-state-style-map: cx-deep-map-merge(
             border-color: transparent,
             box-shadow: var(--shadow-30),
         ),
-        // Focus: teal border ONLY (no ring). Re-pin bg/box-shadow so focus overrides a
-        // simultaneous hover and reads as the clean DS focus.
+        // Focus: #fafafa fill (strong/background) + teal border, no ring. Shared across
+        // the WHOLE std-field family by decision — all fields get the same focus look,
+        // matching the DS Select focus node (224:1155). ⚠️ This DEVIATES from the DS
+        // *Input* focus node (203:316), which renders a TRANSPARENT box: consistency was
+        // chosen over per-node fidelity (render-is-truth normally forbids this — it is an
+        // explicit user override, not a mistake). box-shadow re-pinned none so focus wins
+        // a simultaneous hover; the fill matches hover's #fafafa so the two never fight.
         focus: (
-            background-color: var(--cx-input-background-color),
+            background-color: var(--color-strong-background),
             border-color: var(--color-global-text-accent),
             box-shadow: none,
             outline: none,

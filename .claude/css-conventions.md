@@ -154,6 +154,48 @@ renderThemeVariables({
 > don't match the rounding tweaks (0/3/5/8/12px), so bridge `borderRadius` to a
 > raw `var(--radius-*)` rather than a tweak.
 
+### Theming priority ladder — vars → map merge → raw CSS (HARD RULE)
+
+When a widget needs to match the DS, reconcile it in **this order** and stop at the
+first rung that reaches the slot. Do **not** jump straight to custom CSS.
+
+**1. Does an existing cx theme variable already cover this slot? → map it, don't write CSS.**
+Before writing ANY custom rule for a widget's colour/size/radius, check whether
+`cx-theme-variables` already exposes a key for it — grep
+`node_modules/cx-theme-variables/src/presets/default.ts` and `ThemeVariables.ts`,
+and the emitted `--cx-<widget>-*` vars in the compiled CSS. If one exists, point it
+at the DS token in the **`themePreset`** (`src/index.tsx`), exactly like
+`primaryColor`/`dangerColor`. This is the single-source, mode-reactive path; it needs
+zero custom CSS.
+> _Worked example — Slider._ The track/fill/handle rendered grey because
+> `sliderAxisColor`/`sliderRangeColor`/`sliderHandleColor` default to
+> `--cx-theme-primary-color` (the accent). The fix was **not** raw
+> `.cxe-slider-axis { background-color: … }` overrides — it was mapping those four
+> preset keys to the DS `positive/*` + `strong/background-active` tokens in
+> `themePreset`. The generated Slider CSS reads the vars; the overrides layer's
+> focus/active handle rules resolve for free.
+
+**2. No theme var, but there's a cx SCSS state-style map slot? → `cx-deep-map-merge`.**
+State-driven look (`default`/`hover`/`focus`/`active`/`disabled`) that a map key can
+carry goes in `src/theme/maps/<widget>.scss` via `cx-deep-map-merge` into the widget's
+`$cx-<widget>-*` map (§ map-merge below). **`maps/*.scss` files contain ONLY map
+merges — never a raw selector.**
+
+**3. No var and no reachable map slot? → raw CSS in `theme/overrides/<widget>.scss` (last resort).**
+Some deltas can't go through a map: a **shared** map (a merge would leak to sibling
+widgets — e.g. `$cx-std-field-state-style-map` is shared by TextField/LookupField/
+NumberField/…, so a Select-only focus fill must be a `.cxb-lookupfield`-scoped rule),
+a **track/element/child-glyph with no map slot** (the switch track colour is a mixin
+arg; the checkbox indeterminate `rect` is a child glyph), or a `:has()`/`backdrop-filter`
+rule. These live in `src/theme/overrides/<widget>.scss`, `@use`d LAST in
+`src/theme/index.scss` (after `cx/src/index`) so they win the cascade. Each raw rule
+must justify — in a comment — why rungs 1 and 2 can't reach it. Values stay DS tokens
+(`var(--color-*)`), never raw hex.
+
+> **Folder contract.** `theme/maps/` = cx map merges only. `theme/overrides/` = the
+> raw CSS that no map can carry. If you're about to type a `.cxb-*`/`.cxe-*` selector
+> in a `maps/` file, it belongs in `overrides/` instead.
+
 ### Three token layers
 
 One DS source feeds three consumers — keep them straight:

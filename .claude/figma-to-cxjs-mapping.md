@@ -155,6 +155,15 @@ extensions before cx generates the widget CSS. Full detail (and why) in
 `src/theme/index.scss` `@use`s `./maps` *after* the package maps and *before*
 `cx/src/index`.
 
+> **Ladder + folder contract (HARD RULE, full version in
+> [`css-conventions.md` → "Theming priority ladder"](css-conventions.md)).** Reconcile
+> in order: **(1)** map an existing cx theme var in `themePreset` (`src/index.tsx`) —
+> never write CSS for a slot a var already covers; **(2)** else `cx-deep-map-merge` here;
+> **(3)** else raw CSS in `src/theme/overrides/<widget>.scss` (last resort — shared-map
+> deltas needing scoping, track/child-glyph slots, `:has()`/`backdrop-filter`). A
+> `maps/*.scss` file holds **ONLY map merges** — a raw `.cxb-*`/`.cxe-*` selector there
+> is a smell; move it to `overrides/`.
+
 **How:** `cx-deep-map-merge` into the widget's mods map (`$cx-<widget>-mods`) or
 base state-style map (`$cx-<widget>-state-style-map`). cx compiles each mod key to
 `.cxb-<widget>.cxm-<name>`, called as a clean `mod="<name>"`.
@@ -851,8 +860,15 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   - **Focus** binds `global/text-accent` **#0f8c95** (teal) as the border. The token is
     *named* "text-accent" but the render shows it IS the focus border (P1). Reconciled:
     replace cx's hardcoded **blue** ring (border `rgba(77,144,254,.8)` + blue box-shadow)
-    with the teal border and **NULL the ring**; focus also re-pins bg transparent +
-    box-shadow none so a focused-while-hovered field reads as the clean DS focus.
+    with the teal border and **NULL the ring**; box-shadow none so a focused-while-hovered
+    field reads as the clean DS focus. ⚠️ **Focus fill is now UNIFORM** across the whole
+    std-field family: the `focus:` bg is `strong/background` **#fafafa** (= the DS *Select*
+    focus node 224:1155), a deliberate user decision overriding the DS *Input* focus node
+    (which renders transparent) — consistency over per-node fidelity. Because the map is
+    shared, TextField/NumberField/Select/LookupField/DateTime/… all get the same filled
+    focus; LookupField's OPEN-dropdown state (block keeps `.cxs-focus`, input loses
+    `:focus`) is the one case the map can't emit → kept as a scoped rule in
+    `theme/overrides/lookupfield.scss`.
   - **Disabled** binds `strong/border` (#e4e4e7) + `opacity/disabled` **0.5**, applied to
     the WHOLE component (label + box). cx already dims each half to 0.5 on its own — input
     via cx-theme-variables' `:disabled { opacity: .5 }`, label via `.cxb-label.cxs-disabled

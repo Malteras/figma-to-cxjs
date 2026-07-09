@@ -111,6 +111,7 @@ Quick reference (see the file for full rules, examples, and exceptions):
 - **No hardcoded px/hex in SCSS** — use design-system tokens (Tailwind v4 `@theme` utilities and SCSS `$` variables generated from Figma)
 - **Grid-aligned spacing** — no raw off-grid values; use Tailwind utilities or design tokens
 - **SCSS import chain** — never import SCSS in TSX; chain through parent `index.scss` files
+- **Widget theming ladder** — reconcile in order: (1) map an existing cx theme var in `themePreset` (`src/index.tsx`) — never write CSS for a slot a cx var already covers; (2) else `cx-deep-map-merge` in `theme/maps/<widget>.scss` (**maps files hold ONLY map merges**); (3) else raw CSS in `theme/overrides/<widget>.scss` (last resort). A `.cxb-*`/`.cxe-*` selector in a `maps/` file is a smell — move it to `overrides/`.
 
 ---
 

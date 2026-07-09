@@ -24,10 +24,14 @@
 // here (verified live). The chevron tool is ALSO already right: cx renders it at
 // `global/text` #050505, 16px, matching the DS "Chevron down" glyph.
 //
-// So this file only reconciles the Select-SPECIFIC deltas the shared map can't carry:
-//   1. Field focus FILL (the one field-shell delta vs Input).
-//   2. The dropdown OVERLAY surface (translucent + blurred, not cx's opaque grey).
-//   3. The multiselect TAG chips + their hover clear affordance.
+// The Select-SPECIFIC deltas split by MECHANISM (maps-folder rule: this file holds
+// ONLY cx map merges):
+//   • MAP MERGE (here) — the multiselect TAG chip default look
+//     (`$cx-input-tag-state-style-map`).
+//   • RAW CSS (../overrides/lookupfield.scss) — the field focus FILL (a shared-map
+//     delta that must be widget-scoped), the dropdown OVERLAY surface (translucent +
+//     blurred), and the tag clear HOVER. None are expressible as a cx map merge; see
+//     that file for the per-rule reasoning.
 //
 // ── OPTION ROWS: a DS GAP ─────────────────────────────────────────────────────
 // The DS "Select Dropdown" (749:1704) is a search field + an EMPTY option slot — it
@@ -61,43 +65,3 @@ $cx-input-tag-state-style-map: cx-deep-map-merge(
         ),
     )
 );
-
-// ── Field focus FILL — the one field-shell delta vs the Input Field ───────────
-// The shared std map's `focus` key sets bg transparent (the DS Input focus, per
-// input.scss). The DS SELECT focus node (224:1155) instead fills #fafafa
-// (`strong/background`) behind the same teal border — a genuine DS Input-vs-Select
-// difference (render is truth). Scope the fill to the LookupField field only so the
-// Input Field's transparent focus is untouched. Covers both the closed-focused input
-// (`:focus` on the tabbable input div) and the open state (`.cxs-focus` on the block).
-.cxb-lookupfield .cxe-lookupfield-input:focus,
-.cxb-lookupfield.cxs-focus > .cxe-lookupfield-input {
-    background-color: var(--color-strong-background);
-}
-
-// ── Dropdown OVERLAY surface (DS "Select Dropdown" 749:1704) ──────────────────
-// cx's `.cxb-dropdown` already carries the DS radius/sm (10), 0 border, and the
-// elevation/50 drop+inner-highlight shadow (= --shadow-50, verified live). The one
-// delta is the SURFACE: cx paints an OPAQUE grey, the DS a TRANSLUCENT near-white
-// (`overlay/background` #fcfcfddf) with the elevation/50 14px BACKGROUND_BLUR. Both
-// are mode-reactive DS tokens (dark overlay/background = #1b1c1de6). Scoped to the
-// LookupField dropdown (`:has(> .cxe-lookupfield-dropdown)`) so other overlays are
-// untouched — whether `overlay/background` should theme ALL dropdowns is a #15 token
-// decision, out of scope for this component. (`:has` + backdrop-filter are within the
-// theme's modern-CSS baseline; `-webkit-` added for Safari.)
-.cxb-dropdown:has(> .cxe-lookupfield-dropdown) {
-    background-color: var(--color-overlay-background);
-    -webkit-backdrop-filter: blur(var(--elevation-50-background-blur));
-    backdrop-filter: blur(var(--elevation-50-background-blur));
-}
-
-// ── Tag clear HOVER (DS "Select Field Tag / State=Hover" 224:1244) ────────────
-// The DS tag's only hover change is the clear (X): it becomes a filled
-// `accent/background` #51515c circle with a `global/text-inverse` #fafafa glyph (the
-// svg is `currentColor`, so setting `color` recolours it). Idle stays the plain X.
-// ⚠️ this hover is a DS-specced tag interaction (not an invented default). Scoped to
-// tag hover so the whole chip signals its removable affordance, matching the DS.
-.cxe-lookupfield-tag:hover > .cxe-lookupfield-tag-clear {
-    background-color: var(--color-accent-background);
-    color: var(--color-global-text-inverse);
-    border-radius: 50%;
-}

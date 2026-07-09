@@ -82,23 +82,6 @@ $cx-checkbox-state-style-map: cx-deep-map-merge(
     )
 );
 
-// Indeterminate (third) state — the DS has NO indeterminate variant, so this is an
-// ADDITIVE state we derive (not a §6 reconciliation): the "partial" look a select-all
-// header shows when only some rows are checked. cx renders it when `value == null` +
-// `indeterminate`, drawing its SquareIcon (a filled <rect>) on the SAME `.cxs-checked`
-// box as a checked checkbox — so the #51515c fill + #e4e4e7 glyph colour above apply
-// for free (no new state-map keys, no new tokens; disabled+indeterminate rides on
-// `disabled-checked`). Per the user, the indicator is a horizontal DASH (the universal
-// "partial" convention), not cx's square: reshape the rect (64-unit viewBox, cx draws
-// it x12 y12 w40 h40) into a centered bar. Targets `rect` so it can NEVER touch the
-// checkmark (a <path>) — the only thing distinguishing the two glyphs, since both share
-// the `.cxe-checkbox-input-check` class. This is the one sliver of raw CSS this kind-1
-// widget needs: the state map styles the box, never the child glyph.
-//
-// The 28px/8px are SVG viewBox COORDINATES (a centered bar in cx's 64-unit box:
-// 28 + 8/2 = 32 = the centre), NOT design-grid spacing — no DS token applies, so the
-// "no hardcoded px" rule doesn't bite here (the values are intrinsic to cx's icon).
-.cxe-checkbox-input-check rect {
-    y: 28px;
-    height: 8px;
-}
+// NOTE: the indeterminate DASH reshape is raw CSS on the child glyph `rect` (the box
+// state map never reaches the glyph), so per the maps-folder rule it lives in
+// ../overrides/checkbox.scss, not here.
