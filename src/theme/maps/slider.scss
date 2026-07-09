@@ -1,0 +1,109 @@
+// Slider — DS reconciliation merged onto the cx-theme-variables slider maps.
+//
+// Source of truth: the Telco DS Slider node (file YNlF4oqlgUjnRPRW7AWVZg, node
+// 4872:11286, page "Form Elements" → section "Inputs"). The real variant set is
+//
+//   Mod (Standard · Range) × State (Default · Disabled)  → three drawn symbols
+//
+// with NO Hover, Focus, or Active variant — genuine DS omissions (drilled
+// per-symbol; the flattened render is truth, the bound variables give values).
+//
+// Slider maps 1:1 to the CxJS `Slider` widget (kind-1, like Switch/Radio), so
+// there is NO component folder: used directly in the showcase, variants via props.
+//
+// MOD IS NOT A CSS MOD. The DS "Standard vs Range" axis is cx *usage*, not a
+// `mod` class → §4 collision does NOT fire. cx renders a single handle when you
+// bind `value` (→ `to`, `showTo`; `from` stays at `minValue`, hidden) and two
+// handles when you bind `from`+`to` (both `showFrom`+`showTo`). See the showcase.
+//
+// COLOURS — unlike Switch/Checkbox/Radio, Slider is NOT covered by the #15
+// component-token layer (`src/index.tsx` keeps slider on `defaultPreset`), so
+// there are no `--cx-slider-*` vars to lean on. The cx mixin ships its own SCSS
+// defaults (axis rgba(128,128,128,.2), range #98d4ff blue, handle grey #ebeb…),
+// none DS-correct. We bind straight to the DS *semantic* tokens the node resolves:
+//   strong/background-active  #0202030f  → the TRACK  (`--color-strong-background-active`)
+//   positive/background       #19864f    → the FILL + HANDLE (`--color-positive-background`)
+//   positive/border           #049d50    → the HANDLE border (`--color-positive-border`)
+//   radius/xxs                4          → the TRACK corner   (`--radius-xxs`)
+//   opacity/disabled          50         → cx already does `.cxs-disabled{opacity:.5}` ✔
+//
+// ⚠️ TOKEN DRIFT (render is truth). The live node resolves positive/background to
+// #19864f, but the generated token layer (tailwind.css) still carries the OLD
+// #23be70 for `--color-positive-background` (positive/border #049d50 matches;
+// strong/background-active is a hair off: live #0202030f vs repo #0202030d). The
+// DS is edited daily — this is a stale token, an issue-#5 re-sync concern, NOT a
+// slider bug. We bind the semantic var (mode-reactive, single source of truth);
+// the fill turns the exact DS green once the token layer is refreshed. Do NOT
+// hardcode #19864f here (no-hardcoded-hex rule). Diff live-vs-Figma at verify.
+//
+// §6 DS-subset strip — the handle inherits cx's `$cx-slider-handle-styles`
+// superset (identical to Switch's handle map) the DS never defines:
+//   - `default` box-shadow `0 0 3px …` → `none`. The DS knob has no scalar shadow
+//     token (only an Effect) → explicit no-op, not an approximation (omission ≠ none).
+//   - `hover` grey glow `0 0 3px rgba(128,128,128,.5)` → stripped (`none`). The DS
+//     omits a hover variant → neutral default (⚠️ DS gap, flagged to the designer).
+//   - `focus` BLUE ring `rgba(77,144,254,.8)` → replaced with the cx theme ring
+//     `--cx-theme-focus-box-shadow` (the SAME a11y focus reused by Button/Checkbox/
+//     Radio/Switch); the idle green border is kept so the ring reads cleanly. The
+//     handle is the focusable element (`tabIndex` on `.cxe-slider-handle`), so the
+//     map `focus` key reaches it — no raw CSS needed. (⚠️ DS gap, flagged.)
+//   - `active` grey press `rgb(220,220,220)` → pinned back to the green fill
+//     (no DS press variant).
+// Disabled = the normal look at 50% opacity, already correct from cx
+// (`.cxb-slider.cxs-disabled { opacity: 0.5 }` = opacity/disabled) — no key needed.
+@use "cx/src/maps" as *;
+@use "cx/src/util/scss/deep-merge" as *;
+
+$cx-slider-handle-styles: cx-deep-map-merge(
+    $cx-slider-handle-styles,
+    (
+        // Green DS knob: positive/background fill + positive/border 1px edge (the
+        // border-style/width/radius:50% are kept from the base map). No knob-shadow
+        // token → explicit no-op.
+        default: (
+            background-color: var(--color-positive-background),
+            border-color: var(--color-positive-border),
+            box-shadow: none,
+        ),
+        // No DS hover variant → strip cx's grey glow (neutral). ⚠️ flagged to designer.
+        hover: (
+            box-shadow: none,
+        ),
+        // No DS focus variant → cx theme ring instead of cx's blue; idle green border
+        // kept so the ring reads cleanly. ⚠️ flagged to designer.
+        focus: (
+            border-color: var(--color-positive-border),
+            box-shadow: var(--cx-theme-focus-box-shadow),
+            outline: none,
+        ),
+        // No DS press variant → keep the idle green knob (strip cx's grey press).
+        active: (
+            background: var(--color-positive-background),
+        ),
+    )
+);
+
+// Track (unfilled axis) + fill (range) colours are cx mixin ARGS, not state-map
+// keys, so they can't be reached through the merge — override them directly. The
+// `.cxb-slider` prefix (0,2,0) out-specifies cx's element rule (0,1,0), so these
+// win regardless of source order. The track also takes the DS radius/xxs corner
+// (≈ no visual change on the thin track, but DS-faithful).
+.cxb-slider .cxe-slider-axis {
+    background-color: var(--color-strong-background-active);
+    border-radius: var(--radius-xxs);
+}
+.cxb-slider .cxe-slider-range {
+    background-color: var(--color-positive-background);
+}
+
+// The cx-theme-variables `overrides` layer (loaded LAST, after cx/src/index)
+// re-applies the handle fill/border on `:focus` and `:active` via these per-widget
+// vars. Slider colours are NOT in the #15 token layer, so `renderThemeVariables`
+// emits cx's GREY defaults for them → without this the knob reverts to grey on
+// focus/press, defeating the handle-map merge above (those override rules are
+// emitted later at equal specificity and win the `background-color`). Pin the vars
+// to the DS greens so every state keeps the green knob.
+.cxb-slider .cxe-slider-handle {
+    --cx-slider-handle-color: var(--color-positive-background);
+    --cx-slider-handle-border-color: var(--color-positive-border);
+}

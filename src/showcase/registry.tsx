@@ -5,6 +5,7 @@ import { CheckboxShowcase } from "./entries/checkbox";
 import { InputShowcase } from "./entries/input";
 import { LookupFieldShowcase } from "./entries/lookupfield";
 import { RadioShowcase } from "./entries/radio";
+import { SliderShowcase } from "./entries/slider";
 import { SwitchShowcase } from "./entries/switch";
 
 /**
@@ -41,6 +42,7 @@ export const showcaseEntries: ShowcaseEntry[] = [
     { id: "switch", label: "Switch button", group: "Components", component: SwitchShowcase },
     { id: "input", label: "Input Field", group: "Components", component: InputShowcase },
     { id: "lookupfield", label: "Select Field", group: "Components", component: LookupFieldShowcase },
+    { id: "slider", label: "Slider", group: "Components", component: SliderShowcase },
 ];
 
 /**

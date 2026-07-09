@@ -998,3 +998,75 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   — a ≤2px difference; overlay inner padding is cx's 0 + the query's 5px margin (DS
   `cx-dropdown/padding` 8) — both cosmetic and within the shared-field spacing already accepted
   for the Input Field.
+
+### Telco `Slider` (`4872:11286`, page "Form Elements", section "Inputs")
+
+- **Kind-1 (1:1 CxJS widget) — themed, NOT wrapped — onto `Slider`.** Clean 1:1, no name
+  collision → files `slider.tsx`/`slider.scss`, export `SliderShowcase`, registry id `slider`.
+  Look lives in `src/theme/maps/slider.scss` (registered in `theme/maps/index.scss`); no
+  component folder, `<Slider>` used directly in the showcase.
+- **Variant set = Mod (Standard · Range) × State (Default · Disabled)** — three drawn symbols
+  (Standard/Default `4872:11285`, Standard/Disabled `4872:11292`, Range/Default `4872:11287`),
+  drilled per-symbol. NO Hover/Focus/Active variant in the DS (genuine omissions).
+- **MOD IS NOT A CSS MOD — no §4 collision.** "Standard vs Range" is cx *usage*, not a `mod`
+  class: cx renders ONE handle when you bind `value` (→ `to`, `showTo`; `from` stays hidden at
+  `minValue`) and TWO handles when you bind `from`+`to` (both `showFrom`+`showTo`) — confirmed in
+  `Slider.tsx:129-140`. So the showcase expresses the mods by binding, and Disabled via the
+  `disabled` prop. No prompt was needed.
+- **NOT in the #15 component-token layer** (`src/index.tsx` keeps slider on `defaultPreset`),
+  unlike Switch/Checkbox/Radio — so there are NO `--cx-slider-*` DS colour vars to lean on. The
+  cx mixin ships its own SCSS defaults (axis `rgba(128,128,128,.2)`, range `#98d4ff` blue, handle
+  grey), none DS-correct. Bound straight to the DS **semantic** tokens the node resolves:
+  `strong/background-active` → the TRACK (`--color-strong-background-active`); `positive/background`
+  → the FILL + HANDLE (`--color-positive-background`); `positive/border` → the HANDLE border
+  (`--color-positive-border`); `radius/xxs` → the track corner; `opacity/disabled` → cx already
+  does `.cxs-disabled{opacity:.5}`.
+- **§6 strip (handle inherits cx's `$cx-slider-handle-styles`, identical to Switch's):** default
+  box-shadow `0 0 3px…` → `none` (no DS knob-shadow token); hover grey glow → `none`; focus BLUE
+  ring `rgba(77,144,254,.8)` → cx theme ring `--cx-theme-focus-box-shadow` (same a11y focus reused
+  by Button/Checkbox/Radio/Switch); active grey press → pinned back to green.
+- **OVERRIDES-LAYER LEAK (the subtle one).** `cx-theme-variables/overrides` (loaded LAST, after
+  `cx/src/index`) re-emits `background-color:var(--cx-slider-handle-color)` into the handle's
+  `:focus`/`:active` rules. Because slider colours aren't in #15, `renderThemeVariables` emits
+  cx's GREY defaults for those vars → the knob reverted to grey on focus/press, defeating the map
+  merge (later rule, equal specificity, wins). Fixed by pinning `--cx-slider-handle-color` +
+  `--cx-slider-handle-border-color` to the DS greens on `.cxb-slider .cxe-slider-handle` (0,2,0
+  beats the runtime `:root` emit). Verified: focused handle computes `bg rgb(35,190,112)` + border
+  `rgb(4,157,80)` + the `#51515c`/40% 2px ring — green kept.
+- **⚠️ TOKEN DRIFT (render is truth, designers edit daily).** The live node resolves
+  `positive/background` = **#19864f**, but the generated token layer (`tailwind.css`) still carries
+  the OLD **#23be70** for `--color-positive-background` (positive/border #049d50 matches;
+  strong/background-active a hair off: live #0202030f vs repo #0202030d). Bound the semantic var
+  (mode-reactive, single source of truth), so the live fill renders **#23be70** today and will
+  become the exact DS green once the token layer re-syncs — an **issue-#5 concern, NOT a slider
+  bug**. Did NOT hardcode #19864f (no-hardcoded-hex rule).
+- **Verified live** (dev-browser, `vite dev`): Standard (one handle, fill from left), Range (two
+  handles, fill between), disabled (50% opacity), focus ring on the handle — all confirmed. A real
+  OS drag moved the Standard handle 40% → 83% (draggable confirmed). `vite build` green.
+- **DRAGGABILITY GOTCHA (bind, don't seed via `data`).** A literal `value={40}` is READ-ONLY → the
+  handle can't move. Bind it AND seed the start value in one line: `value={{ bind: "$local.volume",
+  defaultValue: 40 }}` (Range: `from`/`to` the same). Do NOT seed a `PrivateStore` via
+  `data={{ $local: {…} }}` — `Restate.setItem` treats any write whose root key is in `data` as a
+  two-way projection and calls `parentDataCheck()`, which RE-APPLIES the constant on every change,
+  reverting the drag (`Restate.tsx:186-201`). `data` is for live outer-store projection, not for
+  seeding writable local state.
+- **KEYBOARD A11Y GAP — cx Slider ships NO arrow-key support → CLOSED via a wrapper.** The handle
+  is focusable (tabIndex, gets our focus ring) but `Slider.tsx` has no `onKeyDown` (grepped) — no
+  arrow/Home/End, contrary to the WAI-ARIA slider pattern. Focus ring without keyboard operation is
+  half an a11y story (ties to P6). Not a theming fix, so added a reusable catalog component
+  **`components/keyboard-slider/`** (`KeyboardSlider`) — a thin wrapper that renders the cx `Slider`
+  inside an `onKeyDown` host and nudges the bound store value: ←/↓ −step, →/↑ +step, **Shift+arrow
+  ±step×10**, Home/End → min/max, PageUp/Down ±step×10; Range clamps `from ≤ to`. Because it writes
+  the SAME store path the handle drags, mouse + keyboard stay in sync. Optional `showValue` renders
+  a live numeric readout (Standard: the value; Range: `from – to`) bound via `text={{ tpl }}`.
+  Verified live: arrow ±1, Shift+arrow ±10 (40→50), Home→0/End→100, readout seeds from
+  `defaultValue` and updates on every change. **Note:** values are taken in the object-bind form
+  `{ bind, defaultValue }` (not a typed accessor) because the handler needs the raw path to
+  read/write the store. ARIA (`role="slider"`, `aria-valuenow/min/max`) still not set by cx — a
+  further a11y step, left OPEN.
+- **⚠️ FLAG TO THE DESIGNER — Marko Sikirica** (https://codaxy.slack.com/archives/D1NJF4TS6), per
+  pitfalls P6: the DS Slider ships only Default + Disabled — **Hover and Focus are unspecced**. cx
+  a11y-neutral defaults applied (theme focus ring on the handle; neutral hover with cx's grey glow
+  stripped). Needs a DS hover/focus spec. **Plus the token drift above** — `positive/background`
+  #23be70→#19864f wants an issue-#5 token re-sync so the green propagates to every positive
+  consumer, not just the slider.

@@ -1,0 +1,78 @@
+import { createFunctionalComponent } from "cx/ui";
+import { PrivateStore } from "cx/widgets";
+
+import { KeyboardSlider } from "../../components/keyboard-slider";
+
+/**
+ * Showcase entry for the DS **Slider** — a leaf widget mapping 1:1 to the CxJS
+ * `Slider` (kind-1, like Switch/Radio). Each instance is a vanilla widget; the DS
+ * look comes entirely from the §6 reconciliation in `src/theme/maps/slider.scss`
+ * (green fill/handle from the `positive/*` tokens, grey track from
+ * `strong/background-active`) — never per-instance CSS.
+ *
+ * Source of truth: the DS Slider node (file `YNlF4oqlgUjnRPRW7AWVZg`, node
+ * `4872:11286`, page "Form Elements" → "Inputs"). The real variant set is **Mod
+ * (Standard / Range) × State (Default / Disabled)**, with NO Hover, Focus, or
+ * Active variant — hover + focus are added as a11y-neutral defaults (P6, flagged
+ * to the designer). **Mod is not a CSS mod:** a Standard slider binds `value`
+ * (one handle, fill from the left); a Range slider binds `from`+`to` (two handles,
+ * fill between). Disabled = 50% opacity.
+ *
+ * The sliders are bound to a `PrivateStore` with `{ bind, defaultValue }` so they
+ * seed at a sensible start value AND stay draggable — a literal `value={40}` is
+ * read-only. (A `data={{}}` seed on the store would NOT work: Restate re-projects
+ * `data` on every change and reverts the drag.)
+ */
+export const SliderShowcase = createFunctionalComponent(() => (
+    <div class="flex flex-col gap-8 max-w-3xl">
+        <header class="flex flex-col gap-1">
+            <h1 class="text-xl font-semibold text-global-text">Slider</h1>
+            <p class="text-sm text-global-text-subtle">
+                Leaf widget → CxJS <code>Slider</code>. DS mods Standard/Range are
+                expressed by binding <code>value</code> (one handle) vs{" "}
+                <code>from</code>+<code>to</code> (two handles); Disabled is the{" "}
+                <code>disabled</code> prop. Drag, or focus a handle and use arrow
+                keys (Shift = ×10, Home/End = min/max) — keyboard support comes
+                from the <code>KeyboardSlider</code> wrapper, since the cx widget
+                is drag-only.
+            </p>
+        </header>
+
+        <section class="flex flex-col gap-3">
+            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
+                Variants
+            </h2>
+            <PrivateStore>
+                <div class="flex flex-col gap-5 p-5 rounded-md border border-global-border bg-surface-background w-fit">
+                    <div class="flex flex-col gap-2">
+                        <span class="text-xs text-global-text-subtle">
+                            Standard
+                        </span>
+                        <KeyboardSlider
+                            value={{ bind: "$local.volume", defaultValue: 40 }}
+                            showValue
+                        />
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <span class="text-xs text-global-text-subtle">Range</span>
+                        <KeyboardSlider
+                            from={{ bind: "$local.priceFrom", defaultValue: 20 }}
+                            to={{ bind: "$local.priceTo", defaultValue: 70 }}
+                            showValue
+                        />
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <span class="text-xs text-global-text-subtle">
+                            Standard · disabled
+                        </span>
+                        <KeyboardSlider
+                            value={{ bind: "$local.disabled", defaultValue: 40 }}
+                            disabled
+                            showValue
+                        />
+                    </div>
+                </div>
+            </PrivateStore>
+        </section>
+    </div>
+));
