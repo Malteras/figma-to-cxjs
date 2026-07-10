@@ -129,6 +129,59 @@ hovering/focusing the element, not just the resting state. Verify every state li
 
 ---
 
+## P8. Reading DARK-mode token values — the biggest time-sink (2026-07-10)
+
+**What happened.** The token layer (`tailwind.css`) is generated from Figma, but for a
+long time **every dark-mode value was unverified** and assumed to come only from a
+"Design Tokens" plugin export. The belief was "the Figma MCP reads light only." When the
+DS drifted (updated 2026-07-07), the dark column silently rotted. Reconciling it turned
+into a multi-step slog: switch a frame to dark, read widgets one at a time, eyeball hex
+off swatches from screenshots.
+
+**Root cause — how variable resolution actually works, and the two false beliefs:**
+1. **FALSE: "MCP can't read dark."** `get_variable_defs` resolves a variable in the
+   **variable mode of the target LEAF layer**. Set a frame's variable mode to Dark in
+   Figma → reading a leaf layer inside it returns **dark-resolved** values. (Passing a
+   PAGE/CANVAS node id — e.g. `32:179` — errors "nothing selected"; pass a real leaf.)
+   See memory `dark-mode-readable-via-mcp`.
+2. **FALSE: "you must hit every widget."** `get_variable_defs` returns only the tokens
+   **bound on that node**. BUT the DS Colors/Semantic **swatch board frame** (`1267:2345`)
+   binds ~every semantic token — one call on it dumps almost the whole collection for
+   *that frame's mode*. So one node in dark ≈ the whole dark column.
+
+**The RIGHT tool (do this first next time): the Figma REST Variables API.**
+`GET https://api.figma.com/v1/files/YNlF4oqlgUjnRPRW7AWVZg/variables/local` returns EVERY
+variable with `valuesByMode`, plus `variableCollections[].modes` (modeId → "Light"/"Dark").
+That is **the entire collection, both modes, in one request** — no mode-switching, no
+screenshots, no per-widget crawling. It also **retires the whole "#5 plugin export"
+dependency**. Parse `meta.variables[].valuesByMode` × the mode map and reconcile straight
+against `tailwind.css`.
+
+**Painpoints that cost time here — check these FIRST:**
+- **Token/scope:** `/variables/local` is gated to **Enterprise org files** + a token with
+  `file_variables:read` scope. A plain token that works for `/v1/files/.../nodes` (geometry)
+  may still `403` on `/variables/local`. Distinguish the errors: `{"status":403,
+  "message":"Invalid token"}` = wrong/placeholder token (fixable); an Enterprise/scope
+  message = the endpoint isn't available on this plan (fall back to the swatch-frame-in-dark
+  MCP read, or the variables table screenshots).
+- **The token is a tracked secret** (see `.claude/settings.local.json` — a prior
+  `curl -H "X-Figma-Token: __TRACKED_VAR__" .../nodes` is already allow-listed). Claude
+  can't read the raw value; have the user run the curl with the `!` prefix (real token
+  substituted — NOT the literal `<your-figma-token>` placeholder, which 403s).
+- **Reading hex off screenshots:** the variables table shows alpha as a rounded **%**, not
+  8-digit hex. Convert `alpha = round(pct/100 × 255)` → 2-hex-digit; but adjacent alpha
+  steps can share a displayed % (e.g. `e5`=89.8% and `e6`=90.2% both show "90%"). When a
+  MCP leaf read gives an **exact** 8-digit hex, trust it over a %-inference. Fully-opaque
+  colors read exactly off the swatch; only alpha overlays need the math.
+
+**Rule.** To verify/generate ANY mode's tokens, reach for the **REST Variables API dump
+first** (all modes, one call). Only if that's unavailable (plan/scope), fall back to
+setting the **swatch-board frame** to the target mode and one `get_variable_defs`, then to
+per-widget leaf reads, then to the variables-table screenshots — in that order of
+preference. Never again assume "MCP reads light only."
+
+---
+
 ## The meta-rule
 
 Every kind-1 widget reconciliation has TWO inputs: the **token values** (`get_variable_defs`)

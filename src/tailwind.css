@@ -46,7 +46,7 @@
 
     --color-overlay-background: #fcfcfddf;
     --color-overlay-background-inverse: #141415ba;
-    --color-overlay-backdrop: #ffffff;
+    --color-overlay-backdrop: #ffffffb3;
 
     --color-accent-background: #51515c;
     --color-accent-background-hover: #595964;
@@ -60,8 +60,8 @@
 
     --color-positive-background: #19864f;
     --color-positive-border: #049d50;
-    --color-positive-text: #008040;
-    --color-positive-background-subtle: #cce8da;
+    --color-positive-text: #00753b;
+    --color-positive-background-subtle: #cee9db;
 
     --color-warrning-background: #986602;
     --color-warrning-border: #e59900;
@@ -359,19 +359,19 @@
     --color-surface-background: #0f0f10;
     --color-subtle-background: #111213;
 
-    --color-overlay-background: #1b1c1de6;
+    --color-overlay-background: #1b1c1de5;
     --color-overlay-background-inverse: #fcfdfde6;
     --color-overlay-backdrop: #ffffff;
 
     --color-accent-background: #e4e5e7;
-    --color-accent-background-hover: #eaeaeb;
+    --color-accent-background-hover: #eaebeb;
     --color-accent-background-active: #cbcbcd;
 
-    --color-strong-background: #fcfcfd0a;
+    --color-strong-background: #fcfcfd09;
     --color-strong-background-alt: #fcfcfd0a;
     --color-strong-background-hover: #fcfcfd0d;
-    --color-strong-background-active: #fcfcfd12;
-    --color-strong-background-indent: #02030378;
+    --color-strong-background-active: #fcfcfd17;
+    --color-strong-background-indent: #02030379;
 
     --color-positive-background: #157c48;
     --color-positive-border: #008040;
@@ -388,21 +388,21 @@
     --color-danger-border: #ff5d5d;
     --color-danger-background-hover: #f06868;
     --color-danger-background-active: #e74b4b;
-    --color-danger-background-sublte: #422929;
+    --color-danger-background-sublte: #4b2f2f;
 
     --color-global-text: #fafafa;
     --color-global-text-inverse: #050505;
-    --color-global-text-subtle: #95999d;
+    --color-global-text-subtle: #989ca0;
     --color-global-text-accent: #0cb1be;
     --color-global-text-consistent: #ffffff;
-    --color-global-border: #fcfcfd17;
+    --color-global-border: #fcfcfd16;
 
     /* Elevation — dark mode (higher shadow alpha; dimmer highlight edge) */
-    --shadow-10: inset 0 0 0 1px #fcfcfd14;
-    --shadow-20: 0 3px 5px -1px #020303cc, inset 0 0 0 1px #fcfcfd14;
-    --shadow-30: 0 0 4px 0 #02030366, inset 0 0 0 1px #fcfcfd14;
-    --shadow-40: 0 1px 8px 1px #020303a6, inset 0 0 0 1px #fcfcfd14;
-    --shadow-50: 0 4px 20px -1px #020303e6, inset 0 0 0 1px #fcfcfd14;
+    --shadow-10: inset 0 0 0 1px #fcfcfd13;
+    --shadow-20: 0 3px 5px -1px #020303cc, inset 0 0 0 1px #fcfcfd13;
+    --shadow-30: 0 0 4px 0 #02030366, inset 0 0 0 1px #fcfcfd13;
+    --shadow-40: 0 1px 8px 1px #020303a6, inset 0 0 0 1px #fcfcfd13;
+    --shadow-50: 0 4px 20px -1px #020303e5, inset 0 0 0 1px #fcfcfd13;
     --shadow-indent: inset 0 0 0 1px #0203034d;
 }
 
@@ -415,19 +415,19 @@
         --color-surface-background: #0f0f10;
         --color-subtle-background: #111213;
 
-        --color-overlay-background: #1b1c1de6;
+        --color-overlay-background: #1b1c1de5;
         --color-overlay-background-inverse: #fcfdfde6;
         --color-overlay-backdrop: #ffffff;
 
         --color-accent-background: #e4e5e7;
-        --color-accent-background-hover: #eaeaeb;
+        --color-accent-background-hover: #eaebeb;
         --color-accent-background-active: #cbcbcd;
 
-        --color-strong-background: #fcfcfd0a;
+        --color-strong-background: #fcfcfd09;
         --color-strong-background-alt: #fcfcfd0a;
         --color-strong-background-hover: #fcfcfd0d;
-        --color-strong-background-active: #fcfcfd12;
-        --color-strong-background-indent: #02030378;
+        --color-strong-background-active: #fcfcfd17;
+        --color-strong-background-indent: #02030379;
 
         --color-positive-background: #157c48;
         --color-positive-border: #008040;
@@ -444,21 +444,21 @@
         --color-danger-border: #ff5d5d;
         --color-danger-background-hover: #f06868;
         --color-danger-background-active: #e74b4b;
-        --color-danger-background-sublte: #422929;
+        --color-danger-background-sublte: #4b2f2f;
 
         --color-global-text: #fafafa;
         --color-global-text-inverse: #050505;
-        --color-global-text-subtle: #95999d;
+        --color-global-text-subtle: #989ca0;
         --color-global-text-accent: #0cb1be;
         --color-global-text-consistent: #ffffff;
-        --color-global-border: #fcfcfd17;
+        --color-global-border: #fcfcfd16;
 
         /* Elevation — dark mode (kept identical to the .dark block above) */
-        --shadow-10: inset 0 0 0 1px #fcfcfd14;
-        --shadow-20: 0 3px 5px -1px #020303cc, inset 0 0 0 1px #fcfcfd14;
-        --shadow-30: 0 0 4px 0 #02030366, inset 0 0 0 1px #fcfcfd14;
-        --shadow-40: 0 1px 8px 1px #020303a6, inset 0 0 0 1px #fcfcfd14;
-        --shadow-50: 0 4px 20px -1px #020303e6, inset 0 0 0 1px #fcfcfd14;
+        --shadow-10: inset 0 0 0 1px #fcfcfd13;
+        --shadow-20: 0 3px 5px -1px #020303cc, inset 0 0 0 1px #fcfcfd13;
+        --shadow-30: 0 0 4px 0 #02030366, inset 0 0 0 1px #fcfcfd13;
+        --shadow-40: 0 1px 8px 1px #020303a6, inset 0 0 0 1px #fcfcfd13;
+        --shadow-50: 0 4px 20px -1px #020303e5, inset 0 0 0 1px #fcfcfd13;
         --shadow-indent: inset 0 0 0 1px #0203034d;
     }
 }
