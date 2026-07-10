@@ -1,5 +1,5 @@
 import { createFunctionalComponent } from "cx/ui";
-import { PrivateStore } from "cx/widgets";
+import { Label, PrivateStore } from "cx/widgets";
 
 import { KeyboardSlider } from "../../components/keyboard-slider";
 
@@ -22,6 +22,14 @@ import { KeyboardSlider } from "../../components/keyboard-slider";
  * seed at a sensible start value AND stay draggable — a literal `value={40}` is
  * read-only. (A `data={{}}` seed on the store would NOT work: Restate re-projects
  * `data` on every change and reverts the drag.)
+ *
+ * Labels: the DS Slider node (4872:11286) specs NO label — but each slider carries
+ * a DS-styled label for form consistency, via the standalone cx `Label` widget
+ * (`.cxb-label`, the same `--cx-label-*` token layer the Input/Select field labels
+ * read). It sits above the slider as a sibling because the `KeyboardSlider` wrapper
+ * nests the field, so `LabelsTopLayout` (the Input/Select idiom) can't reach it. The
+ * disabled row passes `disabled` to the label so it dims 0.5 like a disabled field
+ * label (cx `Label.scss`).
  */
 export const SliderShowcase = createFunctionalComponent(() => (
     <div class="flex flex-col gap-8 max-w-3xl">
@@ -44,27 +52,23 @@ export const SliderShowcase = createFunctionalComponent(() => (
             </h2>
             <PrivateStore>
                 <div class="flex flex-col gap-5 p-5 rounded-md border border-global-border bg-surface-background w-fit">
-                    <div class="flex flex-col gap-2">
-                        <span class="text-xs text-global-text-subtle">
-                            Standard
-                        </span>
+                    <div class="flex flex-col">
+                        <Label>Standard</Label>
                         <KeyboardSlider
                             value={{ bind: "$local.volume", defaultValue: 40 }}
                             showValue
                         />
                     </div>
-                    <div class="flex flex-col gap-2">
-                        <span class="text-xs text-global-text-subtle">Range</span>
+                    <div class="flex flex-col">
+                        <Label>Range</Label>
                         <KeyboardSlider
                             from={{ bind: "$local.priceFrom", defaultValue: 20 }}
                             to={{ bind: "$local.priceTo", defaultValue: 70 }}
                             showValue
                         />
                     </div>
-                    <div class="flex flex-col gap-2">
-                        <span class="text-xs text-global-text-subtle">
-                            Standard · disabled
-                        </span>
+                    <div class="flex flex-col">
+                        <Label disabled>Standard · disabled</Label>
                         <KeyboardSlider
                             value={{ bind: "$local.disabled", defaultValue: 40 }}
                             disabled
