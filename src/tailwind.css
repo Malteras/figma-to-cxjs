@@ -55,10 +55,10 @@
     --color-strong-background: #fafafa;
     --color-strong-background-alt: #02020306;
     --color-strong-background-hover: #02020309;
-    --color-strong-background-active: #0202030d;
+    --color-strong-background-active: #0202030f;
     --color-strong-background-indent: #02020309;
 
-    --color-positive-background: #23be70;
+    --color-positive-background: #19864f;
     --color-positive-border: #049d50;
     --color-positive-text: #008040;
     --color-positive-background-subtle: #cce8da;
@@ -77,11 +77,13 @@
 
     --color-global-text: #050505;
     --color-global-text-inverse: #fafafa;
-    /* light value confirmed from the DS (get_variable_defs on the Button frame,
-       light mode); was previously #95999d — the dark value wrongly reused per the
-       unresolved assumption in token-migration issue 1.2. */
-    --color-global-text-subtle: #7a7a85;
-    --color-global-text-accent: #0f8c95;
+    /* light = DS global/text-subtle, re-read live from the Button frame (28:5),
+       light mode = #71717a. A prior pass set #7a7a85 citing the same source, but
+       the live DS reads #71717a — that value was wrong (DS updated 2026-07-07).
+       Consumers: --cx-label-color, --cx-placeholder-color, --cx-switch-axis-
+       background-color, button subtle text, app text-global-text-subtle utils. */
+    --color-global-text-subtle: #71717a;
+    --color-global-text-accent: #0d7a82;
     --color-global-text-consistent: #ffffff;
     --color-global-border: #e4e4e7;
 
@@ -263,25 +265,33 @@
     /* cx-checkbox */
     --cx-checkbox-size: 16px;
     --cx-checkbox-checked-background-color: var(--color-accent-background);
-    --cx-checkbox-checked-border-color: var(--color-global-border);
-    --cx-checkbox-checked-color: var(--color-global-border);
+    /* checked-border = fill (accent #51515c, no grey ring); checked glyph =
+       overlay/background #fcfcfddf (mode-flips: near-white on the dark light-mode
+       box, near-dark on the light dark-mode box). Re-read live 2026-07-10; a prior
+       pass aliased both to global-border #e4e4e7 — stale. */
+    --cx-checkbox-checked-border-color: var(--color-accent-background);
+    --cx-checkbox-checked-color: var(--color-overlay-background);
 
     /* cx-radio */
     --cx-radio-radio-size: 16px;
-    --cx-radio-checked-border-color: var(--color-global-border);
+    /* checked-border = fill (accent #51515c); a prior pass aliased it to global-
+       border #e4e4e7 — stale (re-read live 2026-07-10). checked-color already correct. */
+    --cx-radio-checked-border-color: var(--color-accent-background);
     --cx-radio-checked-color: var(--color-accent-background);
 
     /* cx-switch */
     --cx-switch-axis-size: 20px;
-    /* Per-state track colours diverge (DS node 110:171): OFF track (axis) is the
-       subtle slate #7a7a85, ON fill (range) is the near-black text #050505 — no
-       longer a single accent-background in both states. */
+    /* Per-state track colours diverge (DS node 110:171, re-read live 2026-07-10):
+       OFF track (axis) = global/text-subtle #71717a; ON fill (range) = accent/
+       background-active #494950; handle = overlay/background #fcfcfddf (mode-flips).
+       A prior pass had range=global/text #050505 and handle=global-border #e4e4e7 —
+       both stale; the live DS reads the values above. */
     --cx-switch-axis-background-color: var(--color-global-text-subtle);
-    --cx-switch-range-background-color: var(--color-global-text);
+    --cx-switch-range-background-color: var(--color-accent-background-active);
     --cx-switch-handle-size: 16px;
     --cx-switch-width: 32px;
-    --cx-switch-handle-background-color: var(--color-global-border);
-    --cx-switch-handle-border-color: var(--color-global-border);
+    --cx-switch-handle-background-color: var(--color-overlay-background);
+    --cx-switch-handle-border-color: var(--color-overlay-background);
 
     /* cx-calendar */
     --cx-calendar-border-width: var(--border-base);
