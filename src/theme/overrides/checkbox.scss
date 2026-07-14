@@ -4,21 +4,23 @@
 // (`.cxe-checkbox-input-check`), so reshaping the indeterminate indicator is raw CSS.
 // The themed box/states live in ../maps/checkbox.scss. Loaded AFTER cx/src/index.
 
-// Indeterminate (third) state — the DS has NO indeterminate variant, so this is an
-// ADDITIVE state we derive (not a §6 reconciliation): the "partial" look a select-all
-// header shows when only some rows are checked. cx renders it when `value == null` +
-// `indeterminate`, drawing its SquareIcon (a filled <rect>) on the SAME `.cxs-checked`
-// box as a checked checkbox — so the #51515c fill + #e4e4e7 glyph colour (../maps) apply
-// for free. Per the user, the indicator is a horizontal DASH (the universal "partial"
-// convention), not cx's square: reshape the rect (64-unit viewBox, cx draws it x12 y12
-// w40 h40) into a centered bar. Targets `rect` so it can NEVER touch the checkmark
-// (a <path>) — the only thing distinguishing the two glyphs, since both share the
-// `.cxe-checkbox-input-check` class.
+// Indeterminate (third) state — a §6 reconciliation against the DS "Minus" glyph.
+// Full history/rationale (DS update, dash-vs-square decision):
+// `.claude/figma-to-cxjs-mapping.md` → "Telco Checkbox".
 //
-// The 28px/8px are SVG viewBox COORDINATES (a centered bar in cx's 64-unit box:
-// 28 + 8/2 = 32 = the centre), NOT design-grid spacing — no DS token applies, so the
-// "no hardcoded px" rule doesn't bite here (the values are intrinsic to cx's icon).
+// cx renders indeterminate when `value == null` + `indeterminate`, drawing its
+// SquareIcon (a filled <rect>) on the SAME `.cxs-checked` box — so the #51515c
+// fill + #fcfcfddf glyph colour (../maps) apply for free. Reshapes the rect
+// (64-unit viewBox, cx draws it x12 y12 w40 h40) into the dash. Targets `rect`
+// so it can NEVER touch the checkmark (a <path>) — the only thing distinguishing
+// the two glyphs, since both share the `.cxe-checkbox-input-check` class.
+//
+// Values are SVG viewBox COORDINATES, grid-snapped per the §6 snap rule: x/w stay
+// at cx's own 12/40, the bar is y 28 h 8 (28 + 8/2 = 32 = the centre), rx 4 = the
+// DS round caps. NOT design-grid spacing — no DS token applies, so the
+// "no hardcoded px" rule doesn't bite here.
 .cxe-checkbox-input-check rect {
     y: 28px;
     height: 8px;
+    rx: 4px;
 }

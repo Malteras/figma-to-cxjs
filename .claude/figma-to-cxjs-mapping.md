@@ -322,6 +322,23 @@ faint border tints on hover — neither is in the DS).
 > cx's stock `secondary` mod (no DS equivalent) is left **unexposed**, not
 > reconciled. See the §8 findings entry.
 
+### Snap Figma-derived geometry to the grid — never copy fractions (HARD RULE)
+
+Figma measurements often come out fractional (stroke extents, cap overhangs,
+scaled viewBox math: `1.6px`, `2.533→13.467`, `28.8`, `43.733`). **Never carry
+those fractions into code.** When translating a Figma-derived geometry value,
+use the closest value that makes sense — preferring one **divisible by 4** —
+and only fall back to a finer value when the snapped one visibly breaks the
+render. This applies to raw CSS geometry too (SVG `x`/`y`/`width`/`height`/`rx`
+in viewBox units), not just spacing tokens.
+
+> **Worked example (Checkbox indeterminate dash, decided with the user):** the
+> DS "Minus" glyph, mapped into cx's 64-unit icon viewBox, computes to
+> `x 10.133 · y 28.8 · w 43.733 · h 6.4 · rx 3.2`. Snapped: `x 12 · w 40` (=
+> cx's own rect, left untouched), `y 28 · h 8` (centered bar, 28 + 8/2 = 32),
+> `rx 4` (round caps). Only `rx` needed writing — the fractions would have
+> added five magic numbers to buy sub-half-pixel fidelity.
+
 ---
 
 ## 7. Not every Figma property is a CxJS prop (decision rule)
@@ -615,24 +632,36 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   `src/theme/maps/checkbox.scss` (registered in `theme/maps/index.scss`), then
   using `<Checkbox value=… text=… disabled />` directly in the showcase. Variants
   are props, never per-instance CSS.
-- **Variant set = Value × State, FOUR variants** (`Selected`/`Unselected` ×
-  `Default`/`Disabled`). The node has **NO Hover, Focus, Error, or Indeterminate**
-  variant — confirmed on the node, so none are invented (an earlier guess of an
-  indeterminate state was wrong; the node is truth). Drill path note: the file's
+- **Variant set = Value × State, SIX variants** (`Selected`/`Unselected`/
+  `Indeterminate` × `Default`/`Disabled`) — **re-verified on the node 2026-07-14.**
+  The 2026-07 DS update ADDED `Value=Indeterminate` (`4754:722` default,
+  `4754:728` disabled — the disabled one is named "Desabled" [sic] in the DS, mind
+  when searching); an earlier read of the node correctly found only four. The node
+  still has **NO Hover, Focus, or Error** variant — the P6 a11y hover/focus
+  defaults stand, gap already flagged to the designer. Drill path note: the file's
   page-list call only surfaces "Colors"; the real pages (incl. **Form Elements**
   `32:179`) appear once you call `get_metadata` on a stale/instance node id — it
   errors but dumps the full page list. Component sets live on `Form Elements`, not
   the `Examples` page (`0:1`, which is a layout page full of instances).
 - **First consumer of the `cx-checkbox/*` component-token layer (issue #15).** The
   DS box binds `cx-checkbox/checked-background-color` (#51515c = `accent/background`,
-  the checked fill), `cx-checkbox/checked-color` (#e4e4e7 = `global/border`, the
-  checkmark — the `CheckIcon` SVG is `fill: currentColor`, so it follows the box's
-  `color`), `cx-checkbox/checked-border-color` (#e4e4e7, the **unselected** box
-  border), `cx-checkbox/checkbox-size` (16), `radius/xxs` (4), `border/base` (1).
+  the checked fill), `cx-checkbox/checked-color` (the checkmark — the `CheckIcon`
+  SVG is `fill: currentColor`, so it follows the box's `color`),
+  `cx-checkbox/checked-border-color` (the **unselected** box border),
+  `cx-checkbox/checkbox-size` (16), `radius/xxs` (4), `border/base` (1).
   All were already emitted as `--cx-checkbox-*` in `tailwind.css` (#15) but unread
   until now; they point at mode-reactive color tokens, so the checkbox is
   mode-reactive for free. `opacity/disabled` (50) was the one missing primitive →
   added as `--opacity-disabled: 0.5` / `$opacity-disabled` (mode-independent).
+  **2026-07 DS update rebound two of these** (re-pulled `get_variable_defs`
+  2026-07-14): `checked-color` #e4e4e7 (`global/border`) → **#fcfcfddf**
+  (`overlay/background`), and `checked-border-color` #e4e4e7 → **#51515c**
+  (`accent/background` — the unselected border is now the accent dark, not light
+  grey). Both drifts were **absorbed by the token-layer var indirection** (the
+  #15 resync already pointed `--cx-checkbox-checked-color` at
+  `--color-overlay-background` and `--cx-checkbox-checked-border-color` at
+  `--color-accent-background`) — zero map/override changes needed; the live
+  render matched the updated node before this recheck.
 - **§6 DS-subset strip — cx ships a superset the DS never defines.** Reconciled in
   the state map:
   - cx's `checked` = the checkmark glyph only, **no box fill** → DS fills the box
@@ -658,20 +687,27 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   theme focus ring. **Gotcha:** `vite preview` served a stale `dist` mid-rebuild
   and threw a minified `reading 'data'` at load — `vite dev` rendered cleanly. Use
   the dev server for live checks, not a preview of a just-rebuilt dist.
-- **Indeterminate (third) state — ADDED beyond the DS, on request (not a §6
-  reconciliation).** The DS node has no indeterminate variant; it was added for the
-  select-all pattern (a column header that's partial when only some rows are
-  checked). cx renders it natively when `value == null` **and** `indeterminate` is
-  set (`Checkbox.tsx:281-283`), drawing its `SquareIcon` (a filled `<rect>`). The
-  box gets `.cxs-checked` for indeterminate too (`{ checked: check }`,
-  `Checkbox.tsx:293`), so the `checked` map's #51515c fill + #e4e4e7 glyph colour
-  apply **for free** — no new state-map keys, no new tokens (disabled+indeterminate
-  rides on `disabled-checked`). **Glyph = a dash, not cx's square (user choice).**
-  The two glyphs share the `.cxe-checkbox-input-check` class, differing only in SVG
-  shape (`<rect>` vs the checkmark's `<path>`), so the dash is the **one sliver of
-  raw CSS** this kind-1 widget needs: `.cxe-checkbox-input-check rect { y: 28px;
-  height: 8px }` reshapes the square into a centered bar and can't touch the
-  checkmark. **Select-all wiring:** the header uses a two-way **`GetSet`** value bind
+- **Indeterminate (third) state — originally ADDED beyond the DS on request; now
+  DS-BACKED.** It was first built for the select-all pattern (a column header
+  that's partial when only some rows are checked) when the node had no such
+  variant; the 2026-07 DS update then added `Value=Indeterminate` (`4754:722`/
+  `4754:728`), whose **"Minus" glyph is a horizontal dash — confirming the earlier
+  user choice** (dash, not cx's square). It's now a §6 reconciliation against a
+  real spec. cx renders it natively when `value == null` **and** `indeterminate`
+  is set (`Checkbox.tsx:281-283`), drawing its `SquareIcon` (a filled `<rect>`).
+  The box gets `.cxs-checked` for indeterminate too (`{ checked: check }`,
+  `Checkbox.tsx:293`), so the `checked` map's #51515c fill + #fcfcfddf glyph
+  colour apply **for free** — no new state-map keys, no new tokens
+  (disabled+indeterminate rides on `disabled-checked`; DS disabled = the same 50%
+  opacity dim). The two glyphs share the `.cxe-checkbox-input-check` class,
+  differing only in SVG shape (`<rect>` vs the checkmark's `<path>`), so the dash
+  is the **one sliver of raw CSS** this kind-1 widget needs:
+  `.cxe-checkbox-input-check rect { y: 28px; height: 8px; rx: 4px }` reshapes the
+  square into a centered round-capped bar and can't touch the checkmark. Values
+  are **grid-snapped per the §6 snap rule** — the DS Minus computes to fractional
+  viewBox coords (y 28.8, h 6.4, rx 3.2, x 10.133, w 43.733); snapped they land on
+  y 28 / h 8 / rx 4 with cx's own x 12 / w 40 untouched. `rx: 4` (the DS round
+  caps) is the only thing the DS variant added to the existing implementation. **Select-all wiring:** the header uses a two-way **`GetSet`** value bind
   (`Prop<T>` ⊇ `GetSet<T>`, `ui/Prop.ts`) — `get` = `expr(rows…)` → true/false/null,
   `set` writes all rows. A read-only `expr` alone would no-op on click, since the
   widget's `handleChange` does `instance.set("value", …)` (`Checkbox.tsx:236`). No

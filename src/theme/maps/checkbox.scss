@@ -1,43 +1,28 @@
 // Checkbox — DS reconciliation merged onto the cx-theme-variables checkbox map.
 //
 // Source of truth: the Telco DS Checkbox node (file YNlF4oqlgUjnRPRW7AWVZg,
-// node 61:62, page "Form Elements"). The real variant set is
+// node 61:62, page "Form Elements"). Full history/rationale (DS update log, §6
+// audit reasoning): `.claude/figma-to-cxjs-mapping.md` → "Telco Checkbox".
 //
-//   Value (Selected · Unselected) × State (Default · Disabled)  → FOUR variants
+// Variant set: Value (Selected · Unselected · Indeterminate) × State (Default ·
+// Disabled) — SIX variants, no Hover/Focus/Error (genuine DS omissions; a11y
+// defaults below cover them per P6, already flagged to the designer).
 //
-// with NO Hover, Focus, Error, or Indeterminate state — those are genuine DS
-// omissions, not states to build (the node is truth; the set has exactly four).
+// Checkbox maps 1:1 to the CxJS `Checkbox` widget (kind-1, like Button) — no
+// component folder; DS look lives purely in `$cx-checkbox-state-style-map` below.
 //
-// Checkbox maps 1:1 to the CxJS `Checkbox` widget (kind-1, like Button), so there
-// is NO component folder: the DS look is achieved purely by reconciling the
-// widget's `$cx-checkbox-state-style-map` here, then using <Checkbox> directly in
-// the showcase (variants are expressed via props, never CSS overrides).
+// Bound cx-checkbox/* tokens (issue #15 component-token layer), mode-reactive:
+//   checked-background-color  #51515c   (accent/background)  → checked/indeterminate fill
+//   checked-color             #fcfcfddf (overlay/background) → checkmark + dash (currentColor)
+//   checked-border-color      #51515c   (accent/background)  → unselected box border
+//   checkbox-size  16   ·   radius/xxs  4   ·   border/base  1
 //
-// The DS binds the box to the cx-* component-token layer (issue #15) — this is the
-// FIRST widget to actually consume that layer:
-//   cx-checkbox/checked-background-color  #51515c (= accent/background)  → checked fill
-//   cx-checkbox/checked-color             #e4e4e7 (= global/border)      → checkmark (currentColor)
-//   cx-checkbox/checked-border-color      #e4e4e7 (= global/border)      → unselected box border
-//   cx-checkbox/checkbox-size  16   ·   radius/xxs  4   ·   border/base  1
-// All are already emitted as `--cx-checkbox-*` in tailwind.css and point at
-// mode-reactive color tokens, so the checkbox is mode-reactive for free.
-//
-// §6 DS-subset strip (cx ships a superset the DS never defines):
-//   - cx's checked state = the checkmark glyph only, NO box fill. The DS fills the
-//     box (#51515c) → added via the `checked` key, with `border-color` matched to
-//     the fill so no lighter 1px edge shows (omission ≠ none, §6).
-//   - cx `:focus` paints a hardcoded BLUE ring (rgba(77,144,254,.8)). The DS has no
-//     focus variant → per the §6 a11y rule (same as Button) replace it with the cx
-//     theme focus ring (`--cx-theme-focus-box-shadow`). The non-native checkbox is
-//     focusable on the `.cxe-checkbox-input` span itself (native=false), so the map
-//     `focus` key reaches it — no raw CSS needed.
-//   - cx tints the box border on `:hover` (`--cx-theme-border-color`). The DS has
-//     no hover variant either → pin the hover border back to the idle DS border so
-//     hovering an unselected box does not shift it (checked overrides it anyway).
-//   - cx disabled recolors the box BEIGE (#ebebe4) + grey text. The DS disabled is
-//     simply the normal look at 50% opacity (opacity/disabled) → null the beige and
-//     dim via `opacity` instead; `disabled-checked` keeps the #51515c fill (then
-//     dimmed). cx already drops the LABEL to 0.5 opacity, so box + label dim evenly.
+// §6 DS-subset strip (cx ships a superset the DS never defines; see mapping.md
+// for the full reasoning behind each):
+//   - checked: adds box fill + border-match (cx's checked = glyph only, no fill)
+//   - focus: cx theme ring replaces cx's hardcoded blue (DS has no focus variant)
+//   - hover: pinned to idle border (DS has no hover variant, cx tints it)
+//   - disabled: nulls cx's beige recolor, dims via opacity instead
 @use "cx/src/maps" as *;
 @use "cx/src/util/scss/deep-merge" as *;
 

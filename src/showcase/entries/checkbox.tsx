@@ -9,22 +9,18 @@ import { Checkbox, PrivateStore } from "cx/widgets";
  * `src/theme/maps/checkbox.scss` — never per-instance CSS overrides.
  *
  * Source of truth: the DS Checkbox node (file `YNlF4oqlgUjnRPRW7AWVZg`, node
- * `61:62`, page "Form Elements"). The real variant set is **Value (Selected /
- * Unselected) × State (Default / Disabled)** — four variants, with NO Hover,
- * Focus, Error, or Indeterminate state. So the only props in play are `value`
- * (checked) and `disabled`; the checked fill (`#51515c`), checkmark colour
- * (`#e4e4e7`), 4px radius and 50%-opacity disabled all come from the theme map
- * (the first widget to consume the `cx-checkbox/*` component-token layer, #15).
+ * `61:62`, page "Form Elements"). Variant set: Value (Selected / Unselected /
+ * Indeterminate) × State (Default / Disabled) — six variants, no Hover/Focus/
+ * Error. Props: `value` (+ `indeterminate`) and `disabled`; all DS styling comes
+ * from the theme map. Full history/rationale:
+ * `.claude/figma-to-cxjs-mapping.md` → "Telco Checkbox".
  *
- * The static gallery uses literal `value` to display the four variants; the live
+ * The static gallery uses literal `value` to display the six variants; the live
  * section binds to a `PrivateStore` so the checked + focus interactions are real.
  *
- * **Indeterminate (third state).** The DS has no indeterminate variant — it's added
- * on request for the select-all pattern (a column header that's neither fully on nor
- * off). cx renders it from `indeterminate` + `value == null`; the look (filled box +
- * dash) is reconciled in `theme/maps/checkbox.scss`. The header drives it with a
- * two-way `GetSet` bind: `get` derives true/false/null from the rows, `set` writes
- * all rows (a read-only `expr` would no-op on click).
+ * The select-all header drives indeterminate with a two-way `GetSet` bind: `get`
+ * derives true/false/null from the rows, `set` writes all rows (a read-only
+ * `expr` would no-op on click).
  */
 const { $local } = createModel<{
     $local: {
@@ -42,8 +38,9 @@ export const CheckboxShowcase = createFunctionalComponent(() => (
             <h1 class="text-xl font-semibold text-global-text">Checkbox</h1>
             <p class="text-sm text-global-text-subtle">
                 Leaf widget → CxJS <code>Checkbox</code>. DS variants Value
-                (Selected/Unselected) × State (Default/Disabled) are expressed
-                with the <code>value</code> and <code>disabled</code> props; the
+                (Selected/Unselected/Indeterminate) × State (Default/Disabled)
+                are expressed with the <code>value</code>,{" "}
+                <code>indeterminate</code> and <code>disabled</code> props; the
                 DS styling lives in the widget theme map.
             </p>
         </header>
@@ -57,6 +54,13 @@ export const CheckboxShowcase = createFunctionalComponent(() => (
                 <Checkbox value={true} text="Selected" />
                 <Checkbox value={false} disabled text="Unselected · disabled" />
                 <Checkbox value={true} disabled text="Selected · disabled" />
+                <Checkbox indeterminate value={null} text="Indeterminate" />
+                <Checkbox
+                    indeterminate
+                    value={null}
+                    disabled
+                    text="Indeterminate · disabled"
+                />
             </div>
         </section>
 
@@ -87,13 +91,11 @@ export const CheckboxShowcase = createFunctionalComponent(() => (
                 Indeterminate (third state)
             </h2>
             <p class="text-sm text-global-text-subtle">
-                Not in the DS — added for the select-all pattern: a column header
-                that's neither fully on nor off when only some rows are checked. The
-                indicator is a dash inside the filled box.
+                The select-all pattern: a column header that's neither fully on
+                nor off when only some rows are checked. The indicator is the DS
+                "Minus" dash inside the filled box.
             </p>
             <div class="flex flex-col gap-4 p-5 rounded-md border border-global-border bg-surface-background w-fit">
-                <Checkbox indeterminate value={null} text="Indeterminate" />
-
                 <PrivateStore>
                     <div class="flex flex-col gap-3">
                         <Checkbox
