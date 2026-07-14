@@ -235,13 +235,16 @@
     --cx-window-header-font-weight: var(--font-weight-semibold);
     --cx-window-header-border-width: 0;
 
-    /* cx-label */
-    --cx-label-padding-y: 12px;
-    --cx-label-padding-x: 8px;
+    /* cx-label — DS "Label" node (1823:9880) Default mod (18:22 py-only, no px);
+       an earlier pass read the Form mod's bound cx-label/* variables (12px/8px/
+       24px), the only mod that names them in Figma, and applied them everywhere.
+       Default is the one actually used (Input/Select field labels, Slider). */
+    --cx-label-padding-y: 2px;
+    --cx-label-padding-x: 0px;
     --cx-label-font-size: var(--text-sm);
     --cx-label-font-family: var(--font-base);
     --cx-label-font-weight: var(--font-weight-medium);
-    --cx-label-line-height: var(--leading-lg);
+    --cx-label-line-height: var(--leading-md);
     --cx-label-color: var(--color-global-text-subtle);
 
     /* cx-placeholder */

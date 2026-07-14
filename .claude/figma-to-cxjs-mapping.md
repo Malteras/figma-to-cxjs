@@ -1122,3 +1122,37 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   stripped). Needs a DS hover/focus spec. **Plus the token drift above** — `positive/background`
   #23be70→#19864f wants an issue-#5 token re-sync so the green propagates to every positive
   consumer, not just the slider.
+
+### Telco `Label` (`1823:9880`, page "Form Elements", section "Inputs")
+
+- **Kind-1 (1:1 CxJS widget) — themed, NOT wrapped — onto `Label`.** No component
+  folder; `<Label>` used directly (Input/Select field labels via `LabelsTopLayout`,
+  standalone in the Slider showcase). Look lives entirely in the `cx-label/*`
+  component-token layer (`tailwind.css`/`_tokens.scss`, issue #15) — no
+  `theme/maps/label.scss` needed, since cx's `.cxb-label` has no per-mod state map
+  to reconcile, just flat CSS vars.
+- **Variant set = THREE mods** (Default / Compact / Form) — **drilled 2026-07-14,
+  first time this node was actually opened.** `color` #71717a, `font-size` 13,
+  `font-weight` 500, `font-family` Inter are IDENTICAL across all three mods. Only
+  `padding`/`line-height` differ: Default = `space/05` (2px) padding-y, **no**
+  padding-x, `font/line-height/md` (18px); Compact = no padding at all (same
+  18px line-height, tighter box); Form = `cx-label/padding-y` 12px,
+  `cx-label/padding-x` 8px, `cx-label/line-height` 24px.
+- **🛑 FOUND WRONG MOD BAKED IN — fixed.** The `cx-label-*` tokens (`tailwind.css`)
+  carried the **Form** mod's numbers (12px/8px/24px) as the ONLY values, applied
+  globally to every `.cxb-label`. Root cause: Form is the only mod whose Figma
+  layer actually **names** its bound variables `cx-label/padding-y` /
+  `-padding-x` / `-line-height` — Default/Compact bind to different, unnamed
+  values (`space/05`, `font/line-height/md`), so an earlier token-generation pass
+  scraping "cx-label/*"-named variables picked up Form and missed Default
+  entirely. Default is the mod actually used everywhere in this app (Input Field,
+  Select Field, Slider labels all render tight above/beside their control, not
+  the padded Form-mod box). Re-pinned `--cx-label-padding-y: 2px`,
+  `--cx-label-padding-x: 0px`, `--cx-label-line-height: var(--leading-md)` in
+  `tailwind.css`. Verified in the compiled CSS: `.cxb-label`'s cascaded `padding`
+  shorthand now resolves to `2px 0px` (was `12px 8px`).
+- **Form mod has no consumer yet.** If a future component needs the padded Form
+  box (e.g. a question-prompt style label), it can't reuse the global
+  `cx-label-*` tokens as they now stand — cx's `Label` widget has no `mod` prop,
+  so a Form-mod instance would need a scoped class override, not a token flip.
+  Left open since nothing in the catalog needs it yet.
