@@ -88,6 +88,12 @@ the Figma render before declaring done.
 > compiled `.cxb-<widget>*` CSS (incl. `state-mix` `color-mix(...)` rules and stock
 > mods like `secondary`/`hollow`) and verify per state **and per mod**.
 
+## Issue Tracker
+
+Issues + the project board ("Figma → Claude → CxJS", GitHub Project #4) are documented
+in [`docs/agents/issue-tracker.md`](docs/agents/issue-tracker.md) — read it before
+creating/reading/moving tickets.
+
 ## Communication Style
 
 - Be direct. Say the hard thing first, not last.
