@@ -57,6 +57,11 @@
     --color-strong-background-hover: #02020309;
     --color-strong-background-active: #0202030f;
     --color-strong-background-indent: #02020309;
+    /* DS strong/border-hover — the 1px hover-border colour shared by the calendar
+       day cells AND the header nav buttons (Primitives DateField, nodes 579:1427 /
+       584:2325 / 584:2345). NOT emitted by the #5/#15 token export; added here from
+       the live node in light mode. */
+    --color-strong-border-hover: #0c0c0d1a;
 
     --color-positive-background: #19864f;
     --color-positive-border: #049d50;
@@ -385,6 +390,10 @@
     --color-strong-background-hover: #fcfcfd0d;
     --color-strong-background-active: #fcfcfd17;
     --color-strong-background-indent: #02030379;
+    /* strong/border-hover dark value NOT yet readable (the DS frame can't be flipped
+       to dark). Hover border omitted in dark (transparent no-op — fill still shows);
+       flagged to Marko to export the dark strong/border-hover, then set here. */
+    --color-strong-border-hover: transparent;
 
     --color-positive-background: #157c48;
     --color-positive-border: #008040;
@@ -441,6 +450,10 @@
         --color-strong-background-hover: #fcfcfd0d;
         --color-strong-background-active: #fcfcfd17;
         --color-strong-background-indent: #02030379;
+        /* strong/border-hover dark value NOT yet readable (the DS frame can't be
+           flipped to dark). Hover border omitted in dark (transparent no-op — fill
+           still shows); flagged to Marko to export dark strong/border-hover. */
+        --color-strong-border-hover: transparent;
 
         --color-positive-background: #157c48;
         --color-positive-border: #008040;

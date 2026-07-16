@@ -355,7 +355,11 @@ shows, **diff the cx default glyph against the DS icon** — don't assume a name
 2. **Find the DS's icon** for that slot (drill the DS node; the field's left/right icon
    is usually a named icon instance) and **export it** with `download_assets`
    (`defaultFormat: "svg"`, read-only). Strip Figma export artifacts (the canvas
-   `#F5F5F5` bg rect + frame path the exporter wraps around the glyph).
+   `#F5F5F5` bg rect + frame path the exporter wraps around the glyph). **Canonical
+   icon source: the DS "Icons" page (node `41:68`) — the full Feather set at 16px
+   (`Calendar` `43:2871`, `Chevron down/left/right/up` `43:2885`–`2891`, `Chevrons …`
+   `43:2893`–`2899`, …). Prefer exporting the glyph from there over pulling it off a
+   component instance.**
 3. **Compare the drawings.** If cx's default already matches the DS, **do nothing** —
    reuse the bundled glyph (registry-first, like the component catalog). If it
    **differs**, override.
@@ -363,7 +367,15 @@ shows, **diff the cx default glyph against the DS icon** — don't assume a name
    (`src/icons/`, one module per glyph, barrel imported once from `src/index.tsx`). A
    **non-default** `Icon.register` wins over cx's default registration **regardless of
    load order** (the registry's `unregisteredDefaultIcons` guard). The factory returns
-   a React SVG — mirror cx's own icon files (`/** @jsxImportSource react */`).
+   a React SVG — mirror cx's own icon files (`/** @jsxImportSource react */`). This works
+   even when a widget imports the glyph *directly* (e.g. `Calendar.tsx`'s
+   `import ForwardIcon`): `registerIcon` returns `props => renderIcon(name, props)`, a
+   render-time lookup, so overriding by name still reaches it. **⚠️ SCOPE: the registry
+   is GLOBAL and keyed by name — overriding a generic name (`drop-down`, `forward`,
+   `check`) changes that glyph in EVERY widget that uses it, not just the one you are
+   building. Overriding a component-specific name (`calendar`) is safe; overriding a
+   generic one is an app-wide decision → confirm with the user first (like a §4 mod
+   collision).**
 5. **Swap the DS stroke/fill to `currentColor`** so the glyph inherits the text colour +
    light/dark mode (icons-inherit-currentColor, CONTEXT.md Q10) — never bake a hex. Keep
    the exported path VERBATIM: it is a designer-authored vector, so the §6 grid-snap
@@ -373,7 +385,13 @@ shows, **diff the cx default glyph against the DS icon** — don't assume a name
 > **Worked example (DateField, node 43:2871).** cx's stock `calendar` glyph is a dense
 > 32-grid drawing; the DS calendar icon is a clean single-stroke 16×16 outline
 > (`stroke #050505 → currentColor`, width 1.6). Re-registered `"calendar"` with the DS
-> vector in `src/icons/calendar.tsx`. See the §8 findings entry.
+> vector in `src/icons/calendar.tsx` — component-specific name, safe. See the §8 entry.
+>
+> **Worked example (calendar header chevrons — GENERIC names, app-wide).** cx's filled
+> `forward` (year `»`) + `drop-down` (month caret) differ from the DS Feather stroked
+> chevrons (`43:2897` / `43:2885`). Re-registered both in `src/icons/` — but because the
+> names are generic these override every dropdown/tree/menu/pagination caret app-wide,
+> so it was confirmed with the user before shipping. See the §8 entry.
 
 ---
 
@@ -1253,7 +1271,7 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   "misalignment" but are independent (label position vs value inset). See the Input Field
   entry's padding note.
 
-### Telco `DateField` (`567:193` "Calendar" → master `588:1353`, day picker `579:1426`)
+### Telco `DateField` (`567:193` "Calendar" → master `588:1353`; **authoritative state frame "Primitives DateField" `570:412`**, day picker `579:1426`)
 
 - **Kind-1 (1:1 CxJS widget) — themed, NOT wrapped.** Maps to cx `DateField` (a text
   input whose dropdown renders a cx `Calendar`). No `components/` folder; `<DateField>`
@@ -1281,18 +1299,25 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   cx's 30% black). **Omission-leak sweep (compiled CSS) found three more:** selected day
   text was `--cx-theme-primary-text-color` (cx's inverse) → the DS "9" is BLACK
   (`global/text`), nulled; `hover`/`cursor` leaked `box-shadow: var(--cx-cursor-box-
-  shadow)` → the DS hover is fill-only, nulled to none.
-- **Selected-day RING — box-shadow can't do it; used `outline`.** The DS "Active" ring
-  (crisp teal, 1px gap) was first a two-layer `box-shadow` in the map — rendered SOFT on
-  screen for two compounding reasons: (1) box-shadow on cx's `<td>` table cell is fuzzy
-  (a cell isn't a normal box), and (2) a box-shadow's outer edge is ALWAYS antialiased
-  even at 0 blur, so a 1px-white + 1px-teal stack has two soft edges. Fix: nulled the
-  map box-shadow and drew the ring on a `td.cxs-selected::after` (a normal box; cx sets
-  the td `position: relative`) via `outline: 1px solid global/text-accent` +
-  `outline-offset: 1px` (`../overrides/calendar.scss`). `outline` is hard-edged and
-  follows the radius; the offset gap is TRANSPARENT → shows the panel behind it, so the
-  DS's 1px inner gap tracks light/dark for free. **Lesson: for a crisp DS ring, prefer
-  `outline` over `box-shadow` — especially on table cells.**
+  shadow)` → nulled to none. The DS hover/cursor also carry a **1px `strong/border-hover`
+  border** (Hover state `579:1427`) — set via `border-color` on the `hover`/`cursor`/
+  `hover-focus` map keys over a 1px TRANSPARENT `default` border (§6 no-op; box-sizing:
+  border-box in overrides holds the 40px, no shift). Because cx applies the day `hover`
+  map to `.cxe-calendar-header td:hover` too, the header nav buttons inherit the same
+  fill + border for free (see the header bullet).
+- **Selected-day RING — FOCUS-scoped; box-shadow can't do it, used `outline`.** The DS
+  ring is the "Focus ring" EFFECT — the resting Active state (`579:1444`) is fill-ONLY —
+  so it is drawn on `.cxb-calendar:focus td.cxs-selected::after` (not unconditional). It
+  was first a two-layer `box-shadow` in the map — rendered SOFT for two reasons: (1)
+  box-shadow on cx's `<td>` table cell is fuzzy (a cell isn't a normal box), and (2) a
+  box-shadow's outer edge is ALWAYS antialiased even at 0 blur, so a 1px-white + 1px-teal
+  stack has two soft edges. Fix: nulled the map box-shadow and drew the ring on the
+  `::after` (a normal box; cx sets the td `position: relative`) via `outline: 1px solid
+  global/text-accent` + `outline-offset: 1px` (`../overrides/calendar.scss`). `outline`
+  is hard-edged and follows the radius; the offset gap is TRANSPARENT → shows the panel
+  behind it, so the DS's 1px inner gap tracks light/dark for free. In the dropdown the
+  calendar auto-focuses when open, so a selected day shows the ring as expected. **Lesson:
+  for a crisp DS ring, prefer `outline` over `box-shadow` — especially on table cells.**
 - **Day-cell GEOMETRY is raw CSS** (`../overrides/calendar.scss`). cx hardcodes `td {
   width/line-height: 2em }` (~26px) in Calendar.scss — not a map slot. The DS cell is
   40×40 with a 2px gap. Sized in overrides: `td/th { width/height: 40px }` +
@@ -1313,6 +1338,70 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   `outline-offset` gap (reads identically on the panel, mode-correct). Flag to **Marko
   Sikirica** to tokenize the ring/gap. Interactive states are otherwise covered (the DS
   DateField/day-picker DOES define hover + active; focus ring inherited from the field).
+- **Header nav — theme-only, validated against the Chevron/Chevrons STATE nodes.** The DS
+  "Calendar Header" (node `585:2529`) reads `‹ « Month/Year » ›`: single chevron = month
+  step, double = year step. cx's header already resolves DS-correct for TEXT (weight 400
+  via `--cx-calendar-header-font-weight`, colour `global/text`, size `--text-md` 13 = DS
+  `day-font-size`, transparent bg). The only gap was the nav-BUTTON hover chrome: the DS
+  Chevron/Chevrons **Hover** states (`584:2325` / `584:2345`) fill `strong/background-
+  indent` + a 1px `strong/border-hover` border + `radius/sm`; the **Default** states
+  (`584:2323` / `584:2343`) are transparent with no border. cx's header `td` has no
+  radius/border, so its hover fill rendered as an un-rounded, borderless square. Fixed in
+  `../overrides/calendar.scss`: header `td` gets `radius/sm` + a 1px TRANSPARENT default
+  border (§6 no-op; `box-sizing:border-box` holds the 40px) that RECOLOURS to
+  `strong/border-hover` on `:hover` (the fill already arrives via the day `hover` map,
+  which Calendar.scss also applies to `.cxe-calendar-header td:hover`).
+- **Header — two DS deviations locked in `Calendar.tsx`, ACCEPTED + flagged (user decision).**
+  (1) ORDER: cx renders year-outer (`« ‹ M › »`); the DS is month-outer (`‹ « M » ›`) — the
+  `<td>` order is fixed in the render. (2) MONTH NAME: cx renders `getMonthNames("long")` →
+  "January"; the DS shows "Jan" (hardcoded format). Both accepted as-is and flagged to
+  **Marko Sikirica**; neither is reconcilable via theming. **(The chevron GLYPHS are NOT
+  locked — corrected below.)**
+- **Header chevron ICONS — DS Feather glyphs override cx's, GLOBALLY (§6 icon-comparison).**
+  ⚠️ **Corrected an earlier wrong claim** that the header chevrons "can't be swapped
+  (direct imports, not registry lookups)." They CAN: `Calendar.tsx` imports `ForwardIcon`
+  (year `»`) and `DropdownIcon` (month caret), but `registerIcon` returns
+  `props => renderIcon(name, props)` — a **render-time registry lookup** — so a non-default
+  `Icon.register("forward"/"drop-down", …)` wins (same `unregisteredDefaultIcons` guard as
+  the `calendar` icon). Glyph comparison: cx's `forward`/`drop-down` are FILLED; the DS
+  chevrons (canonical source = the DS **"Icons" page `41:68`**, the full Feather set at
+  16px) are STROKED outlines → they differ → override. Registered `forward` → DS **Chevrons
+  right** (`43:2897`, base points right; cx rotates 180° for prev-year) and `drop-down` → DS
+  **Chevron down** (`43:2885`, base points down; cx rotates ±90° for month, and it is the
+  down-caret every other dropdown expects) in `src/icons/forward.tsx` + `drop-down.tsx`
+  (stroke → `currentColor`; paths + `stroke-width 1.6` verbatim). **These names are GENERIC
+  — the override is app-wide** (`drop-down`: every dropdown/select/lookup/tree/menu/wheel/
+  scroller caret; `forward`: Calendar + Pagination). The user chose global DS-Feather
+  adoption; the registry is global so it can't be calendar-scoped without forking the
+  widget. Verify the other affected widgets when convenient.
+- **🛑 DARK hover border pending (P6 designer flag).** `strong/border-hover` was never in
+  the #5/#15 export → added `--color-strong-border-hover` to `tailwind.css` (light
+  `#0c0c0d1a`, read live from the node). The DS frame can't be flipped to dark, so the dark
+  value is unknown → set to `transparent` in both dark blocks (hover border omitted in
+  dark; the fill still shows). Flag to **Marko** to export dark `strong/border-hover`, then
+  replace the `transparent`.
+- **🛑 PROCESS ISSUE — day cells were first built from the MASTER render, not the
+  "Primitives DateField" STATE frame (`570:412`).** That frame holds the authoritative
+  per-state symbols: Day Picker (`579:1426` — Default `579:1422` / Hover `579:1427` /
+  Active `579:1444` / Hidden `579:1446` / Disabled `579:1448` / Range `579:1466` /
+  Range-Disabled `579:1468`), Chevron (`584:2324`), Chevrons (`584:2344`), Month&Year
+  (`581:2315`), Day (`584:2320`). Drilling it AFTER the fact (user-directed) surfaced two
+  day-cell deviations the assembled master render had hidden — reconciled below.
+  **Rule: for a stateful widget, drill the dedicated Primitives STATE frame PER STATE; the
+  assembled master render is NOT a substitute.** (MonthField primitives `568:410`,
+  DateTimeField primitives `570:414` live on the same page for their future builds.)
+- **RESOLVED (day cells, reconciled to `570:412` per the user's go-ahead):**
+  (a) **Day HOVER border added.** The authoritative Hover state (`579:1427`) is fill
+  `strong/background-indent` + a **1px `strong/border-hover` border** + `radius/sm`; the
+  first pass (from the master render) had it fill-only. Added `border-color` to the day
+  `hover`/`cursor`/`hover-focus` map keys over a 1px transparent `default` border — so the
+  SAME map now styles day-cell hover AND (via cx's `.cxe-calendar-header td:hover`) the
+  header nav-button hover, and the header override dropped its explicit hover rule.
+  (b) **Selected RING scoped to focus.** The resting Active state (`579:1444`) is fill
+  ONLY; the ring is the DS "Focus ring" EFFECT → moved from an unconditional
+  `td.cxs-selected::after` to `.cxb-calendar:focus td.cxs-selected::after`
+  (cx `selected-focus`). The dropdown auto-focuses the calendar when open, so a selected
+  day still shows the ring in normal use.
 - **NOT verified by me in-browser (per house rule).** Reconciliation verified in compiled
   CSS per state; the selected ring, 40px cells, DS icon, and day states were confirmed
   LIVE by the user. **Open (test-data only, not theming):** the showcase passes string

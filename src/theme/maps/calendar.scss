@@ -35,9 +35,10 @@
 // look the DS never sanctions: a grey hover (rgba(128,128,128,.1)), a BLUE keyboard
 // cursor (rgba(123,190,255,.15)) and BLUE selected tint (rgba(123,190,255,.4)), and
 // cx's Calendar adds a GREEN "today" (rgba(220,250,183,.5)). The DS Day Picker uses:
-//   • Hover / keyboard cursor → `strong/background-indent` #02020309 (node 579:1427)
-//   • Active (selected)       → `strong/background-active`  #0202030f + the DS focus
-//                               ring effect (0 0 0 1px #FFF, 0 0 0 2px global/text-accent)
+//   • Hover / keyboard cursor → `strong/background-indent` #02020309 fill + a 1px
+//                               `strong/border-hover` #0c0c0d1a border (node 579:1427)
+//   • Active (selected)       → `strong/background-active`  #0202030f fill; the teal
+//                               ring is the DS FOCUS effect → drawn selected-FOCUS only
 //   • Disabled (unselectable) → 50% opacity (`opacity/disabled`) — cx's list-item
 //                               `disabled` ALREADY = opacity .5, so no rule needed
 //   • Outside-month days      → the DS renders them at 50% opacity (not cx's 30% black)
@@ -55,23 +56,40 @@
 $cx-calendar-day-state-style-map: cx-deep-map-merge(
     $cx-calendar-day-state-style-map,
     (
-        // Hover + keyboard cursor: DS `strong/background-indent` fill ONLY — the DS
-        // hover day is a rounded tint with no shadow/border (node 579:1427; the grid
-        // render shows fill-only). cx leaks `box-shadow: var(--cx-cursor-box-shadow)`
-        // on `.cxs-cursor`/hover → null it. cx routes mouse hover through `.cxs-cursor`
-        // (Calendar.scss), so all three keys carry the same DS hover look.
+        // Every day cell carries a 1px TRANSPARENT border at rest — the DS Default day
+        // (node 579:1422) has no border (§6 no-op), but the Hover/cursor states DO, so
+        // the resting no-op border lets hover simply RECOLOUR it with no layout shift
+        // (box-sizing:border-box in ../overrides holds the 40px). Merges over cx's day
+        // `default` (transparent bg + radius/sm), which is preserved.
+        default: (
+            border-width: 1px,
+            border-style: solid,
+            border-color: transparent,
+        ),
+        // Hover + keyboard cursor: DS `strong/background-indent` fill + a 1px
+        // `strong/border-hover` border (authoritative Hover state 579:1427 — the
+        // assembled master render had HIDDEN this border, found via the Primitives
+        // state frame). The border WIDTH/STYLE come from `default` above; these keys
+        // set only the COLOUR, so hover recolours the resting transparent border.
+        // cx also applies `hover` to `.cxe-calendar-header td:hover`, so the header nav
+        // buttons inherit the SAME fill + border for free (their transparent rest
+        // border comes from ../overrides). cx leaks `box-shadow: var(--cx-cursor-box-
+        // shadow)` on `.cxs-cursor`/hover → null it.
         hover: (
             background-color: var(--color-strong-background-indent),
+            border-color: var(--color-strong-border-hover),
             box-shadow: none,
             outline: none,
         ),
         cursor: (
             background-color: var(--color-strong-background-indent),
+            border-color: var(--color-strong-border-hover),
             box-shadow: none,
             outline: none,
         ),
         "hover-focus": (
             background-color: var(--color-strong-background-indent),
+            border-color: var(--color-strong-border-hover),
             box-shadow: none,
             outline: none,
         ),
@@ -79,9 +97,9 @@ $cx-calendar-day-state-style-map: cx-deep-map-merge(
         // `global/text` (the DS selected day "9" is BLACK — node's day glyph is
         // `global/text` #050505; cx leaks `color: var(--cx-theme-primary-text-color)`,
         // its inverse selected text → null back to global/text). The DS teal RING is
-        // NOT set here: a box-shadow on cx's `<td>` cell renders soft/fuzzy (table
-        // cells don't establish a normal box), so the ring is drawn crisply on a
-        // `::after` pseudo-element in ../overrides/calendar.scss (no map slot for a
+        // NOT set here: it is the DS FOCUS effect (the resting Active state 579:1444 is
+        // fill-only), so it is drawn crisply on a `.cxb-calendar:focus td.cxs-selected
+        // ::after` pseudo in ../overrides/calendar.scss (FOCUS-scoped; no map slot for a
         // pseudo-element). box-shadow nulled here so no soft td-shadow remains.
         selected: (
             background-color: var(--color-strong-background-active),

@@ -20,39 +20,68 @@
             var(--cx-calendar-day-padding-y);
     }
 
+    // 40×40 cells (DS geometry, no token → written per the §6 grid-snap rule, ÷4).
+    // box-sizing:border-box so the 1px hover border — on day cells (via the day
+    // `hover` map) AND the header nav buttons (rule below) — stays INSIDE the 40px
+    // and never shifts the grid.
     td,
     th {
+        box-sizing: border-box;
         width: 40px;
         height: 40px;
         line-height: normal;
     }
 
-    // Selected-day RING (DS "Active", node 586:308) — a crisp teal outline with a
-    // 1px gap off the cell. Uses `outline` + `outline-offset`, NOT `box-shadow`: a
-    // box-shadow's outer edge is ALWAYS antialiased (soft) even at 0 blur, and stacking
-    // a 1px white band under a 1px teal band gives two fuzzy edges — it cannot render a
-    // hard-edged ring. `outline` renders crisp and (modern browsers) follows the
-    // border-radius. Drawn on a `::after` pseudo (a normal box; cx already sets the td
-    // `position: relative`) filling the cell (`inset: 0`); the map's `selected`
-    // box-shadow is nulled so no soft td-shadow remains.
+    // Selected-day RING — the DS "Focus ring" effect, so FOCUS-scoped: the resting
+    // Active state (node 579:1444) is fill-ONLY (reconciled in ../maps/calendar.scss);
+    // the teal ring shows only while the calendar has focus (`.cxb-calendar:focus`).
+    // In the DateField dropdown the calendar auto-focuses when opened, so a selected
+    // day shows the ring as expected; it drops when focus leaves — matching the DS.
     //
-    // `outline-offset: 1px` is the DS's 1px inner gap: the offset gap is TRANSPARENT and
-    // shows the panel (surface-background) behind it — so the gap tracks light/dark for
-    // free, no colour needed. (The DS specs a raw #FFFFFF fill for that gap; a
-    // transparent offset reads identically on the panel and is mode-correct — still
-    // flagged to the designer to tokenize.) Applies regardless of focus (the DS selected
-    // day always shows the ring).
+    // Uses `outline` + `outline-offset`, NOT `box-shadow`: a box-shadow's outer edge is
+    // ALWAYS antialiased (soft) even at 0 blur, and a box-shadow on cx's `<td>` cell is
+    // fuzzy (a table cell isn't a normal box). `outline` renders crisp and follows the
+    // border-radius. Drawn on a `::after` pseudo (a normal box; cx sets the td
+    // `position: relative`) filling the cell (`inset: 0`).
+    //
+    // `outline-offset: 1px` is the DS's 1px inner gap: the gap is TRANSPARENT and shows
+    // the panel behind it, so it tracks light/dark for free. (The DS specs a raw #FFFFFF
+    // fill for that gap; a transparent offset reads identically on the panel and is
+    // mode-correct — still flagged to the designer to tokenize.)
     td.cxs-selected {
         position: relative;
+    }
 
-        &::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: var(--radius-sm);
-            outline: 1px solid var(--color-global-text-accent);
-            outline-offset: 1px;
-            pointer-events: none;
-        }
+    &:focus td.cxs-selected::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: var(--radius-sm);
+        outline: 1px solid var(--color-global-text-accent);
+        outline-offset: 1px;
+        pointer-events: none;
+    }
+
+    // ── HEADER nav buttons (prev/next month & year) ───────────────────────────
+    // DS "Calendar Header" (node 585:2529): each chevron button is a radius/sm target,
+    // transparent at rest (Default states 584:2323 / 584:2343 — no border) and on hover
+    // fills `strong/background-indent` + a 1px `strong/border-hover` border (Hover states
+    // 584:2325 / 584:2345). Both the fill AND the border-COLOUR arrive from the shared
+    // day `hover` map — cx applies it to `.cxe-calendar-header td:hover` (Calendar.scss)
+    // — so nothing hover-specific is needed here. This rule supplies only the resting
+    // chrome the header td doesn't get from the day map: the radius/sm and a 1px
+    // TRANSPARENT default border (§6 no-op) for the hover colour to land on (box-sizing
+    // from the `td, th` rule above holds the 40px).
+    //
+    // ACCEPTED DS deviations (locked in Calendar.tsx, flagged to the designer Marko):
+    // cx renders the nav buttons YEAR-outer (« ‹ M › ») and the month name LONG
+    // ("January"); the DS is month-outer (‹ « M » ›) and short ("Jan"). The <td> order
+    // is fixed in the render and the month format is a hardcoded getMonthNames("long").
+    // The chevron GLYPHS are NOT locked, though: cx's filled `forward`/`drop-down` are
+    // overridden with the DS Feather chevrons in src/icons/ (registerIcon resolves by
+    // name at render time — global, see the §8 findings log).
+    .cxe-calendar-header td {
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
     }
 }
