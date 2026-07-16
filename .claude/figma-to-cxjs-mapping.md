@@ -1151,10 +1151,11 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
 
 - **Kind-1 (1:1 CxJS widget) — themed, NOT wrapped — onto `Label`.** No component
   folder; `<Label>` used directly (Input/Select field labels via `LabelsTopLayout`,
-  standalone in the Slider showcase). Look lives entirely in the `cx-label/*`
-  component-token layer (`tailwind.css`/`_tokens.scss`, issue #15) — no
-  `theme/maps/label.scss` needed, since cx's `.cxb-label` has no per-mod state map
-  to reconcile, just flat CSS vars.
+  standalone in the Slider showcase). The look is driven by the `cx-label/*`
+  component-token layer (`tailwind.css`/`_tokens.scss`, issue #15) — cx's `.cxb-label`
+  has no per-mod state map to reconcile, just flat CSS vars — PLUS a
+  `theme/maps/label.scss` + `theme/overrides/label.scss` pair added for the horizontal
+  offset (see the LabelsTopLayout finding below).
 - **Variant set = THREE mods** (Default / Compact / Form) — **drilled 2026-07-14,
   first time this node was actually opened.** `color` #71717a, `font-size` 13,
   `font-weight` 500, `font-family` Inter are IDENTICAL across all three mods. Only
@@ -1183,3 +1184,35 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   frame shows which one is actually wired in.
 - **Default/Compact mods have no consumer** in this catalog — confirmed, not
   assumed, now that Form is verified as what Input/Select/Slider all use.
+- **🛑 HORIZONTAL OFFSET — the label was flush against the input's left border, not
+  tilted right (user-reported 2026-07-16).** The DS field label sits `cx-label-padding-x`
+  (8px, Form mod) to the RIGHT of the input's left border — it is NOT left-aligned with
+  it. Two cx behaviors broke this: (1) `LabelsTopLayout` hardcodes `padding-left: 0` on
+  the nested `.cxb-label` (`LabelsTopLayout.scss:52-54`), slamming the label flush; and
+  (2) cx's base `.cxb-label` applies `cx-label-padding-x` to BOTH horizontal sides
+  (`$cx-default-label-padding: <y> <x>`), so the 8px would also leak into standalone
+  labels and `LabelsLeftLayout`, where the tilt is unwanted. The offset is a TOP-LABEL
+  concern only, so it was split across the theming ladder:
+  - **`theme/maps/label.scss`** (map layer, merges `$cx-label-state-style-map`): zero the
+    base label's LEFT padding → `padding: <y> <x> <y> 0`. Default labels + LeftLayout get
+    no stray indent. `$cx-label-state-style-map` reaches the maps layer via
+    `@use "cx/src/maps"` (forwarded `form/maps.scss` → `widgets/maps.scss` →
+    `cx/src/maps.scss`), same path `input.scss` uses for the std-field map.
+  - **`theme/overrides/label.scss`** (overrides layer, raw CSS — a layout-mixin rule no
+    `$cx-*` map carries): re-supply `padding-left: var(--cx-label-padding-x)` on
+    `.cxe-labelstoplayout-label .cxb-label`. Equal specificity to both cx's strip and the
+    zeroed base (0,2,0 / 0,1,0); wins by load order (overrides load LAST).
+  - Verified in compiled CSS: base `.cxb-label` left = 0; top-layout re-adds 8px (last of
+    the three equal rules wins); LeftLayout gets only cx's own `padding-right: 0`, nothing
+    from us.
+- **SIDE EFFECT — slider showcase standalone labels lost their 8px indent.** The Slider
+  showcase uses standalone `<Label>` (not inside a layout — the `KeyboardSlider` wrapper
+  nests the field so `LabelsTopLayout` can't reach it), so zeroing the base left padding
+  shifts those labels ~8px left, flush with the slider track. No DS spec exists for slider
+  labels (added for form consistency), so flush-left was accepted; revisit locally in the
+  slider showcase if an indent is wanted there.
+- **The earlier field-padding fix (`824fc03`) is a SEPARATE concern** — that moved the
+  input's VALUE text (`--cx-input-padding: 8px`, `theme/maps/input.scss`), reconciling the
+  value's inset to the DS ~9-10px; it does not touch the label. Both were reported as
+  "misalignment" but are independent (label position vs value inset). See the Input Field
+  entry's padding note.
