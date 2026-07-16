@@ -235,16 +235,19 @@
     --cx-window-header-font-weight: var(--font-weight-semibold);
     --cx-window-header-border-width: 0;
 
-    /* cx-label — DS "Label" node (1823:9880) Default mod (18:22 py-only, no px);
-       an earlier pass read the Form mod's bound cx-label/* variables (12px/8px/
-       24px), the only mod that names them in Figma, and applied them everywhere.
-       Default is the one actually used (Input/Select field labels, Slider). */
-    --cx-label-padding-y: 2px;
-    --cx-label-padding-x: 0px;
+    /* cx-label — DS "Label" node (1823:9880), Form mod. VERIFIED against the real
+       embedded instances (not just the abstract Label component page): both the
+       Input Field (203:315) and Select Field (224:1162) design-context extractions
+       bind their label to the Form mod explicitly (padding-y 12px, padding-x 8px,
+       line-height 24px) — confirmed by the frame math (12+24=36 label-row height
+       + the 34px input box = the DS's actual 70px total frame height; Default's
+       2+18=20 does not add up). Default/Compact have no consumer in this catalog. */
+    --cx-label-padding-y: 12px;
+    --cx-label-padding-x: 8px;
     --cx-label-font-size: var(--text-sm);
     --cx-label-font-family: var(--font-base);
     --cx-label-font-weight: var(--font-weight-medium);
-    --cx-label-line-height: var(--leading-md);
+    --cx-label-line-height: var(--leading-lg);
     --cx-label-color: var(--color-global-text-subtle);
 
     /* cx-placeholder */

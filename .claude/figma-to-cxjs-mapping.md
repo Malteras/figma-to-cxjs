@@ -1138,21 +1138,24 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   padding-x, `font/line-height/md` (18px); Compact = no padding at all (same
   18px line-height, tighter box); Form = `cx-label/padding-y` 12px,
   `cx-label/padding-x` 8px, `cx-label/line-height` 24px.
-- **🛑 FOUND WRONG MOD BAKED IN — fixed.** The `cx-label-*` tokens (`tailwind.css`)
-  carried the **Form** mod's numbers (12px/8px/24px) as the ONLY values, applied
-  globally to every `.cxb-label`. Root cause: Form is the only mod whose Figma
-  layer actually **names** its bound variables `cx-label/padding-y` /
-  `-padding-x` / `-line-height` — Default/Compact bind to different, unnamed
-  values (`space/05`, `font/line-height/md`), so an earlier token-generation pass
-  scraping "cx-label/*"-named variables picked up Form and missed Default
-  entirely. Default is the mod actually used everywhere in this app (Input Field,
-  Select Field, Slider labels all render tight above/beside their control, not
-  the padded Form-mod box). Re-pinned `--cx-label-padding-y: 2px`,
-  `--cx-label-padding-x: 0px`, `--cx-label-line-height: var(--leading-md)` in
-  `tailwind.css`. Verified in the compiled CSS: `.cxb-label`'s cascaded `padding`
-  shorthand now resolves to `2px 0px` (was `12px 8px`).
-- **Form mod has no consumer yet.** If a future component needs the padded Form
-  box (e.g. a question-prompt style label), it can't reuse the global
-  `cx-label-*` tokens as they now stand — cx's `Label` widget has no `mod` prop,
-  so a Form-mod instance would need a scoped class override, not a token flip.
-  Left open since nothing in the catalog needs it yet.
+- **🛑 FALSE ALARM, CORRECTED 2026-07-16.** A first pass (2026-07-14) assumed the
+  `cx-label-*` tokens (12px/8px/24px) were the wrong mod, reasoning from the
+  abstract Label component page alone ("Default looks tighter, must be what
+  fields use") and shipped a change to `space/05`/no-px/18px — **without
+  actually checking which mod the real Input/Select Field instances embed.**
+  That shipped fix visibly broke label alignment (label no longer lined up with
+  the field). Re-drilled `get_design_context` on the ACTUAL embedded instances
+  (Input Field `203:315`, Select Field `224:1162`, not the standalone Label
+  page): both explicitly bind `data-node-id="1777:4195"` — the **Form** mod —
+  with `padding-y:12px`/`padding-x:8px`/`line-height:24px`. The frame math
+  confirms it: Form's label-row height (12+24=36) + the input box (34) = the
+  DS's actual 70px total frame height; Default's 2+18=20 does not add up. The
+  ORIGINAL `cx-label-*` values were correct; reverted back to them.
+- **Lesson: the "1:1 CxJS widget" convenience of Label bit here.** Because
+  `<Label>` has no folder/showcase of its own and is only ever consumed
+  *embedded* inside other components, "inspect the node" has to mean the
+  **actual embedded instance**, not the standalone component-set page — the
+  page shows all mods exist, but only `get_design_context` on the consuming
+  frame shows which one is actually wired in.
+- **Default/Compact mods have no consumer** in this catalog — confirmed, not
+  assumed, now that Form is verified as what Input/Select/Slider all use.
