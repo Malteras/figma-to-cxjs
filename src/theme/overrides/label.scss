@@ -1,0 +1,15 @@
+// Label horizontal offset — supplied ONLY for the top-label layout.
+//
+// The DS field label (Form mod, node 1777:4195) sits tilted `cx-label-padding-x`
+// (8px) to the RIGHT of the input's left border. That offset is a top-label concern
+// only, so the base label carries NO left padding (zeroed in the map layer,
+// `theme/maps/label.scss`) — standalone labels and `LabelsLeftLayout` therefore get
+// no stray indent.
+//
+// Here we re-supply the offset for the one place it belongs: a label sitting above a
+// field via `LabelsTopLayout`. (cx's own LabelsTopLayout mixin also hardcodes
+// `padding-left: 0` on the nested `.cxb-label`, LabelsTopLayout.scss:52-54 — this
+// override, in the last-loaded layer, wins over both that and the zeroed base.)
+.cxe-labelstoplayout-label .cxb-label {
+    padding-left: var(--cx-label-padding-x);
+}

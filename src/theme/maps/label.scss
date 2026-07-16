@@ -1,0 +1,26 @@
+// Label base padding — drop the horizontal offset from the DEFAULT label.
+//
+// The DS field-label offset (`cx-label-padding-x`, 8px — the tilt that sits the
+// label to the RIGHT of the input's left border) is a TOP-LABEL concern, not an
+// intrinsic property of the label: it is only wanted where a label sits above a
+// field. cx's base `.cxb-label`, though, applies `padding: <y> <x>` to BOTH
+// horizontal sides, so the 8px would push EVERY label right — standalone labels
+// and `LabelsLeftLayout` included, where the offset is unwanted.
+//
+// So zero the base label's LEFT padding here (top/bottom + right keep their DS
+// values). The offset is then re-supplied for the ONE context that needs it by the
+// top-layout override (`theme/overrides/label.scss`,
+// `.cxe-labelstoplayout-label .cxb-label { padding-left: var(--cx-label-padding-x) }`).
+@use "cx/src/maps" as *;
+@use "cx/src/util/scss/deep-merge" as *;
+
+$cx-label-state-style-map: cx-deep-map-merge(
+    $cx-label-state-style-map,
+    (
+        default: (
+            padding:
+                var(--cx-label-padding-y) var(--cx-label-padding-x)
+                var(--cx-label-padding-y) 0,
+        ),
+    )
+);
