@@ -261,6 +261,13 @@
     --cx-input-font-size: var(--text-md);
     --cx-input-line-height: var(--leading-sm);
     --cx-input-border-width: var(--border-base);
+    /* DS Input Field (203:315): border(1) + Field padding space/05(2) + Value
+       padding space/15(6) = 9px content offset. cx applies border+padding on the
+       SAME element (.cxe-textfield-input), unlike the DS's nested div structure,
+       so padding alone must cover the remaining 8px (9 - the 1px border) to land
+       on the same 9px total the DS renders — and to match the Label's own 8px
+       left offset (cx-label-padding-x), so field label and value line up. */
+    --cx-input-padding: 8px;
     --cx-input-tag-background-color: var(--color-strong-background-indent);
     --cx-input-tag-font-size: var(--text-md);
     --cx-input-tag-spacing: 4px;

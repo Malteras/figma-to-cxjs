@@ -952,6 +952,30 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   window to hold OS focus. (3) Static gallery shows only the prop-driven states (Idle,
   Disabled, Read-only, Error); Hover/Focus are interaction states → demonstrated in the
   live/bound section (per user request, the static Hover/Focus cells were removed).
+- **🛑 PADDING WAS NEVER RECONCILED — found 2026-07-16, user-reported.** The `default`
+  map only ever touched `background-color`/`border-color`/`border-width`/`border-radius`/
+  `box-shadow` — `padding` was never in the merge, so cx's OWN unreconciled default
+  (`$cx-default-input-padding` = 5px, `Field.variables.scss`) stood. Effect: the value
+  text sat at `border(1) + padding(5) = 6px` from the box edge, while the DS field
+  label (`cx-label-padding-x`, 8px) sits at 8px — a visible ~2px rightward label/value
+  misalignment, reported by the user against a Figma screenshot showing label and
+  input NOT sharing a left edge.
+- **DS math (both Input Field `203:315` and Select Field `224:1162`, which share this
+  map) resolve to the SAME total: 9px.** Input Field: border(1) + Field-wrapper
+  `space/05`(2) + Value-inner `space/15`(6) = 9. Select Field: border(1) + Field
+  `space/10`-left(4) + Value-inner `space/10`(4) = 9. Since cx applies border AND
+  padding on the SAME element (`.cxe-textfield-input`), not nested divs like the DS,
+  padding alone must supply `9 - border(1) = 8px` to land on the DS's 9px — which also
+  matches the Label's own 8px offset (near-1px difference vs the value text is the DS's
+  own inherent, intentional gap — confirmed by the Label finding above, not a bug).
+  Added `--cx-input-padding: 8px` (`tailwind.css`) and wired it as `padding` in the
+  `default` state (`theme/maps/input.scss`) — shared map, so **Select Field/LookupField
+  gets the same fix for free**.
+- **Bonus: this also fixes an unrelated, previously unnoticed field-height gap.** The
+  DS Input box height is 34px = border(2) + line-height(16) + padding-top/bottom
+  (16 total, i.e. 8 each — matching the same 8px). At the old 5px padding, the
+  rendered field computed to 28px tall, 6px short of the DS. Never flagged before
+  because nothing had measured it against the DS frame height directly.
 
 ### Telco `Select Field` (`224:1125`, page "Form Elements", section "Inputs")
 
