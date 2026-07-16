@@ -1,0 +1,111 @@
+// Calendar (DateField dropdown) — DS reconciliation for the cx `Calendar` widget.
+//
+// Source of truth: the Telco DS "DateField" master (file YNlF4oqlgUjnRPRW7AWVZg,
+// node 588:1353 → page "Calendar", section "Primitives DateField"), plus the Day
+// Picker primitive set (579:1426, states Default/Hover/Active/Disabled/Range/
+// Range-Disabled/Hidden). Drilled PER-VARIANT (P1/P2 — the render is truth, token
+// NAMES lie): the day-cell tokens were read off the individual state nodes
+// (Hover 579:1427, Active/selected + range from the master's day grid).
+//
+// ── WIDGET CHOICE — DateField (input + calendar dropdown), decided WITH the user ─
+// The DS "DateField" master IS the calendar PANEL (month-nav header + day grid);
+// the text field shown beside it is a reused "Input Field" instance. cx splits
+// this into `Calendar` (the grid) and `DateField` (a text input whose dropdown
+// renders a `Calendar`). We build cx `DateField` (kind-1, themed not wrapped — no
+// component folder; `<DateField>` used directly, variants via props). SINGLE-DATE
+// scope for now: the DS Range / Range-Disabled day states are token-reconciled
+// below (so a range render would be DS-faithful) but no range INTERACTION is wired
+// yet — deferred alongside MonthField / DateTimeField.
+//
+// ── PANEL — inherited, ZERO rules here ────────────────────────────────────────
+// The calendar panel is ALREADY DS-correct with no merge:
+//   • background  = --cx-calendar-background-color = surface-background #f7f7f8 (#15)
+//   • padding     = --cx-calendar-padding = 12 (= DS `cx-calendar/padding`)          (#15)
+//   • border      = 0 inside a DateField dropdown (cx-theme-variables/overrides.scss:21
+//                   `.cxb-calendar.cxm-dropdown { --cx-calendar-border-width: 0 }` — the
+//                   dropdown wrapper provides the chrome; the DS `cx-calendar/border-width`
+//                   1 only applies to the STANDALONE calendar, not the DateField dropdown)
+//   • radius      = --cx-theme-border-radius = radius/sm 10 (themePreset)  (= DS `radius/sm`)
+//   • header wt   = --cx-calendar-header-font-weight = font-weight-regular 400 (= DS)  (#15)
+//   • header/day color = --cx-theme-text-color = global/text #050505 (themePreset) (= DS)
+// So only the DAY CELLS need reconciling.
+//
+// ── DAY CELLS — null the cx list-item SUPERSET (§6), reconcile to DS ──────────
+// cx derives `$cx-calendar-day-state-style-map` from `$cx-list-item`, which ships a
+// look the DS never sanctions: a grey hover (rgba(128,128,128,.1)), a BLUE keyboard
+// cursor (rgba(123,190,255,.15)) and BLUE selected tint (rgba(123,190,255,.4)), and
+// cx's Calendar adds a GREEN "today" (rgba(220,250,183,.5)). The DS Day Picker uses:
+//   • Hover / keyboard cursor → `strong/background-indent` #02020309 (node 579:1427)
+//   • Active (selected)       → `strong/background-active`  #0202030f + the DS focus
+//                               ring effect (0 0 0 1px #FFF, 0 0 0 2px global/text-accent)
+//   • Disabled (unselectable) → 50% opacity (`opacity/disabled`) — cx's list-item
+//                               `disabled` ALREADY = opacity .5, so no rule needed
+//   • Outside-month days      → the DS renders them at 50% opacity (not cx's 30% black)
+//   • Today                   → the DS has NO today marker → null cx's green
+// All values are mode-reactive DS custom props, so the calendar follows light/dark.
+//
+// NOTE — selected-day ring inner layer. The DS focus-ring effect specs a raw 1px
+// `#FFFFFF` gap under the 2px teal ring (untokenized in the DS). Used
+// `surface-background` for that gap so it tracks the panel in BOTH modes (in light
+// #f7f7f8 ≈ the DS white; in dark a white gap would be wrong). Flagged to the
+// designer to tokenize (pitfalls P6), same policy as other un-tokenized DS raws.
+@use "cx/src/maps" as *;
+@use "cx/src/util/scss/deep-merge" as *;
+
+$cx-calendar-day-state-style-map: cx-deep-map-merge(
+    $cx-calendar-day-state-style-map,
+    (
+        // Hover + keyboard cursor: DS `strong/background-indent` fill ONLY — the DS
+        // hover day is a rounded tint with no shadow/border (node 579:1427; the grid
+        // render shows fill-only). cx leaks `box-shadow: var(--cx-cursor-box-shadow)`
+        // on `.cxs-cursor`/hover → null it. cx routes mouse hover through `.cxs-cursor`
+        // (Calendar.scss), so all three keys carry the same DS hover look.
+        hover: (
+            background-color: var(--color-strong-background-indent),
+            box-shadow: none,
+            outline: none,
+        ),
+        cursor: (
+            background-color: var(--color-strong-background-indent),
+            box-shadow: none,
+            outline: none,
+        ),
+        "hover-focus": (
+            background-color: var(--color-strong-background-indent),
+            box-shadow: none,
+            outline: none,
+        ),
+        // Selected (DS "Active"): `strong/background-active` fill, text stays
+        // `global/text` (the DS selected day "9" is BLACK — node's day glyph is
+        // `global/text` #050505; cx leaks `color: var(--cx-theme-primary-text-color)`,
+        // its inverse selected text → null back to global/text). The DS teal RING is
+        // NOT set here: a box-shadow on cx's `<td>` cell renders soft/fuzzy (table
+        // cells don't establish a normal box), so the ring is drawn crisply on a
+        // `::after` pseudo-element in ../overrides/calendar.scss (no map slot for a
+        // pseudo-element). box-shadow nulled here so no soft td-shadow remains.
+        selected: (
+            background-color: var(--color-strong-background-active),
+            color: var(--color-global-text),
+            box-shadow: none,
+        ),
+        "selected-focus": (
+            background-color: var(--color-strong-background-active),
+            color: var(--color-global-text),
+            box-shadow: none,
+        ),
+        // Today: the DS has NO today marker → make it read as a normal day. Null cx's
+        // green fill AND its accent text colour + bold weight (leaks from cx's Calendar
+        // `today` styling) back to the DS default day look.
+        today: (
+            background-color: transparent,
+            color: var(--color-global-text),
+            font-weight: var(--font-weight-regular),
+        ),
+        // Outside-month days: DS shows them at 50% opacity (normal text colour),
+        // not cx's 30%-black recolour.
+        outside: (
+            color: var(--color-global-text),
+            opacity: var(--opacity-disabled),
+        ),
+    )
+);

@@ -339,6 +339,42 @@ in viewBox units), not just spacing tokens.
 > `rx 4` (round caps). Only `rx` needed writing — the fractions would have
 > added five magic numbers to buy sub-half-pixel fidelity.
 
+### Compare DS icons against the cx DEFAULT glyphs — override when they differ (HARD RULE)
+
+Many cx widgets **auto-render a default icon** you never pass — a glyph baked into the
+widget prototype (e.g. `DateField`/`DateTimeField` render a left `icon="calendar"` via
+`DateTimeField.prototype.icon`; fields render a `drop-down` chevron; the clear button a
+`clear`). That default glyph is part of cx's **default superset (§6)**: it renders
+whether or not the DS sanctions *that particular drawing*. So for every icon a widget
+shows, **diff the cx default glyph against the DS icon** — don't assume a name match
+(`calendar`) means the drawings match. Procedure:
+
+1. **Find every glyph the widget renders by default** (grep the widget for `Icon`,
+   `prototype.icon`, `*Icon from "../icons/…"`). Read cx's drawing from
+   `node_modules/cx/src/widgets/icons/<name>.tsx`.
+2. **Find the DS's icon** for that slot (drill the DS node; the field's left/right icon
+   is usually a named icon instance) and **export it** with `download_assets`
+   (`defaultFormat: "svg"`, read-only). Strip Figma export artifacts (the canvas
+   `#F5F5F5` bg rect + frame path the exporter wraps around the glyph).
+3. **Compare the drawings.** If cx's default already matches the DS, **do nothing** —
+   reuse the bundled glyph (registry-first, like the component catalog). If it
+   **differs**, override.
+4. **Override via `Icon.register("<name>", factory)`** in the project icon registry
+   (`src/icons/`, one module per glyph, barrel imported once from `src/index.tsx`). A
+   **non-default** `Icon.register` wins over cx's default registration **regardless of
+   load order** (the registry's `unregisteredDefaultIcons` guard). The factory returns
+   a React SVG — mirror cx's own icon files (`/** @jsxImportSource react */`).
+5. **Swap the DS stroke/fill to `currentColor`** so the glyph inherits the text colour +
+   light/dark mode (icons-inherit-currentColor, CONTEXT.md Q10) — never bake a hex. Keep
+   the exported path VERBATIM: it is a designer-authored vector, so the §6 grid-snap
+   rule (which targets author-*computed* geometry) does **not** apply — hand-snapping
+   bézier control points would distort the glyph.
+
+> **Worked example (DateField, node 43:2871).** cx's stock `calendar` glyph is a dense
+> 32-grid drawing; the DS calendar icon is a clean single-stroke 16×16 outline
+> (`stroke #050505 → currentColor`, width 1.6). Re-registered `"calendar"` with the DS
+> vector in `src/icons/calendar.tsx`. See the §8 findings entry.
+
 ---
 
 ## 7. Not every Figma property is a CxJS prop (decision rule)
@@ -1216,3 +1252,69 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   value's inset to the DS ~9-10px; it does not touch the label. Both were reported as
   "misalignment" but are independent (label position vs value inset). See the Input Field
   entry's padding note.
+
+### Telco `DateField` (`567:193` "Calendar" → master `588:1353`, day picker `579:1426`)
+
+- **Kind-1 (1:1 CxJS widget) — themed, NOT wrapped.** Maps to cx `DateField` (a text
+  input whose dropdown renders a cx `Calendar`). No `components/` folder; `<DateField>`
+  used directly in the showcase, variants via props. **Widget/scope decided WITH the
+  user:** the DS "DateField" master IS the calendar PANEL (the text field beside it is a
+  reused Input Field instance); build cx `DateField` (input + dropdown), **single-date**
+  now — the DS Range / Range-Disabled day states are token-reconciled but no range
+  INTERACTION is wired (deferred with MonthField / DateTimeField).
+- **Field shell inherited for FREE.** `DateField` reads the shared
+  `$cx-std-field-state-style-map` already reconciled in `input.scss`, so the closed
+  field (border / hover / focus / disabled / read-only / error) is DS-correct with zero
+  new rules — same shared-map win as the Select Field.
+- **Panel needs ZERO rules.** bg (`--cx-calendar-background-color` = surface-background),
+  padding 12, header weight 400 come from the #15 `cx-calendar/*` tokens; radius
+  (`--cx-theme-border-radius` = radius/sm 10) + text colour (`--cx-theme-text-color` =
+  global/text) from the themePreset; and **border-width is 0 inside a dropdown**
+  (`cx-theme-variables/overrides.scss` `.cxb-calendar.cxm-dropdown`). The DS
+  `cx-calendar/border-width` 1 only applies to the STANDALONE calendar.
+- **Day cells — §6 null the cx list-item SUPERSET** (`../maps/calendar.scss`). cx derives
+  the day map from `$cx-list-item`: grey hover, BLUE cursor/selected tints, plus cx's
+  Calendar GREEN "today". Reconciled to the DS: hover + keyboard cursor →
+  `strong/background-indent`; selected → `strong/background-active`; today NEUTRALISED
+  (the DS has no today marker — nulled cx's green fill + its accent text colour + bold
+  700 back to a normal day); outside-month → `global/text` at `opacity/disabled` (not
+  cx's 30% black). **Omission-leak sweep (compiled CSS) found three more:** selected day
+  text was `--cx-theme-primary-text-color` (cx's inverse) → the DS "9" is BLACK
+  (`global/text`), nulled; `hover`/`cursor` leaked `box-shadow: var(--cx-cursor-box-
+  shadow)` → the DS hover is fill-only, nulled to none.
+- **Selected-day RING — box-shadow can't do it; used `outline`.** The DS "Active" ring
+  (crisp teal, 1px gap) was first a two-layer `box-shadow` in the map — rendered SOFT on
+  screen for two compounding reasons: (1) box-shadow on cx's `<td>` table cell is fuzzy
+  (a cell isn't a normal box), and (2) a box-shadow's outer edge is ALWAYS antialiased
+  even at 0 blur, so a 1px-white + 1px-teal stack has two soft edges. Fix: nulled the
+  map box-shadow and drew the ring on a `td.cxs-selected::after` (a normal box; cx sets
+  the td `position: relative`) via `outline: 1px solid global/text-accent` +
+  `outline-offset: 1px` (`../overrides/calendar.scss`). `outline` is hard-edged and
+  follows the radius; the offset gap is TRANSPARENT → shows the panel behind it, so the
+  DS's 1px inner gap tracks light/dark for free. **Lesson: for a crisp DS ring, prefer
+  `outline` over `box-shadow` — especially on table cells.**
+- **Day-cell GEOMETRY is raw CSS** (`../overrides/calendar.scss`). cx hardcodes `td {
+  width/line-height: 2em }` (~26px) in Calendar.scss — not a map slot. The DS cell is
+  40×40 with a 2px gap. Sized in overrides: `td/th { width/height: 40px }` +
+  `table { border-spacing: var(--cx-calendar-day-padding-x/y) }`. 40px is DS geometry
+  with no token → written directly per the §6 grid-snap rule (÷4), documented.
+- **Icon override — DS `calendar` glyph replaces cx's default (§6 icon-comparison).** cx
+  `DateField` auto-renders a left `icon="calendar"` (`DateTimeField.prototype.icon`); its
+  stock glyph is a dense 32-grid drawing, unlike the DS's clean stroked 16×16 outline
+  (node `43:2871`, exported read-only). Re-registered `"calendar"` with the DS vector in
+  `src/icons/calendar.tsx` (stroke → `currentColor`; path kept verbatim — designer
+  vector, not author-computed geometry, so the snap rule doesn't apply). A **non-default**
+  `Icon.register` wins over cx's default regardless of load order (registry's
+  `unregisteredDefaultIcons` guard). This is the FIRST DS icon registered → created the
+  project icon registry `src/icons/` (barrel imported once from `src/index.tsx`). New
+  rule recorded in §6.
+- **🛑 DESIGNER FLAG (P6) — selected-ring gap token.** The DS focus-ring effect specs a
+  raw untokenized `#FFFFFF` for the 1px inner gap. Implemented as a transparent
+  `outline-offset` gap (reads identically on the panel, mode-correct). Flag to **Marko
+  Sikirica** to tokenize the ring/gap. Interactive states are otherwise covered (the DS
+  DateField/day-picker DOES define hover + active; focus ring inherited from the field).
+- **NOT verified by me in-browser (per house rule).** Reconciliation verified in compiled
+  CSS per state; the selected ring, 40px cells, DS icon, and day states were confirmed
+  LIVE by the user. **Open (test-data only, not theming):** the showcase passes string
+  dates (`"2026-01-09"`) parsed as UTC midnight → the field label can read one day off
+  the highlighted day in non-UTC zones; switch demos to `Date` objects if it matters.

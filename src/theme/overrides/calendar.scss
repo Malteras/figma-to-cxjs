@@ -1,0 +1,58 @@
+// Calendar (DateField dropdown) — day-cell GEOMETRY the cx maps can't carry.
+//
+// The day-cell COLOURS/states are reconciled in ../maps/calendar.scss. Geometry is
+// separate: cx hardcodes `td { width: 2em; line-height: 2em }` directly in
+// Calendar.scss (~26px at the 13px font) — NOT a state-map slot, so it cannot be a
+// map merge and must live here (loaded AFTER cx/src/index, so it wins the cascade).
+//
+// DS spec (Day Picker, node 579:1426): each day cell is a 40×40 square with the day
+// number centred, a 2px gap between cells (`cx-calendar/day-padding-x/y`, already the
+// #15 token), and `radius/sm` 10 corners (the rounded hover/selected fill — the radius
+// itself comes from the day-state map default). The 40px cell SIZE has no matching
+// token (the #15 `cx-calendar/*` layer defines the day GAP but no day-SIZE); it is
+// DS-authored geometry written directly per the §6 grid-snap rule (40 is ÷4).
+.cxb-calendar {
+    // 2px gap between day cells (DS `cx-calendar/day-padding-x/y`); the header day
+    // labels (th) share the same 40px columns so the grid lines up.
+    table {
+        border-collapse: separate;
+        border-spacing: var(--cx-calendar-day-padding-x)
+            var(--cx-calendar-day-padding-y);
+    }
+
+    td,
+    th {
+        width: 40px;
+        height: 40px;
+        line-height: normal;
+    }
+
+    // Selected-day RING (DS "Active", node 586:308) — a crisp teal outline with a
+    // 1px gap off the cell. Uses `outline` + `outline-offset`, NOT `box-shadow`: a
+    // box-shadow's outer edge is ALWAYS antialiased (soft) even at 0 blur, and stacking
+    // a 1px white band under a 1px teal band gives two fuzzy edges — it cannot render a
+    // hard-edged ring. `outline` renders crisp and (modern browsers) follows the
+    // border-radius. Drawn on a `::after` pseudo (a normal box; cx already sets the td
+    // `position: relative`) filling the cell (`inset: 0`); the map's `selected`
+    // box-shadow is nulled so no soft td-shadow remains.
+    //
+    // `outline-offset: 1px` is the DS's 1px inner gap: the offset gap is TRANSPARENT and
+    // shows the panel (surface-background) behind it — so the gap tracks light/dark for
+    // free, no colour needed. (The DS specs a raw #FFFFFF fill for that gap; a
+    // transparent offset reads identically on the panel and is mode-correct — still
+    // flagged to the designer to tokenize.) Applies regardless of focus (the DS selected
+    // day always shows the ring).
+    td.cxs-selected {
+        position: relative;
+
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: var(--radius-sm);
+            outline: 1px solid var(--color-global-text-accent);
+            outline-offset: 1px;
+            pointer-events: none;
+        }
+    }
+}

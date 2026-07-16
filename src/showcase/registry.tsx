@@ -2,6 +2,7 @@ import { CxFunctionalComponent } from "cx/ui";
 import { AccordionShowcase } from "./entries/accordion";
 import { ButtonShowcase } from "./entries/button";
 import { CheckboxShowcase } from "./entries/checkbox";
+import { DateFieldShowcase } from "./entries/datefield";
 import { InputShowcase } from "./entries/input";
 import { LookupFieldShowcase } from "./entries/lookupfield";
 import { RadioShowcase } from "./entries/radio";
@@ -42,6 +43,7 @@ export const showcaseEntries: ShowcaseEntry[] = [
     { id: "switch", label: "Switch button", group: "Components", component: SwitchShowcase },
     { id: "input", label: "Input Field", group: "Components", component: InputShowcase },
     { id: "lookupfield", label: "Select Field", group: "Components", component: LookupFieldShowcase },
+    { id: "datefield", label: "DateField", group: "Components", component: DateFieldShowcase },
     { id: "slider", label: "Slider", group: "Components", component: SliderShowcase },
 ];
 

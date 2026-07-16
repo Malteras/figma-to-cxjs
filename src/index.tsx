@@ -5,6 +5,7 @@ import { startHotAppLoop } from "cx/ui";
 import { Debug } from "cx/util";
 import { renderThemeVariables, defaultPreset } from "cx-theme-variables";
 
+import "./icons";
 import { Showcase } from "./showcase";
 import { $page, ShowcaseModel } from "./showcase/model";
 
