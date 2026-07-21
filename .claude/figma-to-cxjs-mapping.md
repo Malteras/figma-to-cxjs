@@ -1025,6 +1025,14 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   Added `--cx-input-padding: 8px` (`tailwind.css`) and wired it as `padding` in the
   `default` state (`theme/maps/input.scss`) — shared map, so **Select Field/LookupField
   gets the same fix for free**.
+  - **⚠️ SUPERSEDED 2026-07-21 — the custom shorthand was the WRONG lever.** This
+    `--cx-input-padding` shorthand fixed only the box padding; cx's field-TOOL geometry
+    (left icon / clear button) reads the NATIVE `--cx-input-padding-y`/`-x`, which stayed
+    at cx's default → the DateField calendar icon rendered ~2px too far left. Replaced by
+    reconciling `inputPaddingY`/`inputPaddingX` to 8px in `themePreset` (`src/index.tsx`),
+    which drives box padding AND tools from the same native vars; the shorthand + its
+    `padding:` map key + the `$cx-input-padding` `_tokens.scss` mirror were retired. See
+    the DateField entry's LEFT-ICON POSITION finding for the full write-up + lesson.
 - **Bonus: this also fixes an unrelated, previously unnoticed field-height gap.** The
   DS Input box height is 34px = border(2) + line-height(16) + padding-top/bottom
   (16 total, i.e. 8 each — matching the same 8px). At the old 5px padding, the
@@ -1265,11 +1273,11 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   shifts those labels ~8px left, flush with the slider track. No DS spec exists for slider
   labels (added for form consistency), so flush-left was accepted; revisit locally in the
   slider showcase if an indent is wanted there.
-- **The earlier field-padding fix (`824fc03`) is a SEPARATE concern** — that moved the
-  input's VALUE text (`--cx-input-padding: 8px`, `theme/maps/input.scss`), reconciling the
-  value's inset to the DS ~9-10px; it does not touch the label. Both were reported as
-  "misalignment" but are independent (label position vs value inset). See the Input Field
-  entry's padding note.
+- **The earlier field-padding fix (`824fc03`) is a SEPARATE concern** — that reconciled the
+  input's VALUE text inset to the DS ~9-10px (originally via `--cx-input-padding: 8px`, since
+  superseded 2026-07-21 by the native `inputPaddingY`/`inputPaddingX` in `themePreset` — see
+  the Input Field + DateField entries); it does not touch the label. Both were reported as
+  "misalignment" but are independent (label position vs value inset).
 
 ### Telco `DateField` (`567:193` "Calendar" → master `588:1353`; **authoritative state frame "Primitives DateField" `570:412`**, day picker `579:1426`)
 
@@ -1284,6 +1292,26 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   `$cx-std-field-state-style-map` already reconciled in `input.scss`, so the closed
   field (border / hover / focus / disabled / read-only / error) is DS-correct with zero
   new rules — same shared-map win as the Select Field.
+- **🛑 LEFT-ICON POSITION — the calendar icon was ~2px too far left (user-reported,
+  fixed 2026-07-21).** cx positions a field's left icon (and reserves the value text's
+  left padding) from the NATIVE `--cx-input-padding-y` var (`tool-left = padding-y +
+  border`), NOT from the custom `--cx-input-padding` shorthand the Input reconciliation
+  had introduced. That shorthand only fed the box `padding`; `--cx-input-padding-y`
+  stayed at cx `defaultPreset`'s **6px**, so the icon rendered at 6+1 = **7px** instead
+  of the DS's **9px** (border 1 + Field space/05 2 + Icon pl space/15 6, DS Input node
+  585:2371 → 203:315). Invisible until DateField because it is the **FIRST std field
+  with a LEFT icon** — text-only Input/Select never exercised the left-tool calc.
+  → **Fix (ladder rung 1):** reconcile the native cx vars in `themePreset`
+  (`src/index.tsx`) — `inputPaddingX: "8px"`, `inputPaddingY: "8px"` — so box padding
+  AND tool geometry both derive from the DS 8px and land at 9px. Field height unchanged
+  (box padding was already 8px). **Cleanup:** the now-redundant `--cx-input-padding`
+  shorthand was retired from `tailwind.css`, `theme/maps/input.scss` (its `padding:` key
+  removed — box padding derives natively from `$cx-default-input-padding` = the two
+  native vars), and the dead `$cx-input-padding` mirror in `_tokens.scss`. Verified:
+  `vite build` clean, no `--cx-input-padding:` in compiled CSS, user-confirmed visually.
+  → *Lesson: reconcile cx's NATIVE theme vars, not a parallel custom shorthand — cx's
+  own geometry math reads the native ones. A shorthand that covers only the obvious
+  surface (box padding) silently misses the derived surfaces (tool positions).*
 - **Panel needs ZERO rules.** bg (`--cx-calendar-background-color` = surface-background),
   padding 12, header weight 400 come from the #15 `cx-calendar/*` tokens; radius
   (`--cx-theme-border-radius` = radius/sm 10) + text colour (`--cx-theme-text-color` =

@@ -47,6 +47,19 @@ const themePreset = {
     borderRadius: "var(--radius-sm)",
     fontSize: "var(--text-md)",
     fontFamily: "var(--font-base)",
+    // Field padding — the DS Input/Select/DateField box uses 8px on every side
+    // (Field padding space/05 2px + Value padding space/15 6px = 8px, node 203:315).
+    // These native cx vars drive not just the box padding but the FIELD TOOL geometry:
+    // the left icon's `left` = padding-y + border, and the value text's left padding
+    // reserves padding-y + icon-size + padding-y. defaultPreset ships 6px, which left
+    // the DateField calendar icon at 7px (6+1) instead of the DS's 9px — ~2px too far
+    // left, hugging the border. (DateField is the first field with a LEFT icon, so
+    // it's the first place the gap shows; text-only fields never exposed it.) Pin to
+    // 8px so tools land on the DS positions. These vars ALSO feed cx's box padding
+    // (`$cx-default-input-padding`), so the input map no longer sets `padding` itself;
+    // field height is unchanged (8px either way — was the retired shorthand, now these).
+    inputPaddingX: "8px",
+    inputPaddingY: "8px",
     // Extensions — semantic keys the DS CxTheme collection leaves unmapped
     accentColor: "var(--color-accent-background)",
     // Text ON the accent fill (e.g. a selected LookupField/Menu option). Must contrast

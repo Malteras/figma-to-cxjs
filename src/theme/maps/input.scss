@@ -85,17 +85,21 @@ $cx-std-field-state-style-map: cx-deep-map-merge(
     $cx-std-field-state-style-map,
     (
         // Idle: transparent fill, 1px global/border ring, 10px radius, no shadow.
-        // padding: cx's own unreconciled default (5px) left the value text at
-        // border(1)+5=6px from the box edge, ~2px short of the DS's 9px (which
-        // itself matches the Label's 8px offset) — a real, visible label/value
-        // misalignment. Pinned to the DS-derived 8px so border(1)+8=9 matches.
+        // Box padding is NOT set here — it derives natively from the DS-reconciled
+        // `inputPaddingX`/`inputPaddingY` (8px) in `themePreset` (src/index.tsx) via
+        // cx's `$cx-default-input-padding`. Those same two vars ALSO drive the field
+        // TOOL geometry (left icon / clear button `left` = padding-y + border), so box
+        // padding and tool positions stay in sync at the DS 9px (border 1 + padding 8;
+        // DS box = Field space/05 2px + Value space/15 6px = 8px, node 203:315). An
+        // earlier custom `--cx-input-padding` shorthand set here reconciled only the
+        // box, not the tools — which left the DateField calendar icon ~2px too far left
+        // (7px vs 9px). Fixed by moving to the native vars; the shorthand is retired.
         default: (
             background-color: var(--cx-input-background-color),
             border-color: var(--cx-input-border-color),
             border-width: var(--cx-input-border-width),
             border-radius: var(--radius-sm),
             box-shadow: none,
-            padding: var(--cx-input-padding),
         ),
         // Hover: #fafafa fill + elevation/30 (= --shadow-30); border goes transparent
         // (kept 1px-wide so the box does not jitter — the shadow provides the edge).
