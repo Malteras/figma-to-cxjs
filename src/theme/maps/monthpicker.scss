@@ -1,0 +1,131 @@
+// MonthPicker (MonthField dropdown) — DS reconciliation for the cx `MonthPicker`.
+//
+// Source of truth: the Telco DS "MonthField" master (file YNlF4oqlgUjnRPRW7AWVZg,
+// node 572:599 → page "Calendar", section "MonthField") — which is the picker PANEL
+// itself (a year column + a 3-month grid + a quarter column) — plus the "Primitives
+// MonthFIled" state set (568:410): Year (Default 570:417 / Hover 1097:3388 / Active
+// 1097:3386), Month (570:420 / 1097:3400 / 1097:3402), Quarter (570:425 / 1097:3396 /
+// 1097:3398). Drilled PER-VARIANT (P1/P2 — the render is truth, token NAMES lie).
+//
+// ── WIDGET CHOICE — MonthField (input + month-picker dropdown) ─────────────────
+// The DS "MonthField" master IS the picker PANEL; the text field shown beside it is a
+// reused "Input Field" instance. cx splits this into `MonthPicker` (the grid) and
+// `MonthField` (a text input whose dropdown renders a `MonthPicker`) — the exact
+// DateField/Calendar split. We build cx `MonthField` (kind-1, themed not wrapped —
+// no component folder; `<MonthField>` used directly, variants via props). The FIELD
+// SHELL is inherited for FREE: MonthField reads the SHARED `$cx-std-field-state-style-
+// map` already reconciled in `input.scss` (six DS input states), and its left icon
+// default is `"calendar"` — the SAME DS glyph already registered in src/icons/
+// calendar.tsx. So this file only reconciles the PANEL. SINGLE-MONTH scope for now
+// (mirrors DateField): the DS `range` day states are not wired.
+//
+// ── PANEL CONTAINER — one fix: the #15 width MISMAP ───────────────────────────
+// The panel bg / radius / border are already DS-correct with no rule:
+//   • background = --cx-monthpicker-background-color = surface-background #f7f7f8 (#15)
+//   • border     = 0 inside a MonthField dropdown (cx-theme-variables/overrides.scss:27
+//                  `.cxb-monthpicker.cxm-dropdown { --cx-monthpicker-border-width: 0 }`
+//                  — the dropdown wrapper provides the chrome)
+//   • radius     = --cx-theme-border-radius = radius/sm 10 (themePreset)
+// BUT the #15 layer wired DS `cx-monthpicker/width` (= 40, the CELL width — the design
+// context shows `w-[var(--cx-monthpicker/width,40px)]` on the MONTH cell) onto cx's
+// `monthPickerWidth`, which is the CONTAINER width (`$cx-default-monthpicker-width`).
+// So `.cxb-monthpicker` would render 40px WIDE and — with the dropdown's
+// `firstChildDefinesWidth` — collapse the whole panel to 40px. Override the container
+// width to hug the grid; the 40px CELL width is applied to the month `td` in
+// ../overrides/monthpicker.scss (§6 grid-snap). ⚠️ FLAG for the token pass (#15):
+// `monthPickerWidth` should map the DS PANEL width, not the cell width.
+//
+// ── CELLS — null the cx list-item SUPERSET (§6), reconcile to DS ──────────────
+// cx derives `$cx-monthpicker-cell-state-style-map` from `$cx-list-item` (the SAME
+// base as the calendar day cells), so it ships the same look the DS never sanctions:
+// a grey hover, a BLUE keyboard cursor, a BLUE/accent selected fill + inverse text,
+// plus a cursor box-shadow. The DS MonthPicker uses (per the state nodes above):
+//   • Month td text  → global/text-subtle #71717a (grey). Year th + Quarter th text →
+//                      global/text-accent #0d7a82 (teal) — already correct via the #15
+//                      `cx-monthpicker/year-color` + `-quarter-color` tokens (both teal),
+//                      so ONLY the month `default` colour is set here.
+//   • Hover / cursor → strong/background-indent #02020309 fill, NO border (the DS
+//                      Month/Year/Quarter Hover nodes carry ONLY the fill — unlike the
+//                      calendar day hover, which adds a border). Null cx's cursor shadow.
+//   • Selected       → strong/background-active #0202030f fill; text stays the cell's
+//                      own colour. Only MONTH cells ever get `.cxs-selected` (cx never
+//                      persists year/quarter selection — see the render), so `selected`
+//                      keeps the month subtle colour. The teal RING is the DS FOCUS
+//                      effect → drawn on a focus-scoped `::after` in ../overrides.
+//   • Disabled month → 50% opacity (DS `opacity/disabled`); cx-theme-variables recolours
+//                      it to 30% text → reconcile back to the DS opacity dim.
+// All values are mode-reactive DS custom props, so the panel follows light/dark.
+@use "cx/src/maps" as *;
+@use "cx/src/util/scss/deep-merge" as *;
+
+// Container: undo the #15 cell-width-as-container-width mismap (see header). `max-content`
+// hugs the year + month + quarter columns (sized in ../overrides) so the dropdown width
+// tracks the grid, not a 40px cell.
+$cx-monthpicker-state-style-map: cx-deep-map-merge(
+    $cx-monthpicker-state-style-map,
+    (
+        default: (
+            width: max-content,
+        ),
+    )
+);
+
+$cx-monthpicker-cell-state-style-map: cx-deep-map-merge(
+    $cx-monthpicker-cell-state-style-map,
+    (
+        // Month cells (plain td) render subtle grey. Year (.cxe-monthpicker-year) and
+        // Quarter (th) override to teal via their own higher-specificity year/quarter
+        // rules (both driven teal by the #15 tokens), so this `default` colour is the
+        // MONTH colour only.
+        default: (
+            color: var(--color-global-text-subtle),
+        ),
+        // Quarter cells are <th> → the browser UA stylesheet leaks `font-weight: bold`
+        // (§6 omission ≠ none). The DS quarter label is font-weight-medium 500 (design
+        // context node 570:424); cx's `quarter` key sets only the colour, so pin the
+        // weight here. (Year th gets 600 via `.cxe-monthpicker-year`; months are td → UA
+        // normal 400, both already DS-correct.)
+        quarter: (
+            font-weight: var(--font-weight-medium),
+        ),
+        // Hover: DS strong/background-indent fill, NO border, null cx's grey + cursor
+        // shadow. cx also applies `hover` to `th:hover` so year/quarter share the fill.
+        hover: (
+            background-color: var(--color-strong-background-indent),
+            box-shadow: none,
+            outline: none,
+        ),
+        // NB: the plain keyboard-`cursor` state is NOT set here — MonthPicker.scss reads
+        // the raw `$cx-list-item` (not this cell map) for `:focus td.cxs-cursor`, so a key
+        // here would be dead. The DS "Focus" state (active fill + teal ring) is applied to
+        // `.cxs-cursor` in ../overrides/monthpicker.scss instead.
+        //
+        // Selected (DS "Active", months only): strong/background-active fill, text stays
+        // the month subtle colour (the DS Month Active node 1097:3402 is still #71717a).
+        // Null cx's accent fill + inverse text + shadow. Active is FILL-ONLY (no ring —
+        // the DS Active node carries no stroke); the teal ring is the separate DS "Focus"
+        // effect, drawn on the keyboard-cursor cell in ../overrides.
+        selected: (
+            background-color: var(--color-strong-background-active),
+            color: var(--color-global-text-subtle),
+            box-shadow: none,
+        ),
+        // Selected + keyboard-focused: cx applies this via the cell map. Active fill; the
+        // teal ring comes from the `.cxs-cursor` ::after in ../overrides (this cell also
+        // matches `.cxs-cursor`).
+        "selected-cursor": (
+            background-color: var(--color-strong-background-active),
+            color: var(--color-global-text-subtle),
+            box-shadow: none,
+        ),
+        "selected-hover": (
+            background-color: var(--color-strong-background-active),
+        ),
+        // Unselectable/outside months: DS 50% opacity (cx-theme-variables recolours to
+        // 30% text) — reconcile to the DS opacity dim, normal text colour.
+        outside: (
+            color: var(--color-global-text-subtle),
+            opacity: var(--opacity-disabled),
+        ),
+    )
+);

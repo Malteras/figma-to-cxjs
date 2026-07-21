@@ -1435,3 +1435,93 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   LIVE by the user. **Open (test-data only, not theming):** the showcase passes string
   dates (`"2026-01-09"`) parsed as UTC midnight → the field label can read one day off
   the highlighted day in non-UTC zones; switch demos to `Date` objects if it matters.
+
+### Telco `MonthField` (`567:193` "Calendar" → master `572:599`; state set "Primitives MonthFIled" `568:410`)
+
+- **Kind-1 (1:1 CxJS widget) — themed, NOT wrapped.** Maps to cx `MonthField` (a text
+  input whose dropdown renders a cx `MonthPicker`) — the exact DateField/Calendar split.
+  No `components/` folder; `<MonthField>` used directly in the showcase, variants via
+  props. The DS "MonthField" master (`572:599`) IS the picker PANEL (year column ×
+  3-month grid × quarter column); the field beside it is a reused Input Field instance.
+  **Single-month scope** (mirrors DateField) — the DS `range` states are not wired.
+- **Field shell + left icon inherited for FREE — ZERO field rules.** `MonthField` reads
+  the shared `$cx-std-field-state-style-map` already reconciled in `input.scss`, and its
+  left-icon default is `"calendar"` (`MonthField.prototype.icon`) — the SAME DS glyph
+  already registered in `src/icons/calendar.tsx` for DateField. So the closed field
+  (border/hover/focus/disabled/read-only/error + left calendar icon at the DS 9px) is
+  correct with no new work. This file only themes the PANEL.
+- **🛑 #15 TOKEN MISMAP — `monthPickerWidth` (DS CELL width 40) wired to cx's CONTAINER
+  width.** The DS `cx-monthpicker/width` = 40 is the MONTH-cell width (the design context
+  shows `w-[var(--cx-monthpicker/width,40px)]` on the Month cell), but issue #15 mapped
+  it onto cx's `monthPickerWidth` → `$cx-default-monthpicker-width` (the CONTAINER width).
+  So `.cxb-monthpicker` rendered **40px wide** and — with the dropdown's
+  `firstChildDefinesWidth` — would collapse the whole panel to 40px. → **Fix:** override
+  the container `width: max-content` (`../maps/monthpicker.scss`) to hug the grid; the
+  40px CELL width is applied to the month `td` in `../overrides/monthpicker.scss` (§6
+  grid-snap). **FLAG for the token pass (#15):** `monthPickerWidth` should carry the DS
+  PANEL width, and there is no cx token for the DS cell width. (Also: `cx-monthpicker/
+  cell-padding` 2 is the DS ROW gap, not the cell's 8px inner padding — cell sizing is
+  handled by fixed `td/th` box sizes in overrides instead.)
+- **Cells — §6 null the cx list-item SUPERSET** (`../maps/monthpicker.scss`). cx derives
+  `$cx-monthpicker-cell-state-style-map` from `$cx-list-item` (same base as calendar day
+  cells): grey hover, BLUE cursor, accent selected fill + inverse text. Reconciled to the
+  DS state nodes (Year `570:417`/`1097:3388`/`1097:3386`, Month `570:420`/`1097:3400`/
+  `1097:3402`, Quarter `570:425`/`1097:3396`/`1097:3398`):
+  - **Text colours (render is truth):** MONTH `td` = `global/text-subtle` #71717a (grey,
+    set on the cell `default`); YEAR + QUARTER `th` = `global/text-accent` #0d7a82 (teal)
+    — ALREADY correct via the #15 `cx-monthpicker/year-color` + `-quarter-color` tokens
+    (both teal), so only the month colour is set here. (Both year and quarter are `<th>`;
+    the year additionally carries `.cxe-monthpicker-year`.)
+  - **Hover / cursor** → `strong/background-indent` fill, **NO border** (unlike the
+    calendar day hover — the DS Month/Year/Quarter Hover nodes carry ONLY the fill). cx
+    applies `hover` to `th:hover` too, so year/quarter share the fill for free.
+  - **Three interaction states — Hover / Active / FOCUS, verified per node (user-caught
+    2026-07-21).** The DS has THREE distinct cell states, not two: **Hover** (mouse, node
+    1097:3400) = `strong/background-indent` fill, NO ring; **Active** (the selected value,
+    node 1097:3402 month / 1097:3386 year) = `strong/background-active` fill, **NO ring**
+    (the Active node carries no stroke — fill only); **Focus** (the keyboard-focused cell,
+    node **5001:1356**) = the ACTIVE fill **PLUS** the teal "Focus ring" effect
+    (`0 0 0 1px #fff, 0 0 0 2px global/text-accent`). Mapping to cx: Hover → `:hover`
+    (../maps `hover`); Active → `.cxs-selected` (../maps `selected`, fill-only); **Focus →
+    `.cxs-cursor`** (../overrides) — cx sets `.cxs-cursor` ONLY while the picker is focused
+    (`showCursor = focused`) and moves it with the arrow keys, so the ring correctly
+    FOLLOWS keyboard navigation rather than sitting statically on the selection.
+    **⚠️ First-pass ERROR, corrected:** I initially put the ring on `:focus td.cxs-selected`
+    and gave `.cxs-cursor` an indent (hover) fill — inverting Active vs Focus. Fixed: the
+    cursor cell gets active fill + ring; selected is fill-only. (`.cxs-selected` is months
+    only — cx never persists year/quarter selection — but `.cxs-cursor` covers td AND th,
+    since keyboard nav visits the year + quarter columns too.)
+  - **Ring technique** (`../overrides/monthpicker.scss`): `outline: 1px global/text-accent`
+    + transparent `outline-offset: 1px` on a `::after` (crisp on a `<td>`, where box-shadow
+    is fuzzy), same treatment + reasoning as the calendar ring. Rendered 1px for
+    consistency with the calendar (DS is 2px teal + 1px white gap) — designer flag to
+    tokenize the ring/gap carries over.
+- **🛑 Omission-leak sweep (compiled CSS) — keyboard-cursor leaked cx's ring.**
+  MonthPicker.scss reads `$cx-list-item` **DIRECTLY** for the `:focus td.cxs-cursor` rule
+  (NOT the cell state-map — a difference from Calendar, which reads its day map), so the
+  `../maps` `cursor` merge could not reach it: the cursor cell kept a transparent bg +
+  `box-shadow: var(--cx-cursor-box-shadow)`. **Also (user-caught, 2026-07-21):** quarter
+  cells are `<th>` → the browser UA stylesheet leaked `font-weight: bold`; the DS quarter
+  is font-weight-medium 500 (`570:424`) and cx's `quarter` key sets only colour, so pinned
+  `font-weight` on the `quarter` map key (year gets 600 via `.cxe-monthpicker-year`; months
+  are `td` = UA normal 400). Cursor fixed with a **scoped** override
+  (`.cxb-monthpicker:focus td.cxs-cursor, …th.cxs-cursor { background-color:
+  strong/background-indent; box-shadow: none }`) — same specificity, loaded later, wins;
+  the cursor+selected combo (higher specificity) keeps the active fill. → *Lesson: a
+  widget can read the RAW `$cx-list-item` for some cell states even when it has a derived
+  cell map — verify EACH state in compiled CSS; a cell-map merge is not guaranteed to
+  reach every state.*
+- **Cell GEOMETRY is raw CSS** (`../overrides/monthpicker.scss`, §6 grid-snap, all ÷4).
+  cx tokenizes only the mismapped container width, so cell SIZES are DS-authored: month
+  `td` 40×32 (`570:420`), quarter `th:not(.cxe-monthpicker-year)` 32×32 (`570:425`), year
+  column via 16px side gutters + `rowSpan=4` × 32px = 128px tall (`570:417`).
+- **Interactive states covered — no P6 gap.** The picker defines hover (nodes) and a
+  focus affordance (keyboard cursor → hover fill; selected → teal focus ring); the field
+  reuses the input map's reconciled hover + focus. So — unlike the toggles — **no
+  missing-state designer flag** for this component. The only designer flag carried over
+  is the shared ring-gap token (`#FFFFFF`, same as the calendar ring → **Marko
+  Sikirica**).
+- **NOT verified by me in-browser (per house rule).** All rules verified in compiled CSS
+  per state; `vite build` clean. **Needs the user's visual check:** the container
+  `width: max-content` fix (that the panel sizes to the grid, not 40px, and the year list
+  scrolls cleanly with the vertical scrollbar), plus the cell colours/ring live.

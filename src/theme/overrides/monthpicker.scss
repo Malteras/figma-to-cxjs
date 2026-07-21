@@ -1,0 +1,78 @@
+// MonthPicker (MonthField dropdown) — cell GEOMETRY + the selected focus RING that
+// the cx maps can't carry.
+//
+// The cell COLOURS/states are reconciled in ../maps/monthpicker.scss. This file holds
+// what a state-map slot can't express: fixed cell SIZES (cx tokenizes only a mismapped
+// container width — see the maps header) and the teal selected-focus ring (a pseudo-
+// element). Loaded AFTER cx/src/index, so it wins the cascade.
+//
+// DS geometry (Primitives MonthFIled, node 568:410): Month cell 40×32 (570:420),
+// Quarter cell 32×32 (570:425), Year cell 64×128 (570:417 — 4 rows tall via rowSpan).
+// Cell SIZES have no cx token (the #15 `cx-monthpicker/width` 40 was mismapped to the
+// container), so they are DS-authored geometry written directly per the §6 grid-snap
+// rule (all ÷4). The year cell's 128px height falls out for free: the year `th` spans
+// 4 rows (rowSpan=4 in MonthPicker.tsx), so 4 × 32px = 128px.
+.cxb-monthpicker {
+    // Fixed cell box (§6 grid-snap; box-sizing:border-box so any hover fill/ring stays
+    // inside and never shifts the grid). 32px row height → 128px year column.
+    td,
+    th {
+        box-sizing: border-box;
+        height: 32px;
+    }
+
+    // Month td = 40px wide (DS 570:420). Quarter th = 32px (DS 570:425). The year th
+    // also matches `th`, so scope the 32px to NON-year th and give the year column the
+    // DS 16px side gutters (space/40, ÷4) so "2026" has room (DS year col ≈ 64px).
+    td {
+        width: 40px;
+    }
+
+    th:not(.cxe-monthpicker-year) {
+        width: 32px;
+    }
+
+    .cxe-monthpicker-year {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    // ── The DS three interaction states, mapped to cx cell states ─────────────────
+    //   • HOVER  (mouse, node 1097:3400) → strong/background-indent fill, NO ring →
+    //     handled by the day `hover` map (../maps): `td:hover, th:hover`.
+    //   • ACTIVE (the selected value, node 1097:3402/1097:3386) → strong/background-active
+    //     fill, NO ring (the DS Active node carries no stroke) → `.cxs-selected` (../maps).
+    //   • FOCUS  (the keyboard-focused cell, node 5001:1356) → the ACTIVE fill PLUS the
+    //     teal "Focus ring" effect. In cx this is `.cxs-cursor`, which is set ONLY while
+    //     the picker has focus (`showCursor = focused`) and moves with the arrow keys —
+    //     so the ring correctly follows keyboard navigation, not the static selection.
+    //
+    // cx reads the raw `$cx-list-item` (not the cell map) for `:focus td.cxs-cursor`, so
+    // it can't be reconciled via ../maps — do it here. Give the cursor cell the DS active
+    // fill + ring (covering td=month AND th=year/quarter, since keyboard nav visits all
+    // three columns), and null cx's transparent bg + `--cx-cursor-box-shadow` leak.
+    //
+    // The ring is `outline` + `outline-offset`, NOT box-shadow (a box-shadow on a <td> is
+    // fuzzy — a table cell isn't a normal box; outline renders crisp and follows the
+    // radius). `outline-offset: 1px` is the DS's 1px inner gap — TRANSPARENT, so it shows
+    // the panel behind and tracks light/dark for free. (The DS specs a raw #FFFFFF gap +
+    // a 2px teal ring; rendered as a 1px outline for consistency with the calendar ring —
+    // same policy + designer flag to tokenize.)
+    &:focus td.cxs-cursor,
+    &:focus th.cxs-cursor {
+        background-color: var(--color-strong-background-active);
+        box-shadow: none;
+        position: relative;
+    }
+
+    &:focus td.cxs-cursor::after,
+    &:focus th.cxs-cursor::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: var(--radius-sm);
+        outline: 1px solid var(--color-global-text-accent);
+        outline-offset: 1px;
+        pointer-events: none;
+    }
+}
