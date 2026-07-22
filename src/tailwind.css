@@ -51,6 +51,11 @@
     --color-accent-background: #51515c;
     --color-accent-background-hover: #595964;
     --color-accent-background-active: #494950;
+    /* DS accent/border — the resting stroke colour of the DateTimePicker wheel
+       chevrons (Primitives DateTimeField, nodes 598:358 / 610:319; the Hover nodes
+       598:360 / 610:322 rebind the SAME glyph to global/text). NOT emitted by the
+       #5/#15 token export; added here from the live node in light mode. */
+    --color-accent-border: #cdcece;
 
     --color-strong-background: #fafafa;
     --color-strong-background-alt: #02020306;
@@ -383,6 +388,12 @@
     --color-accent-background: #e4e5e7;
     --color-accent-background-hover: #eaebeb;
     --color-accent-background-active: #cbcbcd;
+    /* accent/border dark value NOT yet readable (the DS frame can't be flipped to
+       dark — same limitation as strong/border-hover below). Falls back to the dark
+       global/text (#fafafa) at the 50% dim cx itself uses for these chevrons, so the
+       glyph stays legible instead of inheriting a light-mode grey; flagged to Marko
+       to export the dark accent/border, then set the real value here. */
+    --color-accent-border: #fafafa80;
 
     --color-strong-background: #fcfcfd09;
     --color-strong-background-alt: #fcfcfd0a;

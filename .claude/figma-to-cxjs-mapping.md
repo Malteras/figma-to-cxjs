@@ -1599,15 +1599,30 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   not change a `width: fit-content` clip, and an `inset` box-shadow — the only true inside-stroke
   in CSS — paints BELOW children, so the selection band would cover the border across the centre
   row, the reverse of the Figma render.
+- **🛑 CHEVRON COLOUR is a per-state TOKEN BINDING, not an opacity dim (P2) — QA-caught.** cx
+  paints the wheel arrows in `currentColor` at `opacity: 0.5` (≈ #828282 against the DS text),
+  which reads far heavier than the DS. The DS binds two different COLOURS to the same glyph:
+  **Default** (`598:358` / `610:319`) = `accent/border` **#cdcece**, a genuinely light grey;
+  **Hover** (`598:360` / `610:322`) = `global/text` **#050505** on the `strong/background-active`
+  fill. The glyph itself was already right (the registered DS `drop-down`, rotated 180° for the
+  up arrow — geometrically identical to DS "Chevron up" `43:2891`, whose icon box is
+  `left-1/4 right-1/4 top-[37.5%] bottom-[37.5%]` = the same 8×4 chevron); **only the colour was
+  wrong.** → opacity nulled, both states set a colour. **`accent/border` was missing from the #5
+  token layer** — added to `tailwind.css` from the live node (light #cdcece; the DARK value is not
+  readable from the DS file, so it falls back to the dark text at 50% and is flagged to Marko,
+  same treatment as `strong/border-hover`). → *Lesson: "our icon looks wrong" is usually the
+  COLOUR binding, not the path. Check the per-state variable defs on the icon's own node before
+  touching the glyph.*
 - **🛑 P6 — the DS ships NO focus state anywhere on this component**, and no per-wheel active
-  marker (only a chevron Hover, `598:360` / `610:322` = the glyph at full strength on a
-  `strong/background-active` fill, no radius). Two rings added: the standard
-  `--cx-theme-focus-box-shadow` on the panel (the actual focusable element — `DateTimePicker`
-  renders `tabIndex={0}` and pipes arrow keys to the active wheel; cx clears the browser outline
-  and puts nothing back), and the DS teal ring on `.cxs-active`'s clip while the panel is focused,
-  so keyboard users can see which column the arrows drive. Ring technique + 1px rendering follow
-  the calendar/monthpicker precedent. **Both gaps flagged to the UI designer (Marko Sikirica),
-  alongside the carried-over ring-gap token.**
+  marker (only the chevron Hover above). The ring goes on the **active wheel's clip**, not the
+  panel: `DateTimePicker.onFocus` assigns the first wheel to `activeWheel` whenever none is set
+  and `onBlur` clears it, so `.cxs-active` exists *exactly* while the panel is focused — a ring
+  there is always visible on focus AND shows which column the arrow keys drive. A second ring
+  around the whole panel (`--cx-theme-focus-box-shadow` on `.cxb-datetimepicker:focus`) was shipped
+  first and **removed after QA (2026-07-22)**: inside a dropdown it reads as a stray double border
+  over the dropdown's own chrome. Ring technique + 1px rendering follow the calendar/monthpicker
+  precedent. **The missing-state gaps are flagged to the UI designer (Marko Sikirica), alongside
+  the carried-over ring-gap token and the dark `accent/border` above.**
 - **Verified in-browser** (light + dark): the panel opens with the DS layout, fills, dimming and
   chevron hover; measured live — panel `inline-flex` gap 8 / padding 4 / border 0 / 13px /
   #f7f7f8 / radius 10, column padding 28 0, option 59×26 at 4px 12px / line-height 18, selection

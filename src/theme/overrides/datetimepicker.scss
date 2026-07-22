@@ -91,18 +91,17 @@
     border-width: 0;
     border-color: transparent;
 
-    // P6 a11y focus — the DS omits it. cx explicitly clears the browser outline
-    // (`&:focus { outline: 0 }`) and puts nothing back, which would leave the picker with
-    // no visible focus at all.
-    &:focus {
-        box-shadow: var(--cx-theme-focus-box-shadow);
-    }
-
-    // Which column the arrow keys drive. `.cxs-active` is set on the wheel the user last
-    // grabbed; scoping to `:focus` keeps the ring a keyboard-focus affordance rather than
-    // a permanent mouse artefact. `outline` (not box-shadow) + a transparent
-    // `outline-offset` gap, the same technique + 1px rendering as the calendar and month
-    // picker rings.
+    // P6 a11y focus — the DS omits it, and cx clears the browser outline
+    // (`&:focus { outline: 0 }`) without putting anything back. The ring goes on the
+    // ACTIVE WHEEL, not on the panel: `DateTimePicker.onFocus` assigns the first wheel to
+    // `activeWheel` whenever none is set and `onBlur` clears it, so `.cxs-active` exists
+    // exactly while the panel is focused — a ring there is always visible on focus AND
+    // tells the user which column the arrow keys drive. A second ring around the whole
+    // panel was tried and removed: inside a dropdown it reads as a stray double border on
+    // top of the dropdown's own chrome (QA, 2026-07-22).
+    //
+    // `outline` (not box-shadow) + a transparent `outline-offset` gap, the same technique
+    // and 1px rendering as the calendar and month picker rings.
     &:focus
         .cxe-datetimepicker-wheel-container.cxs-active
         .cxe-datetimepicker-wheel-clip {
@@ -153,17 +152,32 @@
 // inset 5px. The arrow icon is absolutely centred by cx, so it stays centred in the
 // bigger box. `--cx-input-tool-size`-based sizing is deliberately NOT reused: this box is
 // the DS chevron's own geometry, not a field tool.
+//
+// 🛑 The GLYPH COLOUR is a per-state token binding, not a dim (P2 — the render is truth,
+// and cx's approximation reads far too dark). cx paints the arrow in `currentColor` at
+// `opacity: 0.5` (≈ #828282 against the DS text colour). The DS binds two different
+// COLOURS to the same glyph: Default (598:358 / 610:319) = `accent/border` #cdcece, a
+// genuinely light grey; Hover (598:360 / 610:322) = `global/text` #050505 on the
+// `strong/background-active` fill. So the opacity dim is nulled and both states set a
+// colour. (`accent/border` was missing from the #5 token layer — added to tailwind.css
+// from the live node; its DARK value is not readable from the DS file and falls back to
+// the 50% text dim there, flagged to the designer.)
 .cxe-datetimepicker-wheel-arrow-up,
 .cxe-datetimepicker-wheel-arrow-down {
     width: $space-80;
     height: $space-60;
     margin-left: -0.5 * $space-80;
 
-    // DS Hover (598:360 / 610:322): the glyph at full strength on a
-    // strong/background-active fill. cx already restores opacity 1 on hover; the fill is
-    // the DS addition. No radius — the DS hover node is a square-cornered rect.
+    // The registered DS chevron is `stroke: currentColor`, so `color` drives the glyph.
+    color: var(--color-accent-border);
+    opacity: 1;
+
+    // DS Hover: the glyph at full strength on a strong/background-active fill. No radius
+    // — the DS hover node is a square-cornered rect.
     &:hover {
+        color: var(--color-global-text);
         background-color: var(--color-strong-background-active);
+        opacity: 1;
     }
 }
 
