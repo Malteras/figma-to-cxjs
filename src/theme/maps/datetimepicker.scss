@@ -1,0 +1,95 @@
+// DateTimePicker (DateTimeField dropdown) — DS reconciliation of the wheel SELECTION
+// band, the one part of the picker a cx state map can carry.
+//
+// Source of truth: the Telco DS "DateTimeField" master (file YNlF4oqlgUjnRPRW7AWVZg,
+// node 663:1007 → page "Calendar", section "DateTimeField") plus the "Primitives
+// DateTimeField" state set (570:414): Year (Default 596:266 / Active 596:281),
+// Chevron (Default Down 598:358 / Hover Down 598:360 / Default Up 610:319 / Hover Up
+// 610:322), Picker Column (610:547). Drilled PER-VARIANT (P1/P2 — the render is truth,
+// token NAMES lie).
+//
+// ── WIDGET CHOICE — DateTimeField (input + wheel-picker dropdown) ──────────────
+// The DS master IS the picker PANEL: five "Picker Column"s (year - month - date, gap,
+// hours : minutes), each a chevron-up + a bordered 3-row clip + a chevron-down. That
+// is exactly cx `DateTimePicker` (five `WheelComponent`s with the same separators and
+// the same spacer between the date and time groups), rendered by `DateTimeField` as a
+// dropdown — the same field/picker split as DateField/Calendar and MonthField/
+// MonthPicker. Kind-1: themed, NOT wrapped (no component folder; `<DateTimeField>` is
+// used directly and variants are props).
+//
+// The FIELD SHELL is inherited for FREE: `DateTimeField` reads the shared
+// `$cx-std-field-state-style-map` reconciled in `input.scss` (the six DS input states)
+// and its left-icon default is `"calendar"` (`DateTimeField.prototype.icon`) — the same
+// DS glyph already registered in `src/icons/calendar.tsx`. The wheel ARROWS render
+// `Icon.render("drop-down")`, already re-registered to the DS Feather chevron, and the
+// up arrow is the same glyph rotated 180° — matching the DS "Chevron up" (43:2891). So
+// no field rules and no icon work; this pair of files themes the PANEL only.
+//
+// ── FREE FROM THE #15 TOKEN LAYER — verified against the node ─────────────────
+// cx-theme-variables already wires the picker's chrome to DS-covered `--cx-*` tokens,
+// and every one of them matches the master node with no rule needed:
+//   • panel bg    = --cx-datetimepicker-background-color = surface-background #f7f7f8
+//   • panel radius= --cx-theme-border-radius = radius/sm 10
+//   • clip bg     = --cx-datetimepicker-background-color (the SAME token) — the DS clip
+//                   is transparent over the panel, so an equal fill renders identically
+//                   AND keeps cx's dimming masks working (they paint `background:
+//                   inherit`; a transparent clip would dim nothing — see ../overrides)
+//   • clip border = --cx-wheel-border-width 1 / --cx-wheel-border-color #e4e4e7
+//                   (global/border), radius --cx-theme-border-radius 10
+//   • font-size   = --cx-theme-font-size = text-md 13
+//
+// ── SELECTION BAND — null the cx BLUE superset (§6), reconcile to the DS ──────
+// cx paints the centre row with `$cx-wheel-selection-state-style-map`: a 2px top+bottom
+// BLUE border (#9bc8ff) over a 10%-blue fill, going a stronger blue (#3c7eff) on the
+// `.cxs-active` wheel. The DS has no border and no blue at all — the active row (Year
+// Active 596:281) is a plain `strong/background-active` #0202030f fill on a radius/xs 8
+// rounded rect, with the option text at full strength (`global/text`). So: DS fill, DS
+// radius, borders nulled to their no-op, and the `active` key nulled to the SAME fill so
+// no blue can leak on mouse-down. cx's `margin-top: -2px` exists only to compensate for
+// that 2px border — with the border gone it would shift the band off the row, so it is
+// zeroed here too.
+//
+// The DS defines NO focus state for the picker (P6 gap — flagged to the designer) and no
+// per-wheel active state; the a11y focus ring and the teal active-wheel ring are added in
+// ../overrides/datetimepicker.scss, following the calendar/monthpicker ring policy.
+//
+// NB the map is shared with the standalone `Wheel` widget (both go through
+// `cx-wheel-elements`), which the catalog does not ship — the DS has no bare wheel.
+// NB `$cx-wheel-selection-state-style-map` is declared in cx's form VARIABLES module
+// (`cx/src/widgets/form/variables.scss`), not in the maps module the other widget maps
+// come from — hence `cx/src/variables` here.
+@use "cx/src/variables" as *;
+@use "cx/src/util/scss/deep-merge" as *;
+
+$cx-wheel-selection-state-style-map: cx-deep-map-merge(
+    $cx-wheel-selection-state-style-map,
+    (
+        // DS Year "Active" (596:281): strong/background-active fill on a radius/xs 8
+        // rounded rect, no stroke. Null cx's 2px blue rails to their no-op (§6 omission
+        // ≠ none: width 0 alone would leave the colour ready to paint on any state that
+        // re-adds a width) and zero the -2px border compensation.
+        default: (
+            background-color: var(--color-strong-background-active),
+            border-width: 0,
+            border-color: transparent,
+            border-radius: var(--radius-xs),
+            margin-top: 0,
+        ),
+        // The wheel the pointer last grabbed. The DS has no such state — hold the same
+        // fill so cx's stronger blue can never appear; the active wheel is instead marked
+        // with the DS teal ring in ../overrides (keyboard-visible, ring policy shared with
+        // the calendar + month picker).
+        // BOTH keys are required, and this is a §6 trap worth spelling out: cx writes this
+        // state with the `background` SHORTHAND (the #3c7eff blue), while
+        // cx-theme-variables adds a SECOND declaration on top of it —
+        // `background-color: color-mix(in srgb, var(--cx-button-active-state-mix-color)
+        // 12%, transparent)`, the generic "active" state-mix. Overriding only one key
+        // leaves the other in the compiled rule, and `background-color` is emitted last,
+        // so the state-mix would win. Setting both replaces each in place.
+        active: (
+            background: var(--color-strong-background-active),
+            background-color: var(--color-strong-background-active),
+            border-color: transparent,
+        )
+    )
+);

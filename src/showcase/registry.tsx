@@ -3,6 +3,7 @@ import { AccordionShowcase } from "./entries/accordion";
 import { ButtonShowcase } from "./entries/button";
 import { CheckboxShowcase } from "./entries/checkbox";
 import { DateFieldShowcase } from "./entries/datefield";
+import { DateTimeFieldShowcase } from "./entries/datetimefield";
 import { InputShowcase } from "./entries/input";
 import { LookupFieldShowcase } from "./entries/lookupfield";
 import { MonthFieldShowcase } from "./entries/monthfield";
@@ -46,6 +47,7 @@ export const showcaseEntries: ShowcaseEntry[] = [
     { id: "lookupfield", label: "Select Field", group: "Components", component: LookupFieldShowcase },
     { id: "datefield", label: "DateField", group: "Components", component: DateFieldShowcase },
     { id: "monthfield", label: "MonthField", group: "Components", component: MonthFieldShowcase },
+    { id: "datetimefield", label: "DateTimeField", group: "Components", component: DateTimeFieldShowcase },
     { id: "slider", label: "Slider", group: "Components", component: SliderShowcase },
 ];
 

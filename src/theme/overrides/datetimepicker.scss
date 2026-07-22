@@ -1,0 +1,176 @@
+// DateTimePicker (DateTimeField dropdown) — panel/column GEOMETRY, the chevron hover,
+// and the two rings that no cx map slot can carry.
+//
+// The selection band's COLOURS are reconciled in ../maps/datetimepicker.scss. Everything
+// here is either raw geometry (cx hardcodes the panel/column/arrow boxes straight into
+// DateTimePicker.scss + Wheel.scss — plain declarations, not state-map slots) or a
+// pseudo/scoped rule. Loaded AFTER cx/src/index, so it wins the cascade.
+//
+// DS spec — master 663:1007 + Picker Column 610:547 + Chevron 598:359 (page "Calendar"):
+//   panel   : bg surface-background, radius/sm 10, padding 4, NO stroke, children in a
+//             row — gap space/20 8 inside a group, space/70 32 between date and time
+//   column  : chevron (px space/30 12, py space/10 4, 16px glyph → a 40×24 box), gap
+//             space/10 4, the bordered 3-row clip, gap 4, chevron. Column width 59.
+//   option  : px space/30 12, py space/10 4, text 35 wide, line-height/md 18
+//   active  : centre row filled strong/background-active, radius/xs 8 (../maps)
+//   dimming : the non-active rows render at opacity/disabled 50%
+//   chevron : Default = the glyph alone; Hover (598:360 / 610:322) = the same glyph on a
+//             strong/background-active fill, no radius
+//
+// 🛑 #15 TOKEN MISMAP — the two `cx-wheel/option-padding-*` tokens are wired to the wrong
+// slots on the node, so cx (which reads them as the OPTION's padding, via
+// `$cx-default-wheel-option-padding`) lays the option out at 4×4 instead of the DS 4×12:
+//   • `cx-wheel/option-padding-x` (4) is bound to the PANEL's padding on the master root
+//     (`p-[var(--cx-wheel/option-padding-x,4px)]`) — it is the panel padding, not the
+//     option's x padding, which renders `space/30` 12.
+//   • `cx-wheel/option-padding-y` (4) is bound to the Picker Column's GAP (chevron ↔
+//     clip) — not the option's y padding, which renders `space/10` 4. Numerically equal,
+//     so this one is harmless; the x one is not.
+//   • `cx-datetimepicker/padding` — cx's panel-padding token — is bound to NOTHING on the
+//     node; the #15 layer gave it 12px, which is the OPTION's x padding. The two are
+//     exactly swapped.
+// → Fixed below at the widget layer (the token layer is left as the DS authored it, same
+// call as the `monthPickerWidth` mismap). FLAG for the token pass (#15): point
+// `cx-datetimepicker/padding` at the DS panel padding 4 and `cx-wheel/option-padding-x`
+// at the option's 12.
+//
+// 🛑 The panel's STROKE — node beats token. `cx-datetimepicker/border-width` = 1 exists in
+// the DS collection, but neither the master (663:1007) nor the Example frame (1097:3185)
+// renders a stroke on the panel: the root carries fill + radius only. The render is truth
+// (pitfalls P1), so the border is nulled to its no-op below. Inside a DateTimeField
+// dropdown this is invisible either way — cx-theme-variables already forces
+// `--cx-datetimepicker-border-width: 0` on `.cxm-dropdown` — but a standalone panel would
+// otherwise draw a 1px global/border edge the DS does not have. Same #15 flag.
+//
+// ⚠️ KNOWN 1px-per-edge DELTA — Figma strokes are drawn INSIDE the box, CSS borders are
+// not. cx's clip is `box-sizing: content-box` with a real 1px border, so each column
+// measures 61×136 against the DS's 59×134 (the DS "Picker Column" 610:547 puts its 1px
+// stroke inside the 59, overlapping the option row). Everything inside — the 59px option,
+// the 26px row, the 4px chevron gaps — matches exactly; only the stroke lands one pixel
+// out on each edge, which totals 10px across the five columns (panel 409 vs 399). Left as
+// is deliberately: the alternatives are worse. `box-sizing: border-box` does not change a
+// `width: fit-content` clip, and re-drawing the stroke as an `inset` box-shadow (the only
+// true inside-stroke in CSS) paints it BELOW the children, so the selection band would
+// cover the border across the centre row — the reverse of what Figma renders.
+//
+// 🛑 MANDATORY STATES (P6) — the DS ships a chevron Hover but NO focus state anywhere on
+// this component, and no per-wheel active/selected marker. Focus is non-negotiable, so
+// two rings are added below: the standard a11y ring on the panel (the actual focusable
+// element — `DateTimePicker` renders `tabIndex={0}` and pipes arrow keys to the active
+// wheel), and the DS teal ring on the active wheel's clip while the panel is focused, so
+// keyboard users can see WHICH column the arrow keys are driving. The teal-ring technique
+// + the 1px-instead-of-2px rendering follow the calendar/monthpicker precedent. ⚠️ Both
+// gaps (picker focus, active-wheel indication) are flagged to the UI designer.
+// The DS spacing primitives come from the SCSS token mirror: tailwind.css deliberately
+// emits no --spacing-* tokens (the DS scale IS Tailwind's stock 4px grid, consumed as
+// utilities in JSX), so SCSS-only rules like these read `$space-*` from _tokens.scss
+// rather than hardcoding px.
+@use "../../tokens" as *;
+
+.cxb-datetimepicker {
+    // Row layout at the DS gaps. cx ships `display: inline-block` and relies on inline
+    // whitespace between the wheels and the `-` / `:` separator spans, which gives a
+    // font-dependent gap; a flex row with `gap` pins it to the DS `space/20` 8 on both
+    // sides of every separator. The date↔time spacer then only has to make up the
+    // difference to the DS `space/70` 32 (8 + 16 + 8) — see the spacer rule below.
+    display: inline-flex;
+    align-items: center;
+    gap: $space-20;
+
+    // DS panel padding (the mismapped `cx-wheel/option-padding-x` 4 — see the header).
+    padding: $space-10;
+
+    // DS `font/size/md` 13 (`text/body/md` on every option). cx hardcodes 14px here and
+    // cx-theme-variables has no `dateTimePickerFontSize` key to bridge it, so the panel
+    // is the one place in the date family that misses the DS type scale — the options
+    // inherit this size.
+    font-size: var(--text-md);
+
+    // No stroke on the DS panel (node beats token — see the header). Nulled to the no-op:
+    // width 0 AND colour transparent, so nothing can paint if a state re-adds a width.
+    border-width: 0;
+    border-color: transparent;
+
+    // P6 a11y focus — the DS omits it. cx explicitly clears the browser outline
+    // (`&:focus { outline: 0 }`) and puts nothing back, which would leave the picker with
+    // no visible focus at all.
+    &:focus {
+        box-shadow: var(--cx-theme-focus-box-shadow);
+    }
+
+    // Which column the arrow keys drive. `.cxs-active` is set on the wheel the user last
+    // grabbed; scoping to `:focus` keeps the ring a keyboard-focus affordance rather than
+    // a permanent mouse artefact. `outline` (not box-shadow) + a transparent
+    // `outline-offset` gap, the same technique + 1px rendering as the calendar and month
+    // picker rings.
+    &:focus
+        .cxe-datetimepicker-wheel-container.cxs-active
+        .cxe-datetimepicker-wheel-clip {
+        outline: 1px solid var(--color-global-text-accent);
+        outline-offset: 1px;
+    }
+}
+
+// The date group ↔ time group gap: DS `space/70` 32, minus the 8px flex gap on each side
+// of the spacer. cx ships 20px (an inline-block shim from the whitespace layout).
+.cxe-datetimepicker-spacer {
+    width: $space-40;
+}
+
+// Column box: the chevron rows live in the container's vertical padding (they are
+// absolutely positioned into it). DS = a 24px chevron box + the `space/10` 4 gap to the
+// clip → 28px top and bottom; the column is exactly as wide as the clip, so cx's 5px
+// side padding goes. (28 and 0 are both on the 4px grid.)
+.cxe-datetimepicker-wheel-container {
+    padding: ($space-60 + $space-10) 0;
+}
+
+// Option box: DS `space/10` 4 × `space/30` 12 padding on an 18px (`font/line-height/md`)
+// line, in a 59px-wide column. cx would take the 4×4 from the mismapped tokens (header).
+// The 59px column is DS-authored geometry with no token behind it — 12 + 35 + 12, where
+// the 35px option-text box is itself off-grid; ⚠️ flagged to the designer alongside the
+// #15 padding mismap. Pinning it on the option (rather than the `width: fit-content`
+// clip) keeps every column the same width regardless of its content — the DS shows all
+// five at 59 whether they hold "2026" or "05".
+.cxe-datetimepicker-wheel-option {
+    box-sizing: border-box;
+    min-width: $space-30 + 35px + $space-30;
+    padding: $space-10 $space-30;
+    line-height: var(--leading-md);
+}
+
+// The dimming of the rows above and below the selection. cx overlays two masks painted in
+// the inherited clip background at 0.6; the DS dims its inactive options with
+// `opacity/disabled` 50%, so pin the mask to the same token — the clip background equals
+// the panel background (see the maps header), so masking at 0.5 renders exactly the DS's
+// 50% option.
+.cxe-datetimepicker-wheel-mask {
+    opacity: var(--opacity-disabled);
+}
+
+// Chevron buttons: the DS box is 40×24 (a 16px glyph in `space/30` 12 × `space/10` 4
+// padding), flush against the column's top/bottom edge — cx ships a bare 16×16 glyph
+// inset 5px. The arrow icon is absolutely centred by cx, so it stays centred in the
+// bigger box. `--cx-input-tool-size`-based sizing is deliberately NOT reused: this box is
+// the DS chevron's own geometry, not a field tool.
+.cxe-datetimepicker-wheel-arrow-up,
+.cxe-datetimepicker-wheel-arrow-down {
+    width: $space-80;
+    height: $space-60;
+    margin-left: -0.5 * $space-80;
+
+    // DS Hover (598:360 / 610:322): the glyph at full strength on a
+    // strong/background-active fill. cx already restores opacity 1 on hover; the fill is
+    // the DS addition. No radius — the DS hover node is a square-cornered rect.
+    &:hover {
+        background-color: var(--color-strong-background-active);
+    }
+}
+
+.cxe-datetimepicker-wheel-arrow-up {
+    top: 0;
+}
+
+.cxe-datetimepicker-wheel-arrow-down {
+    bottom: 0;
+}

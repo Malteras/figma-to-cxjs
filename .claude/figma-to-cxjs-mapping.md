@@ -1525,3 +1525,90 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   per state; `vite build` clean. **Needs the user's visual check:** the container
   `width: max-content` fix (that the panel sizes to the grid, not 40px, and the year list
   scrolls cleanly with the vertical scrollbar), plus the cell colours/ring live.
+
+### Telco `DateTimeField` (`567:193` "Calendar" → master `663:1007`; state set "Primitives DateTimeField" `570:414`)
+
+- **Kind-1 (1:1 CxJS widget) — themed, NOT wrapped.** Maps to cx `DateTimeField` (a text
+  input whose dropdown renders a cx `DateTimePicker`) — the same field/picker split as
+  DateField/Calendar and MonthField/MonthPicker. No `components/` folder; `<DateTimeField>`
+  used directly, variants via props. The DS master `663:1007` IS the picker PANEL: five
+  "Picker Column"s laid out `year - month - date` ⟨gap⟩ `hours : minutes`, each column a
+  chevron-up + a bordered 3-row clip + a chevron-down — structurally identical to cx's five
+  `WheelComponent`s, including the same `-` / `:` separators and the same spacer between the
+  date and the time group.
+- **Field shell + left icon + arrow glyphs inherited for FREE — ZERO field rules, ZERO icon
+  work.** `DateTimeField` reads the shared `$cx-std-field-state-style-map` reconciled in
+  `input.scss`, its left-icon default is `"calendar"` (`DateTimeField.prototype.icon` — the
+  glyph already registered in `src/icons/calendar.tsx` for DateField), and the wheel arrows
+  render `Icon.render("drop-down")`, already re-registered to the DS Feather chevron; the up
+  arrow is that same glyph rotated 180°, which is exactly the DS "Chevron up" (`43:2891`).
+  This pair of files themes the PANEL only.
+- **Also free, verified against the node** (`../src/theme/maps/datetimepicker.scss` header):
+  panel bg `--cx-datetimepicker-background-color` = surface-background #f7f7f8; panel radius
+  `--cx-theme-border-radius` = radius/sm 10; clip border 1px/`global/border` + radius 10 via
+  `--cx-wheel-border-*`. The clip's background is bridged to the SAME token as the panel —
+  which matters twice: it matches the DS's transparent clip visually AND keeps cx's dimming
+  masks working (they paint `background: inherit`, so a truly transparent clip would dim
+  nothing).
+- **🛑 #15 TOKEN MISMAP — the two `cx-wheel/option-padding-*` tokens are bound to the wrong
+  slots, and `cx-datetimepicker/padding` to nothing.** On the master node,
+  `cx-wheel/option-padding-x` (=4) is the PANEL's padding (`p-[var(--cx-wheel/option-padding-x)]`
+  on the root), and `cx-wheel/option-padding-y` (=4) is the Picker Column's chevron↔clip GAP.
+  The option's real padding renders `space/10` 4 × `space/30` 12. cx reads both tokens as the
+  OPTION's padding (`$cx-default-wheel-option-padding`), so it lays the option out 4×4 instead
+  of 4×12; meanwhile cx's own panel-padding token `cx-datetimepicker/padding` is bound to
+  nothing on the node and the #15 layer gave it 12px — which is the option's x padding. **The
+  two are exactly swapped.** → Fixed at the widget layer (`../src/theme/overrides/`), token
+  layer left as the DS authored it — same call as the `monthPickerWidth` mismap. **FLAG for
+  the token pass (#15).**
+- **🛑 Panel STROKE — node beats token.** `cx-datetimepicker/border-width` = 1 exists in the DS
+  collection, but neither the master (`663:1007`) nor the Example frame (`1097:3185`) renders a
+  stroke: the root carries fill + radius only. Nulled to its no-op (width 0 **and** colour
+  transparent). Invisible in the shipped usage either way — cx-theme-variables already forces
+  `--cx-datetimepicker-border-width: 0` on `.cxm-dropdown` — but a standalone panel would have
+  drawn a border the DS does not have. (P1: the render is truth.)
+- **SELECTION BAND — §6 null the cx superset, and a two-declaration state-mix trap.** cx paints
+  the centre row with a 2px top+bottom BLUE border over a 10%-blue fill (`$cx-wheel-selection-
+  state-style-map`), going a stronger blue on `.cxs-active`. The DS row (Year Active `596:281`)
+  is a plain `strong/background-active` fill on a radius/xs 8 rect, no stroke. Reconciled in
+  `../src/theme/maps/datetimepicker.scss`; cx's `margin-top: -2px` (which only compensates for
+  the removed border) is zeroed with it. ⚠️ **The `active` key needs BOTH `background` and
+  `background-color`:** cx writes the blue as the `background` SHORTHAND while cx-theme-variables
+  adds a SECOND declaration on top — `background-color: color-mix(in srgb,
+  var(--cx-button-active-state-mix-color) 12%, transparent)`, the generic active state-mix.
+  Overriding one key leaves the other, and `background-color` is emitted last, so the state-mix
+  wins. Caught only by reading the compiled rule. → *Lesson (a sharper edge of §6): a single
+  state can carry TWO competing declarations for the same paint — one from cx, one from the
+  theme package's state-mix. Check the compiled rule, not just that "my value is in there".*
+- **Dimming.** cx overlays two masks at opacity 0.6; the DS dims its off-centre options with
+  `opacity/disabled` 50% → pinned to the token. Because the clip bg equals the panel bg, a 0.5
+  mask reproduces the DS 50% option exactly.
+- **Geometry** (`../src/theme/overrides/datetimepicker.scss`, all DS space primitives via the
+  `$space-*` SCSS mirror): panel `inline-flex` + gap `space/20` 8 (cx relies on inline
+  whitespace between the wheels, which is font-dependent) with the date↔time spacer at 16 so
+  the group gap totals the DS `space/70` 32; column padding 28 = the 24px chevron box + the 4px
+  gap; option 4×12 on an 18px (`font/line-height/md`) line in a 59px column; chevron box 40×24
+  flush to the column edge (cx ships a bare 16×16 glyph inset 5px). Panel font-size pinned to
+  `text-md` 13 — cx hardcodes 14 and cx-theme-variables has **no** `dateTimePickerFontSize` key
+  to bridge, the one place in the date family that misses the DS type scale.
+- **⚠️ Known 1px-per-edge delta — Figma inside-strokes vs CSS borders.** cx's clip is
+  `box-sizing: content-box` with a real border, so each column measures 61×136 against the DS's
+  59×134 (the DS Picker Column `610:547` draws its 1px stroke INSIDE the 59, overlapping the
+  option row). Everything inside matches exactly; only the stroke lands a pixel out per edge
+  (panel 409 vs 399 across five columns). Left as is deliberately: `box-sizing: border-box` does
+  not change a `width: fit-content` clip, and an `inset` box-shadow — the only true inside-stroke
+  in CSS — paints BELOW children, so the selection band would cover the border across the centre
+  row, the reverse of the Figma render.
+- **🛑 P6 — the DS ships NO focus state anywhere on this component**, and no per-wheel active
+  marker (only a chevron Hover, `598:360` / `610:322` = the glyph at full strength on a
+  `strong/background-active` fill, no radius). Two rings added: the standard
+  `--cx-theme-focus-box-shadow` on the panel (the actual focusable element — `DateTimePicker`
+  renders `tabIndex={0}` and pipes arrow keys to the active wheel; cx clears the browser outline
+  and puts nothing back), and the DS teal ring on `.cxs-active`'s clip while the panel is focused,
+  so keyboard users can see which column the arrows drive. Ring technique + 1px rendering follow
+  the calendar/monthpicker precedent. **Both gaps flagged to the UI designer (Marko Sikirica),
+  alongside the carried-over ring-gap token.**
+- **Verified in-browser** (light + dark): the panel opens with the DS layout, fills, dimming and
+  chevron hover; measured live — panel `inline-flex` gap 8 / padding 4 / border 0 / 13px /
+  #f7f7f8 / radius 10, column padding 28 0, option 59×26 at 4px 12px / line-height 18, selection
+  59×26 at radius 8 with the DS fill and no border, arrows 40×24 at opacity .5, masks at .5.
