@@ -40,7 +40,7 @@
 // base as the calendar day cells), so it ships the same look the DS never sanctions:
 // a grey hover, a BLUE keyboard cursor, a BLUE/accent selected fill + inverse text,
 // plus a cursor box-shadow. The DS MonthPicker uses (per the state nodes above):
-//   • Month td text  → global/text-subtle #71717a (grey). Year th + Quarter th text →
+//   • Month td text  → global/text-subtle #67676f (grey). Year th + Quarter th text →
 //                      global/text-accent #0c7279 (teal) — already correct via the #15
 //                      `cx-monthpicker/year-color` + `-quarter-color` tokens (both teal),
 //                      so ONLY the month `default` colour is set here.
@@ -101,7 +101,7 @@ $cx-monthpicker-cell-state-style-map: cx-deep-map-merge(
         // `.cxs-cursor` in ../overrides/monthpicker.scss instead.
         //
         // Selected (DS "Active", months only): strong/background-active fill, text stays
-        // the month subtle colour (the DS Month Active node 1097:3402 is still #71717a).
+        // the month subtle colour (the DS Month Active node 1097:3402 is still #67676f).
         // Null cx's accent fill + inverse text + shadow. Active is FILL-ONLY (no ring —
         // the DS Active node carries no stroke); the teal ring is the separate DS "Focus"
         // effect, drawn on the keyboard-cursor cell in ../overrides.

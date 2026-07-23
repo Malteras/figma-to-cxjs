@@ -1219,7 +1219,7 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   `theme/maps/label.scss` + `theme/overrides/label.scss` pair added for the horizontal
   offset (see the LabelsTopLayout finding below).
 - **Variant set = THREE mods** (Default / Compact / Form) — **drilled 2026-07-14,
-  first time this node was actually opened.** `color` #71717a, `font-size` 13,
+  first time this node was actually opened.** `color` #67676f, `font-size` 13,
   `font-weight` 500, `font-family` Inter are IDENTICAL across all three mods. Only
   `padding`/`line-height` differ: Default = `space/05` (2px) padding-y, **no**
   padding-x, `font/line-height/md` (18px); Compact = no padding at all (same
@@ -1467,7 +1467,7 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   cells): grey hover, BLUE cursor, accent selected fill + inverse text. Reconciled to the
   DS state nodes (Year `570:417`/`1097:3388`/`1097:3386`, Month `570:420`/`1097:3400`/
   `1097:3402`, Quarter `570:425`/`1097:3396`/`1097:3398`):
-  - **Text colours (render is truth):** MONTH `td` = `global/text-subtle` #71717a (grey,
+  - **Text colours (render is truth):** MONTH `td` = `global/text-subtle` #67676f (grey,
     set on the cell `default`); YEAR + QUARTER `th` = `global/text-accent` #0c7279 (teal)
     — ALREADY correct via the #15 `cx-monthpicker/year-color` + `-quarter-color` tokens
     (both teal), so only the month colour is set here. (Both year and quarter are `<th>`;

@@ -87,12 +87,14 @@
 
     --color-global-text: #050505;
     --color-global-text-inverse: #fafafa;
-    /* light = DS global/text-subtle, re-read live from the Button frame (28:5),
-       light mode = #71717a. A prior pass set #7a7a85 citing the same source, but
-       the live DS reads #71717a — that value was wrong (DS updated 2026-07-07).
+    /* light = DS global/text-subtle. Re-read live 2026-07-23 from the Calendar
+       page picker primitives (MonthField Month cells, nodes 1097:3400 / 1097:3402):
+       the DS darkened it #71717a → #67676f for a text-contrast bump. (History: an
+       earlier pass wrongly used #7a7a85; #71717a landed on the 2026-07-07 DS update;
+       #67676f is the current contrast-pass value.)
        Consumers: --cx-label-color, --cx-placeholder-color, --cx-switch-axis-
        background-color, button subtle text, app text-global-text-subtle utils. */
-    --color-global-text-subtle: #71717a;
+    --color-global-text-subtle: #67676f;
     --color-global-text-accent: #0c7279;
     --color-global-text-consistent: #ffffff;
     --color-global-border: #e4e4e7;
@@ -304,7 +306,7 @@
     /* cx-switch */
     --cx-switch-axis-size: 20px;
     /* Per-state track colours diverge (DS node 110:171, re-read live 2026-07-10):
-       OFF track (axis) = global/text-subtle #71717a; ON fill (range) = accent/
+       OFF track (axis) = global/text-subtle #67676f; ON fill (range) = accent/
        background-active #494950; handle = overlay/background #fcfcfddf (mode-flips).
        A prior pass had range=global/text #050505 and handle=global-border #e4e4e7 —
        both stale; the live DS reads the values above. */
