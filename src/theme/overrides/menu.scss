@@ -1,0 +1,30 @@
+// Menu Item — the DS bits the cx maps can't carry.
+//
+// Loaded after cx/src/index (see ../index.scss) so these win the cascade.
+
+// Menu items are not text-selectable — matches the DS and prevents a stray blue
+// text-selection highlight when an item is clicked/double-clicked (cx applies
+// user-select:none only to HORIZONTAL menu items; vertical menus omit it).
+.cxb-menuitem {
+    user-select: none;
+}
+
+// DS "Active" fill (`canvas/background-active`) on ANY focus — click OR keyboard —
+// so the current item reads as filled. cx MenuItem exposes NO `focus`/`active` slot in
+// its state map (base only sets `outline: none`), and the keyboard `selected-cursor`
+// fill (maps/menu.scss) only lands when the item is the Menu *cursor* — a click-focused
+// item may not be — so pin the fill on `:focus` here to guarantee it for both. When the
+// item IS the cursor, selected-cursor (higher specificity, same value) simply agrees.
+.cxb-menuitem:focus {
+    background-color: var(--color-canvas-background-active);
+}
+
+// DS "Focus" RING = 1px surface gap + 2px `global/text-accent` teal (node 5001:2146).
+// KEYBOARD ONLY via `:focus-visible` — a mouse click shows the Active fill above but
+// NOT the ring (the ring is a keyboard affordance; same `:focus-visible` policy as the
+// Accordion). The 1px gap uses `surface-background` so it tracks light/dark (the DS
+// specs a raw #FFFFFF gap — flagged to the designer to tokenize, same policy as the
+// List/Calendar rings). Mirrors the DS focus effect: `0 0 0 1px #fff, 0 0 0 2px teal`.
+.cxb-menuitem:focus-visible {
+    box-shadow: 0 0 0 1px var(--color-surface-background), 0 0 0 2px var(--color-global-text-accent);
+}

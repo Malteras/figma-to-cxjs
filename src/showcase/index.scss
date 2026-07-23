@@ -30,3 +30,20 @@
         color: $color-global-text-inverse;
     }
 }
+
+// Menu-demo surface. The DS Menu Item Hover (`strong/background-hover`, a ~3.5%
+// translucent dark tint) and Active (`canvas/background-active`, opaque #efeff0)
+// fills only separate visually on a near-WHITE surface — the DS component frame is
+// pure white, where hover→#f6 sits distinctly lighter than active #efeff0. The DS's
+// OWN surface tokens (overlay/subtle) are off-white, over which the translucent hover
+// composites down to ≈active and the two collapse. That is a DS token-contrast gap
+// (flagged to the designer). So the menu demo sits on white in light — the DS's only
+// #fff token is `global/text-consistent` — and the dark elevated overlay in dark
+// (where, per the DS's dark tint values, hover/active are inherently ~2 units apart).
+.menudemo {
+    background-color: $color-global-text-consistent;
+}
+
+:where(.dark, [data-theme="dark"]) .menudemo {
+    background-color: $color-overlay-background;
+}

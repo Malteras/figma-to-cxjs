@@ -7,6 +7,7 @@ import { DateTimeFieldShowcase } from "./entries/datetimefield";
 import { InputShowcase } from "./entries/input";
 import { ListShowcase } from "./entries/list";
 import { LookupFieldShowcase } from "./entries/lookupfield";
+import { MenuShowcase } from "./entries/menu";
 import { MonthFieldShowcase } from "./entries/monthfield";
 import { RadioShowcase } from "./entries/radio";
 import { SliderShowcase } from "./entries/slider";
@@ -51,6 +52,7 @@ export const showcaseEntries: ShowcaseEntry[] = [
     { id: "datetimefield", label: "DateTimeField", group: "Components", component: DateTimeFieldShowcase },
     { id: "slider", label: "Slider", group: "Components", component: SliderShowcase },
     { id: "list", label: "List", group: "Components", component: ListShowcase },
+    { id: "menu", label: "Menu Item", group: "Components", component: MenuShowcase },
 ];
 
 /**

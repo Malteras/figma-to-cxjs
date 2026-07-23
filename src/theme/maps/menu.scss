@@ -1,0 +1,64 @@
+// Menu Item — DS reconciliation for the cx `MenuItem` widget.
+//
+// Source of truth: the Telco DS "Menu" page (file YNlF4oqlgUjnRPRW7AWVZg, node
+// 322:64): the `Menu Item` state set (330:1839) with States Idle / Hover / Active
+// / Focus, drilled PER-VARIANT (P1/P2 — the render is truth, token NAMES lie).
+// Each item is [optional tree indicator] + icon + (label + description) + optional
+// right chevron. Label `global/text` 13/500/16; description `global/text-subtle`
+// 400/18; padding `cx-menu/item-padding-x` 8 + `cx-list/item-padding-y` 8; corner
+// `radius/sm` 10.
+//
+// ── WIDGET CHOICE — cx `Menu` + `MenuItem` (mapping table row 69, confirmed with
+// the user on first use) ────────────────────────────────────────────────────────
+// cx MenuItem reads the shared `$cx-menu-list-item` state map, itself derived from
+// `$cx-list-item` (nav/maps.scss: `cx-deep-map-merge($cx-list-item, (default:
+// (padding: null)))`). That derivation SNAPSHOTS `$cx-list-item` at package-load
+// time, so reconciling `$cx-list-item` (see maps/list.scss) does NOT flow here —
+// this file must merge `$cx-menu-list-item` DIRECTLY (same lesson as the Input
+// Field's `$cx-std-field-state-style-map`).
+//
+// ── STATE SLOTS — cx MenuItem consumes only FOUR keys ───────────────────────────
+// Verified in compiled `.cxb-menuitem*` CSS: MenuItem.scss emits ONLY `default`,
+// `hover`, `selected-cursor`, `disabled` (the `cursor` / `selected` /
+// `selected-hover` keys the package merges in are DEAD for menu items). The DS's
+// four states map onto them, plus a `:focus` ring in overrides/menu.scss:
+//   • Idle   → `default`  (transparent; add radius/sm 10 + the DS item padding).
+//   • Hover  → `hover`    (`strong/background-hover`; nulls cx's runtime
+//              `--cx-item-hover-background-color`).
+//   • Active → `selected-cursor` = the current/cursor item (`canvas/background-active`
+//              opaque fill; nulls cx's runtime `--cx-item-active-background-color`).
+//              The package already nulled its `color`/`box-shadow` here, so the fill
+//              carries NO shadow — leaving the `:focus` ring free to layer on top
+//              (overrides/menu.scss), no cascade fight.
+//   • Focus  → the cursor item is also the DOM-focused item; its box-shadow ring
+//              (1px surface gap + 2px `global/text-accent` teal) is added on
+//              `.cxb-menuitem:focus` in overrides/menu.scss (MenuItem has NO focus
+//              map slot — base only sets `outline: none`).
+// All values are mode-reactive DS custom props, so the menu follows light/dark.
+// `disabled` is left at cx's stock look (opacity .4) — the DS Menu Item node defines
+// NO disabled variant (omission), so nothing to reconcile; flagged as a gap.
+@use "cx/src/maps" as *;
+@use "cx/src/util/scss/deep-merge" as *;
+
+$cx-menu-list-item: cx-deep-map-merge(
+    $cx-menu-list-item,
+    (
+        // Idle: DS item padding (8/8) on the box so the fill is a rounded rect with
+        // the content inset, and radius/sm 10 corners. (color:inherit + font-size
+        // stay from the package merge → label inherits global/text.)
+        default: (
+            padding: var(--cx-menu-item-padding-y) var(--cx-menu-item-padding-x),
+            border-radius: var(--radius-sm),
+        ),
+        // Hover: DS strong/background-hover tint (replaces cx's runtime var).
+        hover: (
+            background-color: var(--color-strong-background-hover),
+        ),
+        // Active (DS "Active" = the cursor/current item): canvas/background-active
+        // opaque fill. No box-shadow here (package nulled it) so the focus ring
+        // layers cleanly; label stays global/text (package nulled the accent color).
+        selected-cursor: (
+            background-color: var(--color-canvas-background-active),
+        ),
+    )
+);

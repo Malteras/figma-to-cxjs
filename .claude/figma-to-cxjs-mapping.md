@@ -1627,3 +1627,104 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   chevron hover; measured live — panel `inline-flex` gap 8 / padding 4 / border 0 / 13px /
   #f7f7f8 / radius 10, column padding 28 0, option 59×26 at 4px 12px / line-height 18, selection
   59×26 at radius 8 with the DS fill and no border, arrows 40×24 at opacity .5, masks at .5.
+
+### Telco `Menu Item` (`322:64` "Menu" page → state set `330:1839`)
+
+- **Kind-2 (subtree) → cx `Menu` + `MenuItem`** (mapping-table row 69 — was
+  *"proposed — confirm on first use"*; **confirmed WITH the user** via AskUserQuestion
+  on this first Menu mapping). Names align with the DS, so files/export/id are
+  `menu` / `MenuShowcase` (no §2 naming deviation). Themed, NOT wrapped — the DS look
+  lives in `src/theme/maps/menu.scss` + `src/theme/overrides/menu.scss`; the showcase
+  uses `<Menu>` / `<MenuItem>` directly (Button/List model, not a catalog component).
+- **Variant set = State, FOUR states** (`Idle`/`Hover`/`Active`/`Focus`), drilled
+  per-variant (Idle `330:1822`, Hover `330:1840`, Active `330:1849`, Focus `5001:2146`).
+  Each item = `[optional Tree Indicator] + icon + (label + description) + optional right
+  chevron`. Label `global/text` 13/500/16; description `global/text-subtle` 400/18;
+  padding `cx-menu/item-padding-x` 8 + `cx-list/item-padding-y` 8 (both already in the
+  #15 token layer); corner `radius/sm` 10.
+- **WHICH MAP — the DERIVED `$cx-menu-list-item`, not `$cx-list-item`.** cx MenuItem
+  reads `$cx-menu-list-item`, which nav/maps.scss derives once as
+  `cx-deep-map-merge($cx-list-item, (default: (padding: null)))` — a **snapshot** taken
+  at package-load (and the package `List.scss`→`Menu.scss` order means it already carries
+  List's merges). Reconciling `$cx-list-item` (maps/list.scss) does NOT flow here, so
+  `menu.scss` merges `$cx-menu-list-item` **directly** (same lesson as the Input Field's
+  `$cx-std-field-state-style-map`). Kept as a map (ladder step 2), NOT the global
+  `--cx-item-*-background-color` themePreset vars (ladder step 1), because those vars are
+  SHARED by Button/Calendar/MonthPicker/List — and Menu's Active fill differs from List's
+  anyway (see next bullet), so a global var can't serve both. Menu-scoped map is correct.
+- **cx MenuItem consumes ONLY four state keys** — verified in compiled `.cxb-menuitem*`
+  CSS: `default`, `hover`, `selected-cursor`, `disabled`. The `cursor` / `selected` /
+  `selected-hover` keys the package merges into the map are **DEAD** for menu items
+  (MenuItem.scss never emits them) — do not bother reconciling them. State mapping:
+  - **Idle → `default`** (`.cxs-focusable > .cxb-menuitem.cxs-cursor`): transparent; added
+    `radius/sm` 10 + the DS item padding 8/8 on the box (fill is a rounded rect, content
+    inset). `color: inherit` + font-size stay from the package merge → label = global/text.
+  - **Hover → `hover`**: DS `strong/background-hover` (replaces cx's runtime
+    `--cx-item-hover-background-color`). Same tint as the DS List Item hover.
+  - **Active → `selected-cursor`** (the cursor/current item): DS `canvas/background-active`
+    (#efeff0 light / #fcfcfd0f dark — replaces cx's runtime `--cx-item-active-background-color`).
+    ⚠️ **This differs from the DS List Item Active** (`strong/background-active`, translucent) —
+    a genuine per-component DS difference (render is truth), which is why Menu can't share
+    List's map. The package already nulled `color`/`box-shadow` here, so the fill carries
+    NO shadow — leaving the focus ring free to layer with no cascade fight.
+  - **Focus → `.cxb-menuitem:focus` ring** in overrides/menu.scss (MenuItem has NO focus
+    map slot — base only sets `outline: none`). DS ring = `0 0 0 1px #FFFFFF, 0 0 0 2px
+    global/text-accent` (#0c7279); the 1px gap uses `surface-background` so it tracks
+    light/dark (raw #FFFFFF → flagged to the designer to tokenize, same policy as List/
+    Calendar rings).
+- **Active and Focus COINCIDE in cx's menu model (documented reconciliation).** cx moves
+  the cursor to an item ONLY on `onFocus` (Menu.tsx:452 — NOT on hover; verified), and
+  clears it on focus-out (moveCursor(null)), so the cursor item ⟺ the DOM-focused item.
+  The current item therefore always shows the `canvas/background-active` fill (Active) AND
+  the `:focus` ring (Focus) together — the DS spec sheet's separate "Active" and "Focus"
+  cells collapse onto one "current item" state in a real keyboard-navigable menu. Faithful
+  to how the menu behaves; a fill-without-ring "Active" doesn't independently occur.
+  Hover stays distinct (mouse hover doesn't move the cursor → `:hover` tint only).
+- **§7 layer-visibility props DROPPED.** The DS `showIcon`/`showText`/`hasDescription`/
+  `rightIcon`/`showTreeIndicator` are Figma authoring toggles, not CxJS props — content
+  presence is the signal (an item omits the icon/description it lacks). The leading icon is
+  a consumer SLOT (placeholder gear in the DS, like the Button placeholder glyph, §6); cx
+  ships no gear, so bundled cx glyphs (`search`/`file`/`folder`) stand in for the demo.
+- **No missing-state designer flag** — unlike the toggles, the DS Menu Item defines BOTH
+  Hover and Focus, so P6 is satisfied. The node defines **no Disabled** variant (omission);
+  cx's stock disabled (opacity .4) is left as-is — nothing to strip, flagged as a minor gap.
+- **Menu Heading (`334:5726`)** = semibold 600 / 13 / line-height 18 / `global/text`, px
+  `space/30` py `space/10`. **Menu Separator (`337:8898`)** = 1px `global/border` line, px
+  `space/20` py `space/30`. Both shown in the showcase as DS-token-styled rows (non-
+  interactive Menu children); not yet cx-widgetized (cx renders `<hr>` for separators, a
+  future refinement). **Menu Tree Indicator (`2059:12553`, Level 1/2/3 nesting)** — a
+  distinct sub-component (inline-tree vs flyout-submenu is its own design decision);
+  **deferred as a follow-up.**
+- **Build green** (`vite build`); all five states verified in the compiled `.cxb-menuitem*`
+  CSS per state.
+- **🛑 QA fix 2026-07-23 — states collapsed on the wrong surface + focus fill missing.**
+  User QA (light) flagged that Hover and Active/Focus rendered the SAME and the focused
+  item showed the ring but no grey fill. Two causes, both fixed:
+  1. **Surface collapse — the DS hover/active only separate on a WHITE surface.**
+     Measured the DS renders (pixel-sampled the state screenshots): **Hover = #f6f6f6,
+     Active/Focus = #efeff0** — a 7-unit gap, on the DS component's pure-WHITE frame.
+     `strong/background-hover` is `#02020309` (≈3.5% alpha), so it composites to #f6 only
+     over #fff; over any greyer surface it darkens toward the opaque Active #efeff0 and
+     the two collapse. Two surfaces were tried and REJECTED: `surface-background`
+     (#f7f7f8 → hover ≈#ef, Δ≈1) and `overlay-background` (translucent → over the grey
+     page ≈#f9 → hover ≈#f0, Δ≈1). Even the DS's OWN dropdown surface (`overlay/background`
+     #fcfcfd flat) only yields Δ≈4; the crisp 7-unit separation needs ~#fff. **The DS's
+     surface tokens are all off-white, so the hover/active pair genuinely under-separates
+     on them — a DS token-contrast gap, flagged to the designer (Marko Sikirica).** Fix:
+     the menu demo sits on a scoped `.menudemo` surface (showcase/index.scss) = white in
+     light (`global/text-consistent`, the DS's only #fff token) + the dark elevated overlay
+     in dark (where the DS's dark tints are inherently only ~2 units apart — matched, not
+     exceeded). *Lesson: a translucent hover token's contrast depends entirely on the
+     surface; verify it on the DS's real container AND pixel-measure the DS render — the
+     token binding alone hides a contrast collapse.*
+  2. **Focus fill + keyboard-only ring.** The `selected-cursor` (canvas/background-active)
+     fill only lands when the item is the Menu *cursor*; a CLICK-focused item may not be,
+     so it showed the ring with no fill. Fixed in `overrides/menu.scss`, split by intent:
+     `.cxb-menuitem:focus` pins the `canvas/background-active` FILL (click OR keyboard —
+     the Active look; selected-cursor agrees for the keyboard-cursor case), and
+     `.cxb-menuitem:focus-visible` carries the teal RING keyboard-only — so a mouse click
+     shows the fill WITHOUT the ring (the ring is a keyboard affordance; same
+     `:focus-visible` policy as the Accordion). Also added `user-select: none` to
+     `.cxb-menuitem` (the blue "Sign out" the user saw was native text-selection).
+  Re-verified in compiled CSS (`.cxb-menuitem:focus{background-color:var(--color-canvas-background-active);box-shadow:…}`,
+  `.cxb-menuitem{…user-select:none}`, `.bg-overlay-background{…}`). Live re-QA pending.
