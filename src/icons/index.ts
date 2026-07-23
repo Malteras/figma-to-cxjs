@@ -7,11 +7,12 @@
 // matches, and add an override module here ONLY when the DS glyph DIFFERS. See the
 // icon-comparison rule in `.claude/figma-to-cxjs-mapping.md` (§6).
 //
-// `forward` + `drop-down` are GENERIC cx icons (used by Pagination, and every
-// dropdown / select / lookup / tree / menu respectively), so overriding them adopts
-// the DS Feather chevrons app-wide — a deliberate choice, not calendar-scoped.
+// `forward` + `drop-down` + `close` are GENERIC cx icons (Pagination; every dropdown /
+// select / lookup / tree / menu; and every close/dismiss ✕ respectively), so overriding
+// them adopts the DS Feather set app-wide — a deliberate choice, not per-widget-scoped.
 //
 // Imported once for its side effects from `src/index.tsx`.
 import "./calendar";
 import "./forward";
 import "./drop-down";
+import "./close";

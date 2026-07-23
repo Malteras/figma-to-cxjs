@@ -1728,3 +1728,96 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
      `.cxb-menuitem` (the blue "Sign out" the user saw was native text-selection).
   Re-verified in compiled CSS (`.cxb-menuitem:focus{background-color:var(--color-canvas-background-active);box-shadow:…}`,
   `.cxb-menuitem{…user-select:none}`, `.bg-overlay-background{…}`). Live re-QA pending.
+
+### Telco `Window` (`186:794` "Overlay" page → `186:963`, Mod=Default)
+
+- **Scope decided with the user.** The DS "Overlay" page holds TWO components —
+  `Window` (`186:963`) and a bare `Dropdown` surface (`262:989`). Mapped **Window
+  only**; the Dropdown surface was **deferred** (kept scoped to the LookupField
+  dropdown per that entry's note — theming ALL `.cxb-dropdown` is a #15 token call).
+- **Kind-1 leaf → cx `Window`.** Names align (DS `Window` = cx `Window`), no
+  collision. The DS node is ONE translucent surface: bg `cx-window/background-color`
+  #fcfcfddf (= `overlay/background`), `elevation/50` shadow + 14px background blur,
+  `radius/md` 16 corners, border-width 0. Header row = [placeholder brand icon +
+  "Title"] + open `Window Header Slot` + close ✕; then `Window Slot` (body) +
+  `Window Footer Slot` (hidden by default). cx DOM: `.cxb-window` >
+  `<header .cxe-window-header>` (title text + header ContentPlaceholder + close
+  `Button mod="hollow" icon="close"`) > `.cxe-window-body` > `<footer>`.
+- **Most of it was already carried by the #15 `--cx-window-*` layer** +
+  `cx-theme-variables`' `Window.scss` (bg → overlay/background, text → global/text,
+  font-size → text-md, header padding 8 / margin 12 / semibold / border 0, block
+  box-shadow → `--cx-overlay-box-shadow` = `--shadow-50` = elevation/50 drop + inner
+  highlight). Reconciliation was three deltas:
+  - **Corner radius (maps).** cx-theme-variables hardcodes the window block AND the
+    header top corners to `var(--cx-theme-border-radius)` = radius/sm **10**; the DS
+    Window is radius/md **16** (no `--cx-window-border-radius` token exists). Merged
+    `border-radius: var(--radius-md)` into `$cx-window-state-style-map` default +
+    `border-top-left/right-radius: var(--radius-md)` into the header map
+    (`src/theme/maps/window.scss`). Verified compiled:
+    `.cxb-window{…border-radius:var(--radius-md)…}`,
+    `.cxe-window-header{…border-top-left-radius:var(--radius-md);border-top-right-radius:var(--radius-md)…}`.
+  - **Header spacing re-mapped (maps).** The DS header (node `186:965`)
+    is `p-[header-margin=12] gap-[header-padding=8]`, NO margin (full-bleed to the
+    window edges). `cx-theme-variables` maps the two tokens BACKWARDS — CSS `padding`
+    ← header-padding (8) and CSS `margin` ← header-margin (12), with no gap — which
+    inset the header 12px from the window (an extra ~24px vertical band pushing the
+    body down) and landed the close ✕ 20px from the right edge instead of the DS's 12.
+    Re-asserted the render in `$cx-window-header-state-style-map`: `padding:
+    var(--cx-window-header-margin)` (12), `gap: var(--cx-window-header-padding)` (8),
+    `margin: 0`. Verified via node coords (title at 12,12; close right-edge 623 =
+    635-12; header height 58 = 12+34+12) and compiled CSS. **→ #15 / cx-theme-variables
+    header padding↔margin mapping should be corrected at source too.** Also set
+    `align-items: center` here (per the user; cx-theme-variables ships `start`).
+  - **Title 8px left pad — baked into the header left inset (maps).** The DS title
+    sub-frame (`1943:5417`) carries `pl 8`: the title sits at 12 header-pad + 8 = 20px
+    from the window edge, while the close ✕ stays at 12. cx renders the Window `title`
+    as a BARE text node (first flex child) with NO element to pad, so — keeping the
+    standard `title="Title"` API (a custom `header={<span>}` was tried first and
+    rejected by the user as non-standard) — the 8px is added to the header's
+    `padding-left` only (`calc(header-margin + header-padding)` = 20; top/right/bottom
+    stay 12, so the close is unaffected). The DS leading brand icon stays dropped as a
+    placeholder (§6).
+  - **§6 omission — the backdrop blur (overrides).** `elevation/50` carries a 14px
+    `BACKGROUND_BLUR` that box-shadow can't express, so `--shadow-50` covers only the
+    drop+highlight. The surface is translucent, so it must frost what's behind it:
+    added `backdrop-filter: blur(var(--elevation-50-background-blur))` to `.cxb-window`
+    (`src/theme/overrides/window.scss`) — same treatment as the LookupField overlay;
+    the radius/md corners clip it. Verified compiled
+    (`.cxb-window{…backdrop-filter:blur(var(--elevation-50-background-blur))}`).
+  - **🐛 Two wrong #15 header tokens (tailwind.css).** `--cx-window-header-color` AND
+    `--cx-window-header-background-color` were both emitted as
+    `var(--color-global-text-inverse)` — a TEXT token, near-white in light mode. That
+    made the "Title" **invisible** (white text on the light translucent surface) and
+    painted a solid header band. Node `186:963` is truth: header text = `cx-window/color`
+    #050505 = **global/text** (dark), header has **no distinct fill** (one unified
+    surface). Fixed to `var(--color-global-text)` / `transparent`. These vars are
+    window-header-only (safe, localized), like the Button disabled-text value fix.
+    **→ #15 generation must be corrected at source** (it points header-color/bg at
+    text-inverse). Verified compiled: `--cx-window-header-color:var(--color-global-text)`,
+    `--cx-window-header-background-color:transparent`.
+- **§7 — DS `showTitle` / `showFooter` are layer-visibility booleans, NOT props.**
+  cx shows the title when `title` is set and the footer when `footer` is passed;
+  content presence is the signal (same as the split-button `show*` / menu `showIcon`).
+- **§6 — the DS title's leading brand icon is a PLACEHOLDER glyph** (like the Button's
+  alert-triangle), not part of the Window's identity. cx's `title` is text-only, which
+  is faithful — the demo renders a text-only title. The open header slot is consumer
+  content.
+- **🛑 P6 — the DS Window ships ONLY Mod=Default; no hover/focus/active/disabled.**
+  The one interactive sub-element (close ✕ = `Button mod="hollow"`) inherits cx's a11y
+  defaults (hollow hover tint + focus ring, both already reconciled in the Button work).
+  NOTIFIED the user + routed to the designer (Marko Sikirica).
+- **§6 icon — cx `close` glyph ≠ the DS close ✕ → OVERRIDDEN app-wide (user chose).**
+  cx's `close` is a dense filled 32-grid X; the DS close (`43:3355`, "Icons" page) is a
+  thin single-stroke Feather X (16px, stroke 1.6, round caps). `close` is a GENERIC
+  registry name (every window/toast/`dismiss` ✕), so this was an app-wide call — the
+  user confirmed adopting the DS Feather X everywhere (like `drop-down`/`forward`).
+  Re-registered `"close"` in `src/icons/close.tsx` (path `M12 4L4 12M4 4L12 12` VERBATIM,
+  `stroke: currentColor`), barrel-imported from `src/icons/index.ts`. Build green.
+- **Not exposed:** cx's stock `resizable`-active shadow + the `alert` mod (no DS
+  equivalent); `resizable`/`draggable` left at cx defaults. `--cx-window-body-*` /
+  `--cx-window-footer-*` vars aren't emitted → body/footer resolve to transparent /
+  no padding (the DS shows no body fill; footer is a hidden slot) — the demo adds its
+  own content padding rather than baking a DS-unspecified body padding.
+- **Build green; reconciliation verified in compiled CSS.** Portal/overlay, so the
+  showcase shows it live via a trigger button (modal, centered). **Live visual QA
+  pending** (per no-self-browser-verify — awaiting the user).

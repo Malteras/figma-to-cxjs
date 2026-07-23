@@ -239,8 +239,13 @@
     --cx-window-background-color: var(--color-overlay-background);
     --cx-window-color: var(--color-global-text);
     --cx-window-font-size: var(--text-md);
-    --cx-window-header-color: var(--color-global-text-inverse);
-    --cx-window-header-background-color: var(--color-global-text-inverse);
+    /* Header text = DS `cx-window/color` (#050505 = global/text, dark on the light
+       translucent surface); header has NO distinct fill (the whole window is one
+       `overlay/background` surface). The #15 generator emitted global-text-INVERSE
+       for both — a text token, near-white in light mode → invisible title + a solid
+       band. Node 186:963 is truth: dark title, no header bg. Fix #15 at source. */
+    --cx-window-header-color: var(--color-global-text);
+    --cx-window-header-background-color: transparent;
     --cx-window-header-padding: 8px;
     --cx-window-header-margin: 12px;
     --cx-window-header-font-size: var(--text-md);

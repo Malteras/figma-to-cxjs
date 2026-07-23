@@ -1,0 +1,15 @@
+// Window — the DS bits the cx maps can't carry.
+//
+// Loaded after cx/src/index (see ../index.scss) so this wins the cascade.
+//
+// §6 omission — the translucent surface's BACKGROUND BLUR. The DS Window fill is
+// `overlay/background` (#fcfcfddf, translucent) and its `cx/overlay/box-shadow`
+// effect carries a 14px BACKGROUND_BLUR alongside the drop + inner-highlight
+// shadows. box-shadow can't express a backdrop blur, so --shadow-50 covers only the
+// drop/highlight; the blur is a separate `backdrop-filter`. Without it the window is
+// translucent but doesn't frost what's behind it — visibly wrong against the DS.
+// Same treatment as the LookupField dropdown overlay. The radius/md corners (set in
+// maps/window.scss) clip the blur to the rounded surface.
+.cxb-window {
+    backdrop-filter: blur(var(--elevation-50-background-blur));
+}

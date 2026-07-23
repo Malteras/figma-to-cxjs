@@ -12,6 +12,7 @@ import { MonthFieldShowcase } from "./entries/monthfield";
 import { RadioShowcase } from "./entries/radio";
 import { SliderShowcase } from "./entries/slider";
 import { SwitchShowcase } from "./entries/switch";
+import { WindowShowcase } from "./entries/window";
 
 /**
  * One entry in the component catalog. A single registry drives both the tree
@@ -53,6 +54,7 @@ export const showcaseEntries: ShowcaseEntry[] = [
     { id: "slider", label: "Slider", group: "Components", component: SliderShowcase },
     { id: "list", label: "List", group: "Components", component: ListShowcase },
     { id: "menu", label: "Menu Item", group: "Components", component: MenuShowcase },
+    { id: "window", label: "Window", group: "Components", component: WindowShowcase },
 ];
 
 /**

@@ -1,0 +1,68 @@
+// Window — DS reconciliation for the cx `Window` overlay widget.
+//
+// Source of truth: the Telco DS "Overlay" page (file YNlF4oqlgUjnRPRW7AWVZg, node
+// 186:794): the `Window` component `186:963` (Mod=Default). Drilled per §1 — the
+// node is one translucent surface (`cx-window/background-color` #fcfcfddf =
+// overlay/background) with an `elevation/50` shadow, radius/md 16 corners, and a
+// header row of [placeholder brand icon + "Title"] + open header slot + close ✕.
+//
+// ── WHAT'S ALREADY CARRIED (no work here) ───────────────────────────────────────
+// The #15 component-token layer (tailwind.css `--cx-window-*`) + cx-theme-variables'
+// Window.scss already wire the window/header slots: background → overlay/background,
+// text color → global/text, font-size → text-md, border-width 0, header padding 8 /
+// margin 12 / font-weight semibold / border 0, and the block box-shadow →
+// `--cx-overlay-box-shadow` (= --shadow-50 = elevation/50 drop + inner highlight).
+//
+// ── THE ONE DELTA A MAP CAN CARRY: corner radius ────────────────────────────────
+// cx-theme-variables hardcodes the window block AND the header top corners to
+// `var(--cx-theme-border-radius)` = radius/sm 10 (the global theme radius). The DS
+// Window uses radius/md 16 (`radius/md`, same as the DS Dropdown/Section surfaces).
+// There is no `--cx-window-border-radius` token, so re-assert radius/md here.
+// (The header top corners must match or they'd clip 10 inside the 16 window.)
+//
+// The translucent surface's 14px backdrop blur (the elevation/50 BACKGROUND_BLUR,
+// not expressible in box-shadow) + the two wrong #15 header tokens are handled in
+// overrides/window.scss and tailwind.css respectively — see the §8 findings entry.
+@use "cx/src/maps" as *;
+@use "cx/src/util/scss/deep-merge" as *;
+
+$cx-window-state-style-map: cx-deep-map-merge(
+    $cx-window-state-style-map,
+    (
+        default: (
+            border-radius: var(--radius-md),
+        ),
+    )
+);
+
+// Header spacing — RE-MAPPED to the DS render. The DS header (node 186:965) is:
+// `p-[cx-window/header-margin=12px] gap-[cx-window/header-padding=8px]`, NO margin
+// (full-bleed to the window edges). cx-theme-variables maps the two tokens BACKWARDS:
+// CSS `padding` ← header-padding (8) and CSS `margin` ← header-margin (12), with no
+// gap. That insets the header 12px from the window (an extra ~24px vertical band that
+// pushes the body down) and lands the close ✕ 20px from the right edge instead of the
+// DS's 12. Re-assert the render's intent: padding = header-margin (12), gap =
+// header-padding (8), margin 0. (Verified via the node coords: title at 12,12; close
+// right-edge at 623 = 635-12; header height 58 = 12 + 34 + 12.)
+$cx-window-header-state-style-map: cx-deep-map-merge(
+    $cx-window-header-state-style-map,
+    (
+        default: (
+            padding: var(--cx-window-header-margin),
+            // DS title (the first header item) carries an extra 8px LEFT pad — its
+            // sub-frame (node 1943:5417) has `pl 8`, so the title sits 20px from the
+            // window edge (12 header pad + 8) while the close ✕ stays at 12. cx renders
+            // the Window `title` as a bare text node with no element to pad, so the 8px
+            // is baked into the header's left inset (top/right/bottom keep the DS's 12).
+            // This keeps the standard `title="Title"` API — no custom header markup.
+            padding-left: calc(var(--cx-window-header-margin) + var(--cx-window-header-padding)),
+            gap: var(--cx-window-header-padding),
+            margin: 0,
+            // Vertically center the title + close (per the user; cx-theme-variables
+            // ships `align-items: start`).
+            align-items: center,
+            border-top-left-radius: var(--radius-md),
+            border-top-right-radius: var(--radius-md),
+        ),
+    )
+);
