@@ -14,3 +14,20 @@
 .cxb-list[tabindex] {
     padding: var(--cx-list-item-padding-y) var(--cx-list-item-padding-x);
 }
+
+// Keyboard-only cursor ring (mirrors the Menu's `:focus-visible` policy).
+//
+// cx paints the teal cursor ring under `.cxb-list.cxs-focused > .cxs-cursor` /
+// `.cxb-list:focus > .cxs-cursor` — but a MOUSE CLICK also focuses the list AND makes
+// the clicked row the cursor, so the ring wrongly appeared on click (QA 2026-07-23).
+// The map (../maps/list.scss) now sets `box-shadow: none` on the cursor / selected-
+// cursor states (killing cx's default ring), and the DS teal ring is re-added HERE only
+// under `:focus-visible`, so a click shows the Active fill alone and keyboard Tab/arrow
+// shows fill + ring. Both the cursor and selected-cursor selectors are listed so the
+// ring wins over cx's higher-specificity `.cxs-selected.cxs-cursor` rule. The 1px gap
+// uses `surface-background` (tracks light/dark; DS specs a raw #FFFFFF — flagged to the
+// designer to tokenize).
+.cxb-list:focus-visible > .cxe-list-item.cxs-cursor,
+.cxb-list:focus-visible > .cxe-list-item.cxs-selected.cxs-cursor {
+    box-shadow: 0 0 0 1px var(--color-surface-background), 0 0 0 3px var(--color-global-text-accent);
+}

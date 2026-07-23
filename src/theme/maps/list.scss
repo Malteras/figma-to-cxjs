@@ -61,18 +61,28 @@ $cx-list-item: cx-deep-map-merge(
             color: var(--color-global-text),
             box-shadow: none,
         ),
-        // Focus (DS "Focus" = keyboard-focused item): active fill + the DS focus ring
-        // (1px surface gap + 2px teal). Layered box-shadow: the 1px surface shadow sits
-        // on top (the gap), the 3px teal behind it paints the 1–3px ring.
+        // Focus (DS "Focus" = keyboard-focused item): active fill here; the DS focus
+        // RING is KEYBOARD-ONLY, so it is NOT set on these map states (cx would emit it
+        // under `.cxb-list:focus`, which a MOUSE CLICK also matches — click focuses the
+        // list and cursors the clicked row, wrongly showing the ring). `box-shadow: none`
+        // kills cx's default cursor ring; the teal ring is re-added under
+        // `.cxb-list:focus-visible` in ../overrides/list.scss (keyboard focus only). Same
+        // `:focus-visible` policy as the Menu.
+        // border-radius/sm here too: cx's `cursor` state ships
+        // `border-radius: var(--cx-cursor-border-radius)` (a non-10 runtime value) which
+        // overrides the `default` radius-sm and squared off the Active/cursor fill — pin
+        // it back to radius/sm so the fill stays a rounded rect like hover.
         cursor: (
             background-color: var(--color-strong-background-active),
-            box-shadow: (0 0 0 1px var(--color-surface-background), 0 0 0 3px var(--color-global-text-accent)),
+            border-radius: var(--radius-sm),
+            box-shadow: none,
             outline: none,
         ),
         "selected-cursor": (
             background-color: var(--color-strong-background-active),
             color: var(--color-global-text),
-            box-shadow: (0 0 0 1px var(--color-surface-background), 0 0 0 3px var(--color-global-text-accent)),
+            border-radius: var(--radius-sm),
+            box-shadow: none,
             outline: none,
         ),
     )
