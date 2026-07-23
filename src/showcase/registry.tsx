@@ -5,6 +5,7 @@ import { CheckboxShowcase } from "./entries/checkbox";
 import { DateFieldShowcase } from "./entries/datefield";
 import { DateTimeFieldShowcase } from "./entries/datetimefield";
 import { InputShowcase } from "./entries/input";
+import { ListShowcase } from "./entries/list";
 import { LookupFieldShowcase } from "./entries/lookupfield";
 import { MonthFieldShowcase } from "./entries/monthfield";
 import { RadioShowcase } from "./entries/radio";
@@ -49,6 +50,7 @@ export const showcaseEntries: ShowcaseEntry[] = [
     { id: "monthfield", label: "MonthField", group: "Components", component: MonthFieldShowcase },
     { id: "datetimefield", label: "DateTimeField", group: "Components", component: DateTimeFieldShowcase },
     { id: "slider", label: "Slider", group: "Components", component: SliderShowcase },
+    { id: "list", label: "List", group: "Components", component: ListShowcase },
 ];
 
 /**

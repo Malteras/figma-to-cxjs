@@ -1,0 +1,79 @@
+// List — DS reconciliation for the cx `List` widget.
+//
+// Source of truth: the Telco DS "List" master (file YNlF4oqlgUjnRPRW7AWVZg, node
+// 342:1447 → page "List"): the `List` container (416:1231, a flex column holding a
+// "List Slot") + the `List Item` state set (416:1496) with States Idle / Hover /
+// Active / Focus. Drilled PER-VARIANT (P1/P2 — the render is truth, token NAMES lie).
+//
+// ── WIDGET CHOICE — cx `List` (mapping table: "List rows → List", subtree) ──────
+// The DS List Item maps onto cx's shared `$cx-list-item` state map — the SAME base
+// the Calendar day + MonthPicker cell maps derive from (Calendar.maps.scss builds
+// its day map via `cx-deep-map-merge($cx-list-item, …)`). So this file reconciles
+// `$cx-list-item` directly. Item padding is already the DS `cx-list/item-padding-x/y`
+// 8/8 via the #15 `--cx-list-item-padding-*` tokens (tailwind.css), applied by
+// `itemPad`; only the item COLOURS/states + corner radius need reconciling here.
+//
+// ── STATES — null the cx list-item SUPERSET (§6), reconcile to DS ───────────────
+// cx-theme-variables re-merges `$cx-list-item` with a look the DS never sanctions: a
+// grey `hover` (`--cx-item-hover-background-color`), a BLUE/accent `selected` fill +
+// INVERSE selected text (`--cx-theme-accent-color` / `-accent-text-color`), and a
+// `cursor` `box-shadow: var(--cx-cursor-box-shadow)`. The DS List Item uses:
+//   • Idle   → no fill; title `global/text`, description `global/text-subtle`.
+//              radius/sm 10 corners (so the hover/active/focus fill is rounded).
+//   • Hover  → `strong/background-hover` #02020309 fill (node 416:1497). → cx `hover`.
+//   • Active → `strong/background-active` #0202030f fill; title stays `global/text`
+//              (the DS Active item title is BLACK, node 416:1500). → cx `selected`.
+//   • Focus  → `strong/background-active` fill + the DS FOCUS ring (1px surface gap +
+//              2px `global/text-accent` teal, node 5001:2083). → cx `cursor` (the
+//              keyboard-focused item inside a focused list).
+// List items are normal boxes (not the calendar's `<td>`), so the ring is a crisp
+// `box-shadow` here — no `::after`/`outline` workaround needed. The 1px gap uses
+// `surface-background` so it tracks light/dark (the DS specs a raw #FFFFFF gap —
+// flagged to the designer to tokenize, same policy as the calendar ring). All values
+// are mode-reactive DS custom props, so the list follows light/dark.
+@use "cx/src/maps" as *;
+@use "cx/src/util/scss/deep-merge" as *;
+
+$cx-list-item: cx-deep-map-merge(
+    $cx-list-item,
+    (
+        // Rounded corners at rest so the hover/active/focus fill is a rounded rect
+        // (DS List Item radius/sm 10). cx `default` is empty + theme `color: inherit`
+        // (title inherits global/text) — kept; only the radius is added.
+        default: (
+            border-radius: var(--radius-sm),
+        ),
+        // Hover: DS strong/background-hover fill; null cx's grey + any cursor shadow.
+        hover: (
+            background-color: var(--color-strong-background-hover),
+            box-shadow: none,
+            outline: none,
+        ),
+        // Active (DS "Active" = selected): strong/background-active fill, title stays
+        // global/text (null cx's accent fill + inverse text). Fill-only, no ring.
+        selected: (
+            background-color: var(--color-strong-background-active),
+            color: var(--color-global-text),
+            box-shadow: none,
+        ),
+        "selected-hover": (
+            background-color: var(--color-strong-background-active),
+            color: var(--color-global-text),
+            box-shadow: none,
+        ),
+        // Focus (DS "Focus" = keyboard-focused item): active fill + the DS focus ring
+        // (1px surface gap + 2px teal). Layered box-shadow: the 1px surface shadow sits
+        // on top (the gap), the 3px teal behind it paints the 1–3px ring.
+        cursor: (
+            background-color: var(--color-strong-background-active),
+            box-shadow: (0 0 0 1px var(--color-surface-background), 0 0 0 3px var(--color-global-text-accent)),
+            outline: none,
+        ),
+        "selected-cursor": (
+            background-color: var(--color-strong-background-active),
+            color: var(--color-global-text),
+            box-shadow: (0 0 0 1px var(--color-surface-background), 0 0 0 3px var(--color-global-text-accent)),
+            outline: none,
+        ),
+    )
+);

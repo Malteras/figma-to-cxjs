@@ -1,0 +1,16 @@
+// List — focus-ring room the cx maps can't carry.
+//
+// The DS "Focus" state (node 5001:2083) is a 3px OUTSET ring (1px surface gap + 2px
+// teal), set on the `cursor` state in ../maps/list.scss. But cx's `.cxb-list` is
+// `overflow: auto` with `padding: 0`, so on a focusable list the ring is CLIPPED at
+// the ul's left/right edges (top/bottom show only because the inter-item gap leaves
+// vertical room). Give the focusable list a small inset — the DS list-item padding
+// token, comfortably ≥ the 3px ring — so the outset ring stays inside the
+// overflow-clip box on all four sides.
+//
+// Scoped to `[tabindex]`: only a `focusable` List is tabbable, and it is the ONLY
+// list that ever shows the keyboard-cursor ring, so dropdown lists (LookupField /
+// Menu) are untouched. Loaded after cx/src/index (see ../index.scss) so it wins.
+.cxb-list[tabindex] {
+    padding: var(--cx-list-item-padding-y) var(--cx-list-item-padding-x);
+}
