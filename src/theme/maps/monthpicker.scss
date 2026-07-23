@@ -41,7 +41,7 @@
 // a grey hover, a BLUE keyboard cursor, a BLUE/accent selected fill + inverse text,
 // plus a cursor box-shadow. The DS MonthPicker uses (per the state nodes above):
 //   • Month td text  → global/text-subtle #71717a (grey). Year th + Quarter th text →
-//                      global/text-accent #0d7a82 (teal) — already correct via the #15
+//                      global/text-accent #0c7279 (teal) — already correct via the #15
 //                      `cx-monthpicker/year-color` + `-quarter-color` tokens (both teal),
 //                      so ONLY the month `default` colour is set here.
 //   • Hover / cursor → strong/background-indent #02020309 fill, NO border (the DS

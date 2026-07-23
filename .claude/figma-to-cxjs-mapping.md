@@ -1468,7 +1468,7 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   DS state nodes (Year `570:417`/`1097:3388`/`1097:3386`, Month `570:420`/`1097:3400`/
   `1097:3402`, Quarter `570:425`/`1097:3396`/`1097:3398`):
   - **Text colours (render is truth):** MONTH `td` = `global/text-subtle` #71717a (grey,
-    set on the cell `default`); YEAR + QUARTER `th` = `global/text-accent` #0d7a82 (teal)
+    set on the cell `default`); YEAR + QUARTER `th` = `global/text-accent` #0c7279 (teal)
     — ALREADY correct via the #15 `cx-monthpicker/year-color` + `-quarter-color` tokens
     (both teal), so only the month colour is set here. (Both year and quarter are `<th>`;
     the year additionally carries `.cxe-monthpicker-year`.)
