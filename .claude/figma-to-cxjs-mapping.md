@@ -1861,8 +1861,9 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   monthpicker/datetimepicker` inside `.cxb-dropdown`) and **Menu submenus**. The
   translucent bg+blur is almost certainly right for them (all DS overlays use
   `overlay/background`), but the **radius** wasn't verified against their DS nodes — if
-  any specs radius/sm 10, re-scope it like Select. **OPEN — needs a per-widget DS
-  radius check.**
+  any specs radius/sm 10, re-scope it like Select. **ROUTED TO DESIGNERS** (the
+  generic-16 vs Select-10 inconsistency was raised with the DS team in Figma, 2026-07);
+  reconcile per their answer (one canonical dropdown radius, or per-widget re-scopes).
 - **Showcase:** cx `Dropdown` is a positioned overlay (anchors to a trigger via a
   related element), so the demo is a toggle button + `Dropdown` (`pad`,
   `onResolveRelatedElement` → the demo wrapper), mirroring the SplitButton pattern.
