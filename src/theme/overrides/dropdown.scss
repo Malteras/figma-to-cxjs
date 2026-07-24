@@ -1,0 +1,15 @@
+// Dropdown — the DS bits the cx map can't carry.
+//
+// Loaded after cx/src/index (see ../index.scss) so this wins the cascade.
+//
+// §6 omission — the translucent surface's BACKGROUND BLUR. The DS Dropdown fill is
+// `overlay/background` (translucent) and its `cx/overlay/box-shadow` effect carries a
+// 14px BACKGROUND_BLUR alongside the drop + inner-highlight shadows. box-shadow can't
+// express a backdrop blur, so `--shadow-50` covers only the drop/highlight; the blur
+// is a separate `backdrop-filter`. Applied GLOBALLY (bg + radius/md are reconciled in
+// maps/dropdown.scss) — same treatment as the Window surface. This supersedes the
+// LookupField-scoped bg/blur rule that used to live in overrides/lookupfield.scss.
+.cxb-dropdown {
+    -webkit-backdrop-filter: blur(var(--elevation-50-background-blur));
+    backdrop-filter: blur(var(--elevation-50-background-blur));
+}

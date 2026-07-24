@@ -18,20 +18,16 @@
     background-color: var(--color-strong-background);
 }
 
-// ── Dropdown OVERLAY surface (DS "Select Dropdown" 749:1704) ──────────────────
-// cx's `.cxb-dropdown` already carries the DS radius/sm (10), 0 border, and the
-// elevation/50 drop+inner-highlight shadow (= --shadow-50, verified live). The one
-// delta is the SURFACE: cx paints an OPAQUE grey, the DS a TRANSLUCENT near-white
-// (`overlay/background` #fcfcfddf) with the elevation/50 14px BACKGROUND_BLUR. Both
-// are mode-reactive DS tokens (dark overlay/background = #1b1c1de6). Scoped to the
-// LookupField dropdown (`:has(> .cxe-lookupfield-dropdown)`) so other overlays are
-// untouched — whether `overlay/background` should theme ALL dropdowns is a #15 token
-// decision, out of scope for this component. (`:has` + backdrop-filter are within the
-// theme's modern-CSS baseline; `-webkit-` added for Safari.)
+// ── Dropdown radius — Select uses radius/sm, not the global md ────────────────
+// The DS "Select Dropdown" (`749:1704`) uses radius/sm 10, while the generic DS
+// Dropdown (`262:989`) — now the GLOBAL `.cxb-dropdown` surface — uses radius/md 16.
+// The translucent `overlay/background` + 14px blur are shared by every DS dropdown,
+// so they were promoted to a GLOBAL reconciliation (theme/maps+overrides/dropdown.scss)
+// and the old bg/blur rule that lived here is gone (redundant). Only the tighter
+// Select radius needs re-scoping back. (`:has` is within the theme's modern-CSS
+// baseline.)
 .cxb-dropdown:has(> .cxe-lookupfield-dropdown) {
-    background-color: var(--color-overlay-background);
-    -webkit-backdrop-filter: blur(var(--elevation-50-background-blur));
-    backdrop-filter: blur(var(--elevation-50-background-blur));
+    border-radius: var(--radius-sm);
 }
 
 // ── Tag clear HOVER (DS "Select Field Tag / State=Hover" 224:1244) ────────────

@@ -1,0 +1,34 @@
+// Dropdown — DS reconciliation for cx's shared `.cxb-dropdown` overlay surface.
+//
+// Source of truth: the Telco DS "Overlay" page (file YNlF4oqlgUjnRPRW7AWVZg), the
+// generic `Dropdown` component `262:989`. It's one translucent surface: bg
+// `overlay/background` (#fcfcfddf), `elevation/50` shadow + 14px background blur +
+// 1px inner highlight, `radius/md` 16 corners, border-width 0, 8px pad.
+//
+// ── SCOPE: GLOBAL (decided with the user) ───────────────────────────────────────
+// `.cxb-dropdown` is the ONE surface every overlay widget renders into (Select, Date
+// pickers, Menu submenus, standalone Dropdown …). cx-theme-variables paints it OPAQUE
+// grey (`--cx-theme-background-color`) at `--cx-theme-border-radius` (radius/sm 10),
+// which every DS dropdown contradicts. The DS translucent surface + 14px blur are
+// shared by ALL DS dropdowns, and the user chose to apply radius/md 16 app-wide too.
+// So this is reconciled GLOBALLY here (bg + radius) + overrides/dropdown.scss (blur).
+//
+// ── THE ONE RADIUS EXCEPTION ────────────────────────────────────────────────────
+// The DS "Select Dropdown" (`749:1704`) uses radius/sm 10, NOT the generic 16, so the
+// LookupField dropdown is re-scoped back to radius/sm in overrides/lookupfield.scss.
+// ⚠️ Other widget dropdowns (Date pickers, Menu submenus) now inherit radius/md 16
+// too — verify each against its DS node and re-scope like Select where the DS differs.
+//
+// cx exposes the dropdown surface as a FLAT `$cx-dropdown-styles` map (emitted via
+// `cx-add-rules`), so override with `map.merge` (mirrors cx-theme-variables' own
+// Dropdown.scss). All values are mode-reactive DS custom props → follows light/dark.
+@use "cx/src/maps" as *;
+@use "sass:map";
+
+$cx-dropdown-styles: map.merge(
+    $cx-dropdown-styles,
+    (
+        background-color: var(--color-overlay-background),
+        border-radius: var(--radius-md),
+    )
+);

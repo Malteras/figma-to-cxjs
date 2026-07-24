@@ -4,6 +4,7 @@ import { ButtonShowcase } from "./entries/button";
 import { CheckboxShowcase } from "./entries/checkbox";
 import { DateFieldShowcase } from "./entries/datefield";
 import { DateTimeFieldShowcase } from "./entries/datetimefield";
+import { DropdownShowcase } from "./entries/dropdown";
 import { InputShowcase } from "./entries/input";
 import { ListShowcase } from "./entries/list";
 import { LookupFieldShowcase } from "./entries/lookupfield";
@@ -55,6 +56,7 @@ export const showcaseEntries: ShowcaseEntry[] = [
     { id: "list", label: "List", group: "Components", component: ListShowcase },
     { id: "menu", label: "Menu Item", group: "Components", component: MenuShowcase },
     { id: "window", label: "Window", group: "Components", component: WindowShowcase },
+    { id: "dropdown", label: "Dropdown", group: "Components", component: DropdownShowcase },
 ];
 
 /**

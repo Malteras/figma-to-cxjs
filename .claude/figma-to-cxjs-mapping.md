@@ -1821,3 +1821,49 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
 - **Build green; reconciliation verified in compiled CSS.** Portal/overlay, so the
   showcase shows it live via a trigger button (modal, centered). **Live visual QA
   pending** (per no-self-browser-verify — awaiting the user).
+
+### Telco `Dropdown` (`186:794` "Overlay" page → `262:989`)
+
+- **The second component on the "Overlay" page** (alongside `Window`). Deferred at
+  first (kept scoped to LookupField), then mapped on a follow-up. Kind-1 leaf → cx's
+  shared `Dropdown` overlay surface (`.cxb-dropdown`); names align, no collision.
+- **The DS node is one translucent surface:** bg `overlay/background` #fcfcfddf,
+  `elevation/50` shadow + 14px background blur + 1px inner highlight, `radius/md` 16,
+  border-width 0, 8px pad. Verified via `get_variable_defs` + `get_design_context` +
+  the render (a translucent rounded card).
+- **🛑 SCOPE — GLOBAL, decided with the user (`AskUserQuestion`).** `.cxb-dropdown` is
+  the ONE surface every overlay widget renders into (Select, Date pickers, Menu
+  submenus, standalone popovers). cx-theme-variables painted it OPAQUE grey
+  (`--cx-theme-background-color`) at `--cx-theme-border-radius` (radius/sm 10) — which
+  every DS dropdown contradicts. The user chose **global surface + radius/md 16**
+  (over "radius stays 10" and "scoped/showcase-only"). So the translucent
+  `overlay/background` + 14px blur + radius/md 16 are applied to ALL dropdowns.
+- **Reconciliation:**
+  - **bg + radius (maps).** `map.merge` into the FLAT `$cx-dropdown-styles`
+    (`src/theme/maps/dropdown.scss`): `background-color: var(--color-overlay-background)`,
+    `border-radius: var(--radius-md)` (was `--cx-theme-background-color` opaque /
+    radius/sm 10). Verified: `.cxb-dropdown{…background-color:var(--color-overlay-background);border-radius:var(--radius-md)…}`.
+  - **§6 blur (overrides).** `.cxb-dropdown { backdrop-filter: blur(var(--elevation-50-background-blur)) }`
+    (`src/theme/overrides/dropdown.scss`) — the 14px BACKGROUND_BLUR box-shadow can't
+    carry, same as the Window. Verified in compiled CSS.
+  - **shadow / border / padding** were already right: `--cx-overlay-box-shadow`
+    (= shadow-50), `--cx-dropdown-border-width` 0, and conditional `.cxs-pad` →
+    `--cx-dropdown-padding` 8 (widgets opt in via `pad`; not forced globally).
+- **🛑 RADIUS CONFLICT — confirmed by drilling both nodes.** The generic Dropdown
+  (`262:989`) is radius/md **16**, but the DS "Select Dropdown" (`749:1704`,
+  re-verified) is radius/sm **10** — the DS genuinely specs two dropdown radii. So the
+  LookupField dropdown is re-scoped back to radius/sm in `overrides/lookupfield.scss`
+  (`.cxb-dropdown:has(> .cxe-lookupfield-dropdown){ border-radius: var(--radius-sm) }`),
+  which also **replaced** the old LookupField-scoped bg/blur rule (now redundant —
+  global covers it). Verified compiled.
+- **⚠️ COLLATERAL to verify (P6-style flag).** Every OTHER widget dropdown now inherits
+  the global radius/md 16 + translucent surface: **Date pickers** (`.cxb-calendar/
+  monthpicker/datetimepicker` inside `.cxb-dropdown`) and **Menu submenus**. The
+  translucent bg+blur is almost certainly right for them (all DS overlays use
+  `overlay/background`), but the **radius** wasn't verified against their DS nodes — if
+  any specs radius/sm 10, re-scope it like Select. **OPEN — needs a per-widget DS
+  radius check.**
+- **Showcase:** cx `Dropdown` is a positioned overlay (anchors to a trigger via a
+  related element), so the demo is a toggle button + `Dropdown` (`pad`,
+  `onResolveRelatedElement` → the demo wrapper), mirroring the SplitButton pattern.
+  Build green; **live visual QA pending** (no-self-browser-verify).
