@@ -1868,3 +1868,60 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   related element), so the demo is a toggle button + `Dropdown` (`pad`,
   `onResolveRelatedElement` → the demo wrapper), mirroring the SplitButton pattern.
   Build green; **live visual QA pending** (no-self-browser-verify).
+
+### Telco `Pagination` (`255:723` → master `675:1416`, page "Pagination")
+
+- **Mapping-table says kind-1 (`Pagination`→`Pagination` leaf), but built kind-3
+  CUSTOM instead — decided with the user.** cx *does* ship a `Pagination` widget
+  (`node_modules/cx/src/widgets/grid/Pagination.tsx`), but it is the wrong shape
+  twice over: (1) it renders a **joined button group** (`margin-left:-1px`, shared
+  solid borders, outer-radius only on the ends) where the DS shows **separate**
+  rounded buttons 2px apart; (2) it renders a **sliding window** of consecutive
+  pages (`minPage-1 … maxPage+1`) with **no `…` ellipsis** and no first/last
+  anchoring, where the DS truncates long ranges `1 2 3 … 12`. The ellipsis is a real
+  behaviour the widget can't produce, so → `components/pagination/` (createFunctional
+  component), not a themed widget. → *Table gives the default; the node's actual
+  behaviour overrode it (§2 Unknown-style re-classification, user-confirmed).*
+- **Stateless / borrowed state.** `page` is consumer-owned (a two-way bound
+  accessor); the component only reads it and writes on click/arrow — no
+  `PrivateStore`, no `$local` (unlike Accordion/Split-Button). `pageCount` is a
+  plain `number` prop (closed over, not a binding): `expr` args must be accessors
+  (`Binding.get` rejects a literal), so only `page` is tracked reactively and
+  `pageCount`/`siblingCount` are closed over in the compute fn. `page || 1` guards
+  the unset window so an unbound pager reads as page 1.
+- **Reactive page list via `Repeater`.** `records={computable(page, p =>
+  buildPages(p, pageCount, siblingCount))}` returns `{id,kind,page,active}[]`; each
+  record is a `page` (clickable) or a `gap` (`…`), rendered as two sibling nodes
+  toggled by `visible` off `$item.kind` (object-form `{{expr}}`/`{{bind}}`, allowed
+  for the runtime-only record alias). `buildPages` keeps a width-preserved window
+  (`2·sibling+1`) around current + always first/last, filling a one-page skip with
+  the number (never `1 … 3`): page 1/12 → `1 2 3 … 12`, page 6 → `1 … 5 6 7 … 12`
+  (matches the DS).
+- **🛑 `records` MUST be `computable`, NEVER `expr` (real crash, fixed).** A first
+  build used `records={expr(page, …)}`; clicking a page **crashed the app**. Cause:
+  the Repeater's records adapter memoizes its source (calls `.memoize()` on the
+  selector). `expr()` returns a plain `Selector` with **no `.memoize`**; `computable()`
+  returns a `MemoSelector` (has it). So `expr` is fine for scalar props
+  (`visible`/`disabled`/`tabIndex` here) but **`records`/list sources need
+  `computable`**. → *Lesson: reactive list `records` = `computable`, not `expr`.*
+- **Fills — render is truth, per-button (§P1).** Read off the single DS instance +
+  the "Example" instance `847:2194`: current page → `strong/background-active`
+  (`#0202030f`); **disabled arrow → `strong/background-alt` (`#02020306`) +
+  `global/text-subtle`** — the prev `«` carried this fill *because the instance is on
+  page 1* (can't go back → prev disabled), NOT a hover tint (user caught this — my
+  first reading offered it as a hover); focus → the DS teal ring (`0 0 0 1px surface,
+  0 0 0 2px global/text-accent`, from the Example instance's focused button).
+  Buttons: `radius/xs` 8, 34×34, font cx-button (13/500/lh16), `global/text`.
+- **Icons come for free.** cx's `forward` was already re-registered app-wide as the
+  DS double-chevron (`src/icons/forward.tsx`), but this custom component uses the
+  DS-named `chevrons-left`/`chevrons-right` glyphs directly (registered for the
+  Section) — no rotation, exact DS orientation.
+- **Boundary safety.** The disabled arrow sets `pointer-events:none` + `tabIndex -1`
+  (blocks click + Enter), and the handlers also clamp (`p>1` / `p<pageCount`) — two
+  independent guards, so the pager can't run past either end.
+- **⚠️ P6 — hover is a DS gap (flagged to the designer).** The DS Pagination node is
+  a single static instance with no State axis → **no hover variant**. Applied the
+  a11y-neutral default (`strong/background-hover`, the List/Accordion tint) and
+  flagged to Marko Sikirica. Focus IS specced (teal ring) → no focus flag; disabled
+  IS specced (background-alt, per the user's page-1 correction) → no disabled flag.
+- **Build green; live visual QA pending** (no-self-browser-verify — user to verify).

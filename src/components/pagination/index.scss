@@ -1,0 +1,95 @@
+@use "../../_tokens" as *;
+
+// Catalog Pagination — DS "Pagination" (node 675:1416). A row of SEPARATE rounded
+// buttons (NOT cx's joined pager group), 2px apart. All values are DS tokens
+// (mode-reactive). Kind-3: no cx widget behind it, so this is the whole style
+// surface — BEM only, no theme map / override.
+//
+// Naming per css-conventions: block `.pagination`, elements `_page`/`_ellipsis`/
+// `_icon` (underscore), states `.active`/`.disabled` AFTER the block (no BEM `--`).
+// The prev/next arrows are `.pagination_page` too — same button, DS chevron glyph.
+
+.pagination {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-05; // 2 — DS container gap (space/05)
+}
+
+// A page / arrow button. 34×34 (min-width so a two-digit label still fits), rounded
+// radius/xs (8 = DS cx-button/border-radius), transparent by default. The DS binds
+// the button font to cx-button/* (13 / medium / line-height 16).
+.pagination_page {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 34px;
+    height: 34px;
+    padding-inline: $space-20; // 8 — DS cx-button/padding-x
+    border-radius: $radius-xs; // 8
+    background-color: transparent;
+    color: $color-global-text;
+    font-size: $font-size-md; // 13
+    line-height: $line-height-sm; // 16
+    font-weight: $font-weight-medium; // 500
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+    // Fill fades in/out — consistent with the DS motion tokens used elsewhere
+    // (Button/Accordion). Only the fill animates; nothing else moves.
+    transition: background-color var(--duration-base) var(--easing-standard);
+
+    // STATE: current page (DS strong/background-active fill).
+    &.active {
+        background-color: $color-strong-background-active;
+    }
+
+    // Hover tint — DS OMITS a pagination hover state, so this is an a11y-neutral
+    // default (strong/background-hover, the same tint the List/Accordion use).
+    // Flagged to the designer (pitfalls P6).
+    &:hover {
+        background-color: $color-strong-background-hover;
+    }
+
+    // The current page keeps its (darker) active fill even when hovered.
+    &.active:hover {
+        background-color: $color-strong-background-active;
+    }
+
+    // Keyboard focus — the DS teal ring: 1px surface gap + 2px global/text-accent
+    // (from the DS "Example" instance 847:2194). :focus-visible = keyboard only.
+    &:focus-visible {
+        box-shadow:
+            0 0 0 1px $color-surface-background,
+            0 0 0 2px $color-global-text-accent;
+    }
+
+    // STATE: disabled arrow (prev on page 1 / next on the last page). DS fill is
+    // strong/background-alt with global/text-subtle glyph. pointer-events:none is
+    // load-bearing — it (with tabIndex -1 in the JSX) blocks the click/Enter path so
+    // the handlers can't run past the boundary.
+    &.disabled {
+        background-color: $color-strong-background-alt;
+        color: $color-global-text-subtle;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+}
+
+// Arrow glyph — inherits the button's currentColor (subtle when disabled).
+.pagination_icon {
+    flex-shrink: 0;
+}
+
+// Ellipsis gap — a plain, non-interactive slot matching a page button's footprint.
+.pagination_ellipsis {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    color: $color-global-text;
+    font-size: $font-size-md;
+    line-height: $line-height-sm;
+    user-select: none;
+}
