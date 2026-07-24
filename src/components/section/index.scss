@@ -1,0 +1,121 @@
+@use "../../_tokens" as *;
+
+// Catalog Section — DS "Section" (node 131:269). This file styles ONLY the composed
+// header row, the collapsed rail, and the secondary panel. The `<section>` SHELL
+// (bg / radius/md / --shadow-30 / padding 12 / overflow) comes from the cx `Section`
+// widget via theme/maps/section.scss — every `.section` here is also a `.cxb-section`.
+//
+// COLLAPSE is CSS-driven off the reactive `.collapsed` STATE class (set from
+// `$local.collapsed`), NOT `visible`: header + body + rail are all mounted, and CSS
+// shows the right one. (A `visible` bound to an undefined store flag falls back to a
+// regular widget's default `visible: true` and would render both states.)
+//
+// `collapsed` is a reactive STATE class → `.section.collapsed` (state after block, per
+// css-conventions §State & Modifier Classes — NOT BEM `--`). The `secondary` variant is
+// a real cx widget MOD, so it lives in theme/maps/section.scss (`$cx-section-mods` →
+// `.cxb-section.cxm-secondary`), not here.
+//
+// These rules are UNLAYERED (components are @use'd outside `@layer components` in
+// src/index.scss), so they win over the theme-layer base without specificity hacks —
+// e.g. the collapsed 4px padding overrides the base's 12px.
+
+.section {
+    // ── Header row — inside cx's `<header class="cxe-section-header">` (stripped of
+    // padding/margin/border by the theme map). Title left, slot fills, button right.
+    &_header {
+        display: flex;
+        align-items: center;
+        gap: $space-15;
+        width: 100%;
+    }
+
+    // Title group — icon + label, gap space/15 (6). The DS gives the title its own
+    // 8px inset (pl + py = cx-section/header-margin) inside the block's 12px padding.
+    &_title {
+        display: flex;
+        align-items: center;
+        gap: $space-15;
+        padding: $cx-section-header-margin 0 $cx-section-header-margin
+            $cx-section-header-margin;
+    }
+
+    &_icon {
+        flex-shrink: 0;
+    }
+
+    &_titletext {
+        font-size: $font-size-md; // 13
+        line-height: $line-height-md; // 18
+        font-weight: $font-weight-semibold; // 600
+        color: $cx-section-color;
+        white-space: nowrap;
+    }
+
+    // Header slot — takes the free space between title and collapse button.
+    &_headerslot {
+        flex: 1 0 0;
+        min-width: 0;
+    }
+
+    &_collapse,
+    &_expand {
+        flex-shrink: 0;
+    }
+
+    // Rail content — hidden until the section is collapsed (see `.section.collapsed`).
+    &_rail {
+        display: none;
+    }
+
+    // ── STATE: collapsed rail (DS Collapsed=True) — the section shrinks to a 42px
+    // vertical strip (= 34px content + space/10 (4) padding both sides): header +
+    // expanded body hidden, rail shown. Expand button at the top; title pinned to the
+    // bottom, rotated −90° to read bottom-up. `&.collapsed` → `.section.collapsed`
+    // (state after block).
+    &.collapsed {
+        position: relative; // containing block for the absolute rail title
+        width: 42px;
+        padding: $space-10;
+
+        // Header is a direct child of the `<section>` block → child selector.
+        > .cxe-section-header {
+            display: none;
+        }
+
+        // `.section_body` / `.section_rail` sit inside cx's `.cxe-section-body`
+        // wrapper, so they are not direct children — descendant selector required.
+        .section_body {
+            display: none;
+        }
+
+        // Rail column — the expand button sits at the top (flow); the block stays
+        // full-width so `align-items:center` centres the button in the 34px strip.
+        .section_rail {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+        }
+
+        // Rail title — ABSOLUTE (not in flow): a rotated element keeps its wide,
+        // unrotated layout box, so leaving it in flow shrink-wraps/left-hugs the
+        // strip. Spanning the block edge-to-edge and centring lets the rotated text
+        // sit centred, pinned near the bottom (matches the DS's fixed-box rail title).
+        .section_railtitle {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: $space-10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .section_title {
+            transform: rotate(-90deg);
+            transform-origin: center;
+            padding: 0;
+            white-space: nowrap;
+        }
+    }
+}

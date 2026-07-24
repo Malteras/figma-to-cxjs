@@ -1,5 +1,26 @@
 # CSS Conventions
 
+> **🛑 READ THIS FILE FIRST — IT IS THE SINGLE SOURCE OF TRUTH FOR CSS CLASS NAMING.**
+> Before you write, rename, or review ANY class (block, element, mod, or state), read
+> the [**Block/Element Naming**](#blockelement-naming) and
+> [**State & Modifier Classes**](#state--modifier-classes) sections below and apply them
+> **exactly**. There is **no "your own"/"project" naming scheme** — do not invent one,
+> do not reason from BEM habits or other projects. This file is the only authority.
+>
+> **Mistakes that have happened and MUST NOT recur:**
+> 1. **BEM `--` modifiers** (`.card--subtle`, `.section--collapsed`). WRONG. This
+>    project uses **no dashes** in names: a **mod** is a separate class **before** the
+>    block (`.subtle.card`), a **state** is a separate class **after** it
+>    (`.section.collapsed`). See [State & Modifier Classes](#state--modifier-classes).
+> 2. **A hand-written className where a cx MOD belongs.** When the element is a cx
+>    **widget** (`.cxb-*`), a DS variant is a real widget **mod**: add it to
+>    `$cx-<widget>-mods` and pass **`mod="<name>"`** (→ `.cxb-<widget>.cxm-<name>`) —
+>    NEVER a `.myclass` override on the widget (mapping doc §3/§5). Only **kind-3
+>    catalog blocks** (a plain `<div>`, no cx widget behind it) use the BEM mod
+>    classes above (`.subtle.card`).
+> 3. **Inventing naming authority** ("my project-BEM territory"). It does not exist.
+>    If this file does not cover a case, ASK — do not improvise a convention.
+
 > The **framework-level rules** here are validated against the sandbox stack:
 > **Tailwind v4** (`@theme`, no `tailwind.config.js` — issue #11) and **CxJS v26**
 > widget theming (`cx-theme-variables` — issue #12). The naming/BEM rules are

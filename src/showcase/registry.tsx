@@ -11,6 +11,7 @@ import { LookupFieldShowcase } from "./entries/lookupfield";
 import { MenuShowcase } from "./entries/menu";
 import { MonthFieldShowcase } from "./entries/monthfield";
 import { RadioShowcase } from "./entries/radio";
+import { SectionShowcase } from "./entries/section";
 import { SliderShowcase } from "./entries/slider";
 import { SwitchShowcase } from "./entries/switch";
 import { WindowShowcase } from "./entries/window";
@@ -57,6 +58,7 @@ export const showcaseEntries: ShowcaseEntry[] = [
     { id: "menu", label: "Menu Item", group: "Components", component: MenuShowcase },
     { id: "window", label: "Window", group: "Components", component: WindowShowcase },
     { id: "dropdown", label: "Dropdown", group: "Components", component: DropdownShowcase },
+    { id: "section", label: "Section & Card", group: "Components", component: SectionShowcase },
 ];
 
 /**

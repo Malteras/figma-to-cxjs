@@ -1,0 +1,27 @@
+@use "../../_tokens" as *;
+
+// Catalog Card — DS "Card" (node 249:413, Mod = Subtle | Neutral).
+//
+// Flat bordered box: radius/sm (10), 1px border, space/30 (12) padding, NO shadow,
+// NO header. Content is an open slot. All values are DS tokens (mode-reactive). The
+// DS binds the border to `cx/section/border-color` (Subtle) and `global/border`
+// (Neutral) — the SAME #e4e4e7 value/token — so both use `$color-global-border`.
+.card {
+    display: flex;
+    flex-direction: column;
+    padding: $space-30;
+    border: $border-base solid $color-global-border;
+    border-radius: $radius-sm;
+    overflow: hidden; // DS overflow-clip — clip content to the rounded corners
+}
+
+// Subtle — transparent fill (border only). Explicit so the mod reads as intentional.
+// Mod class before the block per the naming rules (`.subtle.card`, not `.card--subtle`).
+.subtle.card {
+    background-color: transparent;
+}
+
+// Neutral — strong/background-alt fill over the same 1px border.
+.neutral.card {
+    background-color: $color-strong-background-alt;
+}

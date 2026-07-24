@@ -1,0 +1,80 @@
+// Section — DS reconciliation for the cx `Section` widget.
+//
+// Source of truth: Telco DS "Section & Card" (file YNlF4oqlgUjnRPRW7AWVZg), the
+// `Section` set `131:269` (Collapsed=False `131:271`). Drilled per §1. The DS Section
+// is an ELEVATED titled panel: bg cx-section/background-color (= subtle-background,
+// #fafafa), radius/md 16, cx/section/box-shadow (= --shadow-30: elevation/30 drop +
+// inner highlight), padding cx-section/header-padding 12, and NO border. Header row:
+// [icon · title · header-slot · collapse button]; body = an open content slot. The
+// composed header + collapse rail + secondary mode live in components/section/.
+//
+// ── §6 audit — cx `Section` default superset vs the DS ──────────────────────────
+// cx's Section surface (bg / border / radius / shadow) lives ONLY in stock MODS
+// (`card` / `primary` / `success` / `warning` / `error`, from cx-theme-variables'
+// widgets/Section.scss) — the BASE `.cxb-section` is UNSTYLED. None of those stock
+// mods match the DS Section: each adds a 1px border the DS omits AND references
+// `--cx-section-box-shadow`, a token our #15 layer never defined (→ broken shadow).
+// So rather than adopt a stock mod, we style the BASE directly (the DS Section IS the
+// default section, not a variant) and leave EVERY stock mod UNEXPOSED — only the DS
+// surface is supported (§6: strip the cx superset we never sanctioned).
+//
+// LEAK nulled: cx core's section HEADER ships a `border-bottom` (`border-bottom-style:
+// solid` + a width from `--cx-section-header-border-width`, undefined in our layer →
+// invalid/initial `medium`, i.e. a visible divider). The DS header has no divider →
+// null it here.
+//
+// 🛑 TOKEN GAP (issue #15): `--cx-section-box-shadow` is not in the token layer, so we
+// use `var(--shadow-30)` directly (the DS box-shadow IS --shadow-30). Wire
+// `--cx-section-box-shadow: var(--shadow-30)` in the #15 pass, then swap to the token.
+@use "cx/src/maps" as *;
+@use "cx/src/util/scss/deep-merge" as *;
+
+// Base surface — the DS elevated panel applied to `.cxb-section` itself, so a plain
+// `<Section>` renders the DS look with NO mod. bg + radius/md + shadow-30 + pad 12,
+// overflow-clip to round the corners, and NO border (DS uses the shadow's inner
+// highlight as its edge, already inside --shadow-30).
+$cx-section-styles: cx-deep-map-merge(
+    $cx-section-styles,
+    (
+        background-color: var(--cx-section-background-color),
+        color: var(--cx-section-color),
+        border-radius: var(--cx-section-border-radius),
+        box-shadow: var(--shadow-30),
+        padding: var(--cx-section-header-padding),
+        overflow: hidden,
+    )
+);
+
+// Header — strip cx's padding/margin (the block's 12px padding provides the inset;
+// the DS title carries its own 8px inset, set in components/section/index.scss) and
+// NULL the border-bottom leak. Font-weight (semibold) is already correct from the
+// package map. The composed row layout is `.section_header` in the component SCSS.
+$cx-section-header-state-style-map: cx-deep-map-merge(
+    $cx-section-header-state-style-map,
+    (
+        default: (
+            padding: 0,
+            margin: 0,
+            border-bottom-width: 0,
+            border-bottom-style: none,
+        ),
+    )
+);
+
+// DS `secondary` variant (DS Collapsed=Secondary) as a real cx WIDGET MOD (§3/§5) —
+// `mod="secondary"` → `.cxb-section.cxm-secondary`, NOT a className override on the
+// widget. It's the header-less continuation panel: square TOP corners so it butts
+// flush under a primary section (the bottom keeps the base radius/md). This is the DS
+// variant path; cx's stock surface mods (card/primary/success/warning/error) stay
+// unexposed (§6 — only DS-sanctioned mods are supported).
+$cx-section-mods: cx-deep-map-merge(
+    $cx-section-mods,
+    (
+        secondary: (
+            default: (
+                border-top-left-radius: 0,
+                border-top-right-radius: 0,
+            ),
+        ),
+    )
+);

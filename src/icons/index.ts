@@ -16,3 +16,7 @@ import "./calendar";
 import "./forward";
 import "./drop-down";
 import "./close";
+// `chevrons-left` / `chevrons-right` are NEW names (cx ships no double-chevron), so
+// these register rather than override — scoped to the Section collapse/expand buttons.
+import "./chevrons-left";
+import "./chevrons-right";
