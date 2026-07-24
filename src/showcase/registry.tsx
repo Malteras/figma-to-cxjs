@@ -15,6 +15,7 @@ import { RadioShowcase } from "./entries/radio";
 import { SectionShowcase } from "./entries/section";
 import { SliderShowcase } from "./entries/slider";
 import { SwitchShowcase } from "./entries/switch";
+import { TabbarShowcase } from "./entries/tabbar";
 import { WindowShowcase } from "./entries/window";
 
 /**
@@ -61,6 +62,7 @@ export const showcaseEntries: ShowcaseEntry[] = [
     { id: "dropdown", label: "Dropdown", group: "Components", component: DropdownShowcase },
     { id: "section", label: "Section & Card", group: "Components", component: SectionShowcase },
     { id: "pagination", label: "Pagination", group: "Components", component: PaginationShowcase },
+    { id: "tabbar", label: "Tabbar", group: "Components", component: TabbarShowcase },
 ];
 
 /**

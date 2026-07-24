@@ -1,0 +1,115 @@
+// cx Tab widget — reconciled to the Telco DS "Tabbar" tabs.
+//
+// Source of truth: DS "Tabbar" (file YNlF4oqlgUjnRPRW7AWVZg, node 15:30). The DS
+// ships two Tabbar CONTAINER mods — "Default" (segmented pill) and "Secondary
+// Navigation" (folder) — but the individual TAB is styled IDENTICALLY in both;
+// only the container corners/padding differ. That container styling lives in
+// components/tabbar/index.scss; the TAB itself is ONE reconciled style set,
+// merged here into the cx `Tab` widget's state-style-map (applies app-wide, like
+// button.scss themes every button).
+//
+// cx Tab (node_modules/cx/src/widgets/nav/Tab.scss) compiles the map keys to:
+//   default          -> .cxb-tab
+//   hover            -> .cxb-tab:hover
+//   cursor           -> .cxb-tab:focus        (cx PREVENTS mouse-focus on Tab
+//                                              [preventFocus on mousedown], so
+//                                              :focus is effectively keyboard-only)
+//   selected         -> .cxb-tab.cxs-active
+//   selected-cursor  -> .cxb-tab.cxs-active:focus
+//   disabled         -> .cxb-tab.cxs-disabled  (cx default kept: transparent +
+//                                               pointer-events none; DS shows none)
+//
+// DS states (nodes 9:24 / 49:165 / 9:26 / 5001:2265 — Tab and Secondary Tab
+// identical per state, read off the render):
+//   Idle   -> transparent
+//   Hover  -> strong/background-hover fill
+//   Active -> strong/background (white) fill + elevation/30 shadow (= --shadow-30)
+//   Focus  -> DS teal ring: 1px surface gap + 2px global/text-accent  [State4 /
+//             the "Focus ring" token]
+//
+// cx's stock `classic` / `line` Tab mods have NO DS equivalent, so they are left
+// UNEXPOSED (never passed as a shape/mod) per mapping doc §6.
+@use "cx/src/maps" as *;
+@use "cx/src/util/scss/deep-merge" as *;
+
+// DS teal keyboard-focus ring (State4 / the "Focus ring" effect): a 1px gap then a
+// 2px global/text-accent ring. surface-background (mode-reactive) fills the 1px
+// gap — the same ring the Pagination uses. Wrapped as a variable because a
+// comma-separated list can't sit inline as a map value (the comma would parse as a
+// new map entry).
+$ds-tab-focus-shadow: (
+    0 0 0 1px var(--color-surface-background),
+    0 0 0 2px var(--color-global-text-accent)
+);
+
+// Active + keyboard focus — the teal ring layered over the elevation. cx applies
+// `selected-cursor` on `.cxs-active:focus`, and its box-shadow OVERRIDES the
+// `selected` elevation, so the elevation must be re-stated here alongside the ring.
+$ds-tab-active-focus-shadow: (
+    0 0 0 1px var(--color-surface-background),
+    0 0 0 2px var(--color-global-text-accent),
+    var(--shadow-30)
+);
+
+$cx-tab-state-style-map: cx-deep-map-merge(
+    $cx-tab-state-style-map,
+    (
+        default: (
+            color: var(--color-global-text),
+            font-size: var(--text-md), // 13
+            line-height: var(--leading-sm), // 16
+            font-weight: var(--font-weight-medium), // 500
+            text-align: center,
+            text-decoration: none,
+            cursor: pointer,
+            background-color: transparent,
+            // A 1px transparent border reserves a constant box size across states
+            // (the DS wraps the tab content in a 1px `border/base` frame). It MUST
+            // be transparent, not a color — idle shows no edge (omission ≠ none, §6).
+            border-width: var(--border-base), // 1
+            border-color: transparent,
+            border-style: solid,
+            border-radius: var(--radius-xs), // 8
+            padding: var(--space-20) var(--space-30), // 8 / 12
+            box-shadow: none,
+            // Fill + elevation fade — the same motion-token treatment used by
+            // Button / Pagination / Accordion (`all` mirrors Smart Animate). Single
+            // value (no comma) so it sits inline as a map value.
+            transition: all var(--duration-base) var(--easing-standard),
+        ),
+        hover: (
+            background-color: var(--color-strong-background-hover),
+        ),
+        // Keyboard focus (mouse-focus is prevented by cx) — DS teal ring, no fill
+        // change: focusing a non-active tab must NOT make it look selected.
+        // `background-color: transparent` nulls a cx list-item leak (the inherited
+        // `cursor` key sets `--cx-item-active-background-color`) — omission ≠ none,
+        // §6. On an active+focused tab the more-specific `.cxs-active` still wins
+        // the fill by source order, so this only affects idle-tab focus.
+        cursor: (
+            background-color: transparent,
+            box-shadow: $ds-tab-focus-shadow,
+        ),
+        // Active (selected) tab — white pill + elevation/30. `color` +
+        // `font-weight` null cx list-item `selected` leaks (`primary-text-color`
+        // and `cx-button-font-weight`): the DS active tab keeps the SAME dark
+        // `global/text` at medium weight as idle (§6 omission). border stays
+        // transparent, box size unchanged.
+        selected: (
+            background-color: var(--color-strong-background),
+            color: var(--color-global-text),
+            font-weight: var(--font-weight-medium),
+            border-color: transparent,
+            box-shadow: var(--shadow-30),
+        ),
+        // Active + keyboard focus — ring over the elevation (see the variable note).
+        // bg + color re-stated: cx's `selected-cursor` leaks a `color-mix` fill and
+        // `primary-text-color`, and (being the most specific rule) would override
+        // the `selected` white/dark — so null both back to the DS look (§6).
+        selected-cursor: (
+            background-color: var(--color-strong-background),
+            color: var(--color-global-text),
+            box-shadow: $ds-tab-active-focus-shadow,
+        ),
+    )
+);

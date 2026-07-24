@@ -677,6 +677,65 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   Tailwind. The `accordion-tailwind/` folder is kept only as the reference demo for
   this finding and can be removed once the lesson is recorded here.
 
+### Telco `Tabbar` (`15:30` → tabs `9:25` / `4826:10914`, containers `9:43` / `4826:10888`)
+
+- **Kind: catalog CONTAINER wrapping cx `Tab` widgets (built with the user).** cx
+  ships a real `Tab` widget (`nav/Tab`, `Widget.alias("tab")`) — each tab shares a
+  `value` bind and writes its own `tab` value on click, giving active-detection +
+  a11y for free — but there is no cx container widget. So the mapping is a thin
+  catalog `components/tabbar/` (a flex strip, open `children` slot, `role="tablist"`)
+  + cx `Tab`s inside. The tab styling is reconciled onto the cx `Tab` widget
+  globally (`theme/maps/tab.scss`); the container styling is the component's own
+  BEM (`components/tabbar/index.scss`). Registry-first (like the form widgets): use
+  the cx widget that exists, don't rebuild it (contrast Pagination, where the cx
+  widget couldn't produce the DS behaviour so it WAS rebuilt).
+- **The DS `Mod` axis is the CONTAINER style, not per-tab.** The DS has two Tabbar
+  mods and the individual tab is styled **identically** in both — only the
+  container's corner rounding + padding change. So `mod` is a `Tabbar` container
+  prop, not a cx Tab mod:
+  - `mod="default"` (DS "Default") → segmented pill: `strong/background-indent`
+    fill, all corners `radius/sm` (10), `space/05` (2) inset padding.
+  - `mod="secondary"` (DS "Secondary Navigation") → folder: same fill, only the TOP
+    corners rounded, no padding (attaches to a content panel below).
+- **cx's stock `classic` / `line` Tab mods have NO DS equivalent → left UNEXPOSED**
+  (§6): they still compile (`.cxm-classic`/`.cxm-line`) but `Tabbar` never passes a
+  `shape`/`mod`, so they're inert. Only the DS-mapped base tab style ships.
+- **All four interactive states are DS-specced — NO designer escalation (P6).**
+  Unlike Button (which omits hover+focus), the DS Tabbar defines Idle / Hover /
+  Active / **Focus** (the 4th `State4` symbol = the DS teal "Focus ring" token).
+  Reconciled onto cx Tab's compiled keys (`default` / `hover` / `cursor`=`:focus` /
+  `selected`=`.cxs-active` / `selected-cursor`=`.cxs-active:focus`):
+  - Idle → transparent; text `global/text` (dark), Inter Medium 13/16, radius 8,
+    padding 8/12, 1px transparent border (constant box).
+  - Hover → `strong/background-hover` fill.
+  - Active → `strong/background` (white) + `elevation/30` shadow (= `--shadow-30`,
+    the SAME composite as the Button neutral idle).
+  - Focus → DS teal ring (`1px surface gap + 2px global/text-accent`); keyboard-only
+    in practice because cx Tab calls `preventFocus` on mousedown.
+- **§6 omission leaks found in the compiled CSS + nulled (the 🛑 rule in action).**
+  cx Tab extends `$cx-list-item`, whose defaults leaked into every state I only
+  partly set. Caught by grepping the compiled `.cxb-tab*` rules, per state:
+  - `.cxb-tab:focus` leaked `background-color: var(--cx-item-active-background-color)`
+    → nulled to `transparent` (focusing an idle tab must not fill it; only the ring).
+  - `.cxb-tab.cxs-active` leaked `color: var(--cx-theme-primary-text-color)` +
+    `font-weight: var(--cx-button-font-weight)` → reset to `global/text` + medium
+    (the DS active tab keeps the SAME dark text/weight as idle, not primary-colored).
+  - `.cxb-tab.cxs-active:focus` leaked a `color-mix` primary fill + primary text
+    (and, being most specific, overrode the white/dark `selected`) → re-stated
+    `strong/background` + `global/text` alongside the ring+elevation shadow.
+  → *Lesson: same as Button — enumerate cx's COMPLETE surface from the compiled CSS
+  and null what the DS omits, per state; a widget that extends list-item inherits a
+  lot of `selected`/`cursor` styling you never asked for.*
+- **Motion:** used `transition: all var(--duration-base) var(--easing-standard)` —
+  the same motion-token treatment as Button/Pagination/Accordion. The DS prototype
+  timing was NOT independently pulled via the REST API here (§6 ⚠️); the codebase
+  default is applied. Flag if a precise Tabbar prototype timing is needed.
+- **Container `overflow`:** the DS container is `overflow-clip`, but that would clip
+  the tab's 2px teal focus ring (a box-shadow extending past the edge), swallowing
+  the a11y affordance → left `visible` (nothing else overflows; tabs are inset).
+- **Build-verified** (`vite build` green; reconciled `.cxb-tab*` rules confirmed in
+  the compiled CSS per state). Not yet browser-verified live (per `no-self-browser-verify`).
+
 ### Telco `Checkbox` (`61:62`, page "Form Elements")
 
 - **Kind-1 (1:1 CxJS widget) — themed, NOT wrapped.** Maps directly to the CxJS

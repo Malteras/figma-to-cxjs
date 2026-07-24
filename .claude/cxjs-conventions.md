@@ -74,6 +74,7 @@ report-and-classify (see Unknowns). Confirmed entries:
 | `Tag`, `Breadcrumbs`, `Spotlight`, `Notifications` | **catalog component** | kind-3 |
 | `Floating Button` (DS split button, node `818:1865`) | **catalog component** `split-button` (built) | kind-3 |
 | `Accordion` + `Accordion Item` (DS nodes `1244:2676` / `683:1642`) | **catalog component** `accordion` (built) | kind-3 |
+| `Tabbar` (+ `Tab` / `Secondary Tab`, DS node `15:30`) | **catalog container** `tabbar` wrapping cx **`Tab`** widgets (built) | kind-3 container + leaf |
 | `App Layout`, `Aside`, generic containers | custom markup (`FlexBox` / `<div>`) | layout |
 
 > The form-widget row is the DS **Components** collection (the 18 `cx-*` widgets

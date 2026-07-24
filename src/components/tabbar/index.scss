@@ -1,0 +1,39 @@
+@use "../../_tokens" as *;
+
+// Catalog Tabbar container — DS "Tabbar" (node 15:30). Wraps cx `Tab` widgets.
+// This file is ONLY the container; the tab styling is reconciled on the cx Tab
+// widget in src/theme/maps/tab.scss. All values are DS tokens (mode-reactive).
+//
+// Naming: block `.tabbar`; the DS `Mod` is a cx `mod` prop on the element, which
+// cx compiles to a `.cxm-<mod>` class (like `.cxb-button.cxm-primary`). The two DS
+// Tabbar mods differ ONLY here (container corners + padding); the tabs are
+// identical between them, and the base `.tabbar` already IS the "Default" look, so
+// `cxm-default` needs no rule.
+//
+//   - .tabbar               (DS "Default")              -> segmented pill: all
+//                                                          corners rounded radius/sm
+//                                                          (10), space/05 (2) inset.
+//   - .tabbar.cxm-secondary (DS "Secondary Navigation") -> folder: only the TOP
+//                                                          corners rounded, no
+//                                                          padding (sits above a
+//                                                          content area).
+.tabbar {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-10; // 4 — DS tab pitch (instances 54px apart over 50px-wide tabs)
+    background-color: $color-strong-background-indent;
+    padding: $space-05; // 2 — DS "Default" inset
+    border-radius: $radius-sm; // 10
+
+    // NB: NOT overflow:hidden. The DS container is overflow-clip, but the tab's
+    // teal keyboard-focus ring (a 2px box-shadow) extends past the container edge;
+    // clipping would swallow the a11y ring. Nothing else overflows (the tabs are
+    // inset), so `visible` is both safe and accessible.
+
+    // MOD: "Secondary Navigation" — folder tabs attached to the content below,
+    // so only the top corners round and the strip hugs its tabs (no inset).
+    &.cxm-secondary {
+        padding: 0;
+        border-radius: $radius-sm $radius-sm 0 0; // top-left / top-right only
+    }
+}
