@@ -3,6 +3,7 @@
 import { Store } from "cx/data";
 import { startHotAppLoop } from "cx/ui";
 import { Debug } from "cx/util";
+import { enableTooltips } from "cx/widgets";
 import { renderThemeVariables, defaultPreset } from "cx-theme-variables";
 
 import "./icons";
@@ -138,6 +139,12 @@ const dsCoveredWidgetKeys = [
 for (const key of dsCoveredWidgetKeys) delete themePreset[key];
 
 renderThemeVariables(themePreset);
+
+// cx's tooltip machinery is opt-in — the `tooltip` prop on any widget is inert
+// until `enableTooltips()` wires the mouse-move/leave ops (cx ships it behind
+// `enableAllInternalDependencies`, which this app doesn't otherwise need). Required
+// for the Tooltip showcase; harmless for every other widget.
+enableTooltips();
 
 Debug.enable("app-data");
 

@@ -2008,3 +2008,73 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   flagged to Marko Sikirica. Focus IS specced (teal ring) → no focus flag; disabled
   IS specced (background-alt, per the user's page-1 correction) → no disabled flag.
 - **Build green; live visual QA pending** (no-self-browser-verify — user to verify).
+
+### Telco `Tooltip` (`420:1101` "Tooltips" page → set `420:1102`)
+
+- **Kind-1 leaf → cx `Tooltip`** (`.cxb-tooltip`, names align). Not placed in markup —
+  attached to any element via the universal `tooltip` prop; cx renders + positions it
+  into the overlay layer at runtime. Variants read from the node: `Placement = Top
+  (427:3) · Bottom (522:115) · Left (522:123) · Right (522:127) · Error (2115:6272)`.
+- **The `Placement` axis is TWO concepts, not one mod set (§3).**
+  - **Top/Bottom/Left/Right → the runtime `placement` prop**, NOT CSS mods. One
+    surface shown in four positions; cx positions the arrow itself. DS Top→`up`,
+    Bottom→`down`, Left→`left`, Right→`right`.
+  - **Error → cx's BUILT-IN `mod="error"`** (§4 path (a): same concept, cx ships it,
+    already token-wired via the `tooltipError*` keys in #15). No new mod, no prompt
+    needed beyond noting the match. `tooltip={{ mod: "error" }}`.
+- **`enableTooltips()` is opt-in — wired in `src/index.tsx`.** cx ships the tooltip
+  mouse-move/leave ops behind `enableAllInternalDependencies()` (not auto-run on a
+  `cx/widgets` import); the `tooltip` prop is inert until called. Added one call.
+- **Token layer already existed (#15) — no `maps/tooltip.scss` needed.** bg/color/
+  padding(8)/radius(`radius/sm` 10)/arrow(4)/font(`text-sm` 13)/border(width 0 +
+  transparent) all resolve from the static `--cx-tooltip-*` layer in tailwind.css.
+  Shadow resolves to `--shadow-50` via the tooltip→overlay box-shadow cascade in
+  `index.tsx` (defaultPreset `tooltipBoxShadow`→overlay, `overlayBoxShadow: --shadow-50`).
+- **§6 audit — light (strict-strip NOT chosen; "keep fade + scale" decided with user).**
+  - **Inner-highlight leak — the white ring (user caught it in QA).** The DS
+    `cx/tooltip/box-shadow` effect is EXACTLY `elevation/50` DROP_SHADOW + 14px
+    BACKGROUND_BLUR — **no 1px inner-highlight** (unlike the DS Dropdown/Window, whose
+    effects include it). But the tooltip→overlay shadow cascade points
+    `--cx-tooltip-box-shadow` at `--shadow-50`, which bakes in `inset 0 0 0 1px …` — on
+    the dark tooltip that painted a bright white edge the DS doesn't have. Added a
+    drop-only token `--shadow-50-drop` (same drop, no inset) in all three shadow blocks
+    of tailwind.css and re-pointed the tooltip box-shadow at it in
+    `theme/overrides/tooltip.scss`. *Lesson: `--shadow-*` = DS drop **+** inset
+    highlight; a surface whose DS effect is drop-only must use the drop-only token.*
+  - **Backdrop blur — NOT applied (render is truth).** The DS effect lists a 14px
+    `BACKGROUND_BLUR`, but the DS tooltip fill is **opaque `#343638` (100%)**, so the
+    blur is invisible in the DS render itself (an opaque fill covers what's behind it).
+    A `backdrop-filter` was added first, then removed once the fill was confirmed
+    opaque — it would only add a pointless compositing layer. This DIFFERS from
+    Dropdown/Window/Toast, whose fills are translucent so their blur IS visible.
+  - **Border already nulled by the token layer** (`--cx-tooltip-border-width: 0` +
+    transparent) — no per-state border leak to strip (unlike Button).
+  - **cx's scale-in/out enter animation + opacity fade + `max-width:400px` kept** per
+    the decision. Motion flagged **un-verified vs the DS prototype** (MCP can't read
+    it — the Button-transition trap); reconcile timing if/when the prototype is read.
+- **🛑 Token fix — DS bg is a FIXED opaque #343638; #15 had mapped it INVERTING.
+  RESOLVED (remapped to DS-faithful, decided with the user).** The #15 pass mapped
+  `--cx-tooltip-background-color` → `overlay-background-inverse` (translucent, and it
+  **inverts**: `#141415ba` light / near-white `#fcfdfde6` dark) and color →
+  `global-text-inverse` (which inverts to `#050505` black in dark). But the DS node is
+  a **fixed opaque dark surface**: the Figma inspector shows `cx-tooltip/background-
+  color` = **`#343638` · 100%** (confirmed opaque; same value read in dark mode, so it
+  does NOT alias `overlay-background-inverse` — that token's values match in neither
+  mode). First left as-is ("keep inverting"), then the user compared against the Figma
+  value and had it **remapped**. Now in `tailwind.css`: `--cx-tooltip-background-color:
+  #343638` (fixed, both modes), `--cx-tooltip-color: #fafafa` (fixed DS off-white — so
+  text stays readable on the dark surface in dark mode, where `global-text-inverse`
+  had gone black), and `--cx-tooltip-error-color: #fafafa` (same, on the danger fill).
+  Error **bg** kept mode-adaptive `danger-background` (red in both modes; = the DS
+  `#b73a3a` in dark — the DS error light value was never read, so not fabricated as a
+  fixed value). *Lesson: verify the token VALUE + opacity + mode against the node even
+  when a `--cx-*` layer already exists — a "done" token pass (#15) had this tooltip
+  inverting + translucent when the node is fixed + opaque.*
+- **Arrow geometry to eyeball.** cx draws the arrow as a CSS border-triangle sized by
+  `--cx-tooltip-arrow-size` (4 → ~8×4); the DS arrow is a 12×4 vector. Same fill
+  token, so colour matches; confirm the width reads acceptably in QA.
+- **Showcase:** `entries/tooltip.tsx` — 4 placements + Error shown with
+  `alwaysVisible` (all render at once), plus a live hover Button demoing the
+  fade/scale. Registered `id: "tooltip"`.
+- **Build green (tsc clean on new files); live visual QA pending** (no-self-browser-
+  verify — user to verify placements don't overlap, error red, arrow, dark-mode look).

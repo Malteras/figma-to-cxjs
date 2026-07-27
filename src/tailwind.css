@@ -143,6 +143,10 @@
     --shadow-30: 0 0 2px 1px #02020313, inset 0 0 0 1px #fcfcfdf2;
     --shadow-40: 0 1px 7px 0 #0202032d, inset 0 0 0 1px #fcfcfdf2;
     --shadow-50: 0 5px 20px 0 #02020326, inset 0 0 0 1px #fcfcfdf2;
+    /* elevation/50 DROP only — the same drop shadow without the 1px inset highlight.
+     For overlay surfaces whose DS effect is DROP_SHADOW-only (the Tooltip's
+     cx/tooltip/box-shadow has no inner-highlight, unlike Dropdown/Window). */
+    --shadow-50-drop: 0 5px 20px 0 #02020326;
     --shadow-indent: inset 0 0 0 1px #0202030d;
 
     /* elevation/50 BACKGROUND_BLUR radius (14px) — the backdrop-filter part of the
@@ -213,18 +217,26 @@
     --cx-menu-item-padding-x: 8px;
     --cx-menu-item-padding-y: 8px;
 
-    /* cx-tooltip */
-    --cx-tooltip-background-color: var(--color-overlay-background-inverse);
+    /* cx-tooltip
+       The DS `cx-tooltip/background-color` is a FIXED opaque #343638 (100%) — a fixed
+       dark surface in BOTH modes, NOT the inverting/translucent `overlay-background-
+       inverse` the #15 pass first mapped it to (confirmed against the node: opaque,
+       same value read in dark mode). Pinned fixed here; text pinned to the DS off-white
+       (#fafafa) so it stays readable on the dark surface in both modes (the previous
+       `global-text-inverse` inverted to black in dark → unreadable). Error keeps the
+       mode-adaptive `danger` fill (red in both modes; matches the DS #b73a3a in dark)
+       with the same fixed off-white text. */
+    --cx-tooltip-background-color: #343638;
     --cx-tooltip-border-color: #ffffff00;
     --cx-tooltip-font-size: var(--text-sm);
     --cx-tooltip-padding: 8px;
     --cx-tooltip-border-width: 0;
     --cx-tooltip-border-radius: var(--radius-sm);
     --cx-tooltip-arrow-size: 4px;
-    --cx-tooltip-color: var(--color-global-text-inverse);
+    --cx-tooltip-color: #fafafa;
     --cx-tooltip-error-background-color: var(--color-danger-background);
     --cx-tooltip-error-border-color: var(--color-danger-border);
-    --cx-tooltip-error-color: var(--color-global-text-inverse);
+    --cx-tooltip-error-color: #fafafa;
 
     /* cx-toast */
     --cx-toast-background-color: var(--color-overlay-background-inverse);
@@ -442,6 +454,7 @@
     --shadow-30: 0 0 4px 0 #02030366, inset 0 0 0 1px #fcfcfd13;
     --shadow-40: 0 1px 8px 1px #020303a6, inset 0 0 0 1px #fcfcfd13;
     --shadow-50: 0 4px 20px -1px #020303e5, inset 0 0 0 1px #fcfcfd13;
+    --shadow-50-drop: 0 4px 20px -1px #020303e5;
     --shadow-indent: inset 0 0 0 1px #0203034d;
 }
 
@@ -502,6 +515,7 @@
         --shadow-30: 0 0 4px 0 #02030366, inset 0 0 0 1px #fcfcfd13;
         --shadow-40: 0 1px 8px 1px #020303a6, inset 0 0 0 1px #fcfcfd13;
         --shadow-50: 0 4px 20px -1px #020303e5, inset 0 0 0 1px #fcfcfd13;
+        --shadow-50-drop: 0 4px 20px -1px #020303e5;
         --shadow-indent: inset 0 0 0 1px #0203034d;
     }
 }

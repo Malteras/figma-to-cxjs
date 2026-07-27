@@ -1,0 +1,24 @@
+// Tooltip — the DS bits the cx map can't carry.
+//
+// Loaded after cx/src/index (see ../index.scss) so this wins the cascade.
+//
+// The DS Tooltip effect `cx/tooltip/box-shadow` (node 427:3) is `elevation/50`
+// DROP_SHADOW + a 14px BACKGROUND_BLUR — and NO 1px inner-highlight (unlike the DS
+// Dropdown/Window overlay surfaces, whose effects include one).
+//
+// §6 leak — box-shadow. The tooltip→overlay shadow cascade (src/index.tsx) points
+// `--cx-tooltip-box-shadow` at `--shadow-50`, which BAKES IN the DS inset highlight
+// (`inset 0 0 0 1px …`). On the dark tooltip that highlight painted a bright white
+// ring the DS tooltip doesn't have. Re-point at `--shadow-50-drop` (same drop shadow,
+// no inset) so only the DROP_SHADOW renders.
+//
+// NB: the DS effect also lists a 14px BACKGROUND_BLUR, but the DS tooltip fill is an
+// OPAQUE #343638 (100%) — so the backdrop blur is invisible in the DS render itself
+// (an opaque fill covers whatever is behind it). Render is truth: no `backdrop-filter`
+// is applied here (it would only add a pointless compositing layer). This differs from
+// Dropdown/Window/Toast, whose fills ARE translucent, so their blur is visible.
+//
+// Applied GLOBALLY: every tooltip in the app is the one DS tooltip surface.
+.cxb-tooltip {
+    box-shadow: var(--shadow-50-drop);
+}

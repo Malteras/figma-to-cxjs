@@ -16,6 +16,7 @@ import { SectionShowcase } from "./entries/section";
 import { SliderShowcase } from "./entries/slider";
 import { SwitchShowcase } from "./entries/switch";
 import { TabbarShowcase } from "./entries/tabbar";
+import { TooltipShowcase } from "./entries/tooltip";
 import { WindowShowcase } from "./entries/window";
 
 /**
@@ -63,6 +64,7 @@ export const showcaseEntries: ShowcaseEntry[] = [
     { id: "section", label: "Section & Card", group: "Components", component: SectionShowcase },
     { id: "pagination", label: "Pagination", group: "Components", component: PaginationShowcase },
     { id: "tabbar", label: "Tabbar", group: "Components", component: TabbarShowcase },
+    { id: "tooltip", label: "Tooltip", group: "Components", component: TooltipShowcase },
 ];
 
 /**
