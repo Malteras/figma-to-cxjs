@@ -26,3 +26,7 @@ import "./chevrons-right";
 // only DS "Slash" `43:3239` is Feather's prohibited-circle ⊘ — so it is rendered as a
 // literal "/" text character in the component, not registered here.)
 import "./arrow-left";
+// `alert-circle` is a NEW name (cx ships none), a real DS icon ("Alert circle"
+// `43:2798` on the Icons page `41:68`), so this registers rather than overrides —
+// the info/status glyph shown on every Toast variant.
+import "./alert-circle";

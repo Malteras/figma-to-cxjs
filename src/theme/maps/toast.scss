@@ -1,0 +1,57 @@
+// Toast mods — merged on top of cx's stock `$cx-toast-mods`.
+//
+// Source of truth: the Telco DS "Toast" (file YNlF4oqlgUjnRPRW7AWVZg, node
+// 1764:4114 → frame 663:497). The DS `Mod` set is:
+//
+//   Default · Positive · Warning · Danger
+//
+// Mapping (§4 collision — decided WITH the user, "reuse cx names"): cx's Toast
+// already ships stock mods, so the DS mods reconcile ONTO the matching cx names
+// rather than adding new ones:
+//   - Default  → the base (no mod) cx toast — its dark-translucent fill + inverse
+//                text are set in the base token layer + theme/overrides/toast.scss
+//   - Positive → mod="success"  (cx's positive-intent mod)
+//   - Warning  → mod="warning"  (name matches)
+//   - Danger   → mod="error"    (cx's negative-intent mod)
+//
+// This OVERRIDES cx's stock hard-coded hex (success #5cb85c, warning #f09037, error
+// #d9534f) with the DS semantic tokens, so the mods follow light/dark mode. cx's
+// fourth stock mod, `primary` (#1f99f8 blue), has NO DS equivalent and is left
+// unexposed & unreconciled (not used in the showcase) — the Button `secondary`
+// precedent (mapping doc §6).
+//
+// Every DS mod uses the SAME white text (`global/text-consistent` #ffffff in both
+// modes — the fills are dark enough that the text must stay light) — unlike the
+// Default toast, whose text is `global/text-inverse` (set in overrides). The DS
+// Toast node specs only a resting look per mod (no hover/active/disabled), so each
+// mod carries only a `default` block — cx emits no `:hover`/`[disabled]` rule when
+// a mod's config omits those keys, so nothing leaks (mapping doc §6).
+@use "cx/src/maps" as *;
+@use "cx/src/util/scss/deep-merge" as *;
+
+$ds-toast-mod-color: var(--color-global-text-consistent);
+
+$cx-toast-mods: cx-deep-map-merge(
+    $cx-toast-mods,
+    (
+        success: (
+            default: (
+                background-color: var(--color-positive-background),
+                color: $ds-toast-mod-color,
+            ),
+        ),
+        warning: (
+            default: (
+                // DS token name keeps the DS "warrning" typo verbatim.
+                background-color: var(--color-warrning-background),
+                color: $ds-toast-mod-color,
+            ),
+        ),
+        error: (
+            default: (
+                background-color: var(--color-danger-background),
+                color: $ds-toast-mod-color,
+            ),
+        ),
+    )
+);

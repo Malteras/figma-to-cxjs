@@ -2137,3 +2137,82 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
 - **Build green (tsc clean on new files; vite build 360 modules ✓); live visual QA
   pending** (no-self-browser-verify — user to verify separator spacing, teal hover,
   inner pill, dark mode).
+
+### Telco `Toast` (`201:635` "Alerts, Tag & Toasts" page → Toast section `1764:4114` → `Toast Message` `663:497`)
+
+- **The URL was a whole PAGE, not a component.** `201:635` = the "Alerts, Tag &
+  Toasts" page holding four distinct DS components — **Tag** (`201:636`), **Alert**
+  (`273:593`), **Toast** (`1764:4114`), **Tree icons** (`4565:802`). Prompted the user
+  for which to map; they chose **Toast**. (Tag/Alert/Tree-icons remain unmapped —
+  future entries.) → *A page URL is not a component; drill and disambiguate.*
+- **Kind-1 leaf → cx `Toast`.** Names align, no naming collision. Like Tooltip/Window
+  there is NO `components/` folder — the cx overlay carries the behaviour; only theming
+  (`maps/toast.scss` + `overrides/toast.scss`) + a showcase entry were added. The base
+  toast (bg/border/radius/padding) was ALREADY wired via the #15 `--cx-toast-*` layer
+  (`tailwind.css`/`_tokens.scss`) + the `toast*` `dsCoveredWidgetKeys` in `src/index.tsx`.
+- **DS structure** (`663:497`, per-variant): a flex row [`Alert circle` 16 · `Message`
+  text · `Inner Button` X 16] with 8px padding + 8px gap, `cx-toast/border-radius` (10),
+  `cx-toast/border-width` (0), and the `cx/toast/box-shadow` effect = `elevation/50`
+  DROP + a 14px BACKGROUND_BLUR (NO inner highlight).
+- **Mods (§4 collision — "reuse cx names" chosen WITH the user).** DS `Mod` =
+  Default/Positive/Warning/Danger. cx's stock `$cx-toast-mods` ships hard-coded-hex
+  `warning`(#f09037)/`success`/`error`/`primary` — none match the DS. Mapping:
+  Default → base (no mod); Positive → `mod="success"`; Warning → `mod="warning"`;
+  Danger → `mod="error"`. Reconciled ONTO those cx names in `maps/toast.scss`
+  (`background-color` → `positive`/`warrning`/`danger` `/background` tokens; `color` →
+  `global/text-consistent` #fff). cx's 4th stock mod `primary` (blue, no DS equivalent)
+  is left **unexposed & unreconciled** (Button `secondary` precedent).
+- **§6 base-slot reconciliation — theme var FIRST, raw CSS only where none exists.**
+  Checked the `cx-theme-variables` package (`ThemeVariables.ts` variableMap +
+  `presets/default.ts`) for every base slot before writing CSS (the theming ladder):
+  - **box-shadow → theme var (ladder step 1).** There IS a `toastBoxShadow` key
+    (→ `--cx-toast-box-shadow`); its default `var(--cx-overlay-box-shadow)` = `--shadow-50`
+    BAKES IN the inset highlight the DS `cx/toast/box-shadow` effect lacks. So it's
+    remapped in `themePreset` (src/index.tsx) to `var(--shadow-50-drop)` — NOT a raw
+    override — breaking toast out of the overlay-shadow cascade. (The Tooltip solved the
+    same case with a raw override even though `tooltipBoxShadow` exists too — that's an
+    older, less-ladder-correct pattern; Toast uses the var.)
+  - **color / font-size — NO dedicated toast var → raw CSS (ladder step 3).**
+    `$cx-default-toast-color`/`-font-size` read the GLOBAL `--cx-theme-text-color` /
+    `--cx-theme-font-size` (there is no `toastColor`/`toastFontSize` key). Default text
+    must be `global/text-inverse` (inverts WITH the dark-translucent fill per mode; cx's
+    global text is dark → unreadable), and the DS text is `text/label/sm` (13/16) while
+    global `--cx-theme-font-size` is `--text-md` (14). Both differ from the app-wide
+    default, so raw CSS in overrides/toast.scss is required. Mods keep white via
+    higher-specificity `.cxb-toast.cxm-*` rules.
+  - **gap / backdrop-filter — no cx slot at all → raw CSS.** 8px `gap` (DS lays the row
+    out with gap = `cx-toast/padding`; cx toast has no gap) and the DS effect's 14px
+    BACKGROUND_BLUR as `backdrop-filter: blur(var(--elevation-50-background-blur))`
+    (box-shadow can't express it; Window/Dropdown precedent; a no-op on the opaque
+    coloured mods). ⚠️ Write `-webkit-backdrop-filter` BEFORE the unprefixed one —
+    lightningcss dropped the unprefixed declaration when it came first (Firefox/Chrome
+    would lose the blur); the dropdown's webkit-first order is the safe one.
+  - Verified in compiled CSS: base `.cxb-toast{…box-shadow:var(--cx-toast-box-shadow)…}`
+    (the var, emitted as `--shadow-50-drop` by renderThemeVariables), the override rule
+    `.cxb-toast{color:var(--color-global-text-inverse);gap:…;font-size:var(--text-sm);
+    …;-webkit-backdrop-filter:…;backdrop-filter:…}`, and each `.cxm-{success,warning,error}`
+    carrying the DS bg + white text (their inherited `border-color` is harmless — base
+    `border-width` is 0).
+- **§7 dropped props (WITH the user).** DS `showIcon`/`showClear` are Figma
+  layer-visibility booleans → dropped; the alert-circle + close ✕ always render (DS
+  default). The `icon` slot stays overridable (pass different children).
+- **§6 icons.** Close ✕ reuses the already-registered DS `close` glyph. The leading
+  info dot is a NEW DS glyph `alert-circle` (`src/icons/alert-circle.tsx`, node `43:2798`,
+  Feather 16×16, `stroke`→`currentColor`, path verbatim), same on all four mods (render
+  is truth — no per-mod icon).
+- **🛑 P6 — DS specs NO hover/focus for the interactive close ✕; a11y default applied +
+  flagged.** The Toast node shows only a resting look. The close control (live: a
+  `<div role="button">` — house style avoids raw `<button>`) gets a neutral
+  `hover:opacity-70` + the `--cx-theme-focus-box-shadow` focus-visible ring. **Routed to
+  UI designer Marko Sikirica** (https://codaxy.slack.com/archives/D1NJF4TS6). Same OPEN
+  focus gap as Button/Accordion/Window/Breadcrumb. (Toast itself is a transient surface,
+  correctly with no hover/active/disabled states — it is not a control.)
+- **Overlay showcase (both static + live, chosen WITH the user).** Static swatches use
+  `inline` + `animate={false}` so all four mods render in flow at once (Figma spec-sheet
+  look); the live section fires real toasts into the fixed top-center toaster with
+  `timeout={4000}`. Key mechanic: because `visible` is a BINDING, cx's own `dismiss()`
+  resets the bound flag to false (Overlay.tsx explore()), so triggers are re-fireable
+  and the ✕ dismisses by clearing the flag — no imperative `Toast.create().open()` needed.
+- **Build green** (vite build 361 modules ✓, tsc clean on new files); **live visual QA
+  pending** (no-self-browser-verify — user to verify translucent-Default blur, mod
+  colours, dark mode, and the enter/leave animation).

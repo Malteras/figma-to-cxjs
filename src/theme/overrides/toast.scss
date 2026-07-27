@@ -1,0 +1,51 @@
+// Toast — the DS base-slot bits no cx map / theme var can carry.
+//
+// Loaded after cx/src/index (see ../index.scss) so this wins the cascade. All of
+// these are BASE `.cxb-toast` slots: cx hard-codes them in the toast mixin from
+// `$cx-default-toast-*` variables (not a map, not a cx-theme-variables key), so they
+// can't be map-merged and there's no preset key to remap — raw CSS is the only lever
+// (theming ladder step 3). The three colour mods override colour/background on top
+// of this via maps/toast.scss.
+//
+// Source of truth: DS "Toast" node 663:497 (Mod=Default), tokens read via the MCP.
+//
+// • color — the Default toast fill is `overlay/background-inverse` (a dark
+//   translucent #141415ba in light, light translucent in dark). cx's base toast
+//   text is `$cx-default-color` (global/text = dark), which is unreadable on the
+//   dark fill. The DS Default text is `global/text-inverse` (#fafafa light / #050505
+//   dark) — it inverts WITH the fill, so it stays readable in both modes.
+//
+// • gap — the DS lays the icon · message · close row out with an 8px gap
+//   (`cx-toast/padding`, the same token as the padding). cx's toast is a flex row
+//   with NO gap, so set it here. (One box: cx's `.cxs-pad` gives the 8px padding;
+//   this gap spaces the three children — matches the DS "Contaner" gap=8/pad=8.)
+//
+// • font-size / line-height — the DS text is `text/label/sm` (13/16). cx's
+//   `$cx-default-toast-font-size` is null (inherits ~14px), so pin it to the DS
+//   scale tokens.
+//
+// • backdrop-filter — §6 omission. The DS Toast effect `cx/toast/box-shadow` is
+//   `elevation/50` DROP_SHADOW + a 14px BACKGROUND_BLUR. The drop shadow is handled
+//   by the `toastBoxShadow` theme var (`--shadow-50-drop`, set in src/index.tsx —
+//   ladder step 1, drop-only so the DS's absent inner highlight isn't baked in). The
+//   blur can't be expressed in box-shadow, and there's no cx var for it, so it lives
+//   here. The Default fill IS translucent, so the blur is visible (frosts what's
+//   behind) — unlike the Tooltip, whose opaque fill hides it. Same treatment as the
+//   Window / Dropdown translucent overlays. (The coloured mods are opaque, so the
+//   blur is a no-op there — harmless.)
+//
+// NB: box-shadow is NOT set here — it has a real cx theme var (`toastBoxShadow` →
+// `--cx-toast-box-shadow`), so per the theming ladder it's mapped in `themePreset`
+// (src/index.tsx), not written as raw CSS. color/gap/font-size have NO dedicated
+// toast theme var (they read the GLOBAL `--cx-theme-text-color` / `--cx-theme-font-size`),
+// so they must be raw CSS here to differ from the app-wide defaults.
+//
+// Applied GLOBALLY: every toast in the app is this one DS toast surface.
+.cxb-toast {
+    color: var(--color-global-text-inverse);
+    gap: var(--cx-toast-padding);
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+    -webkit-backdrop-filter: blur(var(--elevation-50-background-blur));
+    backdrop-filter: blur(var(--elevation-50-background-blur));
+}

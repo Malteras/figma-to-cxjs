@@ -90,12 +90,18 @@ const themePreset = {
     sliderHandleBorderColor: "var(--color-positive-border)",
     // Elevation — mirrors the DS cx/* box-shadow effect styles onto the matching
     // elevation step. The remaining shadow keys cascade via defaultPreset's own
-    // var() refs (toast/tooltip→overlay, switch→box-shadow, slider→button).
+    // var() refs (tooltip→overlay, switch→box-shadow, slider→button).
     boxShadow: "var(--shadow-30)", // DS cx/section + general resting
     buttonBoxShadow: "var(--shadow-30)", // DS cx/button/box-shadow
     buttonHoverBoxShadow: "var(--shadow-40)", // DS cx/button/hover-box-shadow
     overlayBoxShadow: "var(--shadow-50)", // DS cx/overlay/box-shadow
     sectionBoxShadow: "var(--shadow-30)", // DS cx/section/box-shadow
+    // DS cx/toast/box-shadow is elevation/50 DROP-only (NO inner highlight, unlike
+    // the general overlay) + a 14px backdrop blur. So toast breaks out of the
+    // overlay cascade with the drop-only shadow here (ladder step 1 — a real
+    // `toastBoxShadow` key → `--cx-toast-box-shadow`); the blur, which box-shadow
+    // can't express, is a `backdrop-filter` in theme/overrides/toast.scss.
+    toastBoxShadow: "var(--shadow-50-drop)", // DS cx/toast/box-shadow (drop only)
 };
 
 /**
