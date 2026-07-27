@@ -1,0 +1,116 @@
+@use "../../_tokens" as *;
+
+// Catalog Alert — DS "Alert" (frame 275:69, Mod = Danger | Warning | Positive).
+//
+// Rounded banner: radius/sm (10), space/05 (2) outer pad, an inner space/15 (6)
+// padded body row, overflow-clip. The whole banner takes the mod's {mod}/text
+// colour (icon + text + ✕ inherit via currentColor) over the mod's
+// {mod}/background-subtle fill. All values are DS tokens (mode-reactive). DS name
+// typos are kept verbatim in the token layer: `warrning`, `sublte`.
+//
+// The Alert extends the cx Toast overlay, so `.alert` renders inside the top-center
+// toaster (a shrink-to-fit flex column). A defined `width` is required there — the
+// body/text `flex: 1 0 0` columns have no width reference in a shrink-wrap parent
+// and would otherwise collapse to min-content. 24rem (384px, grid-aligned) is a
+// standard alert width; there is no DS width token (the master is 242px, the
+// Examples full-width — neither is a token). Override via `className` if needed.
+.alert {
+    display: flex;
+    width: 24rem;
+    max-width: 100%;
+    // The toaster sets `pointer-events: none` (so it never blocks the page) and cx's
+    // `.cxb-toast` normally re-enables `pointer-events: all`. `styled={false}` drops
+    // `.cxb-toast`, so re-enable it here or the overlay (incl. the ✕) is click-through.
+    pointer-events: auto;
+    align-items: flex-start;
+    gap: $space-20; // 8 — DS outer gap is 10px (off the token scale) → snapped to grid (§6)
+    padding: $space-05; // 2
+    border-radius: $radius-sm; // 10
+    overflow: hidden; // DS overflow-clip → clip to the rounded corners
+}
+
+// Mods — fill = {mod}/background-subtle, colour = {mod}/text (inherited by icon/text/✕).
+// Mod class BEFORE the block per the naming rules (`.danger.alert`, not `.alert--danger`).
+.danger.alert {
+    background-color: $color-danger-background-sublte; // DS "sublte" typo kept
+    color: $color-danger-text;
+}
+
+.warning.alert {
+    background-color: $color-warrning-background-subtle; // DS "warrning" typo kept
+    color: $color-warrning-text;
+}
+
+.positive.alert {
+    background-color: $color-positive-background-subtle;
+    color: $color-positive-text;
+}
+
+.alert {
+    // Body row — icon + text column. Grows to fill, leaving the ✕ at the edge.
+    &_body {
+        display: flex;
+        flex: 1 0 0;
+        min-width: 0; // DS min-w-px — let long text wrap/shrink instead of overflowing
+        align-items: flex-start;
+        gap: $space-10; // 4 — icon → text
+        padding: $space-15; // 6
+    }
+
+    // Leading glyph — 16px (size-4 on the Icon), currentColor = mod text colour.
+    &_icon {
+        flex-shrink: 0;
+    }
+
+    // Text column — Title over Body, DS [word-break:break-word].
+    &_text {
+        display: flex;
+        flex: 1 0 0;
+        min-width: 0;
+        flex-direction: column;
+        gap: $space-05; // 2 — title → body
+        word-break: break-word;
+    }
+
+    // Title — DS font/size/md (13), line-height/sm (16), weight/semibold (600).
+    &_title {
+        font-size: $font-size-md; // 13
+        line-height: $line-height-sm; // 16
+        font-weight: $font-weight-semibold; // 600
+    }
+
+    // Body — DS font/size/sm (13), line-height/sm (16), weight/regular (400).
+    &_message {
+        font-size: $font-size-sm; // 13
+        line-height: $line-height-sm; // 16
+        font-weight: $font-weight-regular; // 400
+    }
+
+    // Close ✕ — DS "Inner Button": space/15 (6) pad, radius/xs (8), 16px glyph → 28px
+    // box. currentColor matches the mod text colour. Interactive: the DS specs no
+    // hover/focus (P6) → a11y defaults applied + flagged to the designer.
+    &_close {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+        padding: $space-15; // 6
+        border-radius: $radius-xs; // 8
+        cursor: pointer;
+        color: inherit;
+        transition:
+            opacity $duration-base $easing-standard,
+            background-color $duration-base $easing-standard;
+
+        // a11y hover (DS omits one) — neutral dim, same treatment as the Toast ✕.
+        &:hover {
+            opacity: 0.7;
+        }
+
+        // Keyboard focus (DS omits one) — the cx theme focus ring, :focus-visible so
+        // it shows for keyboard nav only.
+        &:focus-visible {
+            outline: none;
+            box-shadow: var(--cx-theme-focus-box-shadow);
+        }
+    }
+}

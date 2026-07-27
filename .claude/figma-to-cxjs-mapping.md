@@ -64,6 +64,22 @@ name — design names lie. Full table + rationale in
    `components/<name>/`. _Example:_ `Tag`, `Breadcrumbs`.
 4. **layout → custom markup** — `<div>`/flex. _Example:_ `App Layout`, `Aside`.
 
+> **🛑 BUILD ON AN EXISTING cx WIDGET BEFORE BUILDING FROM SCRATCH (kind-3 HARD
+> RULE).** When a DS component has **no direct cx widget** (kind-3), do **not** jump
+> straight to a bare-`<div>` `createFunctionalComponent`. First **survey the existing
+> cx widgets for the closest behavioural match and compose/extend it** — reuse its
+> machinery (portal, overlay, animation, bindings, a11y, keyboard handling) and only
+> add the DS-specific content + styling on top. A standalone build is the **last
+> resort**, taken only when no cx widget carries useful behaviour. Because picking the
+> base widget is a design decision, **present the candidate(s) + the from-scratch
+> option and confirm with the user** (like a §4 mod collision / §2 Unknown).
+> _Worked example:_ DS **Alert** → a functional component that **extends cx `Toast`**
+> (`styled={false}` strips the pill chrome; the overlay gives the top-center portal +
+> transition + `timeout` + re-fireable binding for free). It was first built
+> standalone, then rebased onto `Toast` when the behaviour (top-center overlay) matched
+> — see the §8 Alert entry. Contrast `Card`/`Breadcrumbs`, where **no** cx widget fit,
+> so a standalone build was correct.
+
 A DS component **not** in the mapping table is an **Unknown**: stop, propose a
 classification with reasoning, and add the table row on user confirmation. Never
 guess (it risks rebuilding an existing widget under another name).
@@ -2216,3 +2232,84 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
 - **Build green** (vite build 361 modules ✓, tsc clean on new files); **live visual QA
   pending** (no-self-browser-verify — user to verify translucent-Default blur, mod
   colours, dark mode, and the enter/leave animation).
+
+### Telco `Alert` (`201:635` "Alerts, Tag & Toasts" page → Alert section `273:593` → frame `275:69`)
+
+- **Extends the cx `Toast` overlay — decided WITH the user (revised).** First built
+  standalone (kind-3, like `Card`); the user then directed that the Alert should open
+  in the **standard alert position — top-center overlay — and behave like a toast /
+  alert window**. So `Alert` is now a `createFunctionalComponent` that renders its DS
+  banner content INSIDE a `<Toast styled={false}>`. The Toast supplies the top-center
+  portal (toaster), enter/leave transition, `timeout` auto-dismiss, and the re-fireable
+  `visible` binding; **`styled={false}`** drops the `.cxb-toast` pill chrome (bg / shadow
+  / border / radius / font — gated by `Widget.prepareCSS`, which only runs when
+  `styled`) so ONLY the DS `.alert` styling paints. cx has no inline-banner widget and
+  `MsgBox`/`Window` are modal, so `Toast` (the DS sibling) is the right overlay vehicle.
+- **`open`, not `visible` (a `createFunctionalComponent` gotcha).** The factory RESERVES
+  `visible` (`createFunctionalComponent.tsx` deletes it from innerProps and uses it to
+  gate the wrapper), so a `visible` prop would gate the whole component, not the inner
+  Toast — breaking the overlay's re-fireable dismiss. The trigger binding is exposed as
+  **`open`** and forwarded to `Toast.visible`; the ✕/`timeout` dismiss then resets the
+  bound flag (cx `Overlay.explore()` wires `instance.dismiss`), so each trigger re-fires.
+- **`inline` static swatches BYPASS Toast (crash fix).** First tried as `<Toast inline>`
+  — it crashed on mount with `Cannot read properties of undefined (reading 'style')`: an
+  inline Toast never creates a container element, yet `Toast.overlayDidUpdate` (and
+  `overlayWillUnmount`) dereference `el.style` (`el = containerEl || parentEl` = undefined)
+  whenever `animate` is on (default true). So the component **branches on `inline`**:
+  `inline` renders a plain in-flow `<div class="alert">` (no Toast at all); the overlay
+  path (`<Toast styled={false}>`) is taken only for the real top-center alert. Avoids the
+  fragile inline-Toast path entirely.
+- **`styled={false}` also drops `pointer-events` (✕ wouldn't close).** The toaster
+  sets `pointer-events: none` (so it never blocks the page behind it) and cx's
+  `.cxb-toast` re-enables `pointer-events: all`. With `styled={false}` there is no
+  `.cxb-toast`, so the whole overlay was click-through and the ✕ did nothing. Fixed with
+  `pointer-events: auto` on `.alert`. → *Lesson: `styled={false}` strips the ENTIRE base
+  rule, including functional bits (pointer-events), not just the visual chrome — re-add
+  what you still need.*
+- **`.alert` needs an explicit `width` in the toaster.** The toaster is a shrink-to-fit
+  flex column (align-items center), so the `flex: 1 0 0` body/text columns have no width
+  reference and collapse to min-content. Set `width: 24rem` (384px, grid-aligned;
+  `max-width: 100%`). No DS width token exists — the master is 242px, the Examples
+  full-width, neither a token — so a standard alert width was chosen; overridable via
+  `className`.
+- **Three mods only — NO Default/Neutral.** The DS `Mod` axis is `Danger` (`275:83`) /
+  `Warning` (`3004:9140`) / `Positive` (`3004:9150`). Since it is a custom component
+  (not a cx widget), mods are static modifier classes (`.danger.alert` etc.), not a §4
+  cx-mod collision. Each mod: fill = `{mod}/background-subtle`, and the whole banner
+  (icon + text + ✕) takes `{mod}/text` via `color` inheritance + `currentColor`.
+- **Token typos kept verbatim.** The DS ships `danger/background-subtle` under the
+  misspelling **`sublte`** and the entire warning family under **`warrning`** (double-r);
+  our token layer preserves both (`$color-danger-background-sublte`,
+  `$color-warrning-*`). All six tokens (3× text + 3× background-subtle) are present and
+  mode-reactive — no gap, unlike Accordion's `strong/border`.
+- **§7 dropped props (WITH the user).** DS `showIcon`/`showTitle`/`showText` are Figma
+  layer-visibility booleans → dropped; `title`/`text` render only when passed (presence
+  is the signal, plain-prop ternary — NOT the forbidden `&&`). `icon` defaults to the DS
+  `alert-circle` and stays overridable. DS `showClose` → modelled as the **behaviour**
+  it implies: the ✕ renders only when an `onClose` handler is given (dismiss is consumer
+  intent). The component does NOT self-hide — the consumer owns `visible` (the showcase
+  gates each alert on a `PrivateStore` flag the ✕ clears).
+- **§6 icons — both reused, no new glyph.** Leading dot = the already-registered DS
+  `alert-circle` (`43:2798`, same as Toast); close ✕ = the already-registered `close`.
+  Both `currentColor`, sized `size-4` (16px) like Accordion/Toast. Nothing new to register.
+- **§6 geometry snap.** DS outer gap is a raw **10px** (off the token scale: …6/`space-15`,
+  8/`space-20`, 12/`space-30`…) → snapped to `$space-20` (8px) per the grid-snap rule. All
+  other metrics are exact DS tokens (radius/sm 10, radius/xs 8 on the ✕, space/05 2 outer
+  pad, space/15 6 body/✕ pad, space/10 4 icon-gap, space/05 2 title-gap; 13/16 Inter,
+  600 title / 400 body).
+- **🛑 P6 — DS specs NO hover/focus for the interactive close ✕; a11y default applied +
+  flagged.** The three variant frames show only a resting look. The ✕ (a `<div
+  role="button">` — house style avoids raw `<button>`) gets a neutral `:hover{opacity:.7}`
+  + the `--cx-theme-focus-box-shadow` `:focus-visible` ring (same treatment as the Toast
+  ✕). **Routed to UI designer Marko Sikirica** (https://codaxy.slack.com/archives/D1NJF4TS6).
+  Same OPEN focus gap as Button/Accordion/Window/Breadcrumb/Toast. The banner itself is
+  not a control — no hover/active/disabled.
+- **Showcase.** Two sections: **Static reference** (each mod rendered `inline` so all
+  three show in flow at once — the spec-sheet look) and **Live — top-center overlay**
+  (one button PER MOD; each sets a `$local` flag → `open` → the alert portals to the
+  top-center toaster with `timeout={4000}` + a ✕ that clears the flag — re-fireable).
+- **Build green** (vite build 363 modules ✓; compiled `.alert*` CSS verified per mod —
+  `.danger.alert{background-color:var(--color-danger-background-sublte);color:var(--color-danger-text)}`
+  etc., `width:24rem`, 8px gap, `:focus-visible` ring). **Live visual QA pending**
+  (no-self-browser-verify — user to verify mod colours, the top-center overlay position,
+  enter/leave motion, dark mode, and the ✕ / timeout dismiss).
