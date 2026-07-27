@@ -848,6 +848,15 @@ cx compiles this to `.cxb-button.cxm-subtle { … }`, so call sites use a clean
   `src/theme/maps/button.scss` for the worked 5-mod Button.
 - Only for a **confirmed DS variant**, read from the DS node. An unverified mod is
   a guess; confirm the variant (and its exact spec) against the DS first.
+- **This holds even when the variant looks "container-scoped."** If a widget only
+  needs the mod inside some wrapper (e.g. a `Tab` that goes folder-shaped only in a
+  `.tabbar.cxm-secondary`), still add it as a real widget mod and pass
+  `mod="<name>"` on the widget — do **not** reach for a `.wrapper .cxb-<widget> {…}`
+  descendant override in the wrapper's component SCSS. A `.cxb-*` selector outside
+  `theme/` is the same smell as one in `maps/`: mods belong in the widget's mod map.
+  (Worked example: the DS "Secondary Tab" folder shape is the `secondary` mod in
+  `src/theme/maps/tab.scss`, applied via `<Tab mod="secondary">`; the container mod
+  lives separately in `components/tabbar/index.scss`.)
 
 ## Example Component
 

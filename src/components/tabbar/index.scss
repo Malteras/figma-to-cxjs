@@ -1,14 +1,18 @@
 @use "../../_tokens" as *;
 
 // Catalog Tabbar container — DS "Tabbar" (node 15:30). Wraps cx `Tab` widgets.
-// This file is ONLY the container; the tab styling is reconciled on the cx Tab
-// widget in src/theme/maps/tab.scss. All values are DS tokens (mode-reactive).
+// This file owns ONLY the container. The tab styling is reconciled on the cx Tab
+// widget in src/theme/maps/tab.scss — including the DS "Secondary Tab" folder
+// shape, which lives there as a cx Tab `mod` (`secondary`), not here. All values
+// are DS tokens (mode-reactive).
 //
 // Naming: block `.tabbar`; the DS `Mod` is a cx `mod` prop on the element, which
-// cx compiles to a `.cxm-<mod>` class (like `.cxb-button.cxm-primary`). The two DS
-// Tabbar mods differ ONLY here (container corners + padding); the tabs are
-// identical between them, and the base `.tabbar` already IS the "Default" look, so
-// `cxm-default` needs no rule.
+// cx compiles to a `.cxm-<mod>` class (like `.cxb-button.cxm-primary`). The base
+// `.tabbar` already IS the "Default" look, so `cxm-default` needs no rule. The DS
+// pairs each container mod with its own tab component — "Tab" (all corners
+// rounded, the pill) for Default and "Secondary Tab" (top corners only, a folder)
+// for Secondary Navigation — so a Secondary Navigation tabbar sets `mod="secondary"`
+// on BOTH the container (this file) AND each <Tab> (the tab mod map).
 //
 //   - .tabbar               (DS "Default")              -> segmented pill: all
 //                                                          corners rounded radius/sm
@@ -30,8 +34,11 @@
     // clipping would swallow the a11y ring. Nothing else overflows (the tabs are
     // inset), so `visible` is both safe and accessible.
 
-    // MOD: "Secondary Navigation" — folder tabs attached to the content below,
-    // so only the top corners round and the strip hugs its tabs (no inset).
+    // MOD: "Secondary Navigation" — the CONTAINER change only: no inset padding
+    // and only the top corners round, so the strip attaches to the content below.
+    // The folder shape of the TABS themselves (top corners only, flat bottom) is a
+    // cx Tab mod — `secondary` in theme/maps/tab.scss — applied via `mod="secondary"`
+    // on each <Tab>, not styled from here (DS variants are widget mods).
     &.cxm-secondary {
         padding: 0;
         border-radius: $radius-sm $radius-sm 0 0; // top-left / top-right only

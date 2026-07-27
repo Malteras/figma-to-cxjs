@@ -2,11 +2,15 @@
 //
 // Source of truth: DS "Tabbar" (file YNlF4oqlgUjnRPRW7AWVZg, node 15:30). The DS
 // ships two Tabbar CONTAINER mods — "Default" (segmented pill) and "Secondary
-// Navigation" (folder) — but the individual TAB is styled IDENTICALLY in both;
-// only the container corners/padding differ. That container styling lives in
-// components/tabbar/index.scss; the TAB itself is ONE reconciled style set,
-// merged here into the cx `Tab` widget's state-style-map (applies app-wide, like
-// button.scss themes every button).
+// Navigation" (folder) — with a matching pair of tab components: "Tab" (node
+// 9:25) and "Secondary Tab" (node 4826:10914). The two tabs are identical in
+// every respect EXCEPT corner rounding: the primary Tab rounds all four corners
+// (the pill reconciled here), while the Secondary Tab rounds only the TOP corners
+// (flat bottom — a folder tab). This is exposed as a cx Tab `mod` named
+// `secondary` (the `$cx-tab-mods` merge below); call sites pass `mod="secondary"`
+// on the <Tab>. The shared state-style set is merged into the cx `Tab` widget's
+// state-style-map and applies app-wide (like button.scss themes every button).
+// The Tabbar CONTAINER corners/padding live in components/tabbar/index.scss.
 //
 // cx Tab (node_modules/cx/src/widgets/nav/Tab.scss) compiles the map keys to:
 //   default          -> .cxb-tab
@@ -31,6 +35,10 @@
 // UNEXPOSED (never passed as a shape/mod) per mapping doc §6.
 @use "cx/src/maps" as *;
 @use "cx/src/util/scss/deep-merge" as *;
+// Spacing has NO DS CSS custom properties on purpose (tailwind.css §SPACING) —
+// the SCSS `$space-*` tokens are the source for it. `var(--space-*)` would be
+// undefined and the padding declaration would be dropped, leaving tabs unpadded.
+@use "../../_tokens" as *;
 
 // DS teal keyboard-focus ring (State4 / the "Focus ring" effect): a 1px gap then a
 // 2px global/text-accent ring. surface-background (mode-reactive) fills the 1px
@@ -49,6 +57,36 @@ $ds-tab-active-focus-shadow: (
     0 0 0 1px var(--color-surface-background),
     0 0 0 2px var(--color-global-text-accent),
     var(--shadow-30)
+);
+
+// DS "Secondary Tab" (node 4826:10914) — a FOLDER tab. Identical to the primary
+// Tab in every respect EXCEPT corner rounding: it rounds only the TOP corners
+// (flat bottom) so the active tab merges into the content region below it.
+// Exposed as a real cx Tab `mod` (call sites pass `mod="secondary"` on the <Tab>),
+// NOT a container-scoped `.cxb-tab` descendant override — DS variants are widget
+// mods (css-conventions §"Adding a widget mod"). Two things differ from the pill:
+//   • `default.border-radius` — top corners only (cascades to every state).
+//   • the ACTIVE tab drops its elevation. A folder tab is ATTACHED to the panel
+//     below, not floating, so the symmetric elevation/30 halo would paint a shadow
+//     line along its flat bottom that reads as a border between tab and panel.
+//     `selected` → no shadow; `selected-cursor` → the focus ring ALONE (no
+//     elevation to re-state, unlike the pill's `$ds-tab-active-focus-shadow`).
+// Everything else (fill / focus ring / padding / colors) stays inherited.
+$cx-tab-mods: cx-deep-map-merge(
+    $cx-tab-mods,
+    (
+        secondary: (
+            default: (
+                border-radius: $radius-xs $radius-xs 0 0,
+            ),
+            selected: (
+                box-shadow: none,
+            ),
+            selected-cursor: (
+                box-shadow: $ds-tab-focus-shadow,
+            ),
+        ),
+    )
 );
 
 $cx-tab-state-style-map: cx-deep-map-merge(
@@ -70,7 +108,7 @@ $cx-tab-state-style-map: cx-deep-map-merge(
             border-color: transparent,
             border-style: solid,
             border-radius: var(--radius-xs), // 8
-            padding: var(--space-20) var(--space-30), // 8 / 12
+            padding: $space-20 $space-30, // 8 / 12 (SCSS token; no --space-* CSS var)
             box-shadow: none,
             // Fill + elevation fade — the same motion-token treatment used by
             // Button / Pagination / Accordion (`all` mirrors Smart Animate). Single

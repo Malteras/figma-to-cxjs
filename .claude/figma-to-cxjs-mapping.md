@@ -689,14 +689,22 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   BEM (`components/tabbar/index.scss`). Registry-first (like the form widgets): use
   the cx widget that exists, don't rebuild it (contrast Pagination, where the cx
   widget couldn't produce the DS behaviour so it WAS rebuilt).
-- **The DS `Mod` axis is the CONTAINER style, not per-tab.** The DS has two Tabbar
-  mods and the individual tab is styled **identically** in both — only the
-  container's corner rounding + padding change. So `mod` is a `Tabbar` container
-  prop, not a cx Tab mod:
-  - `mod="default"` (DS "Default") → segmented pill: `strong/background-indent`
-    fill, all corners `radius/sm` (10), `space/05` (2) inset padding.
-  - `mod="secondary"` (DS "Secondary Navigation") → folder: same fill, only the TOP
-    corners rounded, no padding (attaches to a content panel below).
+- **The DS `Mod` axis reshapes BOTH the container AND its tabs** (corrected — an
+  earlier pass wrongly claimed the tab was identical in both mods). The DS pairs
+  each container mod with its own tab component: "Tab" (`9:25`) for Default and
+  "Secondary Tab" (`4826:10914`) for Secondary Navigation. The two tabs are
+  identical EXCEPT corner rounding (verified on the nodes, not the docs):
+  - `mod="default"` (DS "Default") → segmented pill. Container: `strong/background-indent`
+    fill, all corners `radius/sm` (10), `space/05` (2) inset padding. Tab: all four
+    corners `radius/xs` (8) rounded (the shared base tab style).
+  - `mod="secondary"` (DS "Secondary Navigation") → folder. Container: same fill,
+    only the TOP corners rounded, no padding. Tab: **folder shape** — top corners
+    only, flat bottom — exposed as a real cx Tab `mod` named `secondary` in
+    `theme/maps/tab.scss` (`$cx-tab-mods` merge), applied via `mod="secondary"` on
+    each `<Tab>`. So a Secondary Navigation tabbar sets `mod="secondary"` on BOTH
+    the `Tabbar` container and each `Tab`. (NOT a `.tabbar.cxm-secondary .cxb-tab`
+    descendant override — DS variants are widget mods; see css-conventions §"Adding
+    a widget mod".)
 - **cx's stock `classic` / `line` Tab mods have NO DS equivalent → left UNEXPOSED**
   (§6): they still compile (`.cxm-classic`/`.cxm-line`) but `Tabbar` never passes a
   `shape`/`mod`, so they're inert. Only the DS-mapped base tab style ships.
@@ -733,8 +741,24 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
 - **Container `overflow`:** the DS container is `overflow-clip`, but that would clip
   the tab's 2px teal focus ring (a box-shadow extending past the edge), swallowing
   the a11y affordance → left `visible` (nothing else overflows; tabs are inset).
+- **Folder active tab drops its elevation (deviation from the DS tab node).** The DS
+  "Secondary Tab" Active carries the same symmetric `elevation/30` halo as the pill,
+  but rendered as an attached folder tab that halo paints a shadow line along the
+  flat bottom that reads as a border between tab and panel. The `secondary` mod
+  nulls it (`selected` → `box-shadow: none`; `selected-cursor` → focus ring alone).
+  Per-user aesthetic call, not from the node.
+- **⚠️ MISSING DS DESIGN — tabbar + content-panel combination.** The DS "Tabbar"
+  node (`15:30`) defines ONLY the tab strip. There is **no DS frame showing the
+  Tabbar attached to a content region** — how the active folder tab merges into the
+  panel, whether the panel has a top border, the seam treatment, panel padding, etc.
+  The showcase's content panels (both Default and Secondary) and the folder→panel
+  merge (flush stacking, panel top-border removed, active-tab shadow dropped) are a
+  reasonable INVENTION, not DS-specced. **If/when the DS ships a tabbar-with-content
+  layout, re-verify the merge against it** and route any conflict to the designer
+  (Marko Sikirica). Same gap applies to the Default example's separate content card.
 - **Build-verified** (`vite build` green; reconciled `.cxb-tab*` rules confirmed in
-  the compiled CSS per state). Not yet browser-verified live (per `no-self-browser-verify`).
+  the compiled CSS per state, incl. the `.cxm-secondary` mod). Not yet
+  browser-verified live (per `no-self-browser-verify`).
 
 ### Telco `Checkbox` (`61:62`, page "Form Elements")
 
