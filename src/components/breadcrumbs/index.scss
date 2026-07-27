@@ -1,0 +1,123 @@
+@use "../../_tokens" as *;
+
+// Catalog Breadcrumbs — DS "Breadcrumb" family (node 1937:3966): Breadcrumbs
+// (324:889) + Inner Breadcrumbs (2340:13817). Kind-3 (no cx Breadcrumb widget), so
+// this is the whole style surface — BEM only, no theme map / override.
+//
+// Naming per css-conventions: block `.breadcrumbs`, `.inner` mod BEFORE the block,
+// elements via `&_*` (underscore), states after. The back buttons are cx `Button`
+// widgets (DS-themed globally) — only the standard floating-card shell is styled
+// here. All values are DS tokens (mode-reactive); the label font inherits the app
+// Inter base (DS font/family/base).
+
+.breadcrumbs {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-30; // 12 — DS Breadcrumbs container gap (space/30)
+
+    // Secondary-context variant: tighter row gap (space/10 = 4).
+    &.inner {
+        gap: $space-10;
+    }
+
+    // Standard leading back button — DS "Floating Button" card: strong/background
+    // fill, radius/sm, elevation/40 (bundles the 1px inner highlight edge), border/
+    // base pad around the inner subtle Button. (The inner variant's back button is a
+    // plain ghost cx Button — no card — styled entirely by the cx Button theme.)
+    &_backcard {
+        display: inline-flex;
+        background-color: $color-strong-background;
+        border-radius: $radius-sm; // 10
+        box-shadow: $shadow-40;
+        padding: $border-base; // 1
+    }
+
+    // Ordered trail — reset default <ol> chrome; items laid out in a row.
+    &_list {
+        display: flex;
+        align-items: center;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    // One item: leading separator + label.
+    &_item {
+        display: flex;
+        align-items: center;
+    }
+
+    // DS `/` separator — a literal slash character (the DS has no `/` divider icon),
+    // coloured global/border, sized to the label. Horizontal padding gives the
+    // breathing room the DS draws around the slash (its 16px separator box).
+    &_separator {
+        flex-shrink: 0;
+        padding-inline: $space-10; // 4 each side
+        color: $color-global-border;
+        font-size: $font-size-md; // 13 — matches the label
+        line-height: $line-height-sm; // 16
+        user-select: none;
+    }
+
+    // Label — shared typography for both the link and the current-page text: 13/16
+    // Inter medium (DS font/size/md, line-height/sm, weight/medium). The "Title -"
+    // prefix sits before the label with a space/10 gap.
+    &_label {
+        display: inline-flex;
+        align-items: center;
+        gap: $space-10; // 4 — DS Title→label gap
+        font-size: $font-size-md; // 13
+        line-height: $line-height-sm; // 16
+        font-weight: $font-weight-medium; // 500
+        white-space: nowrap;
+        text-decoration: none;
+    }
+
+    // "Title -" prefix — regular weight, inherits the label's colour.
+    &_prefix {
+        font-weight: $font-weight-regular; // 400
+    }
+
+    // Current page — non-link, DS global/text (the dark emphasis end of the trail).
+    &_current {
+        color: $color-global-text;
+    }
+
+    // Link items — DS global/text-subtle at rest. Fill/colour animate with the DS
+    // motion tokens. radius/xs shapes both the inner pill and the focus ring corners.
+    &_link {
+        color: $color-global-text-subtle;
+        cursor: pointer;
+        border-radius: $radius-xs; // 8
+        transition:
+            color $duration-base $easing-standard,
+            background-color $duration-base $easing-standard;
+
+        // Standard hover — DS global/text-accent (teal). No background change.
+        &:hover {
+            color: $color-global-text-accent;
+        }
+
+        // Keyboard focus — the DS omits a focus state for the item (a11y default,
+        // flagged to the designer per pitfalls P6): the cx theme focus ring,
+        // :focus-visible so it shows for keyboard nav only.
+        &:focus-visible {
+            outline: none;
+            box-shadow: var(--cx-theme-focus-box-shadow);
+        }
+    }
+
+    // Inner variant — the label is a PILL (px space/10 / py space/15 → ~28px tall,
+    // matching the DS Inner Breadcrumb). Both the current page and the links carry
+    // the padding so their heights align; only the link gets the hover fill, and its
+    // text darkens to global/text on hover (DS Inner Breadcrumb hover).
+    &.inner &_label {
+        padding: $space-15 $space-10; // 6 / 4  (py / px)
+        border-radius: $radius-xs; // 8
+    }
+
+    &.inner &_link:hover {
+        color: $color-global-text;
+        background-color: $color-strong-background-hover;
+    }
+}

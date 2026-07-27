@@ -20,3 +20,9 @@ import "./close";
 // these register rather than override — scoped to the Section collapse/expand buttons.
 import "./chevrons-left";
 import "./chevrons-right";
+// `arrow-left` is a NEW name (cx ships none), a real DS icon ("Arrow left" `43:2827`
+// on the Icons page `41:68`), so this registers rather than overrides — scoped to the
+// Breadcrumbs back button. (The breadcrumb `/` separator is NOT a library icon — the
+// only DS "Slash" `43:3239` is Feather's prohibited-circle ⊘ — so it is rendered as a
+// literal "/" text character in the component, not registered here.)
+import "./arrow-left";

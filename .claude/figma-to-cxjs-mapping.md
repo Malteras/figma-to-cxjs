@@ -2078,3 +2078,62 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   fade/scale. Registered `id: "tooltip"`.
 - **Build green (tsc clean on new files); live visual QA pending** (no-self-browser-
   verify — user to verify placements don't overlap, error red, arrow, dark-mode look).
+
+### Telco `Breadcrumb` (`1937:3966` → `Breadcrumbs` `324:889` + `Inner Breadcrumbs` `2340:13817`)
+
+- **Kind-3 (no cx widget).** cx ships only `Nav` (a menu builder), no Breadcrumb —
+  already the mapping-table classification. Built as `components/breadcrumbs/`
+  (`Breadcrumbs`), registered `id: "breadcrumbs"`, nav label "Breadcrumb" (DS name).
+- **Node = two families, one component + a `mod` (decided with the user).** Default
+  `Breadcrumbs` (`324:889`): floating-card back button + `space/30` (12) gap + link
+  hover → `global/text-accent` (teal). `mod="inner"` = `Inner Breadcrumbs`
+  (`2340:13817`): plain ghost back button + `space/10` (4) gap + each item a **pill**
+  (`px space/10` / `py space/15`, `radius/xs` 8) that fills `strong/background-hover`
+  on hover, text darkening to `global/text`. Shared: separator `/`, item text
+  `global/text-subtle` idle → `global/text` current, Inter 13/16/500.
+- **Data-driven `items` array + `Repeater`, NOT an open children slot (user's call).**
+  Unlike the accordion/split-button slots (arbitrary content), breadcrumb items are
+  homogeneous link data `{ text, href, title?, active? }`, so `buildRecords()` (a pure
+  builder, like Pagination's `buildPages`) owns the two positional DS rules: separator
+  before every item but the first, last item = current page.
+- **Two modes — static + LIVE (Pagination-style bound index).** An optional two-way
+  `activeIndex: AccessorChain<number>` makes the trail interactive: records become a
+  `computable(activeIndex, i => buildRecords(items, i))`, so the trail slices to
+  `items[0..activeIndex]`, clicking a crumb writes its index (navigate up), and the
+  back button steps `activeIndex` down one — the same live-binding shape as Pagination's
+  `page`. Omit `activeIndex` → static (all items show, `href` navigation, `onBack` only).
+  Showcase demos both variants live (clickable crumbs + back + a current-page readout +
+  a "go to deepest" reset) plus one static demo for the `title` prefix.
+- **§7 authoring-prop drops (confirmed with the user):** `showSeparator` → derived
+  from index > 0; `showBackButton` → derived from `onBack` presence (pass a handler to
+  show the button); `state` Idle/Hover/Active → not props (hover is CSS; "active" is
+  the current-page data flag). Kept as real content: `text`, per-item `title` prefix
+  ("Title -", regular weight), `href`.
+- **Back buttons are cx `Button` widgets (widget-first).** Standard = `mod="subtle"`
+  button inside the DS floating card (`strong/background` + `elevation/40` +
+  `radius/sm`, mirroring the split-button card — the "chevron-less floating button"
+  that split-button's findings said is a separate component). Inner = plain
+  `mod="hollow"` icon button (the DS "Back Button" `2340:13797` binds `cx-button/*`
+  tokens — it *is* a cx button, no card). Both get hover/focus/active from the
+  DS-reconciled button theme for free; only the standard card shell is custom SCSS.
+- **Icons (§6, registry-first) — ONE new registration, NOT two.** `arrow-left` is a
+  real DS icon (Icons page `41:68`, "Arrow left" `43:2827`, Feather — exported,
+  re-based off the tight-crop 10.9333 box onto the 16-grid by its +2.5333 inset =
+  canonical Feather `arrow-left`, `currentColor`, width 1.6), so it registers (cx ships
+  none), scoped by name. **The `/` separator is NOT a library icon** — a first pass
+  wrongly fabricated a `breadcrumb-separator` icon from the drawn `<line>` in node
+  `124:358`; the user caught it. The Icons page has no `/` divider (the only "Slash"
+  `43:3239` is Feather's prohibited-circle ⊘), so the separator is rendered as a
+  **literal `/` text character** in `.breadcrumbs_separator` (coloured `global/border`). →
+  *Lesson: only register an icon that exists in the DS icon set; a glyph drawn inline
+  in a component is not a library icon — render it as text/markup, don't invent one.*
+- **🛑 P6 — DS defines NO focus state for items; a11y default applied + flagged.** The
+  `Breadcrumb` node ships Idle/Hover/Active only. Items are interactive links, so
+  `.breadcrumbs_link:focus-visible` gets the cx theme focus ring
+  (`--cx-theme-focus-box-shadow`). **Routed to UI designer Marko Sikirica**
+  (https://codaxy.slack.com/archives/D1NJF4TS6). Same OPEN focus gap as Button/Accordion.
+- **Semantics:** `<nav aria-label="Breadcrumb"><ol><li>`; current page is a non-link
+  `<span aria-current="page">`, other items are `<a href>`. Stateless (no store).
+- **Build green (tsc clean on new files; vite build 360 modules ✓); live visual QA
+  pending** (no-self-browser-verify — user to verify separator spacing, teal hover,
+  inner pill, dark mode).

@@ -1,5 +1,6 @@
 import { CxFunctionalComponent } from "cx/ui";
 import { AccordionShowcase } from "./entries/accordion";
+import { BreadcrumbsShowcase } from "./entries/breadcrumbs";
 import { ButtonShowcase } from "./entries/button";
 import { CheckboxShowcase } from "./entries/checkbox";
 import { DateFieldShowcase } from "./entries/datefield";
@@ -65,6 +66,7 @@ export const showcaseEntries: ShowcaseEntry[] = [
     { id: "pagination", label: "Pagination", group: "Components", component: PaginationShowcase },
     { id: "tabbar", label: "Tabbar", group: "Components", component: TabbarShowcase },
     { id: "tooltip", label: "Tooltip", group: "Components", component: TooltipShowcase },
+    { id: "breadcrumbs", label: "Breadcrumb", group: "Components", component: BreadcrumbsShowcase },
 ];
 
 /**
