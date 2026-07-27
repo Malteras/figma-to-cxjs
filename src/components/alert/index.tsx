@@ -51,7 +51,12 @@ export const Alert = createFunctionalComponent(
         const banner = (
             <div class={`${mod} alert`} className={className} role="alert">
                 <div class="alert_body">
-                    {icon ?? <Icon name="alert-circle" class="alert_icon size-4 shrink-0" />}
+                    {icon ?? (
+                        <Icon
+                            name="alert-circle"
+                            class="alert_icon size-4 shrink-0"
+                        />
+                    )}
                     <div class="alert_text">
                         {title ? <div class="alert_title">{title}</div> : null}
                         {text ? <div class="alert_message">{text}</div> : null}
@@ -64,7 +69,7 @@ export const Alert = createFunctionalComponent(
                         class="alert_close"
                         aria-label="Dismiss"
                         onClick={onClose}
-                        onKeyDown={(e: KeyboardEvent, instance: unknown) => {
+                        onKeyDown={(e, instance) => {
                             if (e.key === "Enter" || e.key === " ") {
                                 e.preventDefault();
                                 onClose(e, instance);
@@ -82,7 +87,16 @@ export const Alert = createFunctionalComponent(
         return inline ? (
             banner
         ) : (
-            <Toast styled={false} visible={open} timeout={timeout} placement={placement}>
+            <Toast
+                // `styled: false` strips the .cxb-toast chrome (see JSDoc). cx reads it
+                // at runtime, but `ToastConfig` doesn't declare `styled` as a settable
+                // prop, so it's injected via an `as any` spread to bypass the JSX
+                // excess-property check while `visible`/`timeout`/`placement` stay typed.
+                {...({ styled: false } as any)}
+                visible={open}
+                timeout={timeout}
+                placement={placement}
+            >
                 {banner}
             </Toast>
         );

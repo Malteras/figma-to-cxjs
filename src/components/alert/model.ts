@@ -1,5 +1,9 @@
-import { BooleanProp, ClassProp, NumberProp } from "cx/src/core";
-import { ChildNode } from "cx/ui";
+import { ClassProp } from "cx/src/core";
+// BooleanProp/NumberProp come from `cx/ui` (the BUILD copy), NOT `cx/src/core`:
+// `cx/widgets` (Toast) resolves to `cx/build/*`, so its `visible` / `timeout` props
+// expect the build copy of these types. The `src` copy is a nominally distinct type
+// and fails to assign (ClassProp is structurally simple, so it doesn't hit this).
+import { BooleanProp, ChildNode, NumberProp } from "cx/ui";
 
 /**
  * Types for the catalog **Alert** — the Telco DS "Alert" set (file
@@ -30,9 +34,11 @@ export type AlertMod = "danger" | "warning" | "positive";
 
 /**
  * cx invokes native-element handlers with `(event, instance)`. The ✕ forwards both
- * so a consumer can clear the bound `open` flag off `instance.store`.
+ * so a consumer can clear the bound `open` flag off `instance.store`. `instance` is
+ * `any` (not `unknown`) so a consumer may type it — e.g. destructure `{ store }` —
+ * without a contravariance error; cx's store typing isn't worth threading here.
  */
-export type AlertCloseHandler = (e: unknown, instance: unknown) => void;
+export type AlertCloseHandler = (e: unknown, instance: any) => void;
 
 export interface AlertProps {
     /** DS `Mod` variant — the banner's semantic colour. Default `"danger"`. */
