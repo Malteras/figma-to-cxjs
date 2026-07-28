@@ -1,0 +1,71 @@
+@use "../../_tokens" as *;
+
+// Catalog Avatar — DS "Avatar" (page 405:1404, set 275:179 "Ellipse 1",
+// Circle = Image | Initial) + "User Block" (275:198). 40px circle.
+//
+// Kind-3 (no cx Avatar widget), so this is the whole style surface — BEM only, no
+// theme map / override. Static, non-interactive: the DS has no State axis (no
+// hover/focus/active/disabled), so none here (pitfalls P6 N/A — nothing missing).
+// All values are DS tokens (mode-reactive).
+.avatar {
+    display: inline-block;
+    flex-shrink: 0; // don't squish when it's a flex item (e.g. inside .userblock)
+    width: $space-80; // 40 — DS avatar size
+    height: $space-80; // 40
+
+    // Both variants fill the box and are round (each rounds itself — no parent clip).
+    &_image,
+    &_initial {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+    }
+
+    // Image variant — photo covers the circle (border-radius clips the object-fit).
+    &_image {
+        display: block; // kill the inline-image baseline gap
+        object-fit: cover;
+    }
+
+    // Initial variant — centres its own initial on a neutral fill + 1px ring.
+    // ⚠️ DS GAP: the DS circle fill is UNBOUND (flattened to an image on export);
+    // only the border binds `global/border`. Provisionally bound to
+    // strong/background-active (closest existing neutral) — flagged to the designer.
+    &_initial {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: $border-base solid $color-global-border; // 1px — DS global/border
+        background-color: $color-strong-background-active; // DS-gap stand-in
+        color: $color-global-text; // DS global/text
+        font-size: $font-size-md; // 13 — DS font/size/md
+        line-height: $line-height-md; // 18 — DS font/line-height/md
+        font-weight: $font-weight-regular; // 400 — DS font/weight/regular
+    }
+}
+
+// User Block — DS 275:198: avatar + 2-line text column, gap space/30 (12), items-start.
+.userblock {
+    display: inline-flex;
+    align-items: flex-start; // DS items-start
+    gap: $space-30; // 12 — DS gap
+
+    &_text {
+        display: flex;
+        flex-direction: column;
+        gap: $space-05; // 2 — DS gap
+        color: $color-global-text; // DS global/text
+        font-size: $font-size-md; // 13 — DS font/size/md
+        line-height: $line-height-md; // 18 — DS font/line-height/md
+    }
+
+    // Title — DS text/title/sm (semibold).
+    &_title {
+        font-weight: $font-weight-semibold; // 600
+    }
+
+    // Name — DS text/body/md (regular).
+    &_name {
+        font-weight: $font-weight-regular; // 400
+    }
+}

@@ -2364,3 +2364,41 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   in checkbox/dropdown/menu/toast/index.tsx). **Live visual QA pending**
   (no-self-browser-verify — user to verify the four mod colours, the status dot, the
   `icon` override, and dark mode).
+
+### Telco `Avatar` (`405:1404` "Avatars" page → set `275:179` "Ellipse 1" + `User Block` `275:198`)
+
+- **Kind-3 (no cx widget).** cx ships no Avatar / Image / Badge / Chip widget, and an
+  avatar is pure presentation (no overlay/portal/interaction to reuse) → standalone
+  `createFunctionalComponent` in `components/avatar/`, like `Tag`/`Card`. No name
+  collision (cx has no Avatar) → files/id/export all `avatar`.
+- **Two DS assets, two components (decided with the user).** `Avatar` (the 40px circle,
+  set `275:179`, `Circle = Image | Initial`) + `UserBlock` (`275:198` — avatar beside a
+  2-line text column, gap `space/30` 12, `items-start`, Title semibold over Name
+  regular). `UserBlock` composes `Avatar` and forwards its content-driven props.
+- **§7 content-driven variant (confirmed with the user).** The Figma `Circle = Image |
+  Initial` variant is an authoring artifact, dropped as a prop. Presence of `image` →
+  photo variant; omit `image` + pass `initials` → initial variant (the `Tag` `icon ??`
+  precedent — static config props, not store binds).
+- **🛑 DS GAP — Initial circle fill is UNBOUND. Flagged to the designer.** The Initial
+  ellipse (`275:181`) binds only its **border** (`global/border` #e4e4e7); its
+  **background fill was flattened to an image on export** (no token). Provisionally
+  bound to `strong/background-active` (closest existing neutral, mode-reactive — same
+  fill `Tag` uses) per the render-is-truth/token-migration policy (don't fabricate;
+  pick the nearest existing token + report). → **route to Marko Sikirica** so the fill
+  gets a real DS token.
+- **Metrics (all DS tokens).** Size 40 (`space/80`), radius 50%, initial border 1px
+  (`border-base`) `global/border`; initial text `font/size/md` 13 · `line-height/md` 18
+  · `weight/regular` 400 · `global/text`. UserBlock: gap 12 (`space/30`), text-col gap 2
+  (`space/05`); Title `weight/semibold` 600 (`text/title/sm`), Name `weight/regular` 400
+  (`text/body/md`).
+- **NOT interactive — P6 does not apply.** The DS node has no `State` axis (no
+  hover/focus/active/disabled). Static presentation, so no interactive states are shipped
+  and none are missing — nothing to flag on that axis (the DS gap above is a *token* gap,
+  not a *state* gap).
+- **Showcase.** Variants row (Image + Initial) + UserBlock row (photo + initial). The
+  demo "photo" is an inline SVG-silhouette data-URI `<img src>` (durable — no expiring
+  Figma export URL, no network dependency).
+- **Build clean** (`vite build` — 367 modules, my files add no errors; the
+  `--cx-wheel/…` Tailwind warning is pre-existing). **Live visual QA pending**
+  (no-self-browser-verify — user to verify the circle sizes, the initial fill/border,
+  UserBlock spacing, and dark mode).

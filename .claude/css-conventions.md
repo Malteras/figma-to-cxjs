@@ -497,6 +497,79 @@ a widget or BEM element stay utilities: `<Icon class="accordionitem_chevron size
 }
 ```
 
+### 🛑 A mod/state/child must contain ONLY what differs from its base (HARD RULE)
+
+**A modifier, state, or child class must declare ONLY the properties that differ from
+what the base class already sets. Never re-declare a property with the same value the
+base already gives it — that is dead duplication.** Before adding a line to a
+`.mod.block` / `.block.state` / `.block_element` rule, check the base: if the base
+already sets that property to that value, the line is redundant and must be dropped.
+The mod/state/child carries the **delta only**.
+
+This applies in every direction:
+- **mod/state → block:** a mod only overrides the properties it changes (see "Mods must
+  specify all states they override" — the flip side: don't restate ones it *doesn't*).
+- **child element → parent:** if the parent already centres/sizes/rounds its children,
+  the child does not repeat those; it adds only what the parent can't provide for it.
+
+> **Worked example (catalog `Avatar`, caught in review — twice).** The circle container
+> and the initial-variant child both declared the same flex-centering, sizing, and
+> radius:
+>
+> ```scss
+> /* NO — .avatar_initial repeats what .avatar already sets */
+> .avatar {
+>     display: inline-flex;
+>     align-items: center;      /* pointless: children are 100%×100% */
+>     justify-content: center;  /* pointless */
+>     width: 40px; height: 40px;
+>     border-radius: 50%;
+>     overflow: hidden;
+>     &_initial {
+>         display: inline-flex;     /* ← duplicate */
+>         align-items: center;      /* ← duplicate */
+>         justify-content: center;  /* ← duplicate */
+>         width: 100%; height: 100%;
+>         border-radius: 50%;       /* ← still duplicate here (see fix) */
+>         border: 1px solid …; background-color: …; color: …; /* real deltas */
+>     }
+> }
+> ```
+>
+> **First fix wasn't enough.** Merely hoisting `width/height` and deleting the parent's
+> `align/justify` still left `display: inline-flex` on *both* and `border-radius: 50%` on
+> *both*. The real fix questions whether the parent needs those properties **at all**: if
+> each child **rounds itself**, the parent needs no `border-radius`/`overflow`, and if
+> only the initial centres text, the parent needs no flex. Push each shared value to the
+> level that actually owns it — don't leave a value on the parent *and* re-apply it below.
+>
+> ```scss
+> /* YES — every declaration lives in exactly one place */
+> .avatar {
+>     display: inline-block;                 /* distinct from the children's display */
+>     flex-shrink: 0;
+>     width: 40px; height: 40px;
+>     /* no border-radius, no overflow — each child rounds itself */
+>     &_image, &_initial {                   /* shared, declared once */
+>         width: 100%; height: 100%;
+>         border-radius: 50%;
+>     }
+>     &_image  { display: block; object-fit: cover; }        /* distinct display */
+>     &_initial {
+>         display: flex;                     /* distinct display — centres its letter */
+>         align-items: center;
+>         justify-content: center;
+>         border: 1px solid …; background-color: …; color: …; font-*: …; /* deltas only */
+>     }
+> }
+> ```
+>
+> Now `display` is `inline-block` / `block` / `flex` — three different values, no repeat —
+> and `width` / `height` / `border-radius` each appear **once**. **Lesson: don't just
+> de-dupe a repeated line — ask whether the property belongs on the parent at all. A value
+> that lives on the base *and* every child usually belongs only on the children (or only
+> on the base).**
+
 ## Global Utility Classes
 
 Utility classes describe a cross-cutting concern (a shadow effect, a focus style, a layout helper) rather than a UI component. They are **not BEM blocks** and are exempt from the no-dash block naming rule.

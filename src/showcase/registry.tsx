@@ -1,6 +1,7 @@
 import { CxFunctionalComponent } from "cx/ui";
 import { AccordionShowcase } from "./entries/accordion";
 import { AlertShowcase } from "./entries/alert";
+import { AvatarShowcase } from "./entries/avatar";
 import { BreadcrumbsShowcase } from "./entries/breadcrumbs";
 import { ButtonShowcase } from "./entries/button";
 import { CheckboxShowcase } from "./entries/checkbox";
@@ -73,6 +74,7 @@ export const showcaseEntries: ShowcaseEntry[] = [
     { id: "breadcrumbs", label: "Breadcrumb", group: "Components", component: BreadcrumbsShowcase },
     { id: "alert", label: "Alert", group: "Components", component: AlertShowcase },
     { id: "tag", label: "Tag", group: "Components", component: TagShowcase },
+    { id: "avatar", label: "Avatar", group: "Components", component: AvatarShowcase },
 ];
 
 /**
