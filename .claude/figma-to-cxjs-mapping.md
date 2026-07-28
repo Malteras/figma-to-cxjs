@@ -2313,3 +2313,54 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   etc., `width:24rem`, 8px gap, `:focus-visible` ring). **Live visual QA pending**
   (no-self-browser-verify — user to verify mod colours, the top-center overlay position,
   enter/leave motion, dark mode, and the ✕ / timeout dismiss).
+
+### Telco `Tag` (`201:635` "Alerts, Tag & Toasts" page → Tag section `201:636` → set `204:654`)
+
+- **Kind-3 (custom component), standalone — no cx widget.** cx ships no Tag / Chip /
+  Badge widget, and a tag is pure presentation (no overlay/portal/interaction to
+  reuse), so — unlike `Alert` (which extended `Toast` for overlay behaviour) — it is a
+  plain `createFunctionalComponent`, like `Card` / `Breadcrumbs`. `components/tag/`
+  (`index.tsx` / `index.scss` / `model.ts`) + `showcase/entries/tag.tsx` + one registry
+  line; SCSS chained via `components/index.scss`.
+- **Four mods, `Default` is the base.** DS `Mod = Default` (`201:638`) / `Positive`
+  (`1206:3161`) / `Warrning` (`204:655`) / `Danger` (`204:664`). Custom component →
+  static modifier classes (`.positive.tag` etc., mod before block), NOT a §4 cx-mod
+  collision. Each mod: fill = `{mod}/background-subtle`, and the whole chip (dot + label)
+  takes `{mod}/text` via `color` inheritance + `currentColor`. `Default` fill is
+  `strong/background-active` (#0202030f) + `global/text` — the DS render binds
+  `strong/background-active`, NOT the cx tag component token
+  `--cx-input-tag-background-color` (= `strong/background-indent`); render is truth.
+- **DS mod-name typo `Warrning` FIXED in the code prop (`"warning"`); token keeps the
+  DS spelling.** Same convention as Alert: prop/class say `warning`, the underlying
+  token stays `--color-warrning-*`. Danger fill token keeps the DS `sublte` misspelling
+  (`$color-danger-background-sublte`). All eight tokens (Default bg + 3× bg-subtle + 4×
+  text) present & mode-reactive — no gap.
+- **§7 dropped prop + the leading-dot decision (CONFIRMED WITH THE USER).** DS exposes
+  `showIcon` (layer-visibility toggle) + an `icon` slot defaulting to a "Dot Circle"
+  glyph. `showIcon` dropped. The dot itself was the judgment call — placeholder (like
+  Button's alert-triangle) vs an intentional status dot — and the user chose **semantic
+  status dot, default ON**: the dot renders by default in the mod's text colour, and
+  `icon` overrides it. Content-prop presence is the signal; no boolean.
+- **Status dot is a CSS circle, NOT an icon (corrected — user feedback).** First
+  wrongly registered as a cx icon `dot-circle` (`src/icons/dot-circle.tsx`). **Removed.**
+  A filled disc is a CSS primitive (`border-radius: 50%` + `background-color:
+  currentColor`), and — the general rule the user restated — **if a glyph is not on the
+  DS Icons page (`41:68`), it should not be a registered cx `Icon` at all.** Now a plain
+  `<span class="tag_dot" aria-hidden>` sized `space/20` (8px; DS disc is off-grid 10px →
+  snapped per §6), `currentColor` inherits the mod colour + dark mode. See memory
+  `icons-only-from-figma-icons-page`.
+- **§6 geometry — all exact DS tokens, no snap needed.** radius/xs 8, py `space/10` (4) /
+  px `space/15` (6), gap `space/10` (4), label 13/16 Inter medium (font-size via the
+  `cx-input/tag-font-size` component token, line-height/sm 16, weight/medium 500),
+  overflow-clip → `overflow: hidden`.
+- **NOT interactive — P6 does not apply.** The DS node has no `State` axis (no
+  hover/focus/active/disabled) and no ✕. It is a static status label, so no interactive
+  states are shipped and none are missing from the DS — nothing to flag to the designer
+  (contrast Button/Alert/Breadcrumb, which have interactive sub-elements).
+- **Showcase.** Two sections: the four mods in a row (Default / Positive / Warning /
+  Danger, each with its default status dot) + a `Custom icon` demo overriding the dot
+  with `<Icon name="check">`.
+- **Typecheck clean** (my files add zero `tsc` errors; the 8 remaining are pre-existing
+  in checkbox/dropdown/menu/toast/index.tsx). **Live visual QA pending**
+  (no-self-browser-verify — user to verify the four mod colours, the status dot, the
+  `icon` override, and dark mode).

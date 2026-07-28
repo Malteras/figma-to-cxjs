@@ -1,0 +1,62 @@
+@use "../../_tokens" as *;
+
+// Catalog Tag — DS "Tag" (set 204:654, Mod = Default | Positive | Warrning | Danger).
+//
+// Inline pill: radius/xs (8), py space/10 (4) / px space/15 (6), space/10 (4) gap,
+// overflow-clip. The whole tag takes the mod's {mod}/text colour (dot + label inherit
+// via currentColor) over the mod's {mod}/background-subtle fill. Static, non-
+// interactive — the DS defines no hover/focus/active (no State axis), so none here.
+// All values are DS tokens (mode-reactive). DS name typos are kept verbatim in the
+// token layer: `warrning`, `sublte`.
+//
+// Kind-3 (no cx Tag widget), so this is the whole style surface — BEM only, no theme
+// map / override. Block `.tag`, mod BEFORE the block (`.positive.tag`), elements via
+// `&_*` (underscore) per the naming rules.
+.tag {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-10; // 4 — DS cx-input/tag-spacing
+    padding: $space-10 $space-15; // 4 / 6 (py / px) — DS tag-spacing / tag-padding
+    border-radius: $radius-xs; // 8 — DS radius/xs
+    overflow: hidden; // DS overflow-clip → clip to the rounded corners
+
+    // Default mod — strong/background-active fill + global/text colour.
+    background-color: $color-strong-background-active;
+    color: $color-global-text;
+
+    // Leading status dot — a CSS circle, NOT an icon (a filled disc is a CSS
+    // primitive and isn't on the DS Icons page `41:68`). currentColor = mod colour.
+    // DS disc is 10px (off-grid); snapped to space/20 (8px) per §6 grid-snap.
+    &_dot {
+        flex-shrink: 0;
+        width: $space-20; // 8
+        height: $space-20; // 8
+        border-radius: 50%;
+        background-color: currentColor;
+    }
+
+    // Label — DS font/size/md (13, via the cx-input/tag-font-size component token),
+    // line-height/sm (16), weight/medium (500).
+    &_label {
+        font-size: $cx-input-tag-font-size; // 13 — DS cx-input/tag-font-size
+        line-height: $line-height-sm; // 16
+        font-weight: $font-weight-medium; // 500
+        white-space: nowrap;
+    }
+}
+
+// Mods — fill = {mod}/background-subtle, colour = {mod}/text (dot + label inherit).
+.positive.tag {
+    background-color: $color-positive-background-subtle;
+    color: $color-positive-text;
+}
+
+.warning.tag {
+    background-color: $color-warrning-background-subtle; // DS "warrning" typo kept
+    color: $color-warrning-text;
+}
+
+.danger.tag {
+    background-color: $color-danger-background-sublte; // DS "sublte" typo kept
+    color: $color-danger-text;
+}
