@@ -1,0 +1,70 @@
+@use "../../_tokens" as *;
+
+// Catalog StatusIcon — DS "Status Icon" (set 4568:672, Mod = Default | Positive |
+// Warrning | Danger). Renamed from the mis-named DS "Tree icons".
+//
+// A fixed two-chip SEGMENTED PILL: a neutral left "type" chip + a right "status" chip.
+// get_design_context truth (pitfalls P9): each chip rounds only its OUTER corners and is
+// square where they meet, separated by a 1px space/00 seam — so the two halves read as
+// one pill, not two lozenges. Each chip is radius/xs (8) on its outer corners, py
+// space/15 (6) / px space/20 (8) around a 16px glyph. Colours are DS tokens
+// (mode-reactive); the glyph inherits the chip colour via currentColor. Static,
+// non-interactive — the DS defines no State axis, so no hover/focus/active. DS name
+// typos are kept verbatim in the token layer: `warrning`, `sublte`.
+//
+// Kind-3 (no cx StatusIcon widget), so this is the whole style surface — BEM only, no
+// theme map / override. Block `.statusicon`, elements `&_type` / `&_status` (underscore),
+// status mod BEFORE the element (`.positive.statusicon_status`) per the naming rules.
+.statusicon {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-00; // 1 — DS space/00 seam between the two chips
+
+    // Both chips: centre a 16px glyph in a space/15 × space/20 box (→ 28×32).
+    &_type,
+    &_status {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: $space-15 $space-20; // 6 / 8
+
+        svg {
+            flex-shrink: 0;
+            width: $space-40; // 16
+            height: $space-40; // 16
+        }
+    }
+
+    // Left "type" chip — always neutral; rounds only its LEFT (outer) corners.
+    &_type {
+        border-top-left-radius: $radius-xs; // 8
+        border-bottom-left-radius: $radius-xs; // 8
+        background-color: $color-strong-background-active;
+        color: $color-global-text;
+    }
+
+    // Right "status" chip — Default neutral; rounds only its RIGHT (outer) corners.
+    &_status {
+        border-top-right-radius: $radius-xs; // 8
+        border-bottom-right-radius: $radius-xs; // 8
+        background-color: $color-strong-background-active;
+        color: $color-global-text;
+    }
+}
+
+// Status mods — tint the RIGHT chip only: fill = {mod}/background-subtle, colour =
+// {mod}/text (the glyph inherits). The left type chip stays neutral.
+.positive.statusicon_status {
+    background-color: $color-positive-background-subtle;
+    color: $color-positive-text;
+}
+
+.warning.statusicon_status {
+    background-color: $color-warrning-background-subtle; // DS "warrning" typo kept
+    color: $color-warrning-text;
+}
+
+.danger.statusicon_status {
+    background-color: $color-danger-background-sublte; // DS "sublte" typo kept
+    color: $color-danger-text;
+}

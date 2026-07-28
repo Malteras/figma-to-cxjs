@@ -182,11 +182,53 @@ preference. Never again assume "MCP reads light only."
 
 ---
 
+## P9. A radius/spacing VALUE doesn't say WHICH corners/sides — geometry & composition come from `get_design_context` (StatusIcon, 2026-07-28)
+
+**What happened.** Mapping the DS "Status Icon" pair, I gave each chip
+`border-radius: 8px` on **all four corners**. The node actually rounds only the **outer**
+corners — the left chip is `rounded-tl`/`rounded-bl`, the right chip is the same primitive
+**mirrored** to `rounded-tr`/`rounded-br` — and is **square where the two meet**, so the
+pair reads as **one segmented pill** with a 1px seam (`gap: space/00`). My all-corners
+version composes into two separate lozenges with rounded inner corners — wrong, and the
+segmentation is the component's whole visual identity.
+
+**Root cause.** I inferred geometry from tools that can't carry it:
+- `get_variable_defs` gave `radius/xs = 8` — a **value with no binding**; it never says
+  *which corners* get the radius.
+- `get_screenshot` rendered the variant at its native **65×28**, so the square inner
+  corners were sub-pixel and it *looked* like two fully-rounded chips.
+- `get_metadata` gave frame **sizes only**, no styling.
+
+I never pulled `get_design_context` on the variant — the **only** read tool that returns
+the per-corner CSS (`rounded-tl`/`rounded-bl`), the flex `gap`, and the mirror-transform
+composition. I assumed uniform geometry from a value token + a thumbnail.
+
+**Rules.**
+- **A token VALUE (radius, spacing, border-width, inset) never tells you WHICH
+  corner/side/edge it binds to, or how siblings compose.** `get_variable_defs` +
+  `get_screenshot` are necessary but **not sufficient** for geometry.
+- **Before assuming ANY geometry or composition — corner rounding, per-side border, gaps,
+  segmentation, flex direction, overlap, z-order — pull `get_design_context` on the actual
+  variant and read the real CSS.** It is the source of truth for structure/shape; the
+  value bag and the small render are not.
+- **When a component is a multi-part assembly (a "pair" / segmented unit), the seam
+  treatment — which corners go square, where the gap is — IS the identity.** Verify it in
+  `get_design_context`; never eyeball it from a low-native-res screenshot.
+
+---
+
 ## The meta-rule
 
-Every kind-1 widget reconciliation has TWO inputs: the **token values** (`get_variable_defs`)
-and the **render** (`get_screenshot` / the node visual). Tokens tell you *what values
-exist*; the render tells you *where each value goes and in which state*. Using only one
-is how you ship a component that "passes" (build green, tokens consumed) yet looks wrong.
-Always close the loop: pull tokens, read the render per variant, then **diff your live
-result against the Figma render** before declaring done.
+Every reconciliation has THREE inputs, and each needs its own tool:
+1. **Token values** (`get_variable_defs`) — *what values exist*. A flat `name→value` bag,
+   no bindings.
+2. **The render** (`get_screenshot` per variant) — *where each value goes and in which
+   state* (colors, which element, which state).
+3. **Geometry & composition** (`get_design_context`) — *the actual shape*: per-corner
+   radius, per-side borders, gaps, flex/overlap, segmentation. A value + a thumbnail
+   cannot reveal this (see P9).
+
+Using only one or two is how you ship a component that "passes" (build green, tokens
+consumed) yet looks wrong. Always close the loop: pull tokens, read the render per variant,
+**pull `get_design_context` for anything geometric**, then **diff your live result against
+the Figma render** before declaring done.

@@ -32,6 +32,13 @@ a doc, not this file's tables, not memory.** (Mirrors the rule in
   node. If a top call returns only one page, **keep drilling** (`get_metadata` on
   a node id, then its children) — don't conclude "not there." **Never**
   write/publish to Figma (see memory `never-modify-figma`).
+- **Geometry & composition → `get_design_context`, never inferred.** For anything
+  geometric — corner rounding (WHICH corners), per-side borders, gaps, segmentation,
+  flex/overlap — `get_design_context` is the **only** read tool with per-corner/per-side
+  fidelity. A `get_variable_defs` value (e.g. `radius/xs: 8`) tells you the number but
+  **not which corner/side it binds to**, and a `get_screenshot` at small native size
+  hides sub-pixel detail (square inner corners of a segmented pair). Pull
+  `get_design_context` on the actual variant before assuming any shape (pitfalls **P9**).
 - **Layout URL → resolve every instance back to its DS master node.** When the
   user sends a Figma **layout** URL, the DS is connected to it: its component
   instances are instances of DS masters. For each DS component in the layout, do
@@ -39,6 +46,18 @@ a doc, not this file's tables, not memory.** (Mirrors the rule in
   that component's master node, and inspect it there for the full variant set +
   bound tokens. The layout tells you *which* component and *which* variant is used;
   the DS node is truth for *what the component is*.
+- **Composite / full-layout page → MUST `get_design_context` on the composite to read
+  how components CONNECT.** Resolving each instance to its master (above) tells you what
+  each part *is* in isolation — it does **not** tell you the **relationships**: which
+  component nests inside which, ordering, spacing/gaps between them, alignment, whether
+  two parts are one assembled unit vs. independent siblings. That wiring lives only in
+  the composite's own structure, and `get_design_context` on the layout node is the only
+  read tool that returns it (flex/grid, gaps, nesting, z-order). `get_metadata` gives the
+  tree but not the layout CSS; a screenshot is ambiguous at small sizes. So for any
+  composite/layout page, pull `get_design_context` on the composite **before** concluding
+  how the components relate — never infer the assembly from the individual masters +
+  a thumbnail (this is the same failure class as **pitfalls P9**, one level up: P9 is the
+  geometry of one component, this is the geometry of how components join).
 - **If a doc/table contradicts the node, the node wins — fix the doc.**
 
 > **Example (this project's current DS).** The DS is the **Telco Design System**,
@@ -2402,3 +2421,63 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   `--cx-wheel/…` Tailwind warning is pre-existing). **Live visual QA pending**
   (no-self-browser-verify — user to verify the circle sizes, the initial fill/border,
   UserBlock spacing, and dark mode).
+
+### Telco `Status Icon` (`201:635` "Alerts, Tag & Toasts" page → section `4565:802` → set `4568:672`)
+
+- **Renamed from the mis-named DS "Tree icons" → `StatusIcon` (decided with the user).**
+  The DS name describes *where* it is used (leading adornment of a tree/list row), not
+  *what* it is. The node is truth: the `Mod` axis is a **status** semantic
+  (`Default | Positive | Warrning | Danger` — the same family as Tag/Toast/Alert), so the
+  component + files/id/export are named `statusicon`. Nav label / h1 keep the human name
+  "Status Icon". *(Considered `Node Status`; `Status Icon` won for matching the existing
+  mod vocabulary.)*
+- **🛑 DS typos — flag to the designer (Marko Sikirica).** The mod is spelled `Warrning`
+  (this set) and `Pozitive` (sibling Toast set). Kept verbatim in the token layer
+  (`--color-warrning-*`, as Tag/Alert already do) but FIXED in the code-facing prop
+  (`mod="warning"`). Plus the component itself is mis-named "Tree icons". → route all
+  three to the designer.
+- **Kind-3 (no cx widget).** cx ships no Chip / Badge / status-icon widget → standalone
+  `createFunctionalComponent` rendering a cx `<Icon>` inside a styled `<div>`, the same
+  plain-`<div>` BEM pattern as `Tag` (variant = BEM mod class `[mod, "statusicon"]`, NOT
+  the cx `mod=` prop — no `baseClass`).
+- **Shape — a fixed two-chip pair (decided with the user; reversed once).** The component
+  is always a neutral left "type" chip + a mod-tinted right "status" chip fused into one
+  segmented pill — status never moves off the right, type never off the left, and the two
+  are not independent chips. Modelled as the pair itself: two fixed slots `typeIcon`
+  (left, neutral) + `statusIcon` (right, tinted); `mod` tints only the right chip. *An
+  earlier pass modelled it as a single reusable chip + a `side="left"|"right"` prop to be
+  composed twice — the user called it over-engineering (status/type positions are fixed),
+  so it was collapsed to this fixed pair.*
+- **Segmented corners — initially WRONG (all four rounded), fixed (pitfalls P9).** First
+  build rounded all four corners of each chip. `get_design_context` on the variant
+  (`4568:671`) showed each DS chip rounds only its **outer** corners (left = `rounded-tl`/
+  `bl`; right = the same primitive mirror-transformed to `rounded-tr`/`br`) and is
+  **square where they meet**, with a 1px `space/00` seam — so it is ONE segmented pill,
+  not two lozenges. Miss cause: inferred geometry from `get_variable_defs` (`radius/xs: 8`,
+  a value with no corner binding) + a 65×28 `get_screenshot` (square inner corners
+  sub-pixel), never pulling `get_design_context`. Fix: the block `.statusicon` is a flex
+  row (`gap: space/00`); `&_type` rounds only its left corners, `&_status` only its right.
+  → drove new pitfalls **P9** + the mapping §1 geometry/composite-layout rules.
+- **§7 — glyph is a swappable slot, no baked default.** All four mod variants render the
+  SAME placeholder glyph (`Check circle`) + a fixed `List` type glyph — Figma placeholder
+  content, not identity (cf. the Button placeholder-icon finding). So `icon` is a
+  **required** content prop the consumer always supplies; the mod drives only the tint.
+- **Mapping (mods, all reuse the Tag tokens).** Default → neutral base (no mod):
+  `strong/background-active` fill + `global/text`. Positive/Warning/Danger →
+  `{mod}/background-subtle` fill + `{mod}/text` (glyph inherits via `currentColor`).
+  Metrics: chip `radius/xs` 8, py `space/15` 6 / px `space/20` 8 (→ the DS 32×28 box
+  around a 16px glyph), glyph 16 (`space/40`).
+- **Icons registered (4 NEW names, all on the Icons page `41:68`).** `check-circle`
+  (`43:2879`), `x-circle` (`43:3349`), `list` (`43:3083`), `server` (`43:3213`) — exported
+  via `download_assets`, tight-crop boxes re-based onto cx's 16-grid (square glyphs
+  +0.53334 both axes; `list` per-axis x+1.2/y+3.2 as it is 13.6×9.6), `stroke` →
+  `currentColor`, `stroke-width` 1.6. NEW registrations (not overrides) and none is used
+  internally by a cx widget → no app-wide side effect. Reused the already-registered
+  `alert-circle` for the warning demo.
+- **NOT interactive — P6 does not apply.** The DS node has no `State` axis
+  (no hover/focus/active/disabled) → static presentation, no interactive states shipped,
+  none missing.
+- **Build clean** (`vite build` — 373 modules, exit 0, my files add no errors; the
+  `.p-px` Tailwind `Delim('/')` warning is pre-existing). **Live visual QA pending**
+  (no-self-browser-verify — user to verify the four tints, glyph sizing/centring, the
+  composed tree-row, and dark mode).

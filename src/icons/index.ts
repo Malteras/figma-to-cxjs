@@ -30,3 +30,12 @@ import "./arrow-left";
 // `43:2798` on the Icons page `41:68`), so this registers rather than overrides —
 // the info/status glyph shown on every Toast variant.
 import "./alert-circle";
+// `check-circle` / `x-circle` (status glyphs) and `list` / `server` (node-type glyphs)
+// are NEW names (cx ships none by these names), real DS icons on the Icons page `41:68`
+// (`43:2879` / `43:3349` / `43:3083` / `43:3213`), so these register rather than
+// override — the swappable glyphs demoed by the `StatusIcon` chip. None is used
+// internally by a cx widget, so registering them has no app-wide side effect.
+import "./check-circle";
+import "./x-circle";
+import "./list";
+import "./server";
