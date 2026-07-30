@@ -27,16 +27,15 @@
         object-fit: cover;
     }
 
-    // Initial variant — centres its own initial on a neutral fill + 1px ring.
-    // ⚠️ DS GAP: the DS circle fill is UNBOUND (flattened to an image on export);
-    // only the border binds `global/border`. Provisionally bound to
-    // strong/background-active (closest existing neutral) — flagged to the designer.
+    // Initial variant — centres its own initial on the DS neutral fill.
+    // Re-verified against the DS node (ellipse 275:181): the fill binds
+    // `canvas/background-active` and there is NO stroke — the earlier
+    // border + strong/background-active pair was wrong (border colour read as fill).
     &_initial {
         display: flex;
         align-items: center;
         justify-content: center;
-        border: $border-base solid $color-global-border; // 1px — DS global/border
-        background-color: $color-strong-background-active; // DS-gap stand-in
+        background-color: $color-canvas-background-active; // DS canvas/background-active
         color: $color-global-text; // DS global/text
         font-size: $font-size-md; // 13 — DS font/size/md
         line-height: $line-height-md; // 18 — DS font/line-height/md

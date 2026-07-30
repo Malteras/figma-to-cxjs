@@ -2432,15 +2432,18 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   Initial` variant is an authoring artifact, dropped as a prop. Presence of `image` →
   photo variant; omit `image` + pass `initials` → initial variant (the `Tag` `icon ??`
   precedent — static config props, not store binds).
-- **🛑 DS GAP — Initial circle fill is UNBOUND. Flagged to the designer.** The Initial
-  ellipse (`275:181`) binds only its **border** (`global/border` #e4e4e7); its
-  **background fill was flattened to an image on export** (no token). Provisionally
-  bound to `strong/background-active` (closest existing neutral, mode-reactive — same
-  fill `Tag` uses) per the render-is-truth/token-migration policy (don't fabricate;
-  pick the nearest existing token + report). → **route to Marko Sikirica** so the fill
-  gets a real DS token.
-- **Metrics (all DS tokens).** Size 40 (`space/80`), radius 50%, initial border 1px
-  (`border-base`) `global/border`; initial text `font/size/md` 13 · `line-height/md` 18
+- **✅ Initial circle fill = `canvas/background-active` (#efeff0), and there is NO border.**
+  *(Corrected 2026-07-30 — the earlier entry here claimed the fill was UNBOUND and that the
+  ellipse bound a `global/border` stroke; both were wrong.)* Re-inspected the DS node:
+  `get_variable_defs` on the Initial ellipse `275:181` returns exactly
+  `{"canvas/background-active":"#efeff0"}` — a bound fill, no stroke variable — and the
+  render shows a flat circle with no ring. The shipped code had swapped these: it painted
+  `strong/background-active` as the fill **plus** a 1px `global/border` ring, so the
+  visible circle colour came from the border token. Now: `background-color:
+  $color-canvas-background-active`, no `border`. **No DS gap here, nothing to route to the
+  designer** on this axis.
+- **Metrics (all DS tokens).** Size 40 (`space/80`), radius 50%, no border on either
+  variant; initial text `font/size/md` 13 · `line-height/md` 18
   · `weight/regular` 400 · `global/text`. UserBlock: gap 12 (`space/30`), text-col gap 2
   (`space/05`); Title `weight/semibold` 600 (`text/title/sm`), Name `weight/regular` 400
   (`text/body/md`).
@@ -2453,7 +2456,7 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   Figma export URL, no network dependency).
 - **Build clean** (`vite build` — 367 modules, my files add no errors; the
   `--cx-wheel/…` Tailwind warning is pre-existing). **Live visual QA pending**
-  (no-self-browser-verify — user to verify the circle sizes, the initial fill/border,
+  (no-self-browser-verify — user to verify the circle sizes, the initial fill,
   UserBlock spacing, and dark mode).
 
 ### Telco `Status Icon` (`201:635` "Alerts, Tag & Toasts" page → section `4565:802` → set `4568:672`)

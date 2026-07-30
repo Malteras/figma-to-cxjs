@@ -531,7 +531,7 @@ This applies in every direction:
 >         justify-content: center;  /* ← duplicate */
 >         width: 100%; height: 100%;
 >         border-radius: 50%;       /* ← still duplicate here (see fix) */
->         border: 1px solid …; background-color: …; color: …; /* real deltas */
+>         background-color: …; color: …; /* real deltas */
 >     }
 > }
 > ```
@@ -559,7 +559,7 @@ This applies in every direction:
 >         display: flex;                     /* distinct display — centres its letter */
 >         align-items: center;
 >         justify-content: center;
->         border: 1px solid …; background-color: …; color: …; font-*: …; /* deltas only */
+>         background-color: …; color: …; font-*: …; /* deltas only */
 >     }
 > }
 > ```
