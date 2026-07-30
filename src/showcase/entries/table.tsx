@@ -86,6 +86,7 @@ export const TableShowcase = createFunctionalComponent(() => (
                         keyField="id"
                         columns={columns}
                         headerMode="plain"
+                        clearableSort
                         sortField={$page.sortField}
                         sortDirection={$page.sortDirection}
                         selection={{
@@ -115,6 +116,7 @@ export const TableShowcase = createFunctionalComponent(() => (
                         keyField="id"
                         columns={columns}
                         headerMode="plain"
+                        clearableSort
                         selection={{
                             type: PropertySelection,
                             bind: $page.selectedCompactId,

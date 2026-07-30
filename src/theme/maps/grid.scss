@@ -58,16 +58,21 @@ $cx-grid-header-state-style-map: cx-deep-map-merge(
             // the inner 6 left the header 8px short.
             padding: ($space-10 + $space-15) $space-30,
         ),
-        // Sortable Hover → DS strong/background-hover (null cx's color-mix tint).
+        // Hover / sorted tints are NOT a full-cell fill — the DS paints an INSET
+        // ROUNDED PILL (radius/xs, inset space/10) that sits inside the cell with
+        // breathing room (verified against the in-context render, not the isolated
+        // node). cx renders the header text directly in the <th> (no inner wrapper),
+        // so the pill is a `::before` in ../overrides/grid.scss. Here we only NULL
+        // cx's stock full-cell tints (grey fill + color-mix) so nothing paints the
+        // whole cell; the pill carries strong/background-hover|active.
         hover: (
-            background-color: var(--color-strong-background-hover),
+            background-color: transparent,
         ),
-        // Sorted (DS "Active") → strong/background-active.
         sorted: (
-            background-color: var(--color-strong-background-active),
+            background-color: transparent,
         ),
         "sorted-hover": (
-            background-color: var(--color-strong-background-active),
+            background-color: transparent,
         ),
     )
 );
@@ -78,7 +83,12 @@ $cx-grid-data-state-style-map: cx-deep-map-merge(
     (
         default: (
             font-size: var(--text-sm),
-            line-height: var(--leading-md),
+            // Row height = DS 36px (render truth — a composed Table Cell reads
+            // 36px; node 0:101 in Example 833:2473). DS cell = space/15 (6) pad
+            // + a 24px line slot + space/15 (6) pad = 36; leading-lg IS 24. Text
+            // is 13/18 but the cell's line box is the taller 24 slot. (A first
+            // pass used leading-md 18 → 30px, 6px short.)
+            line-height: var(--leading-lg),
             border-color: var(--color-global-border),
             padding: $space-15 $space-30,
         ),

@@ -2506,37 +2506,69 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
     is sortable — forced to `plain` for the DS borderless header).
   - Header Hover → `strong/background-hover`; sorted/sorted-hover (DS "Active") →
     `strong/background-active` (cx's `color-mix` header tints stripped).
-  - Data rows → `--text-sm` / `--leading-md`, `global/border` divider (cx's td
-    `border-top` = the DS row `border-bottom`, same line). Hover → `strong/background-hover`;
+  - Data rows → `--text-sm`, `global/border` divider (cx's td `border-top` = the DS row
+    `border-bottom`, same line). Hover → `strong/background-hover`;
     **selected (DS "Active") → `strong/background-active` with text `global/text`** — the
     key §6 leak: cx-theme-variables ships an ACCENT-BLUE `selected` fill + inverse text
     (same as the List) → both nulled. `cursor`/`selected-cursor` box-shadow ring nulled
     (DS rows have no keyboard-cursor style).
-  - Compact density (Table Cell `Mod=Compact`, py `space/05` 2 vs default 6): cx `Grid`
-    has **no mods map** to merge into (block mods are hardcoded in Grid.scss) → applied as
-    `mod="compact"` via a raw rule in `theme/overrides/grid.scss`
-    (`.cxb-grid.cxm-compact .cxe-grid-data td.cxs-pad{padding-block:2px}`).
+  - **Row height = DS 36px** (render truth — a composed Table Cell `0:101` in Example
+    `833:2473` reads `173.5 × 36`; the standalone flat Cell component `138:347` is only
+    32px, and cx first rendered ~30px sizing by `leading-md` 18). Reconciled as
+    `space/15` (6) padding + a `leading-lg` (24) line box + `space/15` (6) = **36**. The
+    text is 13/18 but the cell's line box is the taller 24px slot. There is no 20px
+    `leading` token, so the line box is driven by `leading-lg`/`space/50` — flag for the
+    token layer (#5/#15).
+  - Compact density (Table Cell `Mod=Compact` `1932:3762` = 24px = `space/05` 2 pad + a
+    20px slot + 2): cx `Grid` has **no mods map** to merge into (block mods are hardcoded
+    in Grid.scss) → applied as `mod="compact"` via a raw rule in `theme/overrides/grid.scss`
+    (`.cxb-grid.cxm-compact .cxe-grid-data td.cxs-pad{padding-block:2px;line-height:20px}`).
+    The `line-height:20px` (`space/50`) pulls the line box back from the default `leading-lg`
+    24 to the DS 20px slot — else Compact would inherit 24 and render 2+24+2 = 28px.
 - **Showcase `src/showcase/entries/table.tsx`** — two flat `Grid`s (Default + Compact
   density), 5 columns (Task / Start / End / Status / Tags), single-select
-  `PropertySelection`, sortable columns with `sortField`/`sortDirection` bound. Status/Tags
+  `PropertySelection`, sortable columns with `sortField`/`sortDirection` bound +
+  `clearableSort` (three-state unsorted→ASC→DESC→unsorted). Status/Tags
   are bound TEXT cells for the tracer; embedding `Tag` (DS cells hold Tag instances) is a
   composition pass — deferred (also: `TagProps.text` is typed `string`, so a per-row bind
   would need widening `Tag` first).
-- **🛑 OPEN / flagged to the designer (Marko Sikirica) — do NOT treat as done:**
-  - **Sort indicator (§6 icon rule + behavioural gap).** cx renders a single FILLED arrow
-    (`icons/sort-asc`, rotated 180° for desc) ONLY on the sorted column. The DS shows a
-    STROKED chevron up/down PAIR on EVERY sortable column when unsorted, collapsing to a
-    single chevron-up when sorted. Glyph swap (register `sort-asc` with the DS chevron) +
-    the always-visible unsorted pair are **NOT built** — flagged as a design decision
-    (keep cx's on-demand arrow vs. build the DS always-visible pair).
-  - **Header tint shape.** DS hover/active tint is an inset rounded pill (radius/xs, inset
-    by the outer space/10); reconciled as a **full-cell** th fill. Approximated — flagged.
-  - **Header FOCUS ring** (DS `5001:2478`: 2px `global/text-accent` + 1px surface gap) —
+- **✅ Fixed in the QA pass (see `docs/agents/table-qa-findings.md`):**
+  - **Sort indicator glyph.** cx's FILLED arrow swapped for the DS Feather STROKED
+    chevron via `src/icons/sort-asc.tsx` (`Icon.register("sort-asc", …)`, path
+    `M4 10L8 6L12 10`, stroke-width 1.6 — vertical mirror of the adopted DS `drop-down`
+    chevron; "Chevron up" confirmed a DS component on Icons page `41:68`), wired in
+    `src/icons/index.ts`. cx rotates it 180° for descending (→ chevron down), matching
+    the DS "Active" state. Same render-time registry-override mechanism as `drop-down`.
+  - **Header vertical separator.** DS separator (`2423:10706`: 1px × 26px `global/border`,
+    inset `space/15` 6 top+bottom of the 38px cell) drawn as the `<th>`'s own background
+    layer (a `linear-gradient` sliver, `background-size: 1px calc(100% − 2×space/15)`) in
+    `theme/overrides/grid.scss` — moved OFF `::after` so both pseudo-elements stay free for
+    the tint pill (`::before`) and the neutral sort icon (`::after`). Drawn on the RIGHT of
+    every header cell except the last (between-column dividers only; DS models it on the
+    LEFT edge, incl. before col 1).
+  - **Row height** → DS 36px / Compact 24px (see the data-rows + Compact bullets above).
+  - **Header tint shape** → the hover/sorted tint is now an INSET ROUNDED PILL (radius/xs
+    8px, inset space/10 4px) instead of a full-cell fill. cx renders the header text
+    straight in the `<th>`, so the pill is a `::before` (`isolation: isolate` on the th +
+    `z-index: -1` → pill above the transparent cell bg, below text/icon); the map nulls
+    cx's stock full-cell tints. Confirmed against the in-context render (the isolated node
+    was misleading).
+  - **Sort indicator — unsorted PAIR + geometry + three-state.** (1) Unsorted sortable
+    columns now show the DS DIMMED up/down chevron PAIR (`global/text-subtle`): cx renders
+    NO icon until sorted, so it's a masked `::after` (mode-reactive — the token is the
+    colour, the SVG is only the mask) on `.cxs-sortable:not(.cxs-sorted-asc):not(.cxs-sorted-desc)`;
+    it disappears when the column sorts and cx's single chevron takes over at the same spot
+    (DS pair→single collapse). (2) Geometry: the DS anchors the 16px icon `space/30` (12px)
+    from the cell's RIGHT edge — cx's `right:2px` is overridden to `12px` with a matching
+    reserved right padding `calc(space/30 + icon-size + space/10)`. (3) Three-state cycle:
+    `clearableSort` on both showcase `Grid`s → click cycles unsorted → ASC → DESC → unsorted.
+- **🛑 STILL OPEN / flagged to the designer (Marko Sikirica) — do NOT treat as done:**
+  - **Header FOCUS ring** (DS `5001:2478`: **active fill `strong/background-active` +**
+    2px `global/text-accent` #0c7279 ring + 1px surface gap) —
     cx grid headers aren't keyboard-focusable, so no state carries it. Un-reconciled (same
     OPEN focus class as Button/Accordion/List).
-  - **Header vertical separators.** DS non-sortable header cells show a short centred
-    `global/border` divider; omitted (barely visible in the Example render). Flagged.
-- **Build clean** (`vite build`, exit 0, 374 modules; `table.tsx` + `theme/*/grid.scss`
-  add zero TS/SCSS errors — remaining `src/` TS errors are all pre-existing in other
-  entries). **Live visual QA pending** (no-self-browser-verify — user to verify the four
-  tints, sort behaviour, selection, and dark mode against the Example).
+- **Build clean** (`vite build`, exit 0, 375 modules incl. the new `sort-asc` icon;
+  `table.tsx` + `theme/*/grid.scss` + `icons/sort-asc.tsx` add zero TS/SCSS errors —
+  remaining `src/` TS errors are all pre-existing in other entries). **Live visual QA
+  pending** (no-self-browser-verify — user to verify the tints, sort chevron, separator,
+  36px rows, selection, and dark mode against the Example).

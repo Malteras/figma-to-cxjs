@@ -7,9 +7,106 @@
 // is applied here as a `mod="compact"` density: cx emits `.cxm-compact` on the
 // block; scope the padded data cells under it. Raw CSS (not a map merge) → this
 // file, per the maps-vs-overrides rule.
+//
+// Height: DS Compact cell (1932:3762) = 24px = space/05 (2) pad + a 20px line slot
+// + space/05 (2) pad. The default data map sets the line box to leading-lg (24, for
+// the 36px default row), so Compact must pull the line box back to the DS 20px slot
+// (space/50) — otherwise it would inherit 24 and render 2+24+2 = 28px.
 @use "../../_tokens" as *;
+
+// DS neutral up/down chevron PAIR — reproduced EXACTLY from the node (Table Header Cell
+// icon frame `2423:10703`): two 9×9 instances of the DS Chevron master (the same
+// `drop-down`/`sort-asc` Feather glyph, 16-box) scaled 9/16 = 0.5625 and placed at
+// (3.5, 0) [up] and (3.5, 7) [down] — giving the DS 2:1 chevron proportion and the DS
+// ~4.75px gap between them (a first hand-drawn pass was wider and only 2px apart). Used
+// ONLY as a MASK — `black` is just full alpha; the visible colour is `background-color`
+// (a DS token), so the glyph stays mode-reactive. `<`/`>` are %-encoded for the data-URI.
+$sort-neutral-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cg transform='translate(3.5 0) scale(0.5625)'%3E%3Cpath d='M4 10L8 6L12 10' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3Cg transform='translate(3.5 7) scale(0.5625)'%3E%3Cpath d='M4 6L8 10L12 6' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E");
 
 .cxb-grid.cxm-compact .cxe-grid-data td.cxs-pad {
     padding-top: $space-05;
     padding-bottom: $space-05;
+    line-height: $space-50;
+}
+
+// Header vertical separator (DS "Table Header Cell" 2423:10700, node `2423:10706`).
+// A 1px × 26px `global/border` rule inset space/15 (6px) top+bottom of the 38px cell,
+// on the RIGHT of every header cell EXCEPT the last (between-column dividers only).
+// Drawn as the <th>'s own background layer (a linear-gradient sliver) so BOTH
+// pseudo-elements stay free — the tint pill (::before) and the neutral sort icon
+// (::after). Mode-reactive via the `global/border` CSS var; height = 100% − 2×space/15.
+.cxb-grid .cxe-grid-col-header:not(:last-child) {
+    background-image: linear-gradient(
+        var(--color-global-border),
+        var(--color-global-border)
+    );
+    background-repeat: no-repeat;
+    background-position: right center;
+    background-size: $space-00 calc(100% - #{$space-30});
+}
+
+// Header hover/sorted tint = INSET ROUNDED PILL (DS "Table Header Cell" 2423:10700).
+// The DS does NOT fill the whole cell — it paints an inset pill (radius/xs 8px, inset
+// space/10 4px so it clears the cell edges + the separator) carrying the
+// strong/background-* tint, with the cell showing through around it. Confirmed against
+// the in-context render (the isolated node is misleading). cx renders the header text
+// straight in the <th> (no inner wrapper), so the pill is a `::before`; `isolation:
+// isolate` makes the <th> a stacking context so the pill (z-index -1) paints ABOVE the
+// (transparent) cell background but BELOW the text + sort icon. Only sortable headers
+// tint (only they hover/sort). Raw CSS → overrides, per the maps-vs-overrides rule.
+.cxb-grid .cxe-grid-col-header.cxs-sortable {
+    isolation: isolate;
+}
+
+.cxb-grid .cxe-grid-col-header.cxs-sortable::before {
+    content: "";
+    position: absolute;
+    inset: $space-10;
+    border-radius: $radius-xs;
+    background-color: transparent;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.cxb-grid .cxe-grid-col-header.cxs-sortable:hover::before {
+    background-color: $color-strong-background-hover;
+}
+
+.cxb-grid .cxe-grid-col-header.cxs-sortable.cxs-sorted-asc::before,
+.cxb-grid .cxe-grid-col-header.cxs-sortable.cxs-sorted-desc::before {
+    background-color: $color-strong-background-active;
+}
+
+// Sort indicator geometry (DS "Table Header Cell"). The DS anchors the 16px icon
+// space/30 (12px) from the cell's RIGHT edge; cx pins its own sorted icon at right:2px
+// (jammed against the separator). Nudge it in and reserve a matching right padding so
+// the header text clears it (12 + icon 16 + space/10 4 = the reserved gutter).
+.cxb-grid .cxe-grid-col-header.cxs-sortable:not(.cxs-aligned-right) {
+    padding-right: calc(#{$space-30} + var(--cx-theme-icon-size) + #{$space-10});
+}
+
+.cxb-grid
+    .cxe-grid-col-header.cxs-sortable:not(.cxs-aligned-right)
+    .cxe-grid-column-sort-icon {
+    right: $space-30;
+}
+
+// Unsorted sortable columns → the DS neutral up/down chevron PAIR (global/text-subtle).
+// cx renders NO icon until a column is sorted, so the pair is a masked `::after`
+// (mode-reactive — colour is the token, the SVG is only the mask). It disappears the
+// moment the column becomes `sorted-asc`/`-desc`, where cx's single chevron takes over
+// at the same spot — reproducing the DS pair→single collapse.
+.cxb-grid
+    .cxe-grid-col-header.cxs-sortable:not(.cxs-sorted-asc):not(.cxs-sorted-desc)::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: $space-30;
+    width: var(--cx-theme-icon-size);
+    height: var(--cx-theme-icon-size);
+    transform: translateY(-50%);
+    background-color: $color-global-text-subtle;
+    -webkit-mask: $sort-neutral-mask center / contain no-repeat;
+    mask: $sort-neutral-mask center / contain no-repeat;
+    pointer-events: none;
 }

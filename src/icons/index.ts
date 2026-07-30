@@ -39,3 +39,7 @@ import "./check-circle";
 import "./x-circle";
 import "./list";
 import "./server";
+// `sort-asc` OVERRIDES cx's bundled grid column sort indicator (a filled arrow) with
+// the DS Feather "Chevron up" (Icons page `41:68`). cx renders it only on the sorted
+// column (rotated 180° for descending), so this is app-wide but affects only Grid sort.
+import "./sort-asc";
