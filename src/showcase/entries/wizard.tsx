@@ -23,7 +23,7 @@ const steps: WizardStep[] = [
     { label: "Service" },
     { label: "Allocation" },
     { label: "Aggregation" },
-    { label: "Summery" },
+    { label: "Summary" },
 ];
 
 const lastStep = steps.length - 1;
