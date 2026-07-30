@@ -42,9 +42,14 @@ import { Button, Icon, PrivateStore, Toast } from "cx/widgets";
  *
  * cx `Toast` is an overlay: it portals into a fixed "toaster" and auto-dismisses on
  * `timeout`. Because `visible` is a binding, cx's own `dismiss()` resets the bound
- * flag to false, so the live triggers below are freely re-fireable. The static
- * swatches use `inline` (render in document flow, not portaled) + `animate={false}`
- * so all four mods are visible at once — matching the Figma spec sheet.
+ * flag to false, so the live triggers below are freely re-fireable.
+ *
+ * ⚠️ NO INLINE SWATCHES. An `inline` Toast (`<Toast inline>`) crashes cx on unmount:
+ * cx never creates a container element for an inline overlay, yet
+ * `Toast.overlayWillUnmount` dereferences `el.style` unconditionally, so navigating
+ * away from this page white-screens the app. (Same cx bug `components/alert` documents
+ * and sidesteps.) So this showcase only shows the LIVE, portaled triggers — the four
+ * mods are demoed by firing real toasts, not by static inline pills.
  */
 const { $local } = createModel<{
     $local: {
@@ -63,37 +68,29 @@ type ToastCloseHandler = (
 
 /**
  * The three toast children — leading alert-circle, the message, and the close ✕.
- * Shared by the static swatches and the live toasts.
  *
- * When `onClose` is passed (live), the ✕ is a `<div role="button">` control
- * (tabIndex + Enter/Space + a11y hover/focus — house style avoids a raw `<button>`)
- * that dismisses by clearing the bound `visible` flag. Without it (static), the ✕ is
- * a decorative, non-focusable glyph — the inline swatch has no overlay to dismiss.
+ * The ✕ is a `<div role="button">` control (tabIndex + Enter/Space + a11y hover/focus
+ * — house style avoids a raw `<button>`) that dismisses the live toast by clearing its
+ * bound `visible` flag.
  */
-const toastBody = (text: string, onClose?: ToastCloseHandler) => [
+const toastBody = (text: string, onClose: ToastCloseHandler) => [
     <Icon name="alert-circle" class="size-4 shrink-0" />,
     <span class="whitespace-nowrap">{text}</span>,
-    onClose ? (
-        <div
-            role="button"
-            tabIndex={0}
-            class="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-opacity hover:opacity-70 focus-visible:shadow-(--cx-theme-focus-box-shadow) focus-visible:outline-none"
-            aria-label="Dismiss"
-            onClick={onClose}
-            onKeyDown={(e: KeyboardEvent, instance: Parameters<ToastCloseHandler>[1]) => {
-                if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onClose(e, instance);
-                }
-            }}
-        >
-            <Icon name="close" class="size-4" />
-        </div>
-    ) : (
-        <span class="inline-flex size-4 shrink-0 items-center justify-center" aria-hidden="true">
-            <Icon name="close" class="size-4" />
-        </span>
-    ),
+    <div
+        role="button"
+        tabIndex={0}
+        class="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-opacity hover:opacity-70 focus-visible:shadow-(--cx-theme-focus-box-shadow) focus-visible:outline-none"
+        aria-label="Dismiss"
+        onClick={onClose}
+        onKeyDown={(e: KeyboardEvent, instance: Parameters<ToastCloseHandler>[1]) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onClose(e, instance);
+            }
+        }}
+    >
+        <Icon name="close" class="size-4" />
+    </div>,
 ];
 
 export const ToastShowcase = createFunctionalComponent(() => (
@@ -110,33 +107,6 @@ export const ToastShowcase = createFunctionalComponent(() => (
             </p>
         </header>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold tracking-wide text-global-text-subtle uppercase">
-                Mods — static (inline)
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                All four DS variants at once, rendered inline (<code>inline</code>) so
-                they sit in the page rather than the fixed toaster. Default is the
-                translucent dark surface; the three coloured mods reconcile to the DS{" "}
-                <code>positive</code> / <code>warrning</code> / <code>danger</code>{" "}
-                backgrounds.
-            </p>
-            <div class="flex flex-col items-start gap-3">
-                <Toast inline visible animate={false}>
-                    {toastBody("Message")}
-                </Toast>
-                <Toast inline visible animate={false} mod="success">
-                    {toastBody("Message")}
-                </Toast>
-                <Toast inline visible animate={false} mod="warning">
-                    {toastBody("Message")}
-                </Toast>
-                <Toast inline visible animate={false} mod="error">
-                    {toastBody("Message")}
-                </Toast>
-            </div>
-        </section>
-
         <PrivateStore>
             <section class="flex flex-col gap-3">
                 <h2 class="text-xs font-semibold tracking-wide text-global-text-subtle uppercase">
@@ -145,7 +115,10 @@ export const ToastShowcase = createFunctionalComponent(() => (
                 <p class="text-sm text-global-text-subtle">
                     Fire a real toast: it scales into the top-center toaster and
                     auto-dismisses after 4s (or click the ✕). Because <code>visible</code>{" "}
-                    is bound, each trigger is re-fireable.
+                    is bound, each trigger is re-fireable. Default is the translucent dark
+                    surface; the three coloured mods reconcile to the DS{" "}
+                    <code>positive</code> / <code>warrning</code> / <code>danger</code>{" "}
+                    backgrounds.
                 </p>
                 <div class="flex flex-wrap gap-2">
                     <Button
