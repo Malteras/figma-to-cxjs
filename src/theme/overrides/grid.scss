@@ -1,0 +1,15 @@
+// Grid — raw-CSS overrides (DS "Table", node 138:344).
+//
+// cx `Grid` has NO mods map (`$cx-grid-mods`) to merge a density into — the block
+// mods (`.cxm-responsive`/`.cxm-fixed-layout`/…) are hardcoded in Grid.scss. So the
+// DS "Table Cell" Mod=Compact (1932:3762) — which tightens the cell's VERTICAL
+// padding to space/05 (2px) from the Default space/15 (6px), horizontal unchanged —
+// is applied here as a `mod="compact"` density: cx emits `.cxm-compact` on the
+// block; scope the padded data cells under it. Raw CSS (not a map merge) → this
+// file, per the maps-vs-overrides rule.
+@use "../../_tokens" as *;
+
+.cxb-grid.cxm-compact .cxe-grid-data td.cxs-pad {
+    padding-top: $space-05;
+    padding-bottom: $space-05;
+}

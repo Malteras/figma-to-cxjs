@@ -2481,3 +2481,62 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   `.p-px` Tailwind `Delim('/')` warning is pre-existing). **Live visual QA pending**
   (no-self-browser-verify — user to verify the four tints, glyph sizing/centring, the
   composed tree-row, and dark mode).
+
+### Telco `Table` (`138:344` → Example `833:2473`) — CORE FLAT GRID (tracer slice)
+
+- **Kind-2 (subtree) → cx `Grid`** (mapping table "Table+Row+Cell → Grid"). The DS
+  "Table" is a full data-grid SYSTEM — actions toolbar (search / filter / refresh /
+  config), sortable header, body (flat OR tree-grid), custom 8px scrollbar, footer
+  (Pagination + page-size Select), and Filter Form variants (Hidden / In Dropdown /
+  Aside), plus a Filter Tags row. **Scope decided with the user: CORE FLAT GRID only**
+  (columns, sortable headers, selectable rows, cell density). Toolbar / footer /
+  scrollbar / tree mode / filter forms are explicit later passes.
+- **Sub-components drilled per-variant** (§1): Table Header Cell `1670:3642`
+  (State Default/Hover/Active/Focus × Sortable T/F), Table Row `139:444`
+  (State Default/Hover/Active × Selectable T/F + an "Item" card row), Table Cell
+  `1932:3761` (Mod Default | Compact). Example composite `833:2473` read for wiring.
+- **Reconciled in `theme/maps/grid.scss`** (verified in compiled `.cxb-grid*` CSS):
+  - Header default → Inter Medium 500 / `--text-sm` 13 / `--leading-md` 18,
+    `global/text`, **background transparent** (cx's grey `--cx-grid-header-background-color`
+    stripped), `global/border`, padding `(space/10 + space/15) space/30` = **10/12** — the
+    DS header cell has TWO vertical padding layers (outer `space/10` 4 + inner pill
+    `space/15` 6 = 10), giving the DS's **38px** cell height (10 + line-height 18 + 10). (A
+    first pass used only the inner 6 → header rendered 8px short; corrected.) `headerMode="plain"`
+    on the widget drops cx's boxed-header th border (cx auto-picks `default` when a column
+    is sortable — forced to `plain` for the DS borderless header).
+  - Header Hover → `strong/background-hover`; sorted/sorted-hover (DS "Active") →
+    `strong/background-active` (cx's `color-mix` header tints stripped).
+  - Data rows → `--text-sm` / `--leading-md`, `global/border` divider (cx's td
+    `border-top` = the DS row `border-bottom`, same line). Hover → `strong/background-hover`;
+    **selected (DS "Active") → `strong/background-active` with text `global/text`** — the
+    key §6 leak: cx-theme-variables ships an ACCENT-BLUE `selected` fill + inverse text
+    (same as the List) → both nulled. `cursor`/`selected-cursor` box-shadow ring nulled
+    (DS rows have no keyboard-cursor style).
+  - Compact density (Table Cell `Mod=Compact`, py `space/05` 2 vs default 6): cx `Grid`
+    has **no mods map** to merge into (block mods are hardcoded in Grid.scss) → applied as
+    `mod="compact"` via a raw rule in `theme/overrides/grid.scss`
+    (`.cxb-grid.cxm-compact .cxe-grid-data td.cxs-pad{padding-block:2px}`).
+- **Showcase `src/showcase/entries/table.tsx`** — two flat `Grid`s (Default + Compact
+  density), 5 columns (Task / Start / End / Status / Tags), single-select
+  `PropertySelection`, sortable columns with `sortField`/`sortDirection` bound. Status/Tags
+  are bound TEXT cells for the tracer; embedding `Tag` (DS cells hold Tag instances) is a
+  composition pass — deferred (also: `TagProps.text` is typed `string`, so a per-row bind
+  would need widening `Tag` first).
+- **🛑 OPEN / flagged to the designer (Marko Sikirica) — do NOT treat as done:**
+  - **Sort indicator (§6 icon rule + behavioural gap).** cx renders a single FILLED arrow
+    (`icons/sort-asc`, rotated 180° for desc) ONLY on the sorted column. The DS shows a
+    STROKED chevron up/down PAIR on EVERY sortable column when unsorted, collapsing to a
+    single chevron-up when sorted. Glyph swap (register `sort-asc` with the DS chevron) +
+    the always-visible unsorted pair are **NOT built** — flagged as a design decision
+    (keep cx's on-demand arrow vs. build the DS always-visible pair).
+  - **Header tint shape.** DS hover/active tint is an inset rounded pill (radius/xs, inset
+    by the outer space/10); reconciled as a **full-cell** th fill. Approximated — flagged.
+  - **Header FOCUS ring** (DS `5001:2478`: 2px `global/text-accent` + 1px surface gap) —
+    cx grid headers aren't keyboard-focusable, so no state carries it. Un-reconciled (same
+    OPEN focus class as Button/Accordion/List).
+  - **Header vertical separators.** DS non-sortable header cells show a short centred
+    `global/border` divider; omitted (barely visible in the Example render). Flagged.
+- **Build clean** (`vite build`, exit 0, 374 modules; `table.tsx` + `theme/*/grid.scss`
+  add zero TS/SCSS errors — remaining `src/` TS errors are all pre-existing in other
+  entries). **Live visual QA pending** (no-self-browser-verify — user to verify the four
+  tints, sort behaviour, selection, and dark mode against the Example).

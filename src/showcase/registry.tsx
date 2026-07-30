@@ -19,6 +19,7 @@ import { SectionShowcase } from "./entries/section";
 import { SliderShowcase } from "./entries/slider";
 import { SwitchShowcase } from "./entries/switch";
 import { TabbarShowcase } from "./entries/tabbar";
+import { TableShowcase } from "./entries/table";
 import { StatusIconShowcase } from "./entries/statusicon";
 import { TagShowcase } from "./entries/tag";
 import { ToastShowcase } from "./entries/toast";
@@ -77,6 +78,7 @@ export const showcaseEntries: ShowcaseEntry[] = [
     { id: "tag", label: "Tag", group: "Components", component: TagShowcase },
     { id: "avatar", label: "Avatar", group: "Components", component: AvatarShowcase },
     { id: "statusicon", label: "Status Icon", group: "Components", component: StatusIconShowcase },
+    { id: "table", label: "Table", group: "Components", component: TableShowcase },
 ];
 
 /**

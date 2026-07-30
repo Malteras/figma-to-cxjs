@@ -1,0 +1,111 @@
+// Grid — DS reconciliation for the cx `Grid` widget (DS "Table", node 138:344).
+//
+// Source of truth (drilled PER-VARIANT — the render is truth, token NAMES lie):
+//   • Table Header Cell 1670:3642 — State Default/Hover/Active/Focus × Sortable T/F
+//   • Table Row         139:444   — State Default/Hover/Active × Selectable T/F
+//   • Table Cell        1932:3761 — Mod Default | Compact
+//
+// ── WIDGET CHOICE — cx `Grid` (mapping table: "Table+Row+Cell → Grid", subtree) ─
+// The DS Table is a full data-grid system (toolbar + header + body + scrollbar +
+// footer + filter forms). This file reconciles the CORE flat grid only (header,
+// rows, sort, selection, cell density) — the tracer slice; the toolbar/footer/
+// filter-forms/scrollbar/tree-mode are later passes.
+//
+// ── STATES — null the cx grid SUPERSET (§6), reconcile to DS ────────────────────
+// cx-theme-variables re-merges the grid maps with a look the DS never sanctions:
+// a grey header fill (`--cx-grid-header-background-color`), color-mix header
+// hover/sorted-hover tints, and — like the List — an ACCENT-BLUE `selected` row
+// fill + INVERSE text + a `--cx-cursor-box-shadow` ring. The DS uses:
+//   • Header  → Inter Medium 500 / 13 / 18, `global/text` on NO fill (transparent;
+//               `headerMode="plain"` on the widget also drops cx's th border box).
+//               Sortable Hover → `strong/background-hover`; Active/sorted →
+//               `strong/background-active`.
+//   • Rows    → 13 / 18 text, `global/border` divider (cx draws it as the td
+//               border-top — same line). Hover → `strong/background-hover`;
+//               selected (DS "Active") → `strong/background-active`, text stays
+//               `global/text` (NOT the accent-blue fill / inverse text cx ships).
+//   • Cell    → padding space/15 space/30 (6 / 12). Compact density (Mod=Compact,
+//               py space/05 2) has no grid map slot → ../overrides/grid.scss.
+// All values are mode-reactive DS custom props, so the grid follows light/dark.
+//
+// ── OPEN / flagged (routed to the designer, Marko Sikirica) ─────────────────────
+//   • Header FOCUS ring (DS 5001:2478: 2px `global/text-accent` + 1px surface gap)
+//     — cx grid headers are not keyboard-focusable, so there is no state to carry
+//     it. Not reconciled; revisit if header keyboard nav is added.
+//   • Header tint is a full-cell fill here; the DS tint is an inset rounded pill
+//     (radius/xs, inset by the outer space/10). Approximated — flagged.
+//   • Sort indicator glyph (cx filled arrow vs DS stroked chevron) → handled in the
+//     icon registry (§6 icon rule); cx renders NO unsorted hint, the DS shows a
+//     dimmed up/down chevron pair on every sortable column — OPEN behavioural gap.
+@use "cx/src/maps" as *;
+@use "cx/src/util/scss/deep-merge" as *;
+@use "../../_tokens" as *;
+
+// Header (DS "Table Header Cell", 1670:3642).
+$cx-grid-header-state-style-map: cx-deep-map-merge(
+    $cx-grid-header-state-style-map,
+    (
+        default: (
+            font-size: var(--text-sm),
+            font-weight: var(--font-weight-medium),
+            line-height: var(--leading-md),
+            color: var(--color-global-text),
+            background-color: transparent,
+            border-color: var(--color-global-border),
+            // Vertical = the DS header's TWO padding layers (outer space/10 wrapper
+            // 4 + inner pill space/15 6 = 10), so the cell is the DS's 38px tall
+            // (10 + line-height 18 + 10); horizontal space/30 (12). Reconciling only
+            // the inner 6 left the header 8px short.
+            padding: ($space-10 + $space-15) $space-30,
+        ),
+        // Sortable Hover → DS strong/background-hover (null cx's color-mix tint).
+        hover: (
+            background-color: var(--color-strong-background-hover),
+        ),
+        // Sorted (DS "Active") → strong/background-active.
+        sorted: (
+            background-color: var(--color-strong-background-active),
+        ),
+        "sorted-hover": (
+            background-color: var(--color-strong-background-active),
+        ),
+    )
+);
+
+// Data rows (DS "Table Row" 139:444 + "Table Cell" 1932:3761).
+$cx-grid-data-state-style-map: cx-deep-map-merge(
+    $cx-grid-data-state-style-map,
+    (
+        default: (
+            font-size: var(--text-sm),
+            line-height: var(--leading-md),
+            border-color: var(--color-global-border),
+            padding: $space-15 $space-30,
+        ),
+        // Hover → DS strong/background-hover (null cx's color-mix 4%).
+        hover: (
+            background-color: var(--color-strong-background-hover),
+        ),
+        // Selected (DS "Active") → strong/background-active, text stays black.
+        // Null cx's accent-blue fill + inverse text (same leak as the List).
+        selected: (
+            background-color: var(--color-strong-background-active),
+            color: var(--color-global-text),
+        ),
+        "selected-hover": (
+            background-color: var(--color-strong-background-active),
+            color: var(--color-global-text),
+        ),
+        // Keyboard cursor: the DS has no distinct row-cursor style → give it the
+        // hover tint and null cx's box-shadow ring (`--cx-cursor-box-shadow`).
+        cursor: (
+            background-color: var(--color-strong-background-hover),
+            box-shadow: none,
+        ),
+        "selected-cursor": (
+            background-color: var(--color-strong-background-active),
+            color: var(--color-global-text),
+            box-shadow: none,
+        ),
+    )
+);
