@@ -43,3 +43,13 @@ import "./server";
 // the DS Feather "Chevron up" (Icons page `41:68`). cx renders it only on the sorted
 // column (rotated 180° for descending), so this is app-wide but affects only Grid sort.
 import "./sort-asc";
+// `check` OVERRIDES cx's stock filled tick with the DS Feather stroked "Check"
+// (`43:2883`) — side-effect-free (no cx widget renders `icon="check"`: Checkbox draws its
+// own inline mark, Radio only uses a `key="check"`). Scoped to the `Wizard` completed-step
+// badge + `Timeline` `success` row. `circle` (`43:2903`) / `clock` (`43:2907`) are NEW
+// names (cx ships neither), so they register rather than override — the `Timeline`
+// `warning` / `default` status glyphs. (The `Timeline` `error` row reuses the existing DS
+// `close` ✕ glyph.)
+import "./check";
+import "./circle";
+import "./clock";

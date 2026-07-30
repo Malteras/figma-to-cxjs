@@ -1,0 +1,102 @@
+@use "../../_tokens" as *;
+
+// Catalog Wizard — DS "Wizard" horizontal stepper (section 1789:8595, container
+// 1809:8616 Orientation=Horizontal over Wizard Step, State = Previous | Current | Next).
+//
+// A flex row (`.wizard`) of step components. Each step is its OWN block `.wizardstep`
+// (the repeating sub-component pattern, cf. `.accordionitem`) — NOT a `.wizard_*` element
+// — so its parts are single-underscore elements: `_badge` / `_number` / `_check` /
+// `_label`. The progress state goes AFTER the block (`.wizardstep.current`) per the naming
+// rules; badge + label colours are keyed off it. Kind-3 (no cx stepper widget), so this is
+// the whole style surface — BEM only, no theme map / override.
+//
+// Non-interactive (the DS specs no hover/focus/click) — a display-only progress
+// indicator, so no interactive states are shipped and none are missing (pitfalls P6
+// applies to interactive components only).
+.wizard {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-40; // 16 — DS space/40 between steps
+    padding: $space-20; // 8 — DS space/20
+}
+
+// One step — badge stacked above its label, centred.
+.wizardstep {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $space-10; // 4 — DS space/10
+    flex-shrink: 0;
+
+    // Circular badge (24 box, radius/md → fully round). Holds either the check glyph
+    // (completed) or the 1-based number (current/upcoming), centred.
+    &_badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: $space-60; // 24
+        height: $space-60; // 24
+        border-radius: $radius-md; // 16 → circle on a 24 box
+
+        // The completed-step check glyph (the cx Icon renders the class onto the <svg>
+        // itself). Scoped under the badge so it wins over cx's `.cxb-icon` default size.
+        .wizardstep_check {
+            flex-shrink: 0;
+            width: $space-40; // 16
+            height: $space-40; // 16
+        }
+    }
+
+    &_number {
+        min-width: $space-40; // 16
+        font-size: $font-size-sm; // 13 — DS font/size/sm
+        line-height: $line-height-sm; // 16 — DS font/line-height/sm
+        font-weight: $font-weight-regular; // 400
+        text-align: center;
+    }
+
+    // Label — DS text/title/sm (13, semibold, line-height 18).
+    &_label {
+        font-size: $font-size-md; // 13 — DS font/size/md
+        line-height: $line-height-md; // 18 — DS font/line-height/md
+        font-weight: $font-weight-semibold; // 600
+        white-space: nowrap;
+    }
+}
+
+// Completed step — filled positive badge, white check, muted label.
+.wizardstep.previous {
+    > .wizardstep_badge {
+        background-color: $color-positive-background;
+        color: $color-global-text-inverse; // white check
+    }
+
+    > .wizardstep_label {
+        color: $color-global-text-subtle;
+    }
+}
+
+// Current step — filled accent badge, white number, dark label.
+.wizardstep.current {
+    > .wizardstep_badge {
+        background-color: $color-accent-background;
+        color: $color-global-text-inverse; // white number
+    }
+
+    > .wizardstep_label {
+        color: $color-global-text; // the only dark label
+    }
+}
+
+// Upcoming step — light badge + elevation/30 shadow, muted number, muted label.
+.wizardstep.next {
+    > .wizardstep_badge {
+        background-color: $color-strong-background;
+        color: $color-global-text-subtle;
+        box-shadow: $shadow-30; // DS elevation/30 (drop + inner highlight)
+    }
+
+    > .wizardstep_label {
+        color: $color-global-text-subtle;
+    }
+}

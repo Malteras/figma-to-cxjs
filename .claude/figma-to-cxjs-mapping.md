@@ -2606,3 +2606,73 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   remaining `src/` TS errors are all pre-existing in other entries). **Live visual QA
   pending** (no-self-browser-verify — user to verify the tints, sort chevron, separator,
   36px rows, selection, and dark mode against the Example).
+
+### Telco `Wizard` (`1789:8595` section → container `1809:8616` `Orientation=Horizontal` over `Wizard Step` `1808:8604`/`1789:8601`/`1789:8599`, `State = Previous | Current | Next`)
+
+- **The DS "Wizard" section is TWO components, not one.** The container has
+  `Orientation = Horizontal | Vertical`, but each orientation holds a fundamentally
+  different child: Horizontal → a progress **stepper** (`Wizard Step` badges); Vertical →
+  an activity/event **log** (`Vertical wizard` rows, mapped separately as `Timeline`
+  below). Split into two components — one `orientation` prop swapping the entire child
+  model would be a §7 identity toggle. Names chosen with the user: `Wizard` (horizontal,
+  keeps the DS name — no cx collision) + `Timeline` (vertical). Both **kind-3** (no cx
+  stepper/timeline widget in the full `cx/widgets` inventory), pure presentation → standalone
+  `createFunctionalComponent` + `Repeater`, no widget behaviour to extend.
+- **Data-driven (`steps[]` + `Repeater`), state derived from `activeStep` (§7).** The DS
+  `State` variant (Previous/Current/Next) is a Figma authoring artifact — in cx "which step
+  is current" is one bound `activeStep` index; earlier steps compute **previous**
+  (completed), the index-matched one **current**, later ones **next**. Mirrors the
+  Breadcrumbs `activeIndex`/`computable` live-mode shape. The DS master's "3 / 3" badge
+  numbers are placeholder content; real number = 1-based position.
+- **Badge/label tokens (from `get_design_context` on `1809:8619`):** 24px circle
+  (`radius/md` on a 24 box), 16px glyph. Previous → `positive/background` fill + white
+  (`global/text-inverse`) **check** glyph, muted label. Current → `accent/background` fill +
+  white number, **dark** `global/text` label (the only dark one). Next → `strong/background`
+  fill + `elevation/30` shadow (`--shadow-30`, the same drop+inner-highlight composite as the
+  Button neutral idle) + muted number/label. Row gap `space/40` (16), badge↔label `space/10` (4).
+- **`check` glyph OVERRIDES cx's stock filled tick** with the DS Feather stroked "Check"
+  (`43:2883`) — verified side-effect-free (no cx widget renders `icon="check"`: Checkbox
+  draws its own inline mark, Radio uses only a `key="check"`), so scoped to this badge +
+  Timeline `success`. Re-based onto the 16-grid with a `<g translate(1.8667 3.2)>` (glyph
+  bbox (2.6667,4) minus the 0.8 stroke half-width), path kept verbatim (§6 excludes icons).
+- **Non-interactive (matches the DS).** The DS specs only progress states — no
+  `State=Hover`/`Focus`, no click target — so shipped as a display-only indicator (like
+  StatusIcon); P6 (mandatory hover/focus) applies to *interactive* components. **Flagged to
+  the user:** if step-click navigation is later wanted, the DS must first spec hover/focus →
+  route to the designer (Marko Sikirica).
+- **Build clean** (`vite build`, exit 0). Live visual QA pending (no-self-browser-verify).
+
+### Telco `Timeline` (`1789:8595` section → `Vertical wizard` row set `3394:7474`, `Mod = Success | Error | Warning | Default`, assembled by vertical container `3400:108`)
+
+- **Named `Timeline`, not "Wizard" (with the user).** Structurally an event log, not a
+  step-wizard: each row is an independent status entry (own `Mod` + timestamp), joined by a
+  connector line, with no "current step" pointer. Nav label keeps the DS wording ("Vertical
+  Wizard"). Kind-3 (no cx timeline widget) → `createFunctionalComponent` + `Repeater`.
+- **`mod` is genuine per-row DATA** (contrast the Wizard's single `activeStep`): every event
+  carries its own outcome. Each mod → tinted 24px badge (`{mod}/background-subtle` fill +
+  mod-accent glyph) + same-tint 2px connector line + a distinct glyph. Per-variant
+  `get_design_context` + `get_variable_defs` (`3394:7473`/`3417:133`/`3417:119`/`3416:7385`):
+  - `success` → **check**, `positive/background-subtle` chip, `positive/border` glyph.
+  - `error` → **close** ✕ (reuses the existing DS `close` glyph, the row's plain "X"),
+    `danger/background-sublte` chip, `danger/border` glyph.
+  - `warning` → **circle** (`43:2903`, NEW), `warrning/background-subtle` chip,
+    `warrning/text` glyph.
+  - `default` → **clock** (`43:2907`, NEW), `strong/background-active` chip, `global/text`
+    glyph.
+  - Glyph colour is each variant's own distinct token (render-is-truth — the per-variant
+    `get_variable_defs` bag), not guessed. DS token typos preserved (`warrning`,
+    `danger/background-sublte`).
+- **`circle` / `clock` register NEW** (cx ships neither) — re-based onto the 16-grid with a
+  `<g translate(0.5333 0.5333)>` (centred 13.333² glyph, minus the 0.8 stroke half-width),
+  paths verbatim (§6). No app-wide side effect.
+- **Layout:** row `flex gap space/30` with the timestamp pushed right; graphic column
+  (badge + `flex-1` line) `align-items:stretch` so the 2px line fills to the next badge; text
+  block `gap 4` + `padding-bottom space/30` (the inter-row rhythm the line spans); `detail`
+  is `white-space: pre-line` (DS puts extra lines as `\n` in the detail). Connector line
+  drawn on every row except the last (`line` resolved in `buildRecords`; `visible` removes
+  it on the last). heading/detail/date stay neutral `global/text-subtle` across mods.
+- **Icon `name` is data-bound** (`<Icon name={{ bind: "$item.icon" }}>` — `Icon.name` is a
+  `StringProp`), so one Repeater renders all four glyphs. Bound `class`-array leaf
+  `{ bind: "$item.mod" }` resolves via the structured-prop mechanism to the mod state class.
+- **Non-interactive read-only log** — no DS State axis, P6 N/A. **Build clean** (`vite build`,
+  exit 0). Live visual QA pending (no-self-browser-verify).

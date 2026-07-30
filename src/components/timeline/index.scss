@@ -1,0 +1,148 @@
+@use "../../_tokens" as *;
+
+// Catalog Timeline — DS "Vertical wizard" activity/event log (row set 3394:7474,
+// Mod = Success | Error | Warning | Default).
+//
+// A vertical list (`.timeline`) of row components. Each row is its OWN block
+// `.timelineitem` (the repeating sub-component pattern, cf. `.accordionitem`) — NOT a
+// `.timeline_*` element — so its parts are single-underscore elements: `_main` /
+// `_graphic` / `_badge` / `_icon` / `_line` / `_text` / `_heading` / `_detail` / `_date`.
+// The badge fill + glyph colour and the line tint are keyed off a mod state class
+// (`.timelineitem.success` etc.) placed AFTER the block per the naming rules. Kind-3 (no
+// cx timeline widget), so this is the whole style surface — BEM only, no theme map /
+// override. Non-interactive (read-only log; the DS specs no hover/focus — pitfalls P6
+// applies to interactive components only).
+.timeline {
+    display: flex;
+    flex-direction: column;
+}
+
+// One event row — content on the left, timestamp pushed to the right.
+.timelineitem {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-30; // 12 — DS space/30
+
+    // Left group: the badge+line graphic column and the text block.
+    &_main {
+        display: flex;
+        flex: 1 0 0;
+        align-items: stretch; // graphic column stretches so the line fills row height
+        gap: $space-20; // 8 — DS space/20
+    }
+
+    // Badge stacked above the connector line, centred so the 2px line sits under the badge.
+    &_graphic {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    // Circular status badge (24 box, radius/md → fully round) around a 16px glyph.
+    &_badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: $space-60; // 24
+        height: $space-60; // 24
+        border-radius: $radius-md; // 16 → circle on a 24 box
+
+        // Status glyph (the cx Icon renders the class onto the <svg> itself). Scoped
+        // under the badge so it wins over cx's `.cxb-icon` default size.
+        .timelineitem_icon {
+            flex-shrink: 0;
+            width: $space-40; // 16
+            height: $space-40; // 16
+        }
+    }
+
+    // Connector line — 2px wide, fills the remaining column height down to the next badge.
+    &_line {
+        width: $space-05; // 2
+        flex: 1 0 0;
+    }
+
+    // Text block — heading + optional multi-line detail. The bottom padding is the DS
+    // inter-row rhythm (space/30) that the connector line spans.
+    &_text {
+        display: flex;
+        flex: 1 0 0;
+        flex-direction: column;
+        gap: $space-10; // 4
+        padding-bottom: $space-30; // 12 — DS space/30
+        color: $color-global-text-subtle;
+    }
+
+    // DS text/title/sm (13, semibold, line-height 18).
+    &_heading {
+        font-size: $font-size-md; // 13
+        line-height: $line-height-md; // 18
+        font-weight: $font-weight-semibold; // 600
+    }
+
+    // DS text/label/sm (13, regular, line-height 16); preserves author newlines.
+    &_detail {
+        font-size: $font-size-sm; // 13
+        line-height: $line-height-sm; // 16
+        font-weight: $font-weight-regular; // 400
+        white-space: pre-line;
+    }
+
+    &_date {
+        flex-shrink: 0;
+        font-size: $font-size-sm; // 13
+        line-height: $line-height-sm; // 16
+        font-weight: $font-weight-regular; // 400
+        text-align: right;
+        white-space: nowrap;
+        color: $color-global-text-subtle;
+    }
+}
+
+// Mods — tint the badge (fill = {mod}/background-subtle, glyph = the mod accent) and the
+// connector line (same subtle fill). Heading/detail/date stay neutral across mods.
+.timelineitem.success {
+    .timelineitem_badge {
+        background-color: $color-positive-background-subtle;
+        color: $color-positive-border;
+    }
+
+    .timelineitem_line {
+        background-color: $color-positive-background-subtle;
+    }
+}
+
+.timelineitem.error {
+    .timelineitem_badge {
+        background-color: $color-danger-background-sublte; // DS "sublte" typo kept
+        color: $color-danger-border;
+    }
+
+    .timelineitem_line {
+        background-color: $color-danger-background-sublte;
+    }
+}
+
+.timelineitem.warning {
+    .timelineitem_badge {
+        background-color: $color-warrning-background-subtle; // DS "warrning" typo kept
+        color: $color-warrning-text;
+    }
+
+    .timelineitem_line {
+        background-color: $color-warrning-background-subtle;
+    }
+}
+
+.timelineitem.default {
+    .timelineitem_badge {
+        background-color: $color-strong-background-active;
+        color: $color-global-text;
+    }
+
+    .timelineitem_line {
+        background-color: $color-strong-background-active;
+    }
+}

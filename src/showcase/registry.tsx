@@ -21,6 +21,8 @@ import { SwitchShowcase } from "./entries/switch";
 import { TabbarShowcase } from "./entries/tabbar";
 import { TableShowcase } from "./entries/table";
 import { StatusIconShowcase } from "./entries/statusicon";
+import { WizardShowcase } from "./entries/wizard";
+import { TimelineShowcase } from "./entries/timeline";
 import { TagShowcase } from "./entries/tag";
 import { ToastShowcase } from "./entries/toast";
 import { TooltipShowcase } from "./entries/tooltip";
@@ -79,6 +81,8 @@ export const showcaseEntries: ShowcaseEntry[] = [
     { id: "avatar", label: "Avatar", group: "Components", component: AvatarShowcase },
     { id: "statusicon", label: "Status Icon", group: "Components", component: StatusIconShowcase },
     { id: "table", label: "Table", group: "Components", component: TableShowcase },
+    { id: "wizard", label: "Wizard", group: "Components", component: WizardShowcase },
+    { id: "timeline", label: "Vertical Wizard", group: "Components", component: TimelineShowcase },
 ];
 
 /**
