@@ -1,7 +1,8 @@
 import { computable, createFunctionalComponent, expr, Repeater } from "cx/ui";
 import { Icon } from "cx/widgets";
 
-import { buildPages, PaginationProps } from "./model";
+import { PaginationProps } from "./model";
+import { buildPages } from "./util";
 
 /**
  * Catalog **Pagination** — the Telco DS "Pagination" (node `675:1416`). A custom

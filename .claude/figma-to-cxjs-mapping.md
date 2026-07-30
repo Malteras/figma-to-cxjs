@@ -125,6 +125,40 @@ styling-wise and avoids the cx-`Select` collision. Only proceed on the user's pi
 > export `LookupFieldShowcase`, registry id `lookupfield` — *not* `select.*`. Nav label / h1
 > stay "Select Field" (the DS name). See the §8 findings entry.
 
+### Kind-3 scaffold — helpers go in `util.ts`, NOT `model.ts` (HARD RULE)
+
+When you create a new catalog component folder (`src/components/<name>/`), the scaffold is
+**four** files, not three:
+
+```
+src/components/<name>/
+├── index.tsx     # the createFunctionalComponent + JSX
+├── index.scss    # the block's styles
+├── model.ts      # types/interfaces ONLY (+ `export const $m` if the component needs a model)
+└── util.ts       # every pure helper function the component uses
+```
+
+`model.ts` is a **types file**. The *only* runtime code allowed in it is
+`export const $m = createModel<Model>()` (see
+[`cxjs-conventions.md`](cxjs-conventions.md) — "Keep `model.ts` focused on types" and
+"Feature-specific helpers → a `util.ts` colocated with the feature folder"). Anything that
+*computes* — record builders, lookup maps, index/position math, formatters — belongs in
+`util.ts` and imports its types from `./model`.
+
+Kind-3 DS components almost always need one, because the component owns the rules the DS
+encodes positionally or per-variant (§7): the `Repeater` record builder, the mod→glyph map,
+the "line on every row but the last" default. That is exactly `util.ts` material.
+
+> **Worked example (Timeline).** `buildRecords(items)` + the `MOD_ICON` mod→glyph map were
+> first written into `timeline/model.ts` — wrong file. They moved to `timeline/util.ts`,
+> leaving `model.ts` holding `TimelineMod` / `TimelineItem` / `TimelineRecord` /
+> `TimelineProps` and the DS-mapping doc comment. Same fix applied to `wizard`,
+> `breadcrumbs` (`buildRecords`) and `pagination` (`buildPages`).
+
+**Import shape:** `index.tsx` imports types from `./model` and helpers from `./util` — two
+imports, not one. Don't re-export the helpers through `model.ts` to keep a single import
+line (that violates the "no re-export intermediaries" rule).
+
 ---
 
 ## 3. Variants → `mod` / props (never CSS overrides)

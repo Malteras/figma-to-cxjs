@@ -1,7 +1,8 @@
 import { computable, createFunctionalComponent, Repeater } from "cx/ui";
 import { Button } from "cx/widgets";
 
-import { BreadcrumbsProps, buildRecords } from "./model";
+import { BreadcrumbsProps } from "./model";
+import { buildRecords } from "./util";
 
 /**
  * Catalog **Breadcrumbs** — the Telco DS "Breadcrumb" family (node `1937:3966`).
