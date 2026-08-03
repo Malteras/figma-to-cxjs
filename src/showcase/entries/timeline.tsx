@@ -4,9 +4,9 @@ import { Timeline } from "../../components/timeline";
 import { TimelineItem } from "../../components/timeline/model";
 
 /**
- * Showcase entry for the Telco DS **Vertical Wizard** — mapped to a custom kind-3
- * `Timeline` component (an activity/event log, not a step-wizard; no cx timeline widget;
- * see `components/timeline/model.ts`).
+ * Showcase entry for the custom kind-3 **`Timeline`** component — the Telco DS files this
+ * node as "Vertical Wizard", but it is an activity/event log, not a step-wizard, and cx
+ * ships no timeline widget (see `components/timeline/model.ts`).
  *
  * A vertical stack of status rows joined by a connector line. Each row's `mod`
  * (success / error / warning / default) tints its badge + line and picks its glyph
@@ -49,9 +49,11 @@ const events: TimelineItem[] = [
 export const TimelineShowcase = createFunctionalComponent(() => (
     <div class="flex flex-col gap-8 max-w-3xl">
         <header class="flex flex-col gap-1">
-            <h1 class="text-xl font-semibold text-global-text">Vertical Wizard</h1>
+            <h1 class="text-xl font-semibold text-global-text">Timeline</h1>
             <p class="text-sm text-global-text-subtle">
-                Custom <code>Timeline</code> component (cx has no timeline widget). A
+                Custom <code>Timeline</code> component (cx has no timeline widget; the DS
+                files it as <em>Vertical Wizard</em>, but it is an event log, not a
+                stepper). A
                 vertical event log: each row carries its own status <code>mod</code> —{" "}
                 <code>success</code> (check) / <code>error</code> (✕) /{" "}
                 <code>warning</code> (circle) / <code>default</code> (clock) — which tints

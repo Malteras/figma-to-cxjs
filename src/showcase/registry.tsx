@@ -83,7 +83,7 @@ export const showcaseEntries: ShowcaseEntry[] = [
     { id: "statusicon", label: "Status Icon", group: "Components", component: StatusIconShowcase },
     { id: "table", label: "Table", group: "Components", component: TableShowcase },
     { id: "wizard", label: "Wizard", group: "Components", component: WizardShowcase },
-    { id: "timeline", label: "Vertical Wizard", group: "Components", component: TimelineShowcase },
+    { id: "timeline", label: "Timeline", group: "Components", component: TimelineShowcase },
     // "Proposals" — code-only studies that are NOT DS components yet. They exist to be
     // reviewed against the real DS and taken back INTO Figma, so they sit in their own
     // nav group rather than pretending to be part of the shipped catalog.

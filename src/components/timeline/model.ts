@@ -10,8 +10,9 @@ import { ClassProp } from "cx/src/core";
  * orientation), but structurally it is NOT a step-wizard — it is a vertical event log:
  * each row is an independent, self-contained status entry (its own `Mod` + timestamp), a
  * connector line joins them, and there is no "current step" pointer. So it is named after
- * its real behaviour; the nav label keeps the DS wording ("Vertical Wizard"). (The DS's
- * *horizontal* Wizard — a real progress stepper — is the separate `Wizard` component.)
+ * its real behaviour everywhere, catalog nav included; the DS wording is mentioned only in
+ * the showcase blurb so the DS name stays searchable. (The DS's *horizontal* Wizard — a
+ * real progress stepper — is the separate `Wizard` component.)
  *
  * **Kind-3 (custom component).** cx ships no Timeline / Steps / activity-feed widget, and
  * it is pure presentation, so it is a standalone `createFunctionalComponent`: a vertical
