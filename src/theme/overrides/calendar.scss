@@ -32,6 +32,59 @@
         line-height: normal;
     }
 
+    // ── TODAY marker (DS Day Picker "State=Today", node 5395:10464) ───────────
+    // The DS marks today with a 24px filled `global/text-accent` DISC centred in the
+    // 40px cell, day number `global/text-inverse` on top. It is NOT a cell fill, so it
+    // can't be a day-state map slot (see the note in ../maps/calendar.scss) — drawn
+    // here on a `::before` pseudo, scoped to `tbody` so the year picker is untouched.
+    //
+    // `isolation: isolate` + `z-index: -1` is what keeps the day number legible without
+    // wrapping it in an element cx doesn't render: inside the td's OWN stacking context
+    // a negative-z child paints ABOVE the td background but BELOW the td's inline text.
+    // `isolate` is required — without it the -1 disc escapes and hides behind the
+    // calendar panel's background.
+    //
+    // 24px has no DS token (the #15 `cx-calendar/*` layer defines the day GAP, no day
+    // sizes) — DS-authored geometry written directly per the §6 grid-snap rule (24 ÷ 4),
+    // same as the 40px cell above.
+    tbody td.cxs-today {
+        position: relative;
+        isolation: isolate;
+        // Beats the cx `selected` / `outside` rules, which also set `color` at
+        // (0,2,1) — so the number stays readable on the disc when today is ALSO the
+        // selected day. The DS specs no Today+Selected / Today+Hover combination —
+        // those states keep their own cell chrome and the disc simply stays on top
+        // (flagged to the designer). NOTE the focus-scoped twin below; this rule
+        // alone is NOT enough.
+        color: var(--color-global-text-inverse);
+
+        &::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            top: 50%;
+            left: 50%;
+            width: 24px;
+            height: 24px;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background-color: var(--color-global-text-accent);
+            pointer-events: none;
+        }
+    }
+
+    // Today's inverse number, re-asserted under focus. cx emits its `selected-focus`
+    // slot as `.cxb-calendar:focus td.cxs-selected` — a pseudo-CLASS counts in the
+    // class column, so that scores (0,3,1) and OUTRANKS the (0,2,2) `tbody
+    // td.cxs-today` rule above, re-darkening the number on the teal disc whenever
+    // today is also the selected day. Inside a DateField dropdown the calendar
+    // auto-focuses on open, so that is the DEFAULT view, not an edge case. This
+    // selector is (0,3,2) and wins. (cx's `hover`/`cursor`/`active` day slots set no
+    // `color`, so they need no equivalent.)
+    &:focus tbody td.cxs-today {
+        color: var(--color-global-text-inverse);
+    }
+
     // Selected-day RING — the DS "Focus ring" effect, so FOCUS-scoped: the resting
     // Active state (node 579:1444) is fill-ONLY (reconciled in ../maps/calendar.scss);
     // the teal ring shows only while the calendar has focus (`.cxb-calendar:focus`).

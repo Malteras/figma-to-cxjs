@@ -1500,9 +1500,10 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
 - **Day cells — §6 null the cx list-item SUPERSET** (`../maps/calendar.scss`). cx derives
   the day map from `$cx-list-item`: grey hover, BLUE cursor/selected tints, plus cx's
   Calendar GREEN "today". Reconciled to the DS: hover + keyboard cursor →
-  `strong/background-indent`; selected → `strong/background-active`; today NEUTRALISED
-  (the DS has no today marker — nulled cx's green fill + its accent text colour + bold
-  700 back to a normal day); outside-month → `global/text` at `opacity/disabled` (not
+  `strong/background-indent`; selected → `strong/background-active`; today slot
+  NEUTRALISED (nulled cx's green fill + its accent text colour + bold 700 — the real DS
+  marker is a disc drawn in the overrides, see the Today bullet below); outside-month →
+  `global/text` at `opacity/disabled` (not
   cx's 30% black). **Omission-leak sweep (compiled CSS) found three more:** selected day
   text was `--cx-theme-primary-text-color` (cx's inverse) → the DS "9" is BLACK
   (`global/text`), nulled; `hover`/`cursor` leaked `box-shadow: var(--cx-cursor-box-
@@ -1512,6 +1513,24 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   border-box in overrides holds the 40px, no shift). Because cx applies the day `hover`
   map to `.cxe-calendar-header td:hover` too, the header nav buttons inherit the same
   fill + border for free (see the header bullet).
+- **TODAY marker — added to the DS after the first pass; NOT a map slot.** The Day Picker
+  set gained a `State=Today` variant (`5395:10464`): a **24px `global/text-accent` DISC**
+  centred in the 40×40 cell with the day number in `global/text-inverse`. Two reasons it
+  can't go in the day-state map: a map `background-color` fills the WHOLE 40px cell (the
+  DS disc is 24px), and cx feeds the same `today` slot to
+  `.cxe-calendar-year-option.cxs-active` (`Calendar.scss`) — a disc + inverse text there
+  would break the year picker. Drawn instead on `tbody td.cxs-today::before` in
+  `../overrides/calendar.scss`. **The legibility trick: `isolation: isolate` on the td +
+  `z-index: -1` on the pseudo** — inside the td's own stacking context a negative-z child
+  paints above the td background but BELOW its inline text, so the day number sits on the
+  disc without wrapping it in an element cx never renders. `isolate` is mandatory; without
+  it the -1 disc escapes and hides behind the panel background. The td `color` is set to
+  `global/text-inverse` at a higher specificity than cx's `selected`/`outside` rules so
+  today stays readable when it is also the selected day. 24px is untokenized → written
+  directly per the §6 grid-snap rule (÷4), as with the 40px cell.
+  **DS GAP flagged (P6):** the DS defines Today only in isolation — no Today+Hover,
+  Today+Selected or Today+Disabled. Current behaviour: the cell keeps its normal state
+  chrome (hover fill/border, selected fill + focus ring) and the disc stays on top.
 - **Selected-day RING — FOCUS-scoped; box-shadow can't do it, used `outline`.** The DS
   ring is the "Focus ring" EFFECT — the resting Active state (`579:1444`) is fill-ONLY —
   so it is drawn on `.cxb-calendar:focus td.cxs-selected::after` (not unconditional). It

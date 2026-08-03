@@ -111,9 +111,14 @@ $cx-calendar-day-state-style-map: cx-deep-map-merge(
             color: var(--color-global-text),
             box-shadow: none,
         ),
-        // Today: the DS has NO today marker → make it read as a normal day. Null cx's
-        // green fill AND its accent text colour + bold weight (leaks from cx's Calendar
-        // `today` styling) back to the DS default day look.
+        // Today: null cx's green fill AND its accent text colour + bold weight back to
+        // the DS default day look. The DS "State=Today" marker (node 5395:10464) is a
+        // 24px accent DISC, not a cell fill — it is drawn on a pseudo in
+        // ../overrides/calendar.scss, NOT here, for two reasons: a map
+        // `background-color` paints the whole 40px cell, and this `today` slot is ALSO
+        // consumed by `.cxe-calendar-year-option.cxs-active` (Calendar.scss), where a
+        // disc/inverse text makes no sense. So the slot stays neutral and the day-grid
+        // marker is scoped to `tbody td.cxs-today` in the overrides.
         today: (
             background-color: transparent,
             color: var(--color-global-text),
