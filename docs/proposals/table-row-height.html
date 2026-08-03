@@ -1,0 +1,1469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Table row height — who owns the number</title>
+<!--
+  Telco DS proposal — table row height. Standalone, fully self-contained: no external
+  fonts, scripts, images or stylesheets, so it opens straight from disk in any browser
+  and can be emailed or attached as-is. Light/dark follows the OS via
+  prefers-color-scheme; the DS token values are copied from src/tailwind.css, and the
+  Table / Button / Tabbar styling from theme/maps + theme/overrides.
+
+  Generated from the shared artifact so the proposal travels with the branch.
+-->
+</head>
+<body>
+<style>
+/* ═══════════════════════════════════════════════════════════════════════════
+   Palette lifted verbatim from the Telco Design System tokens (src/tailwind.css),
+   light and dark. A document about the DS, rendered in the DS.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --canvas:      #e6e6e7;
+  --surface:     #f7f7f8;
+  --subtle:      #fafafa;
+  --ink:         #050505;
+  --ink-soft:    #3f3f46;
+  --ink-mute:    #67676f;
+  --hair:        #e4e4e7;
+  --hair-strong: #cdcece;
+  --accent:      #0c7279;
+  --accent-dim:  #0c72791f;
+  --danger:      #c20c0c;
+  --danger-bg:   #f8dddd;
+  --danger-line: #e92626;
+  --warn:        #906000;
+  --warn-bg:     #fee8bc;
+  --warn-line:   #e59900;
+  --good:        #00753b;
+  --good-bg:     #cee9db;
+  --good-line:   #049d50;
+
+  --r-xs: 8px;
+  --r-sm: 10px;
+
+  /* DS typography — declared exactly as src/tailwind.css declares it
+     (--font-base / --font-mono). Our app loads no webfont either, so these
+     resolve here the same way they resolve in the sandbox. */
+  --sans: "Inter", sans-serif;
+  --disp: "Inter", sans-serif;
+  --mono: "JetBrains Mono", monospace;
+
+  /* ── DS component tokens — the exact values the widgets read ───────────────
+     Table (cx Grid): header transparent, Inter medium 13/18, pad space/10+15
+     × space/30; rows 13 on a leading/lg 24 line box, global/border divider drawn
+     as the td border-top, hover strong/background-hover.
+     Button (cx Button, Neutral): 34px = leading/sm 16 + 2×padding 8 + 2×border 1.
+     border-color is TRANSPARENT — elevation/30's 1px inset carries the edge. */
+  --ds-strong-bg:      #fafafa;   /* strong/background        */
+  --ds-strong-hover:   #02020309; /* strong/background-hover  */
+  --ds-strong-active:  #0202030f; /* strong/background-active */
+  --ds-strong-indent:  #02020309; /* strong/background-indent — the Tabbar trough */
+  --ds-accent:         #51515c;   /* accent/background — drives the focus ring */
+  --ds-shadow-30:      0 0 2px 1px #02020313, inset 0 0 0 1px #fcfcfdf2;
+  --ds-shadow-40:      0 1px 7px 0 #0202032d, inset 0 0 0 1px #fcfcfdf2;
+
+  --ds-text-sm:      13px; /* font/size/sm + md  */
+  --ds-leading-sm:   16px; /* leading/sm — the button's line box */
+  --ds-leading-md:   18px; /* leading/md — the header's line box */
+  --ds-leading-lg:   24px; /* leading/lg — the row's line box    */
+  --ds-weight-med:   500;  /* font-weight/medium */
+  --ds-border-base:  1px;
+  --ds-duration:     0.3s; /* Button prototype: Smart Animate · Ease Out · 300ms */
+  --ds-easing:       ease-out;
+  --ds-focus-ring:   0 0 0 2px color-mix(in srgb, var(--ds-accent) 40%, transparent);
+
+  /* DS sort glyphs — copied verbatim from theme/overrides/grid.scss + icons/sort-asc.tsx.
+     The neutral PAIR is two 9x9 instances of the DS Chevron master (scaled 9/16 = 0.5625,
+     placed at 3.5,0 and 3.5,7) giving the DS 2:1 proportion and ~4.75px gap. Both are
+     MASKS only -- 'black' is just full alpha, the visible colour is background-color. */
+  --ds-sort-neutral: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cg transform='translate(3.5 0) scale(0.5625)'%3E%3Cpath d='M4 10L8 6L12 10' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3Cg transform='translate(3.5 7) scale(0.5625)'%3E%3Cpath d='M4 6L8 10L12 6' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E");
+  --ds-sort-asc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 10L8 6L12 10' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas:      #050505;
+    --surface:     #0f0f10;
+    --subtle:      #111213;
+    --ink:         #fafafa;
+    --ink-soft:    #c9ccd0;
+    --ink-mute:    #989ca0;
+    --hair:        #fcfcfd16;
+    --hair-strong: #fcfcfd2e;
+    --accent:      #0cb1be;
+    --accent-dim:  #0cb1be1f;
+    --danger:      #f56c6c;
+    --danger-bg:   #4b2f2f;
+    --danger-line: #ff5d5d;
+    --warn:        #fed27c;
+    --warn-bg:     #685a31;
+    --warn-line:   #f9c04d;
+    --good:        #09d770;
+    --good-bg:     #2b503e;
+    --good-line:   #008040;
+
+    --ds-strong-bg:     #fcfcfd09;
+    --ds-strong-hover:  #fcfcfd0d;
+    --ds-strong-active: #fcfcfd17;
+    --ds-strong-indent: #02030379;
+    --ds-accent:        #e4e5e7;
+    --ds-shadow-30:     0 0 4px 0 #02030366, inset 0 0 0 1px #fcfcfd13;
+    --ds-shadow-40:     0 1px 8px 1px #020303a6, inset 0 0 0 1px #fcfcfd13;
+  }
+}
+
+:root[data-theme="dark"] {
+  --canvas:      #050505;
+  --surface:     #0f0f10;
+  --subtle:      #111213;
+  --ink:         #fafafa;
+  --ink-soft:    #c9ccd0;
+  --ink-mute:    #989ca0;
+  --hair:        #fcfcfd16;
+  --hair-strong: #fcfcfd2e;
+  --accent:      #0cb1be;
+  --accent-dim:  #0cb1be1f;
+  --danger:      #f56c6c;
+  --danger-bg:   #4b2f2f;
+  --danger-line: #ff5d5d;
+  --warn:        #fed27c;
+  --warn-bg:     #685a31;
+  --warn-line:   #f9c04d;
+  --good:        #09d770;
+  --good-bg:     #2b503e;
+  --good-line:   #008040;
+
+  --ds-strong-bg:     #fcfcfd09;
+  --ds-strong-hover:  #fcfcfd0d;
+  --ds-strong-active: #fcfcfd17;
+  --ds-strong-indent: #02030379;
+  --ds-accent:        #e4e5e7;
+  --ds-shadow-30:     0 0 4px 0 #02030366, inset 0 0 0 1px #fcfcfd13;
+  --ds-shadow-40:     0 1px 8px 1px #020303a6, inset 0 0 0 1px #fcfcfd13;
+}
+
+:root[data-theme="light"] {
+  --canvas:      #e6e6e7;
+  --surface:     #f7f7f8;
+  --subtle:      #fafafa;
+  --ink:         #050505;
+  --ink-soft:    #3f3f46;
+  --ink-mute:    #67676f;
+  --hair:        #e4e4e7;
+  --hair-strong: #cdcece;
+  --accent:      #0c7279;
+  --accent-dim:  #0c72791f;
+  --danger:      #c20c0c;
+  --danger-bg:   #f8dddd;
+  --danger-line: #e92626;
+  --warn:        #906000;
+  --warn-bg:     #fee8bc;
+  --warn-line:   #e59900;
+  --good:        #00753b;
+  --good-bg:     #cee9db;
+  --good-line:   #049d50;
+
+  --ds-strong-bg:     #fafafa;
+  --ds-strong-hover:  #02020309;
+  --ds-strong-active: #0202030f;
+  --ds-strong-indent: #02020309;
+  --ds-accent:        #51515c;
+  --ds-shadow-30:     0 0 2px 1px #02020313, inset 0 0 0 1px #fcfcfdf2;
+  --ds-shadow-40:     0 1px 7px 0 #0202032d, inset 0 0 0 1px #fcfcfdf2;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── the sheet + its measurement rail ──────────────────────────────────── */
+.sheet {
+  max-width: 1120px;
+  margin: 0 auto;
+  background: var(--surface);
+  border-left: 1px solid var(--hair);
+  border-right: 1px solid var(--hair);
+  min-height: 100vh;
+}
+
+.band {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  border-bottom: 1px solid var(--hair);
+}
+.band:last-child { border-bottom: none; }
+
+.rail {
+  border-right: 1px solid var(--hair);
+  padding: 34px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  position: relative;
+}
+.rail-tick {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--ink-mute);
+  font-variant-numeric: tabular-nums;
+  padding-right: 11px;
+  position: relative;
+}
+.rail-tick::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: 50%;
+  width: 8px;
+  height: 1px;
+  background: var(--hair-strong);
+}
+.rail-tick.on { color: var(--accent); }
+.rail-tick.on::after { background: var(--accent); width: 12px; }
+
+.body-col { padding: 34px 40px 44px; min-width: 0; }
+
+/* ── typography ─────────────────────────────────────────────────────────── */
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 14px;
+}
+.eyebrow.quiet { color: var(--ink-mute); }
+
+h1 {
+  font-family: var(--disp);
+  font-size: clamp(30px, 4.4vw, 46px);
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  line-height: 1.06;
+  text-wrap: balance;
+  margin: 0 0 18px;
+  max-width: 22ch;
+}
+h2 {
+  font-family: var(--disp);
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
+  margin: 0 0 10px;
+}
+h3 {
+  font-family: var(--disp);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0 0 8px;
+}
+
+p { margin: 0 0 14px; max-width: 68ch; color: var(--ink-soft); }
+p:last-child { margin-bottom: 0; }
+.stand { font-size: 17px; color: var(--ink-soft); max-width: 60ch; }
+strong { color: var(--ink); font-weight: 600; }
+em { font-style: italic; }
+
+code, .num {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+code {
+  font-size: 0.85em;
+  background: var(--accent-dim);
+  color: var(--accent);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-dim); }
+a:hover { border-bottom-color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+
+/* ── masthead meta strip ────────────────────────────────────────────────── */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin-top: 26px;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-xs);
+  overflow: hidden;
+}
+.meta-cell {
+  flex: 1 1 150px;
+  padding: 11px 14px;
+  border-right: 1px solid var(--hair);
+  min-width: 0;
+}
+.meta-cell:last-child { border-right: none; }
+.meta-k {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  display: block;
+  margin-bottom: 3px;
+}
+.meta-v {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* ── verdict chips ──────────────────────────────────────────────────────── */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 5px;
+  border: 1px solid;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.chip.bad  { color: var(--danger); background: var(--danger-bg); border-color: var(--danger-line); }
+.chip.warn { color: var(--warn);   background: var(--warn-bg);   border-color: var(--warn-line); }
+.chip.good { color: var(--good);   background: var(--good-bg);   border-color: var(--good-line); }
+.chip.flat { color: var(--ink-mute); background: transparent; border-color: var(--hair-strong); }
+
+/* ── controls ───────────────────────────────────────────────────────────── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--hair);
+}
+.toolbar-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+/* ── DS Tabbar + Tab (catalog tabbar + cx Tab) ────────────────────────────────
+   Straight out of components/tabbar/index.scss + theme/maps/tab.scss.
+   Container "Default" = segmented pill: inline-flex, gap space/10 4,
+   strong/background-indent fill, space/05 2 inset, radius/sm 10. Deliberately NOT
+   overflow:hidden — the tab's teal focus ring is a box-shadow that extends past the
+   container edge, and clipping would swallow the a11y ring.
+   Tab: 13/16 medium global/text, padding space/20 × space/30 (8/12), radius/xs 8,
+   and a 1px TRANSPARENT border that reserves a constant box across states. Hover →
+   strong/background-hover. Active → strong/background (white) + elevation/30.
+   Focus → the DS teal ring (1px surface gap, then 2px global/text-accent).
+   Tab height = 16 + 2×8 + 2×1 = 34px, the same as the Button. */
+.seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: var(--ds-strong-indent);
+  padding: 2px;
+  border-radius: var(--r-sm);
+}
+.seg button {
+  font-family: var(--sans);
+  font-size: var(--ds-text-sm);
+  line-height: var(--ds-leading-sm);
+  font-weight: var(--ds-weight-med);
+  color: var(--ink);
+  text-align: center;
+  padding: 8px 12px;
+  border: var(--ds-border-base) solid transparent;
+  border-radius: var(--r-xs);
+  background-color: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition: all var(--ds-duration) var(--ds-easing);
+}
+.seg button:hover { background-color: var(--ds-strong-hover); }
+.seg button[aria-pressed="true"] {
+  background-color: var(--ds-strong-bg);
+  color: var(--ink);
+  box-shadow: var(--ds-shadow-30);
+}
+.seg button:focus-visible {
+  outline: none;
+  background-color: transparent;
+  box-shadow: 0 0 0 1px var(--surface), 0 0 0 2px var(--accent);
+}
+.seg button[aria-pressed="true"]:focus-visible {
+  background-color: var(--ds-strong-bg);
+  box-shadow: 0 0 0 1px var(--surface), 0 0 0 2px var(--accent), var(--ds-shadow-30);
+}
+
+.readout {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--good-line);
+  background: var(--good-bg);
+  color: var(--good);
+  margin-left: auto;
+  white-space: nowrap;
+}
+.readout[data-state="drift"] {
+  border-color: var(--danger-line);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+/* ═══ live demo tables — reproduces our real token arithmetic ═════════════ */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; position: relative; }
+
+.panel {
+  border: 1px solid var(--hair);
+  border-radius: var(--r-xs);
+  background: var(--subtle);
+  overflow: hidden;
+  min-width: 0;
+}
+.panel-cap {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--hair);
+}
+.panel-scroll { overflow-x: auto; }
+
+/* ── DS Table (cx Grid, headerMode="plain") ───────────────────────────────────
+   Straight out of theme/maps/grid.scss. Header: NO fill (transparent), Inter
+   medium 13 on a leading/md 18 line box, global/text, padding (space/10 4 +
+   space/15 6) × space/30 12 → the DS 38px header cell. Rows: 13 on a leading/lg 24
+   line box, global/text, the global/border divider drawn as the td border-top
+   (cx draws the same line there), hover fill strong/background-hover. */
+table.dt { width: 100%; border-collapse: collapse; font-size: var(--ds-text-sm); }
+table.dt th {
+  position: relative;
+  isolation: isolate;
+  font-family: var(--sans);
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-med);
+  line-height: var(--ds-leading-md);
+  color: var(--ink);
+  background-color: transparent;
+  text-align: left;
+  white-space: nowrap;
+  padding: 10px 12px;
+  /* Reserved gutter for the sort glyph: space/30 12 + icon 16 + space/10 4 */
+  padding-right: 32px;
+}
+
+/* Header vertical separator — a 1px × (100% − 2×space/15) global/border rule on the
+   RIGHT of every header cell except the last. Drawn as the th's own background
+   layer (a linear-gradient sliver) exactly as overrides/grid.scss does it, so BOTH
+   pseudo-elements stay free for the tint pill and the sort glyph. */
+table.dt th:not(:last-child) {
+  background-image: linear-gradient(var(--hair), var(--hair));
+  background-repeat: no-repeat;
+  background-position: right center;
+  background-size: 1px calc(100% - 12px);
+}
+
+/* Header hover / sorted tint = an INSET ROUNDED PILL, not a full-cell fill. The DS
+   paints a radius/xs pill inset by space/10 4 so it clears the cell edges and the
+   separator, with the cell showing through around it. `isolation: isolate` on the th
+   makes the pill (z-index -1) paint above the cell background but below the text. */
+table.dt th::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: var(--r-xs);
+  background-color: transparent;
+  pointer-events: none;
+  z-index: -1;
+}
+table.dt th:hover::before { background-color: var(--ds-strong-hover); }
+table.dt th[aria-sort]::before { background-color: var(--ds-strong-active); }
+
+/* Unsorted sortable column → the DS neutral up/down chevron PAIR. Reproduced from
+   overrides/grid.scss: two 9×9 instances of the DS Chevron master scaled 9/16 and
+   placed at (3.5, 0) and (3.5, 7). Used ONLY as a mask — `black` is just full alpha;
+   the visible colour is background-color (global/text-subtle), so the glyph stays
+   mode-reactive. Anchored space/30 12 from the cell's right edge. */
+table.dt th::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  background-color: var(--ink-mute);
+  -webkit-mask: var(--ds-sort-neutral) center / contain no-repeat;
+  mask: var(--ds-sort-neutral) center / contain no-repeat;
+  pointer-events: none;
+}
+/* Sorted column → cx's single chevron takes over at the same spot, reproducing the
+   DS pair→single collapse. */
+table.dt th[aria-sort]::after {
+  -webkit-mask: var(--ds-sort-asc) center / contain no-repeat;
+  mask: var(--ds-sort-asc) center / contain no-repeat;
+  background-color: var(--ink);
+}
+table.dt td {
+  font-size: var(--ds-text-sm);
+  line-height: var(--ds-leading-lg);
+  color: var(--ink);
+  white-space: nowrap;
+  border-top: var(--ds-border-base) solid var(--hair);
+  /* content-driven body: padding space/15 + leading/lg → 6 + 24 + 6 = 36px */
+  padding: 6px 12px;
+}
+table.dt tbody tr:hover td { background-color: var(--ds-strong-hover); }
+table.dt td.sub { color: var(--ink-mute); }
+.cell-actions { display: flex; align-items: center; gap: 4px; }
+
+/* ── DS Button, Mod = Neutral (cx Button) ─────────────────────────────────────
+   Straight out of theme/maps/button.scss + the cx-button component tokens.
+   34px = leading/sm 16 + 2×cx-button/padding-y 8 + 2×border/base 1. Fill
+   strong/background, text global/text, radius/xs, weight/medium, elevation/30 —
+   and border-color TRANSPARENT, because elevation/30's 1px inset carries the edge
+   (a real border would stack over the semi-transparent fill). Hover → elevation/40,
+   active → strong/background-active with no shadow, focus → the cx ring at 2px
+   spread. Transition is the DS Button PROTOTYPE timing: Ease Out · 300ms. */
+.btn {
+  font-family: var(--sans);
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-med);
+  line-height: var(--ds-leading-sm);
+  padding: 8px;
+  border: var(--ds-border-base) solid transparent;
+  border-radius: var(--r-xs);
+  background-color: var(--ds-strong-bg);
+  color: var(--ink);
+  box-shadow: var(--ds-shadow-30);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--ds-duration) var(--ds-easing);
+}
+.btn:hover { background-color: var(--ds-strong-bg); box-shadow: var(--ds-shadow-40); }
+.btn:active { background-color: var(--ds-strong-active); box-shadow: none; }
+.btn:focus-visible { outline: none; box-shadow: var(--ds-focus-ring); }
+
+/* DS Button, Mod = Subtle — transparent idle, fills on hover, no elevation */
+.btn.ghost { background-color: transparent; box-shadow: none; color: var(--ink); }
+.btn.ghost:hover { background-color: var(--ds-strong-hover); box-shadow: none; }
+.btn.ghost:active { background-color: var(--ds-strong-active); }
+.btn.ghost:focus-visible { box-shadow: var(--ds-focus-ring); }
+
+/* TOKEN-DRIVEN mode — the row declares the height, controls are capped below it */
+.dt[data-model="token"] td {
+  height: var(--row-h);
+  padding-block: 0;
+  vertical-align: middle;
+}
+.dt[data-model="token"] th { height: var(--row-h); padding-block: 0; }
+/* The control cap applies ONLY to the steps whose row is too short for the real
+   34px DS Button (sm 32 → 24, md 36 → 28). At lg 40 and xl 48 the DS Button fits
+   as-is, so it is used UNMODIFIED — no cap, no invented size. xs carries no cap
+   either: 24 − 8 = 16px would fail the 24×24 a11y floor, so a button dropped into
+   an xs row grows the row instead, which is a visible failure. */
+.dt[data-model="token"][data-cap] .btn {
+  height: var(--ctl-h);
+  padding-block: 0;
+  line-height: calc(var(--ctl-h) - 2px);
+}
+
+/* guide lines drawn across a pair from the left table's row boundaries */
+.guides { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.guide {
+  position: absolute; left: 0; right: 0; height: 0;
+  border-top: 1px dashed var(--danger-line);
+}
+.guides[data-state="aligned"] .guide { border-top-color: var(--good-line); }
+
+.note {
+  margin-top: 18px;
+  font-size: 14px;
+  color: var(--ink-soft);
+  max-width: 68ch;
+}
+
+/* ═══ the slot diagram — dimension annotation, the one flourish ═══════════ */
+.slots { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 4px; }
+.slot-card { border: 1px solid var(--hair); border-radius: var(--r-xs); padding: 18px; background: var(--subtle); }
+.slot-head { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+
+.stage { display: flex; gap: 14px; }
+.dim {
+  width: 46px;
+  flex-shrink: 0;
+  position: relative;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--ink-mute);
+  font-variant-numeric: tabular-nums;
+}
+.dim-span {
+  position: absolute;
+  right: 0;
+  width: 26px;
+  border-top: 1px solid var(--hair-strong);
+  border-bottom: 1px solid var(--hair-strong);
+  border-right: 1px solid var(--hair-strong);
+}
+.dim-span span {
+  position: absolute;
+  right: 30px;
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.dim-span.pos-row  { top: 0; height: 36px; }
+.dim-span.pos-ctl  { top: 4px; height: 28px; border-color: var(--accent); color: var(--accent); }
+.dim-span.pos-ctl span { color: var(--accent); }
+.dim-span.pos-tall { top: 0; height: 46px; border-color: var(--danger-line); }
+.dim-span.pos-tall span { color: var(--danger); }
+
+.slot-rows { flex: 1; min-width: 0; }
+.slot-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 10px;
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-bottom: none;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  position: relative;
+}
+.slot-row:last-child { border-bottom: 1px solid var(--hair); }
+.slot-row .lbl { flex: 1; color: var(--ink); font-weight: 500; }
+.slot-row.h36 { height: 36px; }
+.slot-row.h46 { height: 46px; }
+.tol {
+  position: absolute; left: 0; right: 0; height: 4px;
+  background: var(--accent-dim);
+}
+.tol.t { top: 0; } .tol.b { bottom: 0; }
+.tol.zero { height: 2px; background: var(--danger-bg); }
+.slot-foot {
+  margin-top: 12px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink-mute);
+  font-variant-numeric: tabular-nums;
+}
+.slot-foot.on { color: var(--accent); }
+.slot-foot.off { color: var(--danger); }
+.slot-note { font-size: 13px; color: var(--ink-soft); margin-top: 10px; }
+
+/* ═══ ladder table ═══════════════════════════════════════════════════════ */
+.tablewrap { overflow-x: auto; border: 1px solid var(--hair); border-radius: var(--r-xs); }
+table.ref { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--subtle); }
+table.ref th {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  text-align: left;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--hair-strong);
+  white-space: nowrap;
+}
+table.ref td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--hair);
+  color: var(--ink-soft);
+  vertical-align: top;
+}
+table.ref tr:last-child td { border-bottom: none; }
+table.ref td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
+table.ref td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ═══ decision blocks ════════════════════════════════════════════════════ */
+.decision {
+  border-top: 1px solid var(--hair);
+  padding: 20px 0;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 0 16px;
+}
+.decision:last-of-type { border-bottom: 1px solid var(--hair); }
+.dnum {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+  padding-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.ab { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0 0; }
+.ab-cell { border: 1px solid var(--hair); border-radius: 6px; padding: 12px 14px; background: var(--subtle); }
+.ab-k {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.ab-cell.now .ab-k { color: var(--danger); }
+.ab-cell.new .ab-k { color: var(--good); }
+.ab-cell p { font-size: 13.5px; margin: 0; max-width: none; }
+.why { font-size: 13.5px; color: var(--ink-soft); margin: 12px 0 0; max-width: 68ch; }
+.why-k {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin-right: 8px;
+}
+
+/* ═══ sign-off ═══════════════════════════════════════════════════════════ */
+.asks { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--warn-line); border-radius: var(--r-xs); overflow: hidden; }
+.ask { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 0 12px; padding: 14px 16px; border-bottom: 1px solid var(--warn-line); background: var(--warn-bg); }
+.ask:last-child { border-bottom: none; }
+.ask-n { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--warn); font-variant-numeric: tabular-nums; }
+.ask p { margin: 0; color: var(--warn); font-size: 13.5px; max-width: 62ch; }
+.ask strong { color: var(--warn); font-weight: 600; }
+
+/* ═══ code ═══════════════════════════════════════════════════════════════ */
+pre {
+  margin: 14px 0 0;
+  padding: 15px 17px;
+  background: var(--canvas);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-xs);
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+pre b { color: var(--accent); font-weight: 500; }
+pre i { color: var(--ink-mute); font-style: normal; }
+
+.files { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.files li { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); display: flex; gap: 10px; flex-wrap: wrap; }
+.files b { color: var(--ink); font-weight: 500; }
+
+footer.foot {
+  padding: 18px 40px;
+  border-top: 1px solid var(--hair);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+@media (max-width: 860px) {
+  .band { grid-template-columns: 1fr; }
+  .rail { flex-direction: row; align-items: center; justify-content: flex-start;
+          border-right: none; border-bottom: 1px solid var(--hair);
+          padding: 10px 24px; gap: 14px; }
+  .rail-tick { padding-right: 0; }
+  .rail-tick::after { display: none; }
+  .body-col { padding: 26px 24px 34px; }
+  .pair, .slots, .ab { grid-template-columns: 1fr; }
+  .guides { display: none; }
+  footer.foot { padding: 16px 24px; }
+}
+</style>
+
+<div class="sheet">
+
+  <!-- ══════════════ MASTHEAD ══════════════ -->
+  <div class="band">
+    <div class="rail"><span class="rail-tick on">00</span></div>
+    <div class="body-col">
+      <p class="eyebrow">Telco DS · Table · proposal</p>
+      <h1>Table row height: who owns the number</h1>
+      <p class="stand">
+        Our table row is 36&nbsp;pixels tall by accident. Nothing declares that number —
+        it is the sum of a padding token and a line height, which means the tallest thing
+        in any cell decides it. Add one action button and the row becomes 46, while the
+        table next to it stays 36.
+      </p>
+      <div class="meta">
+        <div class="meta-cell">
+          <span class="meta-k">Branch</span>
+          <span class="meta-v">table-row-height-model</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-k">Status</span>
+          <span class="meta-v">code only · Figma untouched</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-k">Needs</span>
+          <span class="meta-v">5 decisions from design</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-k">Owner</span>
+          <span class="meta-v">Marko Sikirica</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ 01 · THE DRIFT ══════════════ -->
+  <div class="band">
+    <div class="rail"><span class="rail-tick on">01</span></div>
+    <div class="body-col">
+      <p class="eyebrow quiet">The evidence</p>
+      <h2>Row height only looks wrong next to another table</h2>
+      <p>
+        Both tables below use the same DS tokens and the same
+        <code>space/15</code> vertical padding. Toggle the model and watch the dashed
+        guide lines, which are drawn from the left table's row boundaries and extended
+        across both. The numbers in the readout are measured from the live DOM, not
+        asserted.
+      </p>
+
+      <div class="toolbar">
+        <span class="toolbar-label">Height model</span>
+        <div class="seg" id="model-seg">
+          <button type="button" data-model="content" aria-pressed="false">Content-driven · today</button>
+          <button type="button" data-model="token" aria-pressed="true">Token-driven · proposed</button>
+        </div>
+        <span class="readout" id="model-readout" data-state="aligned">measuring…</span>
+      </div>
+
+      <div class="pair" id="pair">
+        <div class="guides" id="guides" data-state="aligned"></div>
+
+        <div class="panel">
+          <p class="panel-cap">Interfaces — text only</p>
+          <div class="panel-scroll">
+            <table class="dt" data-model="token" data-step="md" data-cap style="--row-h:36px; --ctl-h:28px">
+              <thead>
+                <tr><th aria-sort="ascending">Interface</th><th>VLAN</th><th>Throughput</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>ge-0/0/1</td><td>vlan-104</td><td>842 Mbps</td></tr>
+                <tr><td>ge-0/0/2</td><td>vlan-104</td><td>110 Mbps</td></tr>
+                <tr><td>ge-0/0/3</td><td>vlan-220</td><td>1.4 Gbps</td></tr>
+                <tr><td>xe-1/0/0</td><td>vlan-018</td><td>6.2 Gbps</td></tr>
+                <tr><td>xe-1/0/1</td><td>vlan-018</td><td>3.8 Gbps</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <p class="panel-cap">Alerts — with an action column</p>
+          <div class="panel-scroll">
+            <table class="dt" data-model="token" data-step="md" data-cap style="--row-h:36px; --ctl-h:28px">
+              <thead>
+                <tr><th aria-sort="ascending">Alert</th><th>Severity</th><th>Action</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Link flap</td><td>Critical</td>
+                  <td><div class="cell-actions"><button type="button" class="btn">Assign</button><button type="button" class="btn ghost">Open</button></div></td></tr>
+                <tr><td>CPU &gt; 85%</td><td>Warning</td>
+                  <td><div class="cell-actions"><button type="button" class="btn">Assign</button><button type="button" class="btn ghost">Open</button></div></td></tr>
+                <tr><td>BGP reset</td><td>Critical</td>
+                  <td><div class="cell-actions"><button type="button" class="btn">Assign</button><button type="button" class="btn ghost">Open</button></div></td></tr>
+                <tr><td>Cert expiry</td><td>Warning</td>
+                  <td><div class="cell-actions"><button type="button" class="btn">Assign</button><button type="button" class="btn ghost">Open</button></div></td></tr>
+                <tr><td>Disk 91%</td><td>Resolved</td>
+                  <td><div class="cell-actions"><button type="button" class="btn">Assign</button><button type="button" class="btn ghost">Open</button></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <p class="note" id="model-note"></p>
+    </div>
+  </div>
+
+  <!-- ══════════════ 02 · THE HALF FIX ══════════════ -->
+  <div class="band">
+    <div class="rail"><span class="rail-tick on">02</span></div>
+    <div class="body-col">
+      <p class="eyebrow quiet">The trap</p>
+      <h2>Deleting the padding is half the fix, and the wrong half alone</h2>
+      <p>
+        The obvious repair is to shrink the button and strip the cell's vertical padding.
+        That is correct — but only <em>after</em> the row has a declared height. On its
+        own it hands ownership of the row height from a token to whichever control happens
+        to be tallest that day.
+      </p>
+
+      <div class="slots">
+        <div class="slot-card">
+          <div class="slot-head">
+            <h3>Padding removed, no declared height</h3>
+            <span class="chip bad">unstable</span>
+          </div>
+          <div class="stage">
+            <div class="dim"><span class="dim-span pos-tall"><span>46px</span></span></div>
+            <div class="slot-rows">
+              <div class="slot-row h46">
+                <span class="tol zero t"></span><span class="tol zero b"></span>
+                <span class="lbl">Link flap</span>
+                <button type="button" class="btn">Assign</button>
+              </div>
+              <div class="slot-row h36">
+                <span class="tol zero t"></span><span class="tol zero b"></span>
+                <span class="lbl">CPU &gt; 85%</span>
+              </div>
+            </div>
+          </div>
+          <p class="slot-foot off">row height = max(control height) · 0px tolerance</p>
+          <p class="slot-note">
+            Row one is 46px because the button is 34px. Row two is 36px because it has no
+            button. Every row can now differ from its neighbour, and one component bump
+            re-heights the whole product.
+          </p>
+        </div>
+
+        <div class="slot-card">
+          <div class="slot-head">
+            <h3>Declared height, control sized to fit</h3>
+            <span class="chip good">stable</span>
+          </div>
+          <div class="stage">
+            <div class="dim">
+              <span class="dim-span pos-row"><span>36px</span></span>
+              <span class="dim-span pos-ctl"><span>28</span></span>
+            </div>
+            <div class="slot-rows">
+              <div class="slot-row h36">
+                <span class="tol t"></span><span class="tol b"></span>
+                <span class="lbl">Link flap</span>
+                <button type="button" class="btn" style="height:28px; padding-block:0; line-height:26px">Assign</button>
+              </div>
+              <div class="slot-row h36">
+                <span class="tol t"></span><span class="tol b"></span>
+                <span class="lbl">CPU &gt; 85%</span>
+              </div>
+            </div>
+          </div>
+          <p class="slot-foot on">row height = 36px token · control ≤ 28px · 4px tolerance each side</p>
+          <p class="slot-note">
+            The shaded 4px bands are not decoration. They are the tolerance that lets a
+            control gain a focus ring, or grow a pixel, without moving the row.
+          </p>
+        </div>
+      </div>
+
+      <p class="note">
+        <strong>One caveat that decides the implementation:</strong> in CSS,
+        <code>height</code> on a <code>td</code> is a <em>minimum</em>, not a maximum.
+        Declaring 36px does not stop a 34px control from stretching the row. Enforcement
+        has to come from the control ladder — never from the table CSS.
+      </p>
+    </div>
+  </div>
+
+  <!-- ══════════════ 03 · THE LADDER ══════════════ -->
+  <div class="band">
+    <div class="rail"><span class="rail-tick on">03</span></div>
+    <div class="body-col">
+      <p class="eyebrow quiet">The system</p>
+      <h2>A declared height needs a control that fits it</h2>
+      <p>
+        The DS Button is <strong>34px</strong> — <code>leading/sm 16 + 2×padding 8 +
+        2×border 1</code> — and the DS has no <code>Size</code> axis, so that is the
+        only control height that exists. The ladder splits on it: at
+        <strong>lg</strong> and <strong>xl</strong> the buttons below are the real DS
+        Button, untouched. At <strong>sm</strong> and <strong>md</strong> they are capped
+        to a size the DS does not have. Switch steps and watch which is which.
+      </p>
+
+      <div class="toolbar">
+        <span class="toolbar-label">Density</span>
+        <div class="seg" id="dens-seg">
+          <button type="button" data-step="xs" aria-pressed="false">xs · 24</button>
+          <button type="button" data-step="sm" aria-pressed="false">sm · 32</button>
+          <button type="button" data-step="md" aria-pressed="true">md · 36</button>
+          <button type="button" data-step="lg" aria-pressed="false">lg · 40</button>
+          <button type="button" data-step="xl" aria-pressed="false">xl · 48</button>
+        </div>
+        <span class="readout" id="dens-readout">row 36px · control 28px · target passes 24×24</span>
+      </div>
+
+      <div class="panel">
+        <p class="panel-cap">Devices</p>
+        <div class="panel-scroll">
+          <table class="dt" id="dens-table" data-model="token" data-step="md" data-cap style="--row-h:36px; --ctl-h:28px">
+            <thead>
+              <tr><th aria-sort="ascending">Device</th><th>Site</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>edge-rtr-01</td><td>Banja Luka</td><td>Online</td>
+                <td><div class="cell-actions"><button type="button" class="btn">Configure</button><button type="button" class="btn ghost">Restart</button></div></td></tr>
+              <tr><td>edge-rtr-02</td><td>Banja Luka</td><td>Degraded</td>
+                <td><div class="cell-actions"><button type="button" class="btn">Configure</button><button type="button" class="btn ghost">Restart</button></div></td></tr>
+              <tr><td>core-sw-11</td><td>Doboj</td><td>Online</td>
+                <td><div class="cell-actions"><button type="button" class="btn">Configure</button><button type="button" class="btn ghost">Restart</button></div></td></tr>
+              <tr><td>acc-sw-42</td><td>Prijedor</td><td>Offline</td>
+                <td><div class="cell-actions"><button type="button" class="btn">Configure</button><button type="button" class="btn ghost">Restart</button></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <p class="note" id="dens-note"></p>
+
+      <div class="tablewrap" style="margin-top:22px">
+        <table class="ref">
+          <thead>
+            <tr>
+              <th>Step</th><th>Row</th><th>Control</th><th>Tolerance</th>
+              <th>Row height</th><th>Needs a new component size</th><th>Use for</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>xs</td><td class="n">24px</td><td class="n">—</td><td class="n">—</td>
+              <td><span class="chip flat">In the DS</span></td>
+              <td><span class="chip good">No — carries no controls</span></td>
+              <td>Read-only scanning; the row itself is the only target</td>
+            </tr>
+            <tr>
+              <td>sm</td><td class="n">32px</td><td class="n">24px</td><td class="n">4px</td>
+              <td><span class="chip warn">Proposed</span></td>
+              <td><span class="chip bad">Yes — a 24px button</span></td>
+              <td>Dense monitoring for mouse-first users; sits on the a11y floor</td>
+            </tr>
+            <tr>
+              <td>md</td><td class="n">36px</td><td class="n">28px</td><td class="n">4px</td>
+              <td><span class="chip flat">In the DS</span></td>
+              <td><span class="chip bad">Yes — a 28px button</span></td>
+              <td>Today's row. The 34px DS Button leaves 1px, so the focus ring breaks out</td>
+            </tr>
+            <tr>
+              <td>lg</td><td class="n">40px</td><td class="n">34px</td><td class="n">3px</td>
+              <td><span class="chip warn">Proposed</span></td>
+              <td><span class="chip good">No — DS Button as-is</span></td>
+              <td>Several controls per row. Focus ring is 1px tighter than it wants</td>
+            </tr>
+            <tr>
+              <td>xl</td><td class="n">48px</td><td class="n">34px</td><td class="n">7px</td>
+              <td><span class="chip warn">Proposed</span></td>
+              <td><span class="chip good">No — DS Button as-is</span></td>
+              <td>Tablet use, short lists, row-as-tap-target</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="note">
+        <strong>Read the last column, not the first.</strong> The top of the ladder needs
+        <em>nothing</em> from design — the 34px button already fits a 40px or 48px row,
+        focus ring included. Only the compact end needs a size that does not exist. So the
+        real question is not "which steps do we want", it is
+        <strong>whether we raise the row to fit the button we have, or add a smaller
+        button to fit the row we have.</strong>
+      </p>
+
+      <p class="note">
+        <strong>Where compaction has to stop.</strong> WCAG 2.2 criterion 2.5.8 sets a
+        24×24 CSS-pixel floor for pointer targets, and the spacing exception does not
+        rescue an action column of three adjacent buttons. Below a 32px row the control
+        would have to drop under 24px — so <strong>32px is the floor for a row that
+        carries controls</strong>, and <code>xs</code> deliberately ships no cap at all.
+        A button dropped into a 24px row grows the row, which is a visible failure rather
+        than a silent accessibility violation.
+      </p>
+    </div>
+  </div>
+
+  <!-- ══════════════ 04 · DECISIONS ══════════════ -->
+  <div class="band">
+    <div class="rail"><span class="rail-tick on">04</span></div>
+    <div class="body-col">
+      <p class="eyebrow quiet">The changes</p>
+      <h2>Five decisions, and the order between them</h2>
+      <p>
+        Each change is small. The order is the whole point — reversed, they produce the
+        same screenshot today and a fragile table tomorrow.
+      </p>
+
+      <div class="decision">
+        <span class="dnum">4.1</span>
+        <div>
+          <h3>Who owns the row height</h3>
+          <div class="ab">
+            <div class="ab-cell now">
+              <p class="ab-k">Today</p>
+              <p>Nobody. The grid map sets <code>padding: space/15 space/30</code> and
+              <code>line-height: leading-lg</code>; 36px is the sum, 6&nbsp;+&nbsp;24&nbsp;+&nbsp;6.
+              The map comment already records a first pass that landed 6px short.</p>
+            </div>
+            <div class="ab-cell new">
+              <p class="ab-k">Proposed</p>
+              <p>The row declares <code>height</code>, zeroes
+              <code>padding-block</code>, and centres its content. Vertical space now
+              comes from centring; padding becomes leftover tolerance.</p>
+            </div>
+          </div>
+          <p class="why"><span class="why-k">Why</span>A table with actions and one
+          without have to line up, and that is only true when the number is declared
+          rather than computed. It also unlocks virtualisation later — windowed
+          rendering needs a known row height up front.</p>
+        </div>
+      </div>
+
+      <div class="decision">
+        <span class="dnum">4.2</span>
+        <div>
+          <h3>The control ladder — the actual blocker</h3>
+          <div class="ab">
+            <div class="ab-cell now">
+              <p class="ab-k">Today</p>
+              <p>The DS Button has one height. Its variant set is
+              Primary / Neutral / Subtle / Danger / Link Button — there is no
+              <strong>Size</strong> axis — and our tokens compute to
+              <code>16 + 2×8 + 2×1 = 34px</code>. That is 1px of tolerance in a 36px
+              row, and 10px of overflow in a 24px one.</p>
+            </div>
+            <div class="ab-cell new">
+              <p class="ab-k">Proposed — one of two</p>
+              <p><strong>Either</strong> raise the row so the existing 34px button fits
+              with tolerance — 42px is 34&nbsp;+&nbsp;4&nbsp;+&nbsp;4, and 40px works with
+              1px less than the focus ring wants. <strong>Or</strong> keep 36px and add a
+              DS-owned 28px size to Button, Select Field and Icon Button.</p>
+            </div>
+          </div>
+          <p class="why"><span class="why-k">Why</span>A declared row height is
+          unenforceable without one of the two. Note which way round it is: the top of
+          the ladder (40 / 48) already works with the button we have — only 32 and 36 need
+          something new. The branch currently caps heights inside the table, which is the
+          second option's shape and drifts from the DS the moment the Button changes.</p>
+        </div>
+      </div>
+
+      <div class="decision">
+        <span class="dnum">4.3</span>
+        <div>
+          <h3>The header follows the body</h3>
+          <div class="ab">
+            <div class="ab-cell now">
+              <p class="ab-k">Today</p>
+              <p>The header cell is <strong>38px</strong>
+              (4&nbsp;+&nbsp;6&nbsp;+&nbsp;18&nbsp;+&nbsp;6&nbsp;+&nbsp;4) against a
+              <strong>36px</strong> body row. A 2px mismatch nobody chose.</p>
+            </div>
+            <div class="ab-cell new">
+              <p class="ab-k">Proposed</p>
+              <p>Both read the same density token, so the header is 36px at
+              <code>md</code> and scales with every step.</p>
+            </div>
+          </div>
+          <p class="why"><span class="why-k">Why</span>A header that does not match its
+          body makes the table read as two components stacked, and breaks alignment with
+          adjacent tables exactly the way content drift does.</p>
+        </div>
+      </div>
+
+      <div class="decision">
+        <span class="dnum">4.4</span>
+        <div>
+          <h3>Density is a named level, set per view</h3>
+          <div class="ab">
+            <div class="ab-cell now">
+              <p class="ab-k">Today</p>
+              <p>Compact is set per table, so two tables in one view can legally
+              disagree — the same failure as content drift, just chosen deliberately.</p>
+            </div>
+            <div class="ab-cell new">
+              <p class="ab-k">Proposed</p>
+              <p>Five named steps, never a free value, set once per view.
+              <code>xs</code> supersedes the current compact mod rather than stacking
+              with it.</p>
+            </div>
+          </div>
+          <p class="why"><span class="why-k">Why</span>Users of data-heavy tools
+          legitimately want to choose their density. That choice belongs between named
+          levels, not on a drag handle.</p>
+        </div>
+      </div>
+
+      <div class="decision">
+        <span class="dnum">4.5</span>
+        <div>
+          <h3>Overflow becomes a designed state</h3>
+          <div class="ab">
+            <div class="ab-cell now">
+              <p class="ab-k">Today</p>
+              <p>Content that does not fit simply grows the row, so there is nothing to
+              specify and nothing to review.</p>
+            </div>
+            <div class="ab-cell new">
+              <p class="ab-k">Proposed</p>
+              <p>Every variation resolves to another <em>named</em> height: truncate
+              with a tooltip, cap multi-value cells behind a “+4” popover, give two-line
+              cells a second token applied table-wide, push extra detail into an
+              expansion panel below the row.</p>
+            </div>
+          </div>
+          <p class="why"><span class="why-k">Why</span>Fixed rows are not a refusal to
+          handle variable content. They are a requirement that each case be decided
+          rather than defaulted — which is real design work, and none of it exists in
+          the DS yet.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ 05 · SIGN-OFF ══════════════ -->
+  <div class="band">
+    <div class="rail"><span class="rail-tick on">05</span></div>
+    <div class="body-col">
+      <p class="eyebrow quiet">What we need from design</p>
+      <h2>Five questions, then this can go into Figma</h2>
+      <p>
+        Nothing in the DS file was changed to build this. These are the deviations the
+        branch takes on its own authority, and each one needs a call before it becomes
+        DS truth.
+      </p>
+
+      <div class="asks">
+        <div class="ask">
+          <span class="ask-n">01</span>
+          <p><strong>Raise the row, or add a smaller button.</strong> The DS Button is
+          34px and there is no Size axis. Either the default row goes up to 42px and
+          <em>nothing new is needed</em>, or it stays at 36px and Button, Select Field and
+          Icon Button gain a 28px size. Our read is raising the row — ~6px of density
+          costs less than a size axis nobody owns — but the density is felt by the people
+          using the tables, so it is your call.</p>
+        </div>
+        <div class="ask">
+          <span class="ask-n">02</span>
+          <p><strong>Header 38 or body 36.</strong> One of the two numbers has to move.
+          Which one?</p>
+        </div>
+        <div class="ask">
+          <span class="ask-n">03</span>
+          <p><strong>Is Compact read-only?</strong> A 24px row cannot carry a conforming
+          control. Confirm Compact is for scanning only, or raise it to 32px.</p>
+        </div>
+        <div class="ask">
+          <span class="ask-n">04</span>
+          <p><strong>Three new steps.</strong> Approve, reject or re-number sm&nbsp;32,
+          lg&nbsp;40 and xl&nbsp;48.</p>
+        </div>
+        <div class="ask">
+          <span class="ask-n">05</span>
+          <p><strong>The overflow states.</strong> Truncation, multi-value caps, the
+          two-line height and row expansion each need a specified treatment.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ 06 · THE BRANCH ══════════════ -->
+  <div class="band">
+    <div class="rail"><span class="rail-tick on">06</span></div>
+    <div class="body-col">
+      <p class="eyebrow quiet">Implementation</p>
+      <h2>What is already running</h2>
+      <p>
+        The token-driven model is on the branch as an opt-in modifier, so both systems
+        render side by side in the component sandbox and the current default is
+        untouched. Every value is a sum of DS spacing primitives — no raw pixels.
+      </p>
+
+      <pre><i>// no --table-ctl-h → the row renders the real 34px DS Button, unmodified</i>
+<b>.cxb-grid.cxm-density-xs</b> { <i>--table-row-h</i>: 24px }                      <i>/* DS Compact · read-only  */</i>
+<b>.cxb-grid.cxm-density-lg</b> { <i>--table-row-h</i>: 40px }                      <i>/* DS Button fits, 3px    */</i>
+<b>.cxb-grid.cxm-density-xl</b> { <i>--table-row-h</i>: 48px }                      <i>/* DS Button fits, 7px    */</i>
+
+<i>// --table-ctl-h → a cap at a size the DS does not currently have</i>
+<b>.cxb-grid.cxm-density-sm</b> { <i>--table-row-h</i>: 32px; <i>--table-ctl-h</i>: 24px }  <i>/* needs a 24px button    */</i>
+<b>.cxb-grid.cxm-density-md</b> { <i>--table-row-h</i>: 36px; <i>--table-ctl-h</i>: 28px }  <i>/* needs a 28px button    */</i></pre>
+
+      <ul class="files">
+        <li><b>theme/overrides/grid.scss</b> <span>the ladder, the row-height rule, the control cap</span></li>
+        <li><b>showcase/entries/table-row-height.tsx</b> <span>the side-by-side comparison page</span></li>
+        <li><b>showcase/registry.tsx</b> <span>one entry, under a new “Proposals” group</span></li>
+      </ul>
+
+      <p class="note">
+        The control cap covers Button only — the control that actually breaks the row
+        today. Select Field and inline text editing still need it, and that gap is
+        deliberate: it is question 01 above, not an oversight to patch in code.
+      </p>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <span>Table row height · Telco DS</span>
+    <span>Branch table-row-height-model · Figma untouched</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* The DS Button is 34px (leading/sm 16 + 2×padding 8 + 2×border 1) and the DS has
+     no Size axis, so `ctl: null` means "use the real DS Button, unmodified". Only the
+     two steps whose row is shorter than 34 + tolerance need a cap — and that cap is
+     a size the DS does not currently have. */
+  var DS_BUTTON_H = 34;
+
+  var STEPS = {
+    xs: { row: 24, ctl: null, pass: false,
+      note: "At <strong>xs</strong> the row is 24px. A control small enough to fit would be 16px — under the 24×24 minimum, and too close to its neighbours to use the spacing exception. No cap is applied, so the real DS Button keeps its 34px and visibly grows the row. <strong>xs is a read-only density.</strong>" },
+    sm: { row: 32, ctl: 24, pass: true,
+      note: "At <strong>sm</strong> the row is 32px, so the 34px DS Button does not fit at all. It needs a <strong>24px</strong> size — exactly on the accessible minimum. That size does not exist in the DS today." },
+    md: { row: 36, ctl: 28, pass: true,
+      note: "At <strong>md</strong> — today's row — the 34px DS Button technically fits with 1px to spare, but its focus ring needs 2px more, so it needs a <strong>28px</strong> size. That size does not exist in the DS today either." },
+    lg: { row: 40, ctl: null, pass: true,
+      note: "At <strong>lg</strong> the row is 40px and this is the <strong>real 34px DS Button, unmodified</strong> — 3px of tolerance each side. Nothing new is needed from design; the focus ring is 1px tighter than it wants." },
+    xl: { row: 48, ctl: null, pass: true,
+      note: "At <strong>xl</strong> the row is 48px and again this is the <strong>real 34px DS Button, unmodified</strong> — 7px of tolerance each side, focus ring included. Comfortable for tablet use and rows that are themselves tap targets." }
+  };
+
+  /* ── section 01 · model toggle + measured guide lines ─────────────────── */
+  var pair = document.getElementById("pair");
+  var guides = document.getElementById("guides");
+  var modelSeg = document.getElementById("model-seg");
+  var modelReadout = document.getElementById("model-readout");
+  var modelNote = document.getElementById("model-note");
+  var pairTables = pair.querySelectorAll("table.dt");
+  var panels = pair.querySelectorAll(".panel");
+
+  var NOTES = {
+    content: "Identical padding, unequal rows. The right table is taller because a 34px button plus 12px of padding beats a 24px line box plus 12px of padding. <strong>Consistent padding does not produce consistent rows</strong> — only a declared height does.",
+    token: "The row declares 36px and the button is capped at 28px, centred, with 4px left over above and below. Adding a control is now a non-event: anything at or under the cap slots in without moving anything."
+  };
+
+  function drawGuides() {
+    var body = panels[0].querySelector("tbody");
+    if (!body) return;
+    var top = pair.getBoundingClientRect().top;
+    var rows = body.querySelectorAll("tr");
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < rows.length; i++) {
+      var line = document.createElement("div");
+      line.className = "guide";
+      line.style.top = (rows[i].getBoundingClientRect().bottom - top) + "px";
+      frag.appendChild(line);
+    }
+    guides.replaceChildren(frag);
+  }
+
+  function measurePair() {
+    var left = panels[0].querySelector("tbody tr");
+    var right = panels[1].querySelector("tbody tr");
+    if (!left || !right) return;
+    var l = Math.round(left.getBoundingClientRect().height);
+    var r = Math.round(right.getBoundingClientRect().height);
+    var aligned = l === r;
+    modelReadout.textContent = "left " + l + "px · right " + r + "px · " +
+      (aligned ? "aligned" : "drift " + Math.abs(r - l) + "px per row");
+    modelReadout.dataset.state = aligned ? "aligned" : "drift";
+    guides.dataset.state = aligned ? "aligned" : "drift";
+  }
+
+  function refreshPair() {
+    requestAnimationFrame(function () { drawGuides(); measurePair(); });
+  }
+
+  function setModel(model) {
+    for (var i = 0; i < pairTables.length; i++) {
+      pairTables[i].dataset.model = model;
+    }
+    var buttons = modelSeg.querySelectorAll("button");
+    for (var j = 0; j < buttons.length; j++) {
+      buttons[j].setAttribute("aria-pressed", String(buttons[j].dataset.model === model));
+    }
+    modelNote.innerHTML = NOTES[model];
+    refreshPair();
+  }
+
+  modelSeg.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (b) setModel(b.dataset.model);
+  });
+
+  /* ── section 03 · density ladder ──────────────────────────────────────── */
+  var densSeg = document.getElementById("dens-seg");
+  var densTable = document.getElementById("dens-table");
+  var densReadout = document.getElementById("dens-readout");
+  var densNote = document.getElementById("dens-note");
+
+  function setStep(key) {
+    var step = STEPS[key];
+    if (!step) return;
+    densTable.dataset.step = key;
+    densTable.style.setProperty("--row-h", step.row + "px");
+    densTable.style.setProperty("--ctl-h", (step.ctl || step.row) + "px");
+
+    /* `data-cap` is what switches the control cap on. Absent → the table renders the
+       real 34px DS Button. */
+    if (step.ctl) { densTable.setAttribute("data-cap", ""); }
+    else { densTable.removeAttribute("data-cap"); }
+
+    var buttons = densSeg.querySelectorAll("button");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute("aria-pressed", String(buttons[i].dataset.step === key));
+    }
+
+    densReadout.textContent = "row " + step.row + "px · control " +
+      (step.ctl ? step.ctl + "px · NEW size needed" : DS_BUTTON_H + "px DS Button as-is") +
+      " · target " + (step.pass ? "passes" : "fails") + " 24×24";
+    densReadout.dataset.state = step.pass ? "aligned" : "drift";
+    densNote.innerHTML = step.note;
+  }
+
+  densSeg.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (b) setStep(b.dataset.step);
+  });
+
+  /* ── init ─────────────────────────────────────────────────────────────── */
+  setModel("token");
+  setStep("md");
+
+  window.addEventListener("resize", refreshPair);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(refreshPair);
+  }
+})();
+</script>
+
+</body>
+</html>

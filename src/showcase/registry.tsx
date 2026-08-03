@@ -20,6 +20,7 @@ import { SliderShowcase } from "./entries/slider";
 import { SwitchShowcase } from "./entries/switch";
 import { TabbarShowcase } from "./entries/tabbar";
 import { TableShowcase } from "./entries/table";
+import { TableRowHeightShowcase } from "./entries/table-row-height";
 import { StatusIconShowcase } from "./entries/statusicon";
 import { WizardShowcase } from "./entries/wizard";
 import { TimelineShowcase } from "./entries/timeline";
@@ -83,6 +84,10 @@ export const showcaseEntries: ShowcaseEntry[] = [
     { id: "table", label: "Table", group: "Components", component: TableShowcase },
     { id: "wizard", label: "Wizard", group: "Components", component: WizardShowcase },
     { id: "timeline", label: "Vertical Wizard", group: "Components", component: TimelineShowcase },
+    // "Proposals" — code-only studies that are NOT DS components yet. They exist to be
+    // reviewed against the real DS and taken back INTO Figma, so they sit in their own
+    // nav group rather than pretending to be part of the shipped catalog.
+    { id: "table-row-height", label: "Table row height", group: "Proposals", component: TableRowHeightShowcase },
 ];
 
 /**

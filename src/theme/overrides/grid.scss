@@ -12,6 +12,7 @@
 // + space/05 (2) pad. The default data map sets the line box to leading-lg (24, for
 // the 36px default row), so Compact must pull the line box back to the DS 20px slot
 // (space/50) — otherwise it would inherit 24 and render 2+24+2 = 28px.
+@use "sass:map";
 @use "../../_tokens" as *;
 
 // DS neutral up/down chevron PAIR — reproduced EXACTLY from the node (Table Header Cell
@@ -109,4 +110,116 @@ $sort-neutral-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000
     -webkit-mask: $sort-neutral-mask center / contain no-repeat;
     mask: $sort-neutral-mask center / contain no-repeat;
     pointer-events: none;
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// TOKEN-DRIVEN ROW HEIGHT — opt-in `mod="density-*"` (PROPOSAL, not yet the DS)
+// ═════════════════════════════════════════════════════════════════════════════
+// The rules ABOVE (and `maps/grid.scss`) implement the DS Table as a CONTENT-DRIVEN
+// row: the map sets `padding: space/15 space/30` + `line-height: leading-lg`, and the
+// 36px row height falls out of that arithmetic (6 + 24 + 6). Nothing declares a
+// height, so the row is whatever its tallest cell content needs — put a stock 34px
+// `Button` in an action column and the row silently becomes 46px, while a text-only
+// table beside it stays 36px. Consistent padding does NOT produce consistent rows.
+//
+// This block adds the alternative model as an OPT-IN mod so both can be rendered
+// side by side (showcase entry `table-row-height`): the ROW declares its height, and
+// every in-row control is capped below it. Row height becomes a token, and vertical
+// padding becomes the leftover tolerance after a centred control — not a spacer.
+//
+// ── LADDER RUNG JUSTIFICATION (css-conventions vars → map → raw CSS) ─────────────
+// Rung 1 — no theme var. `cx-theme-variables` exposes `gridDataPaddingX/Y`,
+//   `gridDataLineHeight`, `gridHeaderPaddingX/Y` … but NO row-height key at all
+//   (checked `ThemeVariables.ts`), so there is nothing to point at a DS token.
+// Rung 2 — reachable for the DEFAULT only, not for a ladder. A single `height` WOULD
+//   ride in `$cx-grid-data-state-style-map.default` (that map's `default` block is
+//   emitted onto `td.cxs-pad`), and that is where it belongs the day this model
+//   becomes the default. But a DENSITY LADDER needs one rule per step, and cx Grid
+//   ships NO `$cx-grid-mods` map to merge mods into (its block mods are hardcoded in
+//   Grid.scss) — the same reason `.cxm-compact` above is raw CSS.
+// Rung 3 — therefore raw, mod-scoped CSS here.
+//
+// ── THE LADDER ──────────────────────────────────────────────────────────────────
+// No raw px: every step is a sum of DS space primitives, and every control cap is
+// `row − space/20` — the "row − 8" rule, i.e. 4px of tolerance above and below a
+// centred control, which is what lets a control gain a focus ring without moving the
+// row. `md` reproduces the DS 36px exactly; `xs` reproduces the DS Compact 24px.
+// `sm` / `lg` / `xl` are PROPOSED — they are NOT in the Telco DS and must be signed
+// off by the designer before they are treated as real.
+//
+// `xs` carries `ctl: null` deliberately: 24 − 8 = 16px, well under the WCAG 2.5.8
+// 24×24 floor, and three buttons in an action column are too close together to use
+// the spacing exception. So `xs` ships NO control cap — a control dropped into an
+// `xs` row grows the row, which is a VISIBLE failure rather than a silent
+// accessibility violation. `xs` is a read-only density.
+$row-h-xs: $space-60; // 24 — DS Table Cell Mod=Compact (CONFIRMED)
+$row-h-sm: $space-70; // 32 — PROPOSED
+$row-h-md: $space-15 * 2 + $space-60; // 36 — DS default row (CONFIRMED, 833:2473)
+$row-h-lg: $space-80; // 40 — PROPOSED
+$row-h-xl: $space-80 + $space-20; // 48 — PROPOSED
+
+$grid-density-steps: (
+    xs: (row: $row-h-xs, ctl: null),
+    sm: (row: $row-h-sm, ctl: $row-h-sm - $space-20),
+    md: (row: $row-h-md, ctl: $row-h-md - $space-20),
+    lg: (row: $row-h-lg, ctl: $row-h-lg - $space-20),
+    xl: (row: $row-h-xl, ctl: $row-h-xl - $space-20),
+);
+
+// Every density step, and the subset that carries a control cap (`xs` excluded — the
+// cap rule must NOT match it, or `padding-block: 0` alone would shrink its buttons
+// below the accessible floor instead of leaving them to grow the row).
+$density-mods: ".cxm-density-xs, .cxm-density-sm, .cxm-density-md, .cxm-density-lg, .cxm-density-xl";
+$density-mods-interactive: ".cxm-density-sm, .cxm-density-md, .cxm-density-lg, .cxm-density-xl";
+
+@each $step, $cfg in $grid-density-steps {
+    .cxb-grid.cxm-density-#{$step} {
+        --table-row-h: #{map.get($cfg, row)};
+
+        @if map.get($cfg, ctl) != null {
+            --table-ctl-h: #{map.get($cfg, ctl)};
+        }
+    }
+}
+
+// (1) The ROW owns the height; the cell owns only HORIZONTAL spacing. `padding-block:
+// 0` is only safe BECAUSE a height is declared on the same rule — removing the
+// padding on its own would just transfer control of the row height from the padding
+// token to whichever control happens to be tallest. `vertical-align: middle` is
+// declared explicitly rather than left to the UA default (omission ≠ none), since the
+// centring is what replaces the padding as the source of vertical space.
+//
+// ⚠️ `height` on a `td` is a MINIMUM, not a maximum — this rule alone does NOT stop a
+// 34px control from stretching the row. Enforcement comes from rule (3), the control
+// ladder. Do not "fix" a drifting row by touching this rule.
+.cxb-grid:is(#{$density-mods}) .cxe-grid-data td.cxs-pad {
+    height: var(--table-row-h);
+    padding-block: 0;
+    vertical-align: middle;
+}
+
+// (2) The HEADER row takes the SAME density token as the body. Our DS-reconciled
+// header is 38px (space/10 4 + space/15 6 + line 18 + 6 + 4) against a 36px body row
+// — a 2px mismatch that reads as two components stacked and breaks alignment with any
+// adjacent table. This pins both to one token. ⚠️ That 2px is a DEVIATION from the DS
+// node and needs designer sign-off (see the showcase entry).
+.cxb-grid:is(#{$density-mods}) .cxe-grid-col-header {
+    height: var(--table-row-h);
+    padding-block: 0;
+}
+
+// (3) Every in-row control is capped BELOW the row height. cx's Button computes its
+// own height as `line-height + 2×padding-y + 2×border` (34px with the DS tokens:
+// 16 + 2×8 + 2×1), which is 2px under a 36px row — no room for a focus ring — and
+// 10px over a 24px Compact row. Capping re-centres the text via `line-height` because
+// `padding-block` is zeroed; border-box means the cap is the OUTER height.
+//
+// ⚠️ INCOMPLETE LADDER. This covers `Button` only, because that is the control that
+// actually breaks the row today. `LookupField` / `TextField` (inline editing) need the
+// same treatment, and the real fix is a DS-owned `Size` variant on those components
+// rather than a table-scoped cap — see the showcase entry's open questions.
+.cxb-grid:is(#{$density-mods-interactive}) .cxe-grid-data td .cxb-button {
+    height: var(--table-ctl-h);
+    padding-block: 0;
+    line-height: calc(var(--table-ctl-h) - 2 * #{$cx-button-border-width});
 }
