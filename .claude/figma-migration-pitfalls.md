@@ -217,6 +217,30 @@ composition. I assumed uniform geometry from a value token + a thumbnail.
 
 ---
 
+## P10. A DS elevation effect + a 1px border = ONE rim in Figma, TWO in CSS (Slider, 2026-08-03)
+
+**What happened.** The DS Slider handle is 16px with a 1px `#fafafa` stroke and the
+`cx/sliders/box-shadow` effect (drop + a 1px **inset highlight**). I wired the handle's
+shadow to the existing composite `--shadow-30`, which bundles that inset highlight. The
+knob rendered **blurry** — soft, undersized dark core.
+
+**Root cause.** Figma paints an **inside stroke OVER** the effect's inner shadow, so the
+DS render shows a **single** 1px light rim. CSS paints the `inset` box-shadow **inside**
+the border, so you get **two** stacked near-white rings. Pixel-measured across the knob
+centre — Figma (`4872:11285`, row 11): `#fafafa` · 14px `#494950` core · `#fafafa`. Ours:
+`#fafafa` + `#f3f3f4` · 12px core · mirrored. At 16px, 2px of light rim reads as blur.
+
+**Rules.**
+- **When an element has BOTH a light 1px border and a DS elevation effect, use the
+  DROP-ONLY shadow** (`--shadow-30-drop` / `-40-drop` / `-50-drop`) — the border already
+  IS the highlight edge. The composites are for borderless surfaces.
+- **The smaller the element, the more a 1px error reads as "blurry", not "off".** If a
+  small control looks soft, diff the actual pixels against the Figma PNG (decode both,
+  dump the scanline through the centre) — "looks blurry" is usually an extra ring or a
+  half-pixel, and the scanline names it in one shot.
+
+---
+
 ## The meta-rule
 
 Every reconciliation has THREE inputs, and each needs its own tool:

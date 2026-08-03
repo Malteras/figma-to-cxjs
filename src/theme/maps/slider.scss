@@ -1,12 +1,13 @@
-// Slider — DS reconciliation for the cx-theme-variables Slider maps.
+// Slider — DS reconciliation for the cx-theme-variables Slider handle map.
 //
 // Source of truth: the Telco DS Slider node (file YNlF4oqlgUjnRPRW7AWVZg, node
 // 4872:11286, page "Form Elements" → section "Inputs"). The real variant set is
 //
-//   Mod (Standard · Range) × State (Default · Disabled)  → three drawn symbols
+//   Mod (Standard · Range) × State (Default · Hover · Focus · Disabled)
 //
-// with NO Hover, Focus, or Active variant — genuine DS omissions (drilled
-// per-symbol; the flattened render is truth, the bound variables give values).
+// — EIGHT symbols. (Hover + Focus were added to the DS after the first pass; the
+// earlier "no Hover/Focus, a11y-invented defaults flagged to the designer" note is
+// superseded — that gap is closed. Still no separate Active/press variant.)
 //
 // Slider maps 1:1 to the CxJS `Slider` widget (kind-1, like Switch/Radio), so
 // there is NO component folder: used directly in the showcase, variants via props.
@@ -16,60 +17,62 @@
 // bind `value` (→ `to`, `showTo`; `from` stays at `minValue`, hidden) and two
 // handles when you bind `from`+`to` (both `showFrom`+`showTo`). See the showcase.
 //
-// COLOURS come from the cx theme variables, mapped to the DS tokens in the
-// `themePreset` (src/index.tsx) — the SAME mechanism as every other cx colour:
-//   sliderAxisColor        → strong/background-active  → the TRACK  (--cx-slider-axis-color)
-//   sliderRangeColor       → positive/background       → the FILL   (--cx-slider-range-color)
-//   sliderHandleColor      → positive/background       → the HANDLE (--cx-slider-handle-color)
-//   sliderHandleBorderColor→ positive/border           → the border (--cx-slider-handle-border-color)
-// So there are NO raw axis/range overrides here, and the overrides layer's
-// focus/active handle rules (which read --cx-slider-handle-color) resolve green
-// for free. Sizes stay on cx defaults (axis 6px, handle 18px); the DS gave no
-// axis-size token and radius/xxs is a no-op on the thin already-rounded track.
-// Disabled = the normal look at 50% opacity, already correct from cx
-// (`.cxb-slider.cxs-disabled { opacity: 0.5 }` = opacity/disabled).
+// COLOURS/SIZES/ELEVATION need NO map — the DS now ships a `cx-sliders/*` component
+// token collection, so slider joined the #15 static `--cx-slider-*` layer in
+// tailwind.css (it used to be bridged through `themePreset`, wired to the
+// positive/* GREEN — superseded, the DS slider is grey):
+//   cx-sliders/track-color        #e6e6e7 (= canvas/background)       → the TRACK
+//   cx-sliders/range-color        #494950 (= accent/background-active)→ the FILL
+//   cx-sliders/handle-color       #494950 (= accent/background-active)→ the HANDLE
+//   cx-sliders/handle-border-color#fafafa (= subtle/background)       → the rim
+//   track-size 6 · handle-size 16 · border/base 1
+//   cx/sliders/box-shadow       = elevation/30 → --cx-slider-handle-box-shadow
+//   cx/sliders/hover-box-shadow = elevation/40 → --cx-slider-handle-hover-box-shadow
+//     (both wired to the DROP-ONLY `--shadow-*-drop` variants: the handle's 1px border
+//      is already the light rim, and stacking the composite's inset highlight inside it
+//      made the 16px knob read blurry — see the tailwind.css note.)
+// Disabled = the normal look at 50% opacity (opacity/disabled), already correct from
+// cx (`.cxb-slider.cxs-disabled { opacity: 0.5 }`).
 //
-// ⚠️ TOKEN DRIFT (render is truth, designers edit daily). The live node resolves
-// positive/background to #19864f, but the generated token layer (tailwind.css)
-// still carries #23be70 for `--color-positive-background` (positive/border matches).
-// The var binding is correct; the green becomes exact once #5 re-syncs the token.
-//
-// §6 DS-subset strip — the handle inherits cx's `$cx-slider-handle-styles` state
-// map (default/hover/focus/active) whose SHADOWS + focus RING are hardcoded in the
-// cx map (not theme vars), so they can't be reached from the preset — strip them
-// here. Colours are NOT touched (they come from the preset vars above):
-//   - `default`/`hover` box-shadow (cx's grey knob shadow + hover glow) → `none`.
-//     The DS knob has no scalar shadow token → explicit no-op (omission ≠ none).
-//   - `focus` BLUE ring `rgba(77,144,254,.8)` → cx theme ring
-//     `--cx-theme-focus-box-shadow` (the SAME a11y focus reused by Button/Checkbox/
-//     Radio/Switch); the border is pinned back to the green handle-border var so the
-//     ring reads cleanly (cx's focus map would otherwise turn it blue).
-//   - `active` grey press `rgb(220,220,220)` → pinned back to the green handle var.
-// hover + focus are DS gaps → a11y-neutral defaults (⚠️ flagged to the designer).
+// §6 DS-subset strip — what is left for this file is the handle's two interactive
+// states, which cx-theme-variables wires to the WRONG source:
+//   - `hover`: theme-variables only swaps the box-shadow (correct, elevation/40 via
+//     the var). The DS ALSO recolours the knob to `accent/background-hover` #595964
+//     — the same hover fill the Switch track uses — so add that here. The track and
+//     the fill do NOT change on hover (confirmed per-variant on the render).
+//   - `focus`: theme-variables paints the generic `--cx-theme-focus-box-shadow`. The
+//     DS Focus variants carry the "Focus ring" effect ON THE HANDLE — teal
+//     `global/text-accent` #0c7279 spread 2 over a white spread 1, i.e. the SAME ring
+//     as Switch/Menu/Tab/List/Pagination, and it REPLACES the elevation shadow (the
+//     focused handle shows no elevation/30; the unfocused second handle in the Range
+//     Focus symbol keeps it). `surface-background` fills the 1px gap instead of the
+//     literal #FFFFFF so the ring stays right in dark mode. Handle fill/border are
+//     unchanged on focus (theme-variables already pins the fill; pin the border too so
+//     cx's blue can't leak in).
+// `active` needs no key: theme-variables already pins the pressed knob back to the
+// handle fill/border vars, and the DS has no press variant.
 @use "cx/src/maps" as *;
 @use "cx/src/util/scss/deep-merge" as *;
+
+// Comma lists can't sit inline as a map value (the comma would parse as a new map
+// entry) — same wrapper the Tab focus ring uses.
+$ds-slider-focus-shadow: (
+    0 0 0 1px var(--color-surface-background),
+    0 0 0 2px var(--color-global-text-accent)
+);
 
 $cx-slider-handle-styles: cx-deep-map-merge(
     $cx-slider-handle-styles,
     (
-        // No DS knob shadow → strip cx's default handle shadow (colour untouched).
-        default: (
-            box-shadow: none,
-        ),
-        // No DS hover variant → strip cx's grey glow (neutral). ⚠️ flagged to designer.
+        // DS hover recolours the knob; the elevation swap is already var-driven.
         hover: (
-            box-shadow: none,
+            background-color: var(--color-accent-background-hover),
         ),
-        // No DS focus variant → cx theme ring instead of cx's blue; pin the border back
-        // to the green handle-border var so the ring reads cleanly. ⚠️ flagged to designer.
+        // DS teal ring on the handle, replacing both cx's blue and the elevation.
         focus: (
             border-color: var(--cx-slider-handle-border-color),
-            box-shadow: var(--cx-theme-focus-box-shadow),
+            box-shadow: $ds-slider-focus-shadow,
             outline: none,
-        ),
-        // No DS press variant → keep the green knob (strip cx's grey press).
-        active: (
-            background: var(--cx-slider-handle-color),
         ),
     )
 );

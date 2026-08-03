@@ -1001,47 +1001,48 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
 - **Kind-1 (1:1 CxJS widget) — themed, NOT wrapped.** Maps directly to the CxJS
   `Switch` (Button/Checkbox/Radio model): **no `components/switch/` folder**. Used
   directly in the showcase; variants are props (`value`, `disabled`).
-- **Variant set = Value × State, FOUR variants** (`Selected`/`Unselected` ×
-  `Default`/`Disabled`) — node `110:170`/`110:179`/`110:172`/`110:185`. NO Hover,
-  Focus, Error, or intermediate state (drilled **per-variant**, per the P1/P2 lesson).
+- **Variant set = Value × State, EIGHT variants** (`Selected`/`Unselected` ×
+  `Default`/`Hover`/`Focus`/`Disabled`) — nodes `110:170`/`5398:10494`/`5399:10506`/
+  `110:179` (Selected) and `110:172`/`5399:10518`/`5399:10524`/`110:185` (Unselected).
+  NO Error or intermediate state (drilled **per-variant**, per the P1/P2 lesson).
+  ⚠️ **Hover + Focus were added to the DS after the first pass** (the earlier "NO Hover,
+  Focus — a11y-invented defaults, flagged to Marko" note is superseded — that gap is
+  closed). Recheck 2026-08-03; the invented `color-mix` hover and the generic
+  `--cx-theme-focus-box-shadow` ring were both replaced by the real DS values.
 - **Colours/sizes need NO map — the `cx-switch/*` token layer (#15) covers them.**
   Unlike Checkbox/Radio, cx's `Switch` takes colours/sizes as **SCSS mixin args**
   (`$cx-default-switch-*`), and cx-theme-variables already bridges those to the
   `--cx-switch-*` vars #15 emits. So the token layer alone themes the widget:
-  - `cx-switch/axis-background-color` #7a7a85 (track/OFF, = `global/text-subtle`) **and**
-    `cx-switch/range-background-color` #050505 (fill/ON, = `global/text`) — the two now
-    **diverge**: the OFF track is the subtle slate #7a7a85 and the ON fill is near-black
-    #050505, so BOTH the knob sliding AND the track darkening signal on/off. (Updated
-    spec — drilled per-variant `110:170`/`110:172`; the earlier "single #51515c in both
-    states" is superseded. Disabled = the same colours at 50% opacity.)
-  - `cx-switch/handle-background-color` / `handle-border-color` #e4e4e7 (`global/border`)
-    — the knob. `handle-size` 16 · `width` 32 · `axis-size` 20 (track is 20 tall, knob
-    16 — knob sits inset).
+  - `cx-switch/axis-background-color` #67676f (track/OFF, = `global/text-subtle`) **and**
+    `cx-switch/range-background-color` #494950 (fill/ON, = `accent/background-active`) —
+    the two **diverge**, so BOTH the knob sliding AND the track darkening signal on/off.
+    (Values re-confirmed per-variant on `110:170`/`110:172` at the 2026-08-03 recheck;
+    the older #7a7a85/#050505 pair is superseded. Disabled = same colours at 50% opacity.)
+  - `cx-switch/handle-background-color` / `handle-border-color` #fcfcfddf
+    (`overlay/background`) — the knob. `handle-size` 16 · `width` 32 · `axis-size` 20
+    (track is 20 tall, knob 16 — knob sits inset).
 - **§6 DS-subset strip — the ONLY thing `theme/maps/switch.scss` does.** cx's handle
   has its own state map `$cx-switch-handle-styles` (separate from the field map) with
   states the DS never defines:
   - cx `hover` adds a grey glow on the **knob** (`0 0 3px rgba(128,128,128,.5)`) →
-    stripped. Hover feedback instead lives on the **track** (raw rules): both states
-    nudge the visible track toward the other state's colour via `color-mix` using ONLY
-    the two switch track tokens (no invented hex) — OFF (`.cxe-switch-axis`) darkens
-    toward the ON near-black (mix in 40% range → `rgb(75,75,82)`), ON (`.cxe-switch-range`)
-    lightens toward the OFF slate (mix in 50% axis → `rgb(63,63,69)`); `.cxe-switch-axis`
-    gets a 200ms `background-color` transition to match the range. **Magnitudes tuned for
-    visibility (verified live):** the ON pill is near-black, so a small mix is
-    imperceptible — the first pass (18%/22%) rendered but was invisible, hence ~40–50%.
-    ⚠️ the DS omits a hover variant — this is an invented a11y-neutral default, flagged to
-    the designer per P6 (same as focus below); the magnitude in particular needs Marko.
+    stripped; the DS hover variants leave the knob untouched (same fill, same per-state
+    elevation as their own default). **DS hover is a track recolour, and BOTH states
+    converge on one token:** `accent/background-hover` #595964 — OFF `.cxe-switch-axis`
+    #67676f → #595964 (darkens), ON `.cxe-switch-range` #494950 → #595964 (lightens).
+    Raw CSS (the track colour is a mixin arg, not a map slot); `.cxe-switch-axis` gets a
+    200ms `background-color` transition to match the range. (Supersedes the earlier
+    invented `color-mix` blend — the DS now specs this.)
   - cx `focus` paints a **blue** ring (`rgba(77,144,254,.8)`) on the knob → strip it
-    (handle `box-shadow: none`) and instead put the cx theme ring
-    (`--cx-theme-focus-box-shadow`) on the **whole track/pill** — the conventional,
-    far-more-visible switch focus affordance. The track has no state map (its colour is
-    a mixin arg), so this is one sliver of raw CSS: `.cxb-switch:focus .cxe-switch-axis {
-    box-shadow: var(--cx-theme-focus-box-shadow) }`. ⚠️ focus is a DS gap (no focus
-    variant) — flagged to the designer per P6; a11y-neutral default. NOTE: the
-    translucent ring reads soft on the ON near-black #050505 pill (and OK on the OFF
-    #7a7a85) — kept for consistency with the other components' focus rather than a
-    bespoke high-contrast ring.
-  - cx `active` greys the knob on press (`rgb(220,220,220)`) → pin back to idle #e4e4e7.
+    (handle `box-shadow: none`). The DS Focus variants put the **"Focus ring" effect on
+    the 32×20 pill frame**, not the knob — teal `global/text-accent` #0c7279 spread 2 over
+    a white spread 1, i.e. the SAME ring the DS uses for Menu/Tab/List/Pagination. Raw
+    CSS on the pill: `.cxb-switch:focus .cxe-switch-axis { box-shadow: 0 0 0 1px
+    var(--color-surface-background), 0 0 0 2px var(--color-global-text-accent) }` —
+    `surface-background` fills the 1px gap instead of the literal #FFFFFF so it stays
+    right in dark mode. The track colour does NOT change on focus. (Supersedes the
+    earlier generic `--cx-theme-focus-box-shadow` a11y default.)
+  - cx `active` greys the knob on press (`rgb(220,220,220)`) → pin back to the idle
+    #fcfcfddf knob (the DS still has no press variant).
   - cx `default` box-shadow = `var(--cx-switch-handle-box-shadow)`, a var #15 never
     emitted (the DS knob elevation is a drop-shadow + background-blur **Effect** with no
     scalar token) → set the no-op `none` rather than leave an invalid var. **The subtle
@@ -1053,14 +1054,15 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
     affordance, not decorative motion; consistent with the Accordion keeping its
     open/close animation. (§6 strips motion the DS doesn't *imply*, not essential
     affordance.)
-- **Token change applied** (`tailwind.css`): `--cx-switch-axis-background-color` →
-  `--color-global-text-subtle` (#7a7a85), `--cx-switch-range-background-color` →
-  `--color-global-text` (#050505). `vite build` green. Expected computed styles: OFF
-  track `rgb(122,122,133)`, ON fill `rgb(5,5,5)`, height 20px; knob `rgb(228,228,231)`
-  (#e4e4e7) 16×16, `left: 0` (OFF) → slid right (ON), `box-shadow: none`; disabled
-  `opacity: 0.5`; focus ring on the pill is the theme ring (**not** blue), no hover glow.
-  **Live dev-browser diff vs Figma pending** for the new colours (prior verification was
-  against the superseded single-#51515c spec).
+- **Token wiring** (`tailwind.css`, already resynced): `--cx-switch-axis-background-color`
+  → `--color-global-text-subtle` (#67676f), `--cx-switch-range-background-color` →
+  `--color-accent-background-active` (#494950), handle fill/border →
+  `--color-overlay-background` (#fcfcfddf). Expected computed styles: OFF track
+  `rgb(103,103,111)`, ON fill `rgb(73,73,80)`, height 20px; knob 16×16, `left: 0` (OFF) →
+  slid right (ON), `box-shadow: none`; disabled `opacity: 0.5`; **hover** track
+  `rgb(89,89,100)` in both states, knob unchanged; **focus** pill ring = 1px
+  surface-background gap + 2px teal #0c7279, track colour unchanged.
+  **Live dev-browser diff vs Figma pending** for the new hover/focus rules.
 
 ### Telco `Input Field` (`203:316`, page "Form Elements", section "Inputs")
 
@@ -1295,44 +1297,69 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   collision → files `slider.tsx`/`slider.scss`, export `SliderShowcase`, registry id `slider`.
   Look lives in `src/theme/maps/slider.scss` (registered in `theme/maps/index.scss`); no
   component folder, `<Slider>` used directly in the showcase.
-- **Variant set = Mod (Standard · Range) × State (Default · Disabled)** — three drawn symbols
-  (Standard/Default `4872:11285`, Standard/Disabled `4872:11292`, Range/Default `4872:11287`),
-  drilled per-symbol. NO Hover/Focus/Active variant in the DS (genuine omissions).
+- **Variant set = Mod (Standard · Range) × State (Default · Hover · Focus · Disabled)** — EIGHT
+  symbols: Standard `4872:11285`/`5399:10556`/`5400:10599`/`4872:11292`, Range `4872:11287`/
+  `5399:10589`/`5400:10603`/`5399:10594`, drilled per-symbol.
+  ⚠️ **Hover + Focus were added to the DS after the first pass** (recheck 2026-08-03) — the
+  earlier "NO Hover/Focus, a11y-invented defaults flagged to Marko" note is superseded, that
+  gap is closed. Still no separate Active/press variant.
 - **MOD IS NOT A CSS MOD — no §4 collision.** "Standard vs Range" is cx *usage*, not a `mod`
   class: cx renders ONE handle when you bind `value` (→ `to`, `showTo`; `from` stays hidden at
   `minValue`) and TWO handles when you bind `from`+`to` (both `showFrom`+`showTo`) — confirmed in
   `Slider.tsx:129-140`. So the showcase expresses the mods by binding, and Disabled via the
   `disabled` prop. No prompt was needed.
-- **NOT in the #15 component-token layer** (`src/index.tsx` keeps slider on `defaultPreset`),
-  unlike Switch/Checkbox/Radio — so there are NO `--cx-slider-*` DS colour vars to lean on. The
-  cx mixin ships its own SCSS defaults (axis `rgba(128,128,128,.2)`, range `#98d4ff` blue, handle
-  grey), none DS-correct. Bound straight to the DS **semantic** tokens the node resolves:
-  `strong/background-active` → the TRACK (`--color-strong-background-active`); `positive/background`
-  → the FILL + HANDLE (`--color-positive-background`); `positive/border` → the HANDLE border
-  (`--color-positive-border`); `radius/xxs` → the track corner; `opacity/disabled` → cx already
-  does `.cxs-disabled{opacity:.5}`.
-- **§6 strip (handle inherits cx's `$cx-slider-handle-styles`, identical to Switch's):** default
-  box-shadow `0 0 3px…` → `none` (no DS knob-shadow token); hover grey glow → `none`; focus BLUE
-  ring `rgba(77,144,254,.8)` → cx theme ring `--cx-theme-focus-box-shadow` (same a11y focus reused
-  by Button/Checkbox/Radio/Switch); active grey press → pinned back to green.
-- **OVERRIDES-LAYER LEAK (the subtle one).** `cx-theme-variables/overrides` (loaded LAST, after
-  `cx/src/index`) re-emits `background-color:var(--cx-slider-handle-color)` into the handle's
-  `:focus`/`:active` rules. Because slider colours aren't in #15, `renderThemeVariables` emits
-  cx's GREY defaults for those vars → the knob reverted to grey on focus/press, defeating the map
-  merge (later rule, equal specificity, wins). Fixed by pinning `--cx-slider-handle-color` +
-  `--cx-slider-handle-border-color` to the DS greens on `.cxb-slider .cxe-slider-handle` (0,2,0
-  beats the runtime `:root` emit). Verified: focused handle computes `bg rgb(35,190,112)` + border
-  `rgb(4,157,80)` + the `#51515c`/40% 2px ring — green kept.
-- **⚠️ TOKEN DRIFT (render is truth, designers edit daily).** The live node resolves
-  `positive/background` = **#19864f**, but the generated token layer (`tailwind.css`) still carries
-  the OLD **#23be70** for `--color-positive-background` (positive/border #049d50 matches;
-  strong/background-active a hair off: live #0202030f vs repo #0202030d). Bound the semantic var
-  (mode-reactive, single source of truth), so the live fill renders **#23be70** today and will
-  become the exact DS green once the token layer re-syncs — an **issue-#5 concern, NOT a slider
-  bug**. Did NOT hardcode #19864f (no-hardcoded-hex rule).
+- **NOW in the #15 component-token layer.** The DS added a `cx-sliders/*` collection, so the
+  2026-08-03 recheck moved slider OFF the `themePreset` bridge and into the static `--cx-slider-*`
+  block in `tailwind.css` (keys added to `dsCoveredWidgetKeys` so `renderThemeVariables` can't
+  re-emit over them) — the Switch/Checkbox/Radio pattern. **The slider was also RECOLOURED off the
+  `positive/*` green** (the old preset mapping — track `strong/background-active`, fill+handle
+  `positive/background`, border `positive/border` — is dead, and with it the #19864f-vs-#23be70
+  green-drift note):
+  - `cx-sliders/track-color` #e6e6e7 (`canvas/background`) → the TRACK
+  - `cx-sliders/range-color` **and** `handle-color` #494950 (`accent/background-active`, the same
+    fill the Switch ON track uses) → the FILL + the HANDLE
+  - `cx-sliders/handle-border-color` #fafafa → the handle rim. ⚠️ **Ambiguous alias:** three
+    semantics resolve to #fafafa in light mode (`subtle/background`, `strong/background`,
+    `global/text-inverse`); wired to `subtle/background` because in dark it inverts coherently
+    (dark knob `accent/background-active` #cbcbcd = light, rim #111213 = dark) whereas
+    `strong/background` goes translucent-white and vanishes. **Light mode is identical either
+    way — only dark differs; worth a designer confirm.**
+  - `track-size` 6 · `handle-size` 16 · `border/base` 1 (cx defaults were 8/18) ·
+    `opacity/disabled` → cx already does `.cxs-disabled{opacity:.5}`.
+  - Elevation from the DS effect styles: `cx/sliders/box-shadow` = elevation/30,
+    `cx/sliders/hover-box-shadow` = elevation/40. The earlier "no DS knob-shadow token →
+    strip to none" strip is superseded — the tokens now exist. ⚠️ **Wired to the DROP-ONLY
+    `--shadow-30-drop` / `--shadow-40-drop`** (added alongside the existing `-50-drop`),
+    NOT the composites: in Figma the handle's 1px inside stroke paints OVER the effect's
+    inset highlight, so the DS renders ONE light rim, while CSS stacks border + inset and
+    renders TWO — the knob looked blurry. Pixel-measured on the Figma render (`4872:11285`,
+    row 11): `#fafafa` 1px rim then a 14px `#494950` core; our first cut gave a 2px rim
+    (`#fafafa` + `#f3f3f4`) and a 12px core. **General rule: any small element that has a
+    1px light border AND a DS elevation effect wants the `-drop` variant.**
+- **§6 strip is down to the handle's two interactive states** (cx-theme-variables already wires
+  default/hover shadows + active to the vars):
+  - `hover` — theme-variables swaps only the shadow. The DS ALSO recolours the knob to
+    `accent/background-hover` #595964 (same hover fill as the Switch track) → added as a map key.
+    Track + fill do NOT change on hover.
+  - `focus` — theme-variables paints the generic `--cx-theme-focus-box-shadow`; the DS carries the
+    "Focus ring" effect **on the handle** (teal `global/text-accent` #0c7279 spread 2 + white
+    spread 1) and it REPLACES the elevation (the unfocused second handle in the Range Focus symbol
+    keeps elevation/30). → `0 0 0 1px var(--color-surface-background), 0 0 0 2px
+    var(--color-global-text-accent)`, the same ring as Switch/Menu/Tab/List/Pagination;
+    `surface-background` fills the gap instead of the literal #FFFFFF for dark mode. Handle
+    fill/border unchanged on focus.
+  - `active` needs no key — theme-variables pins the pressed knob back to the handle vars, and the
+    DS still has no press variant.
+- **The old OVERRIDES-LAYER LEAK is moot.** It only bit because slider colours were absent from
+  #15, so `renderThemeVariables` emitted cx's grey defaults into `--cx-slider-handle-color`, which
+  the theme-variables `:focus`/`:active` rules then re-applied. With the vars now DS-correct in the
+  static layer, those same rules resolve to the DS grey by themselves.
 - **Verified live** (dev-browser, `vite dev`): Standard (one handle, fill from left), Range (two
   handles, fill between), disabled (50% opacity), focus ring on the handle — all confirmed. A real
   OS drag moved the Standard handle 40% → 83% (draggable confirmed). `vite build` green.
+  ⚠️ That pass predates the 2026-08-03 recolour + hover/focus rewire — **live diff vs Figma pending
+  again** (expected: track `rgb(230,230,231)`, fill/handle `rgb(73,73,80)` 16px, hover knob
+  `rgb(89,89,100)` + elevation/40, focus = teal ring, no elevation).
 - **DRAGGABILITY GOTCHA (bind, don't seed via `data`).** A literal `value={40}` is READ-ONLY → the
   handle can't move. Bind it AND seed the start value in one line: `value={{ bind: "$local.volume",
   defaultValue: 40 }}` (Range: `from`/`to` the same). Do NOT seed a `PrivateStore` via

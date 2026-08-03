@@ -10,12 +10,12 @@ import { Switch, PrivateStore } from "cx/widgets";
  *
  * Source of truth: the DS Switch node (file `YNlF4oqlgUjnRPRW7AWVZg`, node
  * `110:171`, page "Form Elements"). The real variant set is **Value (Selected /
- * Unselected) × State (Default / Disabled)** — four variants, with NO Hover,
- * Focus, or Error state in the DS; hover + focus are added as a11y-neutral
- * defaults (P6, flagged to the designer). The track colour changes with the
- * `value`: OFF is the subtle slate `#7a7a85`, ON is the near-black `#050505`,
- * and the `#e4e4e7` knob slides — both driven by the `value` prop. On hover the
- * visible track nudges toward the other state's colour. Disabled = 50% opacity.
+ * Unselected) × State (Default / Hover / Focus / Disabled)** — eight variants
+ * (Hover + Focus were added to the DS later; no Error state). The track colour
+ * changes with the `value`: OFF is the slate `#67676f`, ON is `#494950`, and the
+ * `#fcfcfddf` knob slides — both driven by the `value` prop. Both hover states
+ * converge on `accent/background-hover`; focus draws the DS teal ring around the
+ * pill. Disabled = 50% opacity.
  *
  * The static gallery uses literal `value` to show the four variants; the live
  * section binds to a `PrivateStore` so the toggle + focus ring are real.
@@ -33,7 +33,8 @@ export const SwitchShowcase = createFunctionalComponent(() => (
             <h1 class="text-xl font-semibold text-global-text">Switch button</h1>
             <p class="text-sm text-global-text-subtle">
                 Leaf widget → CxJS <code>Switch</code>. DS variants Value
-                (Selected/Unselected) × State (Default/Disabled) are expressed
+                (Selected/Unselected) × State (Default/Hover/Focus/Disabled) are
+                expressed
                 with the <code>value</code> and <code>disabled</code> props; the
                 DS styling comes from the token layer + the widget theme map.
             </p>

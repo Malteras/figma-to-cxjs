@@ -6,15 +6,16 @@ import { KeyboardSlider } from "../../components/keyboard-slider";
 /**
  * Showcase entry for the DS **Slider** — a leaf widget mapping 1:1 to the CxJS
  * `Slider` (kind-1, like Switch/Radio). Each instance is a vanilla widget; the DS
- * look comes entirely from the §6 reconciliation in `src/theme/maps/slider.scss`
- * (green fill/handle from the `positive/*` tokens, grey track from
- * `strong/background-active`) — never per-instance CSS.
+ * look comes from the `cx-sliders/*` token layer (`--cx-slider-*` in tailwind.css)
+ * plus the §6 reconciliation in `src/theme/maps/slider.scss` — never per-instance
+ * CSS. The DS recoloured the slider off the `positive/*` green: the track is
+ * `canvas/background`, the fill and handle are `accent/background-active`.
  *
  * Source of truth: the DS Slider node (file `YNlF4oqlgUjnRPRW7AWVZg`, node
  * `4872:11286`, page "Form Elements" → "Inputs"). The real variant set is **Mod
- * (Standard / Range) × State (Default / Disabled)**, with NO Hover, Focus, or
- * Active variant — hover + focus are added as a11y-neutral defaults (P6, flagged
- * to the designer). **Mod is not a CSS mod:** a Standard slider binds `value`
+ * (Standard / Range) × State (Default / Hover / Focus / Disabled)** — hover
+ * recolours the knob to `accent/background-hover` and raises it to elevation/40;
+ * focus draws the DS teal ring on the knob. **Mod is not a CSS mod:** a Standard slider binds `value`
  * (one handle, fill from the left); a Range slider binds `from`+`to` (two handles,
  * fill between). Disabled = 50% opacity.
  *

@@ -147,6 +147,14 @@
      For overlay surfaces whose DS effect is DROP_SHADOW-only (the Tooltip's
      cx/tooltip/box-shadow has no inner-highlight, unlike Dropdown/Window). */
     --shadow-50-drop: 0 5px 20px 0 #02020326;
+    /* elevation/30 + /40 DROP only. Same reason as -50-drop, different trigger: on a
+     small element that ALSO carries a 1px light border, Figma's inside stroke paints
+     OVER the inset highlight, so the DS renders ONE light rim — CSS stacks them and
+     renders TWO, which reads as a blurred edge (measured on the 16px Slider handle:
+     DS 1px #fafafa rim + 14px core, ours 2px rim + 12px core). Use these where a
+     border already supplies the highlight edge. */
+    --shadow-30-drop: 0 0 2px 1px #02020313;
+    --shadow-40-drop: 0 1px 7px 0 #0202032d;
     --shadow-indent: inset 0 0 0 1px #0202030d;
 
     /* elevation/50 BACKGROUND_BLUR radius (14px) — the backdrop-filter part of the
@@ -334,6 +342,29 @@
     --cx-switch-handle-background-color: var(--color-overlay-background);
     --cx-switch-handle-border-color: var(--color-overlay-background);
 
+    /* cx-slider */
+    /* DS `cx-sliders/*` component tokens (node 4872:11286, re-read live 2026-08-03).
+       The slider was RECOLOURED away from the positive/* green a prior pass wired in
+       the preset: track = canvas/background #e6e6e7, fill AND handle = accent/
+       background-active #494950 (the same pair the Switch ON fill uses), handle rim =
+       subtle/background #fafafa. Elevation comes from the DS effect styles —
+       cx/sliders/box-shadow = elevation/30, cx/sliders/hover-box-shadow = elevation/40
+       (both already emitted as --shadow-30 / --shadow-40, inner highlight included). */
+    --cx-slider-axis-size: 6px;
+    --cx-slider-handle-size: 16px;
+    --cx-slider-handle-border-width: var(--border-base);
+    --cx-slider-axis-color: var(--color-canvas-background);
+    --cx-slider-range-color: var(--color-accent-background-active);
+    --cx-slider-handle-color: var(--color-accent-background-active);
+    --cx-slider-handle-border-color: var(--color-subtle-background);
+    /* DROP-only elevation: the handle's own 1px #fafafa border already IS the light
+       rim (in Figma the inside stroke paints over the effect's inset highlight, so the
+       DS renders a single 1px rim — measured: 1px rim + 14px core at 16px). Reusing the
+       composite --shadow-30/-40 stacked a SECOND near-white ring inside the border and
+       the knob read blurry (2px rim + 12px core). */
+    --cx-slider-handle-box-shadow: var(--shadow-30-drop);
+    --cx-slider-handle-hover-box-shadow: var(--shadow-40-drop);
+
     /* cx-calendar */
     --cx-calendar-border-width: var(--border-base);
     --cx-calendar-padding: 12px;
@@ -455,6 +486,8 @@
     --shadow-40: 0 1px 8px 1px #020303a6, inset 0 0 0 1px #fcfcfd13;
     --shadow-50: 0 4px 20px -1px #020303e5, inset 0 0 0 1px #fcfcfd13;
     --shadow-50-drop: 0 4px 20px -1px #020303e5;
+    --shadow-30-drop: 0 0 4px 0 #02030366;
+    --shadow-40-drop: 0 1px 8px 1px #020303a6;
     --shadow-indent: inset 0 0 0 1px #0203034d;
 }
 

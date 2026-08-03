@@ -3,10 +3,12 @@
 // Source of truth: the Telco DS Switch button node (file YNlF4oqlgUjnRPRW7AWVZg,
 // node 110:171, page "Form Elements"). The real variant set is
 //
-//   Value (Selected · Unselected) × State (Default · Disabled)  → FOUR variants
+//   Value (Selected · Unselected) × State (Default · Hover · Focus · Disabled)
+//                                                        → EIGHT variants
 //
-// with NO Hover, Focus, Error, or intermediate state — genuine DS omissions
-// (drilled per-variant; the render is truth).
+// (Hover + Focus were added to the DS after the first pass — re-drilled per-variant, the
+// render is truth. Still NO Error or intermediate state.) Both live on the TRACK, so
+// they are raw CSS in ../overrides/switch.scss, not map keys.
 //
 // Switch maps 1:1 to the CxJS `Switch` widget (kind-1, like Button/Checkbox/Radio),
 // so there is NO component folder: used directly in the showcase, variants via props.
@@ -26,11 +28,11 @@
 // the DS never defines. `$cx-switch-handle-styles` is the handle's own state map
 // (default/hover/focus/active/on…), separate from the field state map.
 //   - cx `hover` adds a grey glow on the KNOB (`0 0 3px rgba(128,128,128,.5)`) → stripped
-//     (none). Hover feedback instead lives on the TRACK (raw rules below): the DS omits a
-//     hover variant, so this is an invented a11y-neutral default (flagged to the designer).
-//   - cx `focus` paints a BLUE ring (border + box-shadow `rgba(77,144,254,.8)`). No DS
-//     focus → per the §6 a11y rule (Button/Checkbox/Radio) replace with the cx theme
-//     ring (`--cx-theme-focus-box-shadow`); keep the idle handle border.
+//     (none). The DS hover variants leave the knob untouched and recolour the TRACK to
+//     `accent/background-hover`, so hover feedback lives in the raw rules instead.
+//   - cx `focus` paints a BLUE ring (border + box-shadow `rgba(77,144,254,.8)`) on the
+//     KNOB. The DS Focus variants put their teal ring on the PILL, not the knob → strip
+//     cx's knob ring here; the pill ring is a raw rule. Keep the idle handle border.
 //   - cx `active` greys the knob on press (`rgb(220,220,220)`). No DS press → pin the
 //     knob back to its idle #e4e4e7 fill.
 //   - cx `default` box-shadow reads `var(--cx-switch-handle-box-shadow)`, which #15
@@ -54,9 +56,9 @@ $cx-switch-handle-styles: cx-deep-map-merge(
         hover: (
             box-shadow: none,
         ),
-        // No DS focus variant → strip cx's blue on the knob. The focus ring goes on the
-        // whole track/pill instead (raw rule below), the standard switch affordance —
-        // so the knob itself gets NO ring (box-shadow none), just its idle border.
+        // The DS ring sits on the pill, not the knob → strip cx's blue knob ring; the
+        // knob keeps just its idle border (box-shadow none). The pill ring is the raw
+        // rule in ../overrides/switch.scss.
         focus: (
             border-color: var(--cx-switch-handle-border-color),
             box-shadow: none,
@@ -69,6 +71,6 @@ $cx-switch-handle-styles: cx-deep-map-merge(
     )
 );
 
-// NOTE: the switch TRACK feedback (focus ring + hover colour-mix) is raw CSS — the
+// NOTE: the switch TRACK feedback (DS teal focus ring + DS hover fill) is raw CSS — the
 // track colour is a mixin ARG, not a map slot — so per the maps-folder rule it lives
 // in ../overrides/switch.scss, not here.
