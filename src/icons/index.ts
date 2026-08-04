@@ -53,3 +53,8 @@ import "./sort-asc";
 import "./check";
 import "./circle";
 import "./clock";
+// `external-link` is a NEW name (cx ships none), a real DS icon ("External link"
+// `43:2990` on the Icons page `41:68`), so this registers rather than overrides — the
+// optional trailing glyph on the DS `Link` component. No cx widget renders it
+// internally, so registering it has no app-wide side effect.
+import "./external-link";

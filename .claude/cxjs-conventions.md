@@ -66,7 +66,8 @@ report-and-classify (see Unknowns). Confirmed entries:
 | `Pagination` | `Pagination` | leaf |
 | `Select Field` | `LookupField` (chosen over `Select` — native `<select>` can't style the DS overlay/tags; see §8) | leaf |
 | `Table` (+ `Row` / `Cell` / `Header Cell`) | `Grid` (columns + records) | subtree |
-| `Nav Item` / `Nav Group` / `Nav Title` / `Menu Item` | `Menu` / `MenuItem` | subtree *(confirmed 2026-07-23 — Menu Item, see mapping §8)* |
+| `Menu Item` | `Menu` / `MenuItem` | subtree *(confirmed 2026-07-23 — see mapping §8)* |
+| `Nav Item` / `Nav Group` / `Nav Title` / `Nav Separator` (DS "Aside Nav" `41:1231`) | **catalog component** `nav` — built ON cx **`Link`** (`href`/`url`/`match` ⇒ the DS Active = current route) (built) | kind-3 |
 | List rows | `List` | subtree |
 | `Section` | `Section` | leaf |
 | `Window`, `Toast`, `Tooltip`, `Dropdown` | `Window` / `Toast` / `Tooltip` / `Dropdown` | leaf |

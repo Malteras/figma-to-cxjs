@@ -1,0 +1,108 @@
+import { createModel } from "cx/data";
+import { ClassProp } from "cx/src/core";
+// BooleanProp/StringProp come from `cx/ui` (the BUILD copy), NOT `cx/src/core`: the
+// JSX widget configs resolve to `cx/build/ui/Prop`, and the two declaration copies are
+// structurally incompatible to TypeScript.
+import { BooleanProp, ChildNode, StringProp } from "cx/ui";
+
+/**
+ * Types for the catalog **Nav** — the DS "Aside Nav" section (node `41:1231` on the
+ * "Navigation" page `2:103`). Four DS assets map into this one folder:
+ *
+ * | DS node | component |
+ * |---|---|
+ * | `Nav Item` `2:112` (`State = Idle \| Hover \| Active \| Focus`) | {@link NavItem} |
+ * | `Nav Group` `1180:3206` (`State = Collpased \| Expanded`) | {@link NavGroup} |
+ * | `Nav Title` `76:101` | {@link NavTitle} |
+ * | `Nav Separator` `76:87` | {@link NavSeparator} |
+ *
+ * **Kind-3 (catalog component), built ON cx `Link`** — decided with the user. cx ships
+ * no aside-nav widget, and the §2 hard rule says compose the closest cx widget before
+ * building from scratch. `Link` (→ `LinkButton` → `Button`) is the semantic match: the
+ * DS "Active" state is *the current route*, which is exactly what `href` + `url` +
+ * `match` resolve. The mapping table's older proposal (`Menu`/`MenuItem`) was rejected
+ * on the node: the DS Nav Item hover is `canvas/backgorund-hover` (**opaque** #f2f2f3)
+ * while the already-themed DS Menu Item hover is `strong/background-hover`
+ * (translucent) — one `.cxb-menuitem` map cannot carry both — and Menu's "active" means
+ * the *keyboard cursor*, a different concept from a current route.
+ *
+ * `NavItem` passes `baseClass="navitem"` to `Link`, which opts the element OUT of the
+ * `.cxb-link` rules the DS *Link* component owns (accent colour + hover underline) while
+ * keeping every routing/`active` behaviour. All nav styling therefore lives under this
+ * component's own `.nav_*` BEM block, with no cascade fight against the Link theme.
+ *
+ * Prop surface, per §7 ("not every Figma property is a CxJS prop"):
+ *  - DS `State` (Idle / Hover / Active / Focus) is **not** a prop — Idle/Hover/Focus are
+ *    CSS states and Active is derived from `href` vs `url`.
+ *  - DS `hasIcon` is a **layer-visibility** toggle → dropped; the `icon` prop's presence
+ *    is the signal (`Link` renders nothing for an undefined icon).
+ *  - DS `chevronSpace` (a 16px empty "Chevron Space" layer, default `false`) is a Figma
+ *    alignment-preview artifact → dropped. Only {@link NavGroup} renders a real chevron,
+ *    and it fills that slot itself.
+ *  - DS `State = Collpased | Expanded` on the group (DS typo preserved only here, not in
+ *    code) is **internal interaction state** → a `PrivateStore` flag, see {@link $local}.
+ */
+export interface NavProps {
+    /** the nav's rows — an open slot; nest `NavItem` / `NavGroup` / `NavTitle` / `NavSeparator` */
+    children?: ChildNode | ChildNode[];
+    /** extra class on the nav root */
+    className?: ClassProp;
+}
+
+export interface NavItemProps {
+    /** row label */
+    text?: StringProp;
+    /** leading 16px glyph — omit it and no icon renders (the DS `hasIcon` toggle, §7) */
+    icon?: StringProp;
+    /** target route, e.g. `~/reports`; feeds cx's current-route matching */
+    href?: StringProp;
+    /** binding to the current url — when it matches `href`, the DS "Active" fill applies */
+    url?: StringProp;
+    /** how `href` is compared to `url`; cx default is `equal` */
+    match?: "equal" | "prefix" | "subroute";
+    /** force the active state instead of deriving it from `href`/`url` */
+    active?: BooleanProp;
+    /** click handler, for navs driven by state rather than routes */
+    onClick?: (e: any, instance: any) => void;
+    /** extra class on the row */
+    className?: ClassProp;
+}
+
+export interface NavGroupProps {
+    /** group header label */
+    text?: StringProp;
+    /** leading 16px glyph on the header row */
+    icon?: StringProp;
+    /** the group's rows, revealed when expanded — an open slot */
+    children?: ChildNode | ChildNode[];
+    /** extra class on the group root */
+    className?: ClassProp;
+}
+
+export interface NavTitleProps {
+    /** the section label — rendered uppercase by the DS type style (`text/label/xs`) */
+    text?: StringProp;
+    /** extra class on the title */
+    className?: ClassProp;
+}
+
+export interface NavSeparatorProps {
+    /** extra class on the separator */
+    className?: ClassProp;
+}
+
+/**
+ * Local model for each `NavGroup`'s private `PrivateStore` sub-store. `expanded` is the
+ * group's open/closed flag — internal interaction state, scoped per instance, never
+ * bridged to the parent store (the same treatment the Accordion item and the split
+ * button's menu flag get). Groups expand independently; the `Nav` container holds no
+ * state and imposes no single-open behaviour, because the DS encodes none.
+ */
+interface NavGroupLocal {
+    $local: {
+        /** group open/closed — private to this instance's sub-store */
+        expanded: boolean;
+    };
+}
+
+export const { $local } = createModel<NavGroupLocal>();

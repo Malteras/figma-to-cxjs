@@ -1,0 +1,47 @@
+// Link — the DS bits the cx map can't carry.
+//
+// `Link.scss` emits ONLY `.cxb-link:hover` and `.cxb-link.cxs-active`; the widget has
+// no `default` or `focus` map slot, so the DS Idle look (1789:7252) and the a11y focus
+// ring are raw CSS here. Loaded after cx/src/index (see ../index.scss) so these win the
+// cascade. See ../maps/link.scss for the node references and the widget-choice notes.
+@use "../../_tokens" as *;
+
+// Idle — DS `global/text-accent` at font/size/md 13 / regular 400 / line-height md 18,
+// no underline. The inline-flex row + gap space/10 (4) is the DS "Content" frame, which
+// sits the optional trailing "External link" glyph (43:2990) beside the label; the icon
+// slot inherits `currentColor`, so it tracks the link colour and light/dark mode.
+//
+// `text-decoration: none` is set explicitly: the element is an <a>, so the UA default is
+// an underline in every state, and the DS underlines on hover ONLY.
+.cxb-link {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-10;
+    color: $color-global-text-accent;
+    font-size: $font-size-md;
+    font-weight: $font-weight-regular;
+    line-height: $line-height-md;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.cxb-link > svg {
+    flex: 0 0 $space-40;
+    width: $space-40;
+    height: $space-40;
+}
+
+// Focus — 🛑 P6 GAP: the DS Link set (1789:7253) defines Idle and Hover ONLY, with no
+// focus variant, and a link is interactive, so shipping it without a focus affordance
+// would be an a11y regression. Per the mandatory-states rule we apply the cx theme's
+// focus token as the default and flag the gap to the designer (Marko Sikirica) — this
+// is the one un-reconciled value in the component. Keyboard-only (`:focus-visible`),
+// matching the ring policy used by the Menu Item, Nav row and Accordion header.
+.cxb-link:focus {
+    outline: none;
+}
+
+.cxb-link:focus-visible {
+    border-radius: $radius-sm;
+    box-shadow: var(--cx-theme-focus-box-shadow);
+}

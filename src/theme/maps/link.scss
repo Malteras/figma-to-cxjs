@@ -1,0 +1,47 @@
+// Link — DS reconciliation for the cx `Link` widget.
+//
+// Source of truth: the Telco DS "Navigation" page (file YNlF4oqlgUjnRPRW7AWVZg, node
+// 2:103) → section "Link" (187:801) → set 1789:7253, `State = Idle | Hover` only.
+// Idle = `global/text-accent` (#0c7279 light / #0cb1be dark) at font/size/md 13 /
+// regular 400 / line-height md 18, with an optional trailing 16px "External link"
+// glyph (43:2990) at gap space/10 (4). Hover = the same colour, UNDERLINED.
+//
+// ── WIDGET CHOICE — cx `Link` (confirmed with the user) ─────────────────────────
+// `Link` extends `LinkButton` → `Button`, but its baseClass is `link`, so it picks up
+// NONE of Button's chrome: `Button.scss` only ever emits `.cxb-button`. What `Link`
+// brings is the href/url/`match` routing plumbing on an `<a>` tag. The DS name and the
+// cx widget name agree, so there is no §2 naming deviation. This is a different DS
+// component from "Link Button" (which maps to the app-added Button `mod="link"`), and
+// the two stay on distinct selectors exactly as they are distinct nodes in Figma.
+//
+// ── STATE SLOTS — cx `Link` emits only TWO rules ────────────────────────────────
+// `Link.scss`'s mixin writes `.cxb-link:hover` and `.cxb-link.cxs-active` and nothing
+// else — there is NO `default` (or `focus`) slot in the map, so the DS's Idle look and
+// the a11y focus ring cannot live here. They are raw CSS in
+// ../overrides/link.scss (ladder step 3), which is also where the trailing-icon layout
+// sits. This file carries only what the map can express.
+//
+// ── §6 SUPERSET AUDIT ───────────────────────────────────────────────────────────
+// cx ships exactly one unsanctioned visual: `active: (font-weight: bold)`. The DS Link
+// has no active/current-page variant at all, and its type style is regular 400 in both
+// states, so the bold is a cx-added visual → nulled to the DS weight rather than left
+// to fire on any `<Link>` whose href matches the current route.
+@use "cx/src/maps" as *;
+@use "cx/src/util/scss/deep-merge" as *;
+
+$cx-link-state-style-map: cx-deep-map-merge(
+    $cx-link-state-style-map,
+    (
+        // Hover (1789:7254): underline only — same colour, same weight. `from-font`
+        // matches the DS's `[text-underline-position:from-font]`.
+        hover: (
+            text-decoration: underline,
+            text-underline-position: from-font,
+        ),
+        // §6 no-op: strip cx's `font-weight: bold` on the current-route link — the DS
+        // defines no such state and specs regular 400 throughout.
+        active: (
+            font-weight: var(--font-weight-regular),
+        ),
+    )
+);

@@ -1,0 +1,169 @@
+@use "../../_tokens" as *;
+
+// Catalog Nav — DS "Aside Nav" section (node 41:1231, page "Navigation" 2:103):
+// Nav Item (2:112), Nav Group (1180:3206), Nav Title (76:101), Nav Separator (76:87).
+// Kind-3 composed component built on the cx `Link` widget (see index.tsx / model.ts).
+// All values are DS tokens, so the block follows light/dark mode.
+
+// Container — vertical stack, NO gap. The DS's own group container stacks its rows
+// flush (76:256 has no gap set); the rhythm between sections comes from the title's
+// asymmetric padding and the separator's own inset.
+.nav {
+    display: flex;
+    flex-direction: column;
+}
+
+// Row — shared by a plain item (an <a> from cx `Link`, block renamed to `navitem` so
+// the DS *Link* component's `.cxb-link` styling can't reach it) and a group header
+// (a <div role="button">). DS box: padding space/20 (8), radius/sm (10), full width,
+// icon + label grouped left with gap space/15 (6), the chevron pushed right.
+//
+// `color` / `text-decoration` are set explicitly rather than left to the UA: the row
+// renders as an <a>, whose UA default is a blue underlined link. The DS Nav Item label
+// is `global/text` at text/label/md (13 / 500 / 16) with no underline in any state.
+.nav_item {
+    display: flex;
+    align-items: center;
+    gap: $space-15;
+    padding: $space-20;
+    border-radius: $radius-sm;
+    color: $color-global-text;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    line-height: $line-height-sm;
+    text-decoration: none;
+    background-color: transparent;
+    cursor: pointer;
+    user-select: none;
+
+    // Motion is not in the MCP's static read (§6 ⚠️) — the DS prototype animates the
+    // idle→hover fill, so the row transitions on the DS timing tokens rather than
+    // snapping.
+    transition: background-color $duration-base $easing-standard;
+
+    // Both glyph slots are 16px and never shrink: the leading icon (cx renders it as
+    // `.cxe-navitem-icon` on a `Link` row, or a bare `Icon` on a group header) and the
+    // trailing chevron.
+    > svg {
+        flex: 0 0 $space-40;
+        width: $space-40;
+        height: $space-40;
+    }
+
+    // Hover — DS `canvas/backgorund-hover` (#f2f2f3 light). Note the DS token name
+    // carries a typo ("backgorund"); our token layer mirrors it verbatim rather than
+    // silently renaming a DS variable. This is an OPAQUE fill, unlike the DS Menu
+    // Item's translucent `strong/background-hover` — a real per-component difference,
+    // and the reason nav rows are not cx `MenuItem`s (see model.ts).
+    &:hover {
+        background-color: $color-canvas-backgorund-hover;
+    }
+
+    // Active — the CURRENT ROUTE (cx resolves `href` vs `url`; `activeClass="active"`).
+    // DS `canvas/background-active` (#efeff0 light). Placed after `:hover` so the
+    // current row keeps a stable fill while the pointer passes over it.
+    &.active {
+        background-color: $color-canvas-background-active;
+    }
+
+    // Focus — the DS Focus variant (5001:2806) is the Active FILL *plus* a ring, so the
+    // fill is pinned on any focus (click or keyboard) and the ring is keyboard-only via
+    // `:focus-visible`. Same split as the Menu Item and the Accordion header: the ring
+    // is a keyboard affordance, so a mouse click shows the fill without it.
+    &:focus {
+        outline: none;
+        background-color: $color-canvas-background-active;
+    }
+
+    // DS focus ring = 1px gap + 2px `global/text-accent`. The DS specs the gap as a raw
+    // #FFFFFF; we use `surface-background` so it tracks light/dark — the same
+    // substitution (and the same open flag to the designer) as the Menu/List rings.
+    &:focus-visible {
+        box-shadow:
+            0 0 0 1px $color-surface-background,
+            0 0 0 2px $color-global-text-accent;
+    }
+}
+
+// Label — grows so the group chevron is pushed to the right edge (the DS row is
+// `justify-content: space-between` with the text block on `flex: 1 0 0`).
+.nav_label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+// Chevron — fills the 16px "Chevron Space" slot the DS reserves on every row. Points
+// down when collapsed and up when expanded; the DS's `chevron-up` (43:2892) is the same
+// symmetric stroke as `chevron-down` (43:2886) mirrored, so the registered DS
+// `drop-down` glyph is rotated rather than duplicated as a second vector. The rotation
+// is prototype motion (invisible to the MCP static, §6 ⚠️) on the DS timing tokens.
+.nav_chevron {
+    transition: transform $duration-base $easing-standard;
+}
+
+.nav_group {
+    display: flex;
+    flex-direction: column;
+
+    // Let the items region animate to/from the intrinsic `auto` keyword. Inherited, so
+    // it covers `.nav_groupitems` below.
+    interpolate-size: allow-keywords;
+
+    &.expanded .nav_chevron {
+        transform: rotate(180deg);
+    }
+}
+
+// Group items — the DS "Nav Group Items" slot (76:257), which applies NO indent, so
+// none is invented here. Animated open/closed by transitioning height 0 ↔ auto (auto is
+// interpolatable thanks to `interpolate-size` above), with `visibility` keeping the
+// collapsed rows out of the tab order and the a11y tree — the same mechanism as the
+// Accordion body, on the same DS motion tokens.
+.nav_groupitems {
+    display: flex;
+    flex-direction: column;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    transition:
+        height $duration-base $easing-standard,
+        visibility $duration-base $easing-standard;
+}
+
+.nav_group.expanded .nav_groupitems {
+    height: auto;
+    visibility: visible;
+}
+
+// Section label — DS text/label/xs (font/size/xs 10 / semibold 600 / line-height 16),
+// uppercase, `global/text`. Asymmetric padding straight from the node: px space/20 (8),
+// pt space/30 (12), pb space/10 (4) — this is what separates one nav section from the
+// rows above it, which is why `.nav` carries no gap.
+.nav_title {
+    padding: $space-30 $space-20 $space-10;
+    color: $color-global-text;
+    font-size: $font-size-xs;
+    font-weight: $font-weight-semibold;
+    line-height: $line-height-sm;
+    text-transform: uppercase;
+}
+
+// Separator — DS py space/10 (4) around a 1px rule. The DS paints the rule with a
+// radial gradient (an ellipse whose radii are 50% of the box in both axes, centred),
+// so it reads `global/border` in the middle and fades to nothing at both ends — not a
+// flat `border-top`. Reproduced verbatim as a CSS radial-gradient.
+.nav_separator {
+    padding: $space-10 0;
+
+    &::before {
+        content: "";
+        display: block;
+        height: $border-base;
+        background-image: radial-gradient(
+            ellipse 50% 50% at 50% 50%,
+            $color-global-border 0%,
+            transparent 100%
+        );
+    }
+}

@@ -2725,3 +2725,98 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   `{ bind: "$item.mod" }` resolves via the structured-prop mechanism to the mod state class.
 - **Non-interactive read-only log** — no DS State axis, P6 N/A. **Build clean** (`vite build`,
   exit 0). Live visual QA pending (no-self-browser-verify).
+
+### Telco `Aside Nav` (`2:103` "Navigation" page → section `41:1231`) + `Link` (section `187:801`)
+
+Five DS assets, mapped together because the aside nav is one composed unit and the Link
+sits on the same page. Two user decisions taken up front (`AskUserQuestion`).
+
+- **`Nav Item` (`2:112`) / `Nav Group` (`1180:3206`) / `Nav Title` (`76:101`) /
+  `Nav Separator` (`76:87`) → kind-3 catalog `components/nav/`, built ON cx `Link`
+  (decided with the user).** The seed mapping table proposed `Menu`/`MenuItem` for these
+  (row 69). **The node overruled the table** on two counts, so the row was split and
+  rewritten (§1 "node wins — fix the doc"):
+  1. **Hover tokens diverge.** DS Nav Item hover = `canvas/backgorund-hover` (**opaque**
+     #f2f2f3 light); the already-shipped DS Menu Item hover = `strong/background-hover`
+     (translucent ~3.5%). One `.cxb-menuitem` map cannot carry both, and scoping it would
+     put two meanings on one selector.
+  2. **"Active" means different things.** In the Menu entry above, Active ⟺ the *keyboard
+     cursor* (cx moves it on focus). In a nav, Active is the **current route** — which is
+     exactly what `Link` → `LinkButton`'s `href` / `url` / `match` resolve. Building on
+     `Link` makes the DS state the real thing rather than a static highlight.
+  Rejected third option (plain kind-4 markup): would have hand-rolled routing + a11y that
+  `Link` already ships — against the §2 build-on-a-cx-widget hard rule.
+- **`baseClass="navitem"` is the mechanism that keeps the two DS components apart.** cx
+  `Link`'s block is `link`, and the DS *Link* component owns `.cxb-link` (accent colour +
+  hover underline). Renaming the block on nav rows opts them OUT of those rules while
+  keeping every routing behaviour, so nav styling lives entirely in this component's own
+  `.nav_*` BEM block with **no cascade fight**. `activeClass="active"` surfaces cx's
+  current-route state as a plain `.active` class for the same reason. Verified: the
+  compiled CSS contains **zero** `.cxb-navitem` rules.
+- **All four DS Nav Item states exist in the node** (Idle `2:109` / Hover `625:4066` /
+  Active `2:113` / Focus `5001:2806`) → **P6 satisfied, no designer flag.** Focus is the
+  Active *fill* **plus** a ring (`0 0 0 1px #FFFFFF, 0 0 0 2px global/text-accent`), so
+  the fill is pinned on `:focus` (click or keyboard) and the ring is keyboard-only on
+  `:focus-visible` — the same split already used by Menu Item and the Accordion header.
+  The raw `#FFFFFF` gap is substituted with `surface-background` so it tracks light/dark
+  (same policy + same open designer flag as the List/Calendar/Menu rings).
+- **§7 props dropped:** `hasIcon` (layer-visibility — the `icon` prop's presence is the
+  signal) and `chevronSpace` (a 16px empty alignment-preview layer, DS default `false`;
+  only `NavGroup` renders a real chevron, into that slot). `State` on both the item and
+  the group is interaction state — the group's `expanded` lives in a `PrivateStore`
+  (`$local.expanded`), groups open **independently** because the DS encodes no
+  single-open behaviour.
+- **Chevron: rotate, don't duplicate.** The DS draws `chevron-down` (`43:2886`) collapsed
+  and `chevron-up` (`43:2892`) expanded — the same symmetric Feather stroke mirrored — so
+  the already-registered DS `drop-down` glyph is rotated 180° on the DS prototype motion
+  tokens rather than shipping a second identical vector (§6 ⚠️: the rotation itself is
+  prototype motion, invisible to the MCP static).
+- **Container has NO gap; the rhythm is in the parts.** The DS group container stacks
+  rows flush; `Nav Title` carries asymmetric padding (pt `space/30`, pb `space/10`) and
+  `Nav Separator` its own `space/10` inset. Inventing a container `gap` would have
+  double-spaced everything. Likewise **"Nav Group Items" (`76:257`) applies no indent**,
+  so none was invented.
+- **The separator is NOT a border.** `76:87` paints its 1px line with a radial gradient —
+  an ellipse whose radii are 50% of the box on both axes — so it reads `global/border` at
+  the centre and fades to nothing at both ends. Reproduced verbatim as a CSS
+  `radial-gradient(ellipse 50% 50% at 50% 50%, …)` on a `::before`, not a `border-top`.
+  → *A screenshot at native size makes this look like a plain hairline; `get_design_context`
+  is what exposed the gradient (the P9 lesson, applied to a fill rather than a corner).*
+- **`Link` (`187:801` → set `1789:7253`) → cx `Link` widget, leaf 1:1 (decided with the
+  user).** Names agree, so no §2 naming deviation. This is a **different DS component**
+  from "Link Button" (→ the app-added Button `mod="link"`); they stay on distinct
+  selectors exactly as they are distinct nodes. Idle = `global/text-accent` at
+  font/size/md 13 / regular 400 / line-height md 18, no underline; Hover = underline only.
+- **cx `Link` emits only TWO rules** — `Link.scss`'s mixin writes `.cxb-link:hover` and
+  `.cxb-link.cxs-active`, and **nothing else**: there is no `default` (or `focus`) slot in
+  `$cx-link-state-style-map`. So the DS Idle look and the focus ring are raw CSS in
+  `theme/overrides/link.scss` (ladder step 3) and only the hover underline lives in
+  `theme/maps/link.scss`. (`Link` extends `LinkButton` → `Button`, but inherits none of
+  Button's chrome: `Button.scss` only ever emits `.cxb-button`.)
+- **§6 superset audit — one leak.** cx ships `active: (font-weight: bold)` on a
+  current-route link. The DS defines no such state and specs regular 400 throughout →
+  nulled to the DS weight. Verified in compiled CSS
+  (`.cxb-link.cxs-active{font-weight:var(--font-weight-regular)}`).
+- **🛑 P6 GAP — the DS `Link` defines NO Focus state** (`State = Idle | Hover` only). A
+  link is interactive, so cx's `--cx-theme-focus-box-shadow` is applied as the a11y
+  default on `:focus-visible` and **the gap is routed to the UI designer (Marko
+  Sikirica)**. This is the one un-reconciled value in the pair.
+- **New icon registered: `external-link`** (DS "External link" `43:2990`) — a NEW name
+  (cx ships none), so it registers rather than overrides, and no cx widget renders it
+  internally → no app-wide side effect. The exporter emits the glyph in its own 13.6-unit
+  ink box while the DS centres it in a 16px frame, so the **`viewBox` origin carries the
+  1.2 offset** (`viewBox="-1.2 -1.2 16 16"`) instead of the path being rewritten — the
+  designer vector stays verbatim.
+- **Restate/`PrivateStore` seeding gotcha (showcase).** `PrivateStore data={{…}}` is NOT a
+  way to seed mutable local state: `RestateStore.parentDataCheck()` re-applies every `data`
+  key whenever the parent store version bumps, and a write inside the sub-store notifies
+  the parent — so a literal there reverts on the next click. The demo's starting route is
+  seeded by a `Controller.onInit()` + `store.init()` instead. (`onInit` as a JSX prop is
+  also mistyped in cx as 1-arg while it is invoked with `(context, instance)`.)
+- **`StringProp`/`BooleanProp` must come from `cx/ui`, not `cx/src/core`** — the JSX widget
+  configs resolve to `cx/build/ui/Prop` and the two declaration copies are structurally
+  incompatible (same note already in `alert/model.ts`).
+- **Build green** (`vite build`), no new `tsc` errors, and **live-verified in the browser**
+  in light and dark: Active fill follows clicks, keyboard Tab shows the fill + teal ring,
+  groups expand/collapse with the chevron flipping, separators fade, titles uppercase —
+  matched against the DS render of `41:1231`.

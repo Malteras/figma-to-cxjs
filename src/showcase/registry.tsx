@@ -9,10 +9,12 @@ import { DateFieldShowcase } from "./entries/datefield";
 import { DateTimeFieldShowcase } from "./entries/datetimefield";
 import { DropdownShowcase } from "./entries/dropdown";
 import { InputShowcase } from "./entries/input";
+import { LinkShowcase } from "./entries/link";
 import { ListShowcase } from "./entries/list";
 import { LookupFieldShowcase } from "./entries/lookupfield";
 import { MenuShowcase } from "./entries/menu";
 import { MonthFieldShowcase } from "./entries/monthfield";
+import { NavShowcase } from "./entries/nav";
 import { PaginationShowcase } from "./entries/pagination";
 import { RadioShowcase } from "./entries/radio";
 import { SectionShowcase } from "./entries/section";
@@ -69,6 +71,8 @@ export const showcaseEntries: ShowcaseEntry[] = [
     { id: "slider", label: "Slider", group: "Components", component: SliderShowcase },
     { id: "list", label: "List", group: "Components", component: ListShowcase },
     { id: "menu", label: "Menu Item", group: "Components", component: MenuShowcase },
+    { id: "nav", label: "Aside Nav", group: "Components", component: NavShowcase },
+    { id: "link", label: "Link", group: "Components", component: LinkShowcase },
     { id: "window", label: "Window", group: "Components", component: WindowShowcase },
     { id: "dropdown", label: "Dropdown", group: "Components", component: DropdownShowcase },
     { id: "section", label: "Section & Card", group: "Components", component: SectionShowcase },
