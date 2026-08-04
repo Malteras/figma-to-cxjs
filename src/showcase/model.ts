@@ -11,6 +11,15 @@ export interface ShowcaseModel {
     $page: {
         /** id of the selected catalog entry — drives nav highlight + visible content */
         active: string;
+        /**
+         * Open/closed flag per collapsible nav group, keyed by DS page label.
+         *
+         * The flags live here rather than inside each `NavGroup` because an
+         * uncontrolled group wraps its rows in a `PrivateStore`, which would cut
+         * those rows off from `active` above. Passing `expanded` keeps the whole
+         * nav on one store; groups still open independently.
+         */
+        expandedGroups: Record<string, boolean>;
         /** active color mode, mirrored onto `<html data-theme>` */
         theme: "light" | "dark";
     };

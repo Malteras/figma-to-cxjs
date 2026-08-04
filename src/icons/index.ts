@@ -58,3 +58,10 @@ import "./clock";
 // optional trailing glyph on the DS `Link` component. No cx widget renders it
 // internally, so registering it has no app-wide side effect.
 import "./external-link";
+// `folder` is a NEW name (cx ships none), a real DS icon ("Folder" `43:3021` on the Icons
+// page `41:68`), so this registers rather than overrides — the catalog shell's own aside
+// nav puts it on a collapsible group header (a group = one DS page). Leaf rows carry NO
+// glyph, mirroring the DS App Layout aside on the "Examples" page; they reserve the slot
+// instead so every label shares one text column. No cx widget renders `folder`
+// internally, so registering it has no app-wide side effect.
+import "./folder";

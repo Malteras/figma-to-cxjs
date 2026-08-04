@@ -62,7 +62,7 @@ export const NavItem = createFunctionalComponent(
     }: NavItemProps) => (
         <Link
             baseClass="navitem"
-            class="nav_item"
+            class={{ noicon: !icon, nav_item: true }}
             className={className}
             icon={icon}
             href={href}
@@ -96,28 +96,34 @@ export const NavItem = createFunctionalComponent(
  *   tab order while collapsed (see `index.scss`). The DS's "Nav Group Items" slot
  *   (`76:257`) applies **no indent**, so none is invented here.
  *
- * Open/closed is internal: each group lives in a `PrivateStore` and owns its own
- * `$local.expanded` — no prop, no parent model, no cross-group coordination.
+ * Open/closed is internal BY DEFAULT: the group lives in a `PrivateStore` and owns its
+ * own `$local.expanded` — no parent model, no cross-group coordination. Pass `expanded`
+ * to take the flag over, which also drops the `PrivateStore`: its store isolation is
+ * invisible until a child row needs the surrounding app's model (an app nav row binding
+ * a selection), at which point the row's reads come back undefined and its writes never
+ * escape. Controlled groups keep their rows in the caller's store.
  */
 export const NavGroup = createFunctionalComponent(
-    ({ text, icon, children, className }: NavGroupProps) => (
-        <PrivateStore>
+    ({ text, icon, children, className, expanded }: NavGroupProps) => {
+        // Whichever flag this instance runs on. A plain accessor/binding handoff, not a
+        // hoisted `expr()` — reactivity is unaffected.
+        const flag = expanded ?? $local.expanded;
+
+        const group = (
             <div
-                class={{ nav_group: true, expanded: $local.expanded }}
+                class={{ nav_group: true, expanded: flag }}
                 className={className}
             >
                 <div
-                    class="nav_item"
+                    class={{ noicon: !icon, nav_item: true }}
                     role="button"
                     tabIndex={0}
-                    aria-expanded={expr($local.expanded, (v) =>
-                        v ? "true" : "false",
-                    )}
-                    onClick={(e, { store }) => store.toggle($local.expanded)}
+                    aria-expanded={expr(flag, (v) => (v ? "true" : "false"))}
+                    onClick={(e, { store }) => store.toggle(flag)}
                     onKeyDown={(e, { store }) => {
                         if (e.key === "Enter" || e.key === " ") {
                             e.preventDefault();
-                            store.toggle($local.expanded);
+                            store.toggle(flag);
                         }
                     }}
                 >
@@ -128,8 +134,10 @@ export const NavGroup = createFunctionalComponent(
 
                 <div class="nav_groupitems">{children}</div>
             </div>
-        </PrivateStore>
-    ),
+        );
+
+        return expanded ? group : <PrivateStore>{group}</PrivateStore>;
+    },
 );
 
 /**

@@ -1,4 +1,4 @@
-import { createModel } from "cx/data";
+import { AccessorChain, createModel } from "cx/data";
 import { ClassProp } from "cx/src/core";
 // BooleanProp/StringProp come from `cx/ui` (the BUILD copy), NOT `cx/src/core`: the
 // JSX widget configs resolve to `cx/build/ui/Prop`, and the two declaration copies are
@@ -52,7 +52,11 @@ export interface NavProps {
 export interface NavItemProps {
     /** row label */
     text?: StringProp;
-    /** leading 16px glyph — omit it and no icon renders (the DS `hasIcon` toggle, §7) */
+    /**
+     * leading 16px glyph — omit it and no icon renders (the DS `hasIcon` toggle, §7).
+     * The slot is still RESERVED when omitted, so an iconless row's label stays on the
+     * same text column as its neighbours' (see `index.scss`).
+     */
     icon?: StringProp;
     /** target route, e.g. `~/reports`; feeds cx's current-route matching */
     href?: StringProp;
@@ -71,8 +75,21 @@ export interface NavItemProps {
 export interface NavGroupProps {
     /** group header label */
     text?: StringProp;
-    /** leading 16px glyph on the header row */
+    /** leading 16px glyph on the header row — the slot is reserved when omitted */
     icon?: StringProp;
+    /**
+     * Two-way binding for the open/closed flag — the CONTROLLED variant. A typed
+     * accessor chain (e.g. `$page.expandedGroups[label]`), never a literal: the
+     * header toggles it.
+     *
+     * Omit it and the group owns the flag privately (see {@link $local}), which is
+     * what the DS describes. Pass it when the group's rows must read or write the
+     * surrounding app's store: `PrivateStore` hands its children an isolated store,
+     * so a row inside an uncontrolled group cannot see the parent model at all
+     * (reads come back undefined, writes never leave). Supplying `expanded` drops
+     * the `PrivateStore` and keeps the rows in the caller's store.
+     */
+    expanded?: AccessorChain<boolean>;
     /** the group's rows, revealed when expanded — an open slot */
     children?: ChildNode | ChildNode[];
     /** extra class on the group root */
@@ -92,11 +109,14 @@ export interface NavSeparatorProps {
 }
 
 /**
- * Local model for each `NavGroup`'s private `PrivateStore` sub-store. `expanded` is the
- * group's open/closed flag — internal interaction state, scoped per instance, never
- * bridged to the parent store (the same treatment the Accordion item and the split
- * button's menu flag get). Groups expand independently; the `Nav` container holds no
- * state and imposes no single-open behaviour, because the DS encodes none.
+ * Local model for each UNCONTROLLED `NavGroup`'s private `PrivateStore` sub-store.
+ * `expanded` is the group's open/closed flag — internal interaction state, scoped per
+ * instance, never bridged to the parent store (the same treatment the Accordion item and
+ * the split button's menu flag get). Groups expand independently; the `Nav` container
+ * holds no state and imposes no single-open behaviour, because the DS encodes none.
+ *
+ * Unused when the caller passes `expanded` (see {@link NavGroupProps.expanded}) — that
+ * variant has no `PrivateStore` to hold this.
  */
 interface NavGroupLocal {
     $local: {
