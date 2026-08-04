@@ -65,3 +65,8 @@ import "./external-link";
 // instead so every label shares one text column. No cx widget renders `folder`
 // internally, so registering it has no app-wide side effect.
 import "./folder";
+// `sidebar` is a NEW name (cx ships none), a real DS icon ("Sidebar" `43:3231` on the
+// Icons page `41:68`), so this registers rather than overrides — the App Layout header's
+// navigation toggle. No cx widget renders `sidebar` internally, so registering it has no
+// app-wide side effect.
+import "./sidebar";

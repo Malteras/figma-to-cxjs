@@ -72,12 +72,13 @@ report-and-classify (see Unknowns). Confirmed entries:
 | `Section` | `Section` | leaf |
 | `Window`, `Toast`, `Tooltip`, `Dropdown` | `Window` / `Toast` / `Tooltip` / `Dropdown` | leaf |
 | `TextField`, `NumberField`, `TextArea`, `Checkbox`, `Radio`, `Switch`, `Calendar`, `DateTimePicker`, `MonthPicker`, `ColorField`, `Wheel`, `Label` | matching `cx/widgets` form widget | leaf |
-| `Tag`, `Breadcrumbs`, `Spotlight`, `Notifications` | **catalog component** | kind-3 |
+| `Tag`, `Breadcrumbs`, `Spotlight` (`2452:12711`), `Notifications` (`2445:11604`), `User Manu` (`662:4601`, DS spelling) | **catalog component** — the last three are the App Layout header/footer slot fillers, not yet built (issue #18) | kind-3 |
 | `Floating Button` (DS split button, node `818:1865`) | **catalog component** `split-button` (built) | kind-3 |
 | `Accordion` + `Accordion Item` (DS nodes `1244:2676` / `683:1642`) | **catalog component** `accordion` (built) | kind-3 |
 | `Tabbar` (+ `Tab` / `Secondary Tab`, DS node `15:30`) | **catalog container** `tabbar` wrapping cx **`Tab`** widgets (built) | kind-3 container + leaf |
 | `Alert` (DS frame `275:69`, `Mod = Danger \| Warning \| Positive`) | **catalog component** `alert` — a functional component that **extends the cx `Toast` overlay** (`styled={false}`), rendering the DS banner as a top-center toast (built) | kind-3 + leaf overlay |
-| `App Layout`, `Aside`, generic containers | custom markup (`FlexBox` / `<div>`) | layout |
+| `App Layout` (+ `Aside` / `Main` / `Main Header`, DS node `662:2918`, `Navigation State = Expanded \| Collapsed \| In Dropdown`) | **catalog component** `app-layout` — one shell with five open slots (`logo` / `nav` / `asideFooter` / `header` / `children`); `Expanded`+`Collapsed` built, `In Dropdown` open (issue #18) | kind-3 |
+| Generic containers (rows, columns, spacers with no DS component behind them) | custom markup (`FlexBox` / `<div>`) | layout |
 
 > The form-widget row is the DS **Components** collection (the 18 `cx-*` widgets
 > from issue #15) — they are already DS-themed globally; just pick the widget.

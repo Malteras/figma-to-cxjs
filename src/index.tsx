@@ -247,6 +247,7 @@ const store = new Store<ShowcaseModel>();
 // `tailwind.css` keys off for the DS light/dark token swap.
 store.init($page.active, "button");
 store.init($page.expandedGroups, {});
+store.init($page.navCollapsed, false);
 store.init($page.theme, "light");
 
 const App = <Showcase />;

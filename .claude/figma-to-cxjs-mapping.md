@@ -2820,3 +2820,128 @@ sits on the same page. Two user decisions taken up front (`AskUserQuestion`).
   in light and dark: Active fill follows clicks, keyboard Tab shows the fill + teal ring,
   groups expand/collapse with the chevron flipping, separators fade, titles uppercase —
   matched against the DS render of `41:1231`.
+
+#### Second consumer — the catalog shell's OWN aside nav (dogfooding)
+
+The showcase shell (`src/showcase/index.tsx`) dropped its bespoke `.showcase_navitem` /
+`.showcase_groupheading` CSS and now runs on this component family. Two things the DS
+node could not have told us, both found by using it for real:
+
+- **🛑 `PrivateStore` silently cuts a group's children off from the app store.** The
+  uncontrolled `NavGroup` wraps its rows in a `PrivateStore`, which is an *isolated*
+  `Restate` store — so a row inside a group reads the parent model as `undefined` and its
+  writes never escape. Invisible in the component's own showcase (whose rows only bind
+  `$local`), fatal for an app nav (clicking a grouped row moved the hash but not the
+  selection). → `NavGroup` gained an optional **controlled** `expanded?:
+  AccessorChain<boolean>`; supplying it drops the `PrivateStore` and keeps the rows in the
+  caller's store. The uncontrolled path is unchanged, so the DS-faithful default still
+  stands. *Lesson: a `PrivateStore` is not just "local state" — it is a store BOUNDARY, and
+  every descendant inherits it.*
+- **Row nesting depth ≠ DS grouping.** The shell's groups mirror the **Figma pages**
+  each component was migrated from (`ShowcaseEntry.dsPage`), and a page contributing a
+  single component stays a loose row rather than a one-item folder.
+- **One icon registered: `folder` (`43:3021`)** — a group header gets it (a group = one DS
+  page); leaf rows carry **no glyph**. A NEW name (cx ships none) → registers, not
+  overrides; no cx widget renders it internally. The export is a tight-crop ink box,
+  re-based onto the 16 grid by per-axis offset (x +0.5333 / y +1.2), landing on the
+  canonical Feather-at-16 landmarks — verified numerically, not by eye. (A `box` glyph
+  `43:2867` was registered for leaf rows first and then removed when the Examples page
+  showed leaf rows carry none — deleted rather than left dead.)
+- **🛑 Iconless rows RESERVE the glyph slot — from the "Examples" page, not the component
+  page.** The component master's Nav Group Items slot (`76:257`) shows no indent, so the
+  first build let an iconless row's label sit flush at `space/20`. The DS **App Layout**
+  aside (`0:1` "Examples" → `781:2506` → Aside `0:653`) shows the real intent: the
+  "Resource modeling" group's children (`0:727` / `0:732`) have **no icon**, yet their
+  labels line up under the group header's label. → `.noicon.nav_item` pads left by
+  `space/20 + space/40 + space/15` (row padding + icon + gap), so an iconless row is
+  geometrically identical to one with an icon and every label shares one text column.
+  Reserving empty glyph space is the DS's own idiom — the Nav Item node ships a
+  `chevronSpace` toggle doing exactly this on the trailing side. *A component-page node
+  tells you what the part is; the layout page tells you how it is USED — check both before
+  concluding "the DS specifies no indent".* (The Examples instance also offsets group
+  children by a flat `x=20`; label alignment, which the render actually shows, is the
+  reproducible rule and is what was implemented.)
+
+### Telco `App Layout` (`626:4092` "Layout" page → frame `662:2918`, `Navigation State = Expanded | Collapsed | In Dropdown`)
+
+The application shell, and the DS's canonical statement of the **surface + elevation
+ladders** — so this entry is as much a token-semantics record as a component record.
+Mapped as kind-3 `components/app-layout/`; the seed table's row said "custom markup
+(`FlexBox` / `<div>`), layout" and **was rewritten** (§1 node-wins): the shell has a
+fixed structure, a variant axis and five reusable slots, which is a component, not
+ad-hoc markup.
+
+- **The four levels are a NESTING LADDER, not a palette.** canvas (`canvas/background`,
+  the page) → surface (`surface/background`, the main pane) → subtle
+  (`subtle/background`, cards / `Section`) → overlay (`overlay/background`, floating
+  layers). Read them as *depth*, never pick one by eye.
+- **`overlay/background` is TRANSLUCENT** — `#fcfcfd` @ 87.5% light (`#fcfcfddf`),
+  `#1b1c1d` @ 90% dark — and pairs with the `elevation/50` 14px BACKGROUND_BLUR. It
+  composites to ≈`#fcfcfd` over `subtle`, so in a screenshot it looks like flat white
+  and is easy to "simplify" to an opaque hex. **The alpha IS the scrim** — flattening it
+  kills the behaviour. Figma's own fill tooltip states the 87.5%; trust it over the
+  rendered pixel.
+- **`strong/background` is NOT a level** — it is the interactive-control fill (buttons,
+  inputs, rows). In light it *coincides* with `subtle` (`#fafafa`); in dark it diverges
+  to a translucent tint (`#fcfcfd09`). Concluding "same hex ⇒ same level" from the light
+  mode alone breaks dark mode. Same class of trap as §6 "omission ≠ none": the light
+  render underdetermines the token.
+- **Elevation, not colour, separates two things on the SAME level.** Proof inside this
+  node: `Main` (`662:2334`) and `Main Header` (`662:2335`) both fill
+  `surface/background`; the header reads as a header **only** because it carries
+  `elevation/20` while the pane carries `elevation/10`. Reaching for a second fill, or a
+  `border-bottom`, contradicts the node. Ladder as used here: `indent/10` (recessed) →
+  `/10` (inset highlight ONLY, no drop — the `Main` pane) → `/20` (`Main Header`) → `/30`
+  (standard Button, `cx/button/box-shadow`) → `/40` (`Floating Button`) → `/50`
+  (overlays, + backdrop-blur). Every rung stacks the same `elevation/highlight` inset
+  1px top edge.
+- **The `Aside` (`653:2078`) has NO fill and NO border** — `get_variable_defs` returns
+  only type/space tokens for it, no colour. It is level 0: the canvas showing through.
+  The showcase shell had this **inverted** (aside filled `surface` + `border-r`, main
+  bare) and had to be flipped. *A DS frame with no fill is a deliberate level-0 choice,
+  not a missing value* — the mirror image of §6's "omission ≠ none".
+- **`Main` rounds its TOP corners only** (`radius/md`, `rounded-tl/tr`) because both
+  columns start at y=8 and **end exactly on the frame's bottom edge** (8 + 974 = 982) —
+  there is no bottom inset; the pane bleeds off. Geometry justifies the radius; copying
+  `radius/md` to all four corners would be wrong. Root padding is therefore
+  `space/20 space/20 0`.
+- **`get_variable_defs` AGGREGATES DESCENDANTS — it cannot tell you which node owns a
+  token.** Querying `Main`, `Main Header` and the inner `row` returned overlapping sets
+  and left `elevation/10` vs `/20` vs `/40` ambiguous. Resolved only by
+  `get_design_context`, which emits per-element CSS. *Use `get_variable_defs` to learn
+  which tokens are in play; use `get_design_context` to learn where they are bound.*
+- **Two unbound raw values → reported, not snapped (§Q3 binding contract).**
+  (1) header `row` (`2445:11210`) sets `gap: 10px` with no variable while every other gap
+  in the frame is a bound `space/*` — implemented as the bound `space/20` (8) that the
+  DS's own "Main Header Navigation" group uses; (2) the `Aside` width 200px has no DS
+  token — written as a `12.5rem` literal with a comment, the same treatment the `Alert`
+  width already gets. Both raised on issue #18.
+- **Variants → props (§3).** `Navigation State` collapses to ONE boolean prop
+  `collapsed` (`Collapsed` = true). `In Dropdown` is deliberately NOT a third enum value:
+  it is a real overlay (translucent `overlay/background` + `elevation/50` + dismiss-on-
+  outside-click) and is deferred (#18).
+- **`collapsed` is REQUIRED and cannot fall back to a `PrivateStore`** — unlike
+  `NavGroup`'s `expanded`. Every region of this component is a caller-supplied slot, so
+  an isolated sub-store would cut the caller's own nav/footer/content off from their
+  model. *The `PrivateStore` idiom is safe only for components whose children are their
+  own.*
+- **`Main Header Content` (`1386:2968`) is `hidden="true"` in ALL THREE variants** — an
+  optional second header row (a `global/border` hairline over a slot). Not rendered.
+  §7 layer-visibility artifact, not a prop.
+- **Header toggle = cx `Button` on `mod="hollow"`.** The DS node (`662:2697`) draws no
+  fill, no border, no shadow — which is exactly the reconciled DS "Subtle" styling
+  already carried by `hollow`. So hover/focus come from the themed widget: **P6 satisfied
+  without a designer flag**, even though the node shows only the resting state. Verified
+  in the DOM that `aria-label` / `aria-expanded` survive cx's `HtmlElement` prop
+  forwarding and update reactively.
+- **Icon:** DS "Sidebar" (`43:3231`, Icons page `41:68`) is a NEW registration (cx ships
+  no `sidebar`). Export is a tight-crop 13.6×13.6 stroke-expanded box against a 12.5%
+  inset → re-based onto the 16 grid with a flat +1.2 offset on both axes (§6 icon rule).
+- **Adjacent sets in this frame are distinct future entries, not part of this component:**
+  `Notifications` (`2445:11604`), `Spotlight` (`2452:12711`), `User Manu` (`662:4601`,
+  DS spelling, `State = Idle | Hover | Active`) — all tracked on issue #18.
+- **Both ladders are now inventoried per component** in `.claude/css-conventions.md`
+  ("Surface-level inventory" / "Elevation inventory") — every fill and every shadow we
+  ship, grouped by rung, derived from the shipped code rather than from the DS docs.
+  Check it before styling a new component: if a similar one is already placed, match it
+  instead of re-deciding by eye. Append to it whenever a component lands.

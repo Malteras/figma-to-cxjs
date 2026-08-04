@@ -241,6 +241,37 @@ centre — Figma (`4872:11285`, row 11): `#fafafa` · 14px `#494950` core · `#f
 
 ---
 
+## P11. `get_variable_defs` AGGREGATES DESCENDANTS — it never says which node OWNS a token (App Layout, 2026-08-04)
+
+**What happened.** Mapping the App Layout shell I needed to know which frame carried
+which elevation. `get_variable_defs` on `Main` (`662:2334`) returned `elevation/10`,
+`/20`, `/30` **and** `/40` plus `surface/background` and `radius/md`. Querying its child
+`Main Header` returned nearly the same bag; querying the grandchild `row` returned it
+again minus two. Every level looks like it owns everything, because the tool walks the
+whole subtree and flattens it. Three calls produced no answer; `get_design_context` on
+the same node answered it in one, per element: `Main` = fill + top-only radius +
+`elevation/10`, `Main Header` = same fill + full radius + `elevation/20`, `elevation/40`
+= the breadcrumb `Floating Button` four levels down.
+
+**Root cause.** `get_variable_defs` is a *set* of tokens in play, not a *map* of
+bindings. Subtracting one node's set from its parent's feels like it isolates ownership
+— it does not, because a node with no bindings of its own still reports its children's.
+
+**Rule.** Use `get_variable_defs` to learn **which tokens are in play** (and their
+values, and whether a property is bound at all). Use `get_design_context` to learn
+**where they are bound**. Never infer ownership by set-subtraction across a parent/child
+pair. This is the elevation/composition twin of P9.
+
+**Corollary — a node with NO fill is a decision, not a gap.** The App Layout `Aside`
+(`653:2078`) returns only type and spacing tokens: no colour at all. That is not a
+missing value to fill in with "whatever the sidebar should be" — it is level 0, the
+canvas showing through, and the shell reads wrong if you fill it. The mirror image of
+"omission ≠ none": there, an omitted property means *cx renders its default, so pin the
+no-op*; here, an omitted **fill** means *the DS deliberately wants none*. Both are read
+off the same silence — the render tells you which.
+
+---
+
 ## The meta-rule
 
 Every reconciliation has THREE inputs, and each needs its own tool:

@@ -76,6 +76,19 @@ the Figma render before declaring done.
 > the UI designer **Marko Sikirica** (https://codaxy.slack.com/archives/D1NJF4TS6).
 > Never silently ship a component with no hover/focus.
 
+> **🛑 SURFACE + ELEVATION LADDERS (background tokens are DEPTH, not a palette).** The
+> DS has four nesting levels — **canvas** (the page, and anything unfilled) → **surface**
+> (the main pane) → **subtle** (cards / `Section`) → **overlay** (floating layers,
+> **translucent** + backdrop-blur, never flattened to an opaque hex). A card ON a surface
+> is `subtle`, not `surface`. `strong/background` is **not** a level — it is the
+> interactive-control fill, and it only *coincides* with `subtle` in light mode. Two things
+> on the SAME level are separated by **elevation**, never by a second fill or a divider
+> border (the DS `Main` and `Main Header` are the same colour; only `elevation/10` vs
+> `/20` tells them apart). The CSS conventions doc has the full rules **plus a
+> per-component inventory of both ladders** — which component sits on which fill level
+> and which shadow rung. **Consult the inventory before styling anything new**: if a
+> similar component is already placed, match it instead of re-deciding by eye.
+
 > **🛑 OMISSION ≠ NONE (the §6 hard rule, easiest to miss).** A property the DS
 > does **not** show is not "nothing" — cx renders its **default** for it, and the
 > base `default` (`border-color`, `border-width: 1px`, `border-style: solid`, …)
@@ -101,6 +114,24 @@ creating/reading/moving tickets.
 - Never soften a critique — state it plainly.
 - If something is wrong, say what's wrong and why.
 - Concrete and specific always beats motivational.
+
+**Plain English (hard rule).** Direct ≠ dense. Write so it reads out loud like a
+person talking, not like a spec:
+
+- Describe things by **what they look like or do**, not by their token name.
+  "the grey page background with the sidebar sitting flat on it" — not
+  "`canvas/background` at the root with a transparent Aside".
+- Names of files, tokens, and rules are **evidence, added after** the plain
+  sentence — never the sentence itself. Say the thing, then cite it in brackets.
+- Never cite a doc, rule, ADR, or issue number as if the user remembers it
+  ("what ADR-0001 requires"). Say what it requires, in words.
+- When offering options, each one gets: what I'd actually do, then what it costs
+  the user. No option is a bare file path.
+- No shorthand the user hasn't used first — no "kind-3", "superset audit",
+  "no-op", "map-merge" — unless it's spelled out in the same sentence.
+
+Tables and token lists are fine for **findings**. The rule applies to
+explanations, questions, options, and recommendations.
 
 ## CSS Conventions
 

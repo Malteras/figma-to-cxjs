@@ -227,6 +227,48 @@ shows no transition, so strip it" — that nulls real DS motion.
 - **Rejected — pixel-diff:** pursuing pixel-equality pushes toward off-grid hacks
   that defeat the token discipline; explicitly not a bar.
 
+### The surface ladder (resolved — App Layout, node `653:2003`)
+
+Four **levels**, nested outermost→innermost. A level is a *depth in the stack*, not
+a colour name to pick from taste:
+
+1. **canvas** (`canvas/background`) — the page itself. The App Layout root, and
+   whatever has no fill of its own, showing through.
+2. **surface** (`surface/background`) — the main content pane.
+3. **subtle** (`subtle/background`) — cards / `Section`.
+4. **overlay** (`overlay/background`) — floating layers (Window, Dropdown).
+   **Translucent** (`#fcfcfd` @ 87.5% light, `#1b1c1d` @ 90% dark) and paired with
+   the `elevation/50` 14px backdrop-blur. Never flatten it to an opaque hex — the
+   alpha *is* the scrim.
+
+**`strong/background` is NOT a level.** It is the interactive-control fill (buttons,
+inputs, rows). In light it happens to equal `subtle` (`#fafafa`); in dark it diverges
+completely (`#fcfcfd09`, a translucent tint). Reading light-mode hex equality as
+"same level" breaks dark mode.
+
+The **per-component inventory** — which component sits on which level, and which
+elevation rung — lives in `.claude/css-conventions.md`. It is the lookup that keeps
+the ladder from being re-decided by eye on every new component.
+
+### The elevation ladder (resolved — App Layout)
+
+Elevation, not colour, separates two things at the same level. Proof: the App
+Layout's `Main` and `Main Header` are **both** `surface/background` — the header
+reads as a header only because it carries `elevation/20`.
+
+`indent/10` (recessed) → `elevation/10` (the `Main` pane; inset highlight **only**,
+no drop) → `/20` (`Main Header`) → `/30` (standard Button, `cx/button/box-shadow`)
+→ `/40` (`Floating Button`) → `/50` (overlays, + backdrop-blur). Every step stacks
+the same `elevation/highlight` inset 1px top edge.
+
+### Aside has no fill (resolved — App Layout)
+
+The DS sidebar is **transparent with no border** — canvas shows through — while the
+`Main` pane carries fill + `radius/md` (top corners only) + elevation. The showcase
+shell had this **inverted** (aside filled + `border-r`, main bare). Corollary of
+"omission ≠ none": a DS frame with no fill is a deliberate level-0 choice, not a
+missing value.
+
 ## Deliverable of the current phase — DONE
 
 Hardened `.claude/css-conventions.md` and `.claude/cxjs-conventions.md` into the

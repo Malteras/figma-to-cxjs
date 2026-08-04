@@ -1,0 +1,99 @@
+import { AccessorChain } from "cx/data";
+import { ClassProp } from "cx/src/core";
+// ChildNode comes from `cx/ui` (the BUILD copy), NOT `cx/src/core` — the JSX widget
+// configs resolve to `cx/build/ui/Prop`, and the two declaration copies are
+// structurally incompatible to TypeScript.
+import { ChildNode } from "cx/ui";
+
+/**
+ * Types for the catalog **App Layout** — the DS "App Layout" frame (node `662:2918` on
+ * the "Layout" page `626:4092`), variant `Navigation State = Expanded | Collapsed |
+ * In Dropdown`.
+ *
+ * **Kind-3 (catalog component)** — cx ships no app-shell widget, and the shell is pure
+ * structure + surface tokens, so there is no closest-widget to compose. Built once here
+ * and reused by every layout frame.
+ *
+ * ## The surface ladder this component encodes
+ *
+ * The shell is the DS's canonical demonstration of the four-level surface ladder
+ * (see `CONTEXT.md` → "The surface ladder"):
+ *
+ * | element | fill | radius | elevation |
+ * |---|---|---|---|
+ * | root | `canvas/background` | — | — |
+ * | `Aside` | **none** — canvas shows through | — | — |
+ * | `Main` | `surface/background` | `radius/md`, TOP corners only | `elevation/10` (inset highlight only, no drop) |
+ * | `Main Header` | `surface/background` | `radius/md`, all corners | `elevation/20` |
+ *
+ * Two facts that are easy to get backwards and are the whole point of the component:
+ * - **The aside has no fill and no border.** It is level 0 — the canvas itself. A DS
+ *   frame with no fill is a deliberate choice, not a missing value (the "omission ≠
+ *   none" rule cuts both ways).
+ * - **`Main` and `Main Header` are the SAME colour.** The header reads as a header
+ *   purely because it carries a drop shadow one step up the elevation ladder. Reaching
+ *   for a different fill (or a `border-bottom`) to separate them contradicts the node.
+ *
+ * ## Scope — decided with the user
+ *
+ * - **Frame only.** The DS header strip also carries a `Notifications` bell, a
+ *   `Spotlight` ⌘K field and, in the aside footer, a `User Manu` profile row. None is
+ *   built here: each is its own DS component needing its own node inspection. The
+ *   header and aside-footer arrive as open slots instead.
+ * - **Two of the three variants.** `Expanded` and `Collapsed` are implemented (one
+ *   boolean, see {@link AppLayoutProps.collapsed}). `In Dropdown` — where the collapsed
+ *   nav floats out as an overlay panel under the header — is NOT: it is a real overlay
+ *   (translucent `overlay/background` + `elevation/50` backdrop-blur + dismiss-on-
+ *   outside-click) and belongs in its own pass.
+ * - **Every corner is a slot**, including the logo. The DS puts a product wordmark
+ *   top-left; hardcoding either that wordmark or a title would make the component
+ *   unusable by the next frame.
+ *
+ * ## Reported deviations from the node
+ *
+ * The DS header `row` (`2445:11210`) sets a **raw, unbound `gap: 10px`** — every other
+ * gap in the frame is a bound `space/*` token. Per the layout-frame binding contract an
+ * unbound raw value is a slight alteration and is *reported, not snapped to the nearest
+ * token*. This component uses the bound `space/20` (8px) that the DS's own inner
+ * "Main Header Navigation" group uses, and the 10px is flagged to the user.
+ */
+export interface AppLayoutProps {
+    /**
+     * Top-left brand slot — the DS `Logo` instance. It renders in the aside head while
+     * expanded and moves up into the header row while collapsed, which is what the DS
+     * `Collapsed` variant does.
+     *
+     * The same config is placed in both wrappers (only one is `visible` at a time). A
+     * plain JSX config is not a widget instance, so each wrapper creates its own — no
+     * shared-instance hazard.
+     */
+    logo?: ChildNode;
+    /** the aside's navigation region — an open slot; the DS fills it with `Nav` */
+    nav?: ChildNode;
+    /**
+     * the aside's bottom region — an open slot. The DS fills it with the `User Manu`
+     * profile row; the showcase fills it with its colour-mode toggle.
+     */
+    asideFooter?: ChildNode;
+    /**
+     * the header strip's right-hand region — an open slot, laid out after the sidebar
+     * toggle. The DS fills it with `Breadcrumbs`, `Notifications` and `Spotlight`.
+     */
+    header?: ChildNode;
+    /**
+     * Two-way binding for the sidebar's hidden/shown flag — the DS `Navigation State`
+     * variant reduced to a boolean (`Collapsed` = true). The header's toggle button
+     * writes it.
+     *
+     * **Required, and deliberately not defaultable to a private flag.** The
+     * uncontrolled-`PrivateStore` idiom used by `NavGroup` cannot work here: every
+     * region of this component is a caller-supplied slot, so an isolated sub-store would
+     * cut the caller's own nav, footer and content off from their model — reads would
+     * come back undefined and writes would never escape.
+     */
+    collapsed: AccessorChain<boolean>;
+    /** the page body — an open slot filling the main pane under the header */
+    children?: ChildNode | ChildNode[];
+    /** extra class on the layout root */
+    className?: ClassProp;
+}

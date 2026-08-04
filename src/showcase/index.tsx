@@ -1,6 +1,7 @@
 import { createFunctionalComponent, equal, expr } from "cx/ui";
 import { Button } from "cx/widgets";
 
+import { AppLayout } from "../components/app-layout";
 import { Nav, NavGroup, NavItem, NavTitle } from "../components/nav";
 import { $page } from "./model";
 import {
@@ -15,7 +16,14 @@ import {
  * store-driven (`$page.active`) — every entry stays mounted but visible-gated,
  * so only the active one explores (CxJS skips invisible subtrees).
  *
- * The catalog eats its own dog food: the nav is the DS **Aside Nav** family
+ * The catalog eats its own dog food twice over: the shell itself is the DS **App
+ * Layout** (`components/app-layout`) — canvas page, unfilled aside, elevated rounded
+ * main pane — with the catalog's own pieces dropped into its slots. The brand corner
+ * takes a title instead of a product wordmark, and the aside footer takes the
+ * colour-mode toggle where the DS puts a profile row; both are slots precisely so the
+ * layout does not have to know.
+ *
+ * The nav is the DS **Aside Nav** family
  * (`components/nav`) rather than bespoke shell CSS. "Components" / "Proposals"
  * are `NavTitle` headers, each DS page with several entries is a collapsible
  * `NavGroup`, and single-entry pages stay loose rows — the tree the registry
@@ -53,13 +61,11 @@ const navItem = (entry: ShowcaseEntry) => (
 );
 
 export const Showcase = createFunctionalComponent(() => (
-    <div class="flex h-screen overflow-hidden bg-canvas-background text-global-text font-base">
-        <aside class="flex flex-col w-64 shrink-0 border-r border-global-border bg-surface-background overflow-y-auto">
-            <div class="flex items-center justify-between px-5 py-4 border-b border-global-border">
-                <span class="text-sm font-semibold">Telco DS Catalog</span>
-            </div>
-
-            <Nav className="flex-1 p-2">
+    <AppLayout
+        collapsed={$page.navCollapsed}
+        logo={<span class="text-sm font-semibold">Telco DS Catalog</span>}
+        nav={
+            <Nav className="p-2">
                 {showcaseNavSections.map((section) => (
                     <div key={section.section} class="flex flex-col">
                         <NavTitle text={section.section} />
@@ -68,9 +74,7 @@ export const Showcase = createFunctionalComponent(() => (
                                 <NavGroup
                                     text={node.label}
                                     icon="folder"
-                                    expanded={
-                                        $page.expandedGroups[node.label]
-                                    }
+                                    expanded={$page.expandedGroups[node.label]}
                                 >
                                     {node.items.map(navItem)}
                                 </NavGroup>
@@ -81,8 +85,9 @@ export const Showcase = createFunctionalComponent(() => (
                     </div>
                 ))}
             </Nav>
-
-            <div class="p-3 border-t border-global-border">
+        }
+        asideFooter={
+            <div class="px-2">
                 <Button
                     mod="hollow"
                     text={expr($page.theme, (theme) =>
@@ -96,9 +101,9 @@ export const Showcase = createFunctionalComponent(() => (
                     }}
                 />
             </div>
-        </aside>
-
-        <main class="flex-1 overflow-y-auto p-10">
+        }
+    >
+        <div class="p-10">
             {showcaseEntries.map((entry) => {
                 const Entry = entry.component;
                 return (
@@ -108,6 +113,6 @@ export const Showcase = createFunctionalComponent(() => (
                     />
                 );
             })}
-        </main>
-    </div>
+        </div>
+    </AppLayout>
 ));

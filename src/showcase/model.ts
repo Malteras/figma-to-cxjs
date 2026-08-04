@@ -20,6 +20,13 @@ export interface ShowcaseModel {
          * nav on one store; groups still open independently.
          */
         expandedGroups: Record<string, boolean>;
+        /**
+         * App Layout sidebar hidden/shown — the DS `Navigation State` variant as a
+         * boolean. Owned here rather than privately by the layout: every region of
+         * `AppLayout` is a slot filled from this store, so an isolated sub-store would
+         * cut the nav rows off from `active` above.
+         */
+        navCollapsed: boolean;
         /** active color mode, mirrored onto `<html data-theme>` */
         theme: "light" | "dark";
     };

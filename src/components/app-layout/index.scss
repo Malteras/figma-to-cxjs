@@ -1,0 +1,126 @@
+@use "../../_tokens" as *;
+
+// Catalog App Layout — DS "App Layout" (node 662:2918, page "Layout" 626:4092),
+// variant `Navigation State = Expanded | Collapsed`. Kind-3 catalog component
+// (see index.tsx / model.ts). All values are DS tokens, so the block follows
+// light/dark mode.
+//
+// This block is the DS's demonstration of the four-level SURFACE LADDER, and the two
+// counter-intuitive facts it encodes are load-bearing:
+//   1. the aside has NO fill and NO border — it is the canvas itself showing through;
+//   2. `Main` and `Main Header` carry the SAME fill, and are told apart only by their
+//      elevation (`elevation/10` vs `/20`).
+// Reaching for a second colour, or a border-bottom under the header, contradicts the
+// node. See CONTEXT.md → "The surface ladder" / "The elevation ladder".
+
+// Root — the `canvas` page. Two columns inset by space/20 with the same gap between
+// them, filling the viewport. The inset is on three sides only: in the node both
+// columns start at y=8 and END EXACTLY ON THE FRAME'S BOTTOM EDGE (8 + 974 = 982), so
+// there is no bottom inset — the main pane bleeds off the bottom, which is what makes
+// its top-only corner radius correct. The root clips rather than scrolls.
+.applayout {
+    display: flex;
+    height: 100vh;
+    gap: $space-20;
+    padding: $space-20 $space-20 0;
+    overflow: hidden;
+    background-color: $color-canvas-background;
+    color: $color-global-text;
+    font-family: $font-base;
+}
+
+// Aside — a fixed 200px column, DELIBERATELY unfilled and unbordered (level 0: the
+// canvas shows through). 200px is a raw frame width in the DS with no bound variable
+// — same situation as the Alert's width; it is grid-aligned (50 × 4px), so it is
+// written as a rem literal here rather than invented as a token.
+.applayout_aside {
+    display: flex;
+    flex: 0 0 12.5rem; // 200 — DS Aside frame width, no DS token exists
+    flex-direction: column;
+    min-height: 0;
+}
+
+// Aside head — the brand slot. The DS centres an 18px-tall logo in a 50px band with an
+// 8px left inset; expressed as padding so the band's height follows its content.
+.applayout_asidehead {
+    display: flex;
+    align-items: center;
+    padding: $space-40 $space-20;
+}
+
+// Navigation region — takes the remaining height and scrolls on its own, so a long nav
+// never pushes the footer off the bottom.
+.applayout_asidenav {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+// Aside footer — the DS `User Manu` row sits in a band inset by space/20 top and
+// bottom; the showcase fills the same slot with its colour-mode toggle.
+.applayout_asidefooter {
+    flex: 0 0 auto;
+    padding: $space-20 0;
+}
+
+// Main — the `surface` pane. Rounded on its TOP corners ONLY (the DS frame runs off the
+// bottom edge of the artboard) and clipping, so the header card's corners can never
+// poke outside it. `elevation/10` is the inset 1px highlight edge with NO drop shadow —
+// the lowest rung of the ladder, and the reason the pane reads as a raised sheet
+// without casting anything.
+.applayout_main {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: $radius-md $radius-md 0 0;
+    overflow: hidden;
+    background-color: $color-surface-background;
+    box-shadow: $shadow-10;
+}
+
+// Main Header — a full-width card on the pane, SAME fill as the pane, rounded on all
+// four corners, and separated from it purely by `elevation/20`.
+.applayout_header {
+    flex: 0 0 auto;
+    padding: $space-20;
+    border-radius: $radius-md;
+    background-color: $color-surface-background;
+    box-shadow: $shadow-20;
+}
+
+// Header row. The DS row (2445:11210) sets a raw, UNBOUND `gap: 10px` while every other
+// gap in the frame is a bound token — a slight alteration, so it is reported rather
+// than snapped. The bound space/20 that the DS's own "Main Header Navigation" group
+// uses is applied instead.
+.applayout_headerrow {
+    display: flex;
+    align-items: center;
+    gap: $space-20;
+}
+
+// Brand slot in its collapsed position — the DS `Collapsed` variant lifts the logo out
+// of the (now hidden) aside and into the header row, ahead of the toggle.
+.applayout_headerlogo {
+    display: flex;
+    align-items: center;
+    padding-left: $space-20;
+}
+
+// The consumer's header content — breadcrumbs and the app-wide controls in the DS.
+// Grows so those controls sit against the right edge.
+.applayout_headerslot {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: $space-20;
+    min-width: 0;
+}
+
+// Page body — the DS `Main Content` slot, which carries no padding of its own; spacing
+// is the page's business. This is the scroll container.
+.applayout_content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}

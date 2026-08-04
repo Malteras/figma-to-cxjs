@@ -250,6 +250,129 @@ DS token name → our generated token → Tailwind utility (`className`, preferr
 class; see Forbidden #5). A `cx-*`-prefixed binding (`cx-button/*`) belongs to the
 widget theme — it's applied globally, **never** hand-applied on an instance.
 
+### 🛑 The surface ladder — background tokens are DEPTH, not a palette (HARD RULE)
+
+Never pick a background token by eye. The DS defines **four nesting levels**, and the
+right one is determined by what a thing sits *on top of*, verified against the DS
+"App Layout" frame (`662:2918`) and the "Semantic Colors" frame (`1267:2345`):
+
+| level | token / utility | what sits here |
+| --- | --- | --- |
+| 1 canvas | `canvas/background` → `bg-canvas-background` | the page; anything with **no fill of its own** |
+| 2 surface | `surface/background` → `bg-surface-background` | the main content pane |
+| 3 subtle | `subtle/background` → `bg-subtle-background` | cards, `Section`, demo boxes |
+| 4 overlay | `overlay/background` → `bg-overlay-background` | floating layers (Window, Dropdown) |
+
+- **A card ON a surface is `subtle`, not `surface`.** Filling a box with the same
+  token as its parent is the most common version of this mistake — it renders as an
+  invisible box held together by its border.
+- **`overlay/background` is translucent** (`#fcfcfd` @ 87.5% light, `#1b1c1d` @ 90%
+  dark) and pairs with the `elevation/50` backdrop-blur
+  (`--elevation-50-background-blur`, 14px). **Never flatten it to an opaque hex** — the
+  alpha is the scrim.
+- **`strong/background` is NOT a level.** It is the interactive-control fill (buttons,
+  inputs, rows). It coincides with `subtle` in light (`#fafafa`) and diverges in dark
+  (`#fcfcfd09`, translucent). Never substitute one for the other on light-mode hex
+  equality.
+
+### 🛑 The elevation ladder — shadow separates same-level surfaces (HARD RULE)
+
+Two things on the **same** level are told apart by elevation, never by inventing a
+second fill or adding a divider border. The DS proves it: `Main` and `Main Header` in
+the App Layout are both `surface/background`; only `elevation/10` vs `/20` separates
+them.
+
+`--shadow-indent` (recessed) → `--shadow-10` (inset 1px highlight **only**, no drop) →
+`--shadow-20` → `--shadow-30` (standard Button) → `--shadow-40` (floating button) →
+`--shadow-50` (overlays, + backdrop-blur). Every rung stacks the same
+`elevation/highlight` inset 1px top edge; the `-drop` variants exist for surfaces whose
+DS effect is DROP_SHADOW-only.
+
+Before writing a `border-bottom` to separate a header from its body, check whether the
+DS is using elevation there instead.
+
+### Surface-level inventory — which component sits on which level
+
+Every fill we ship, grouped by rung. **Check this before styling anything new**: if a
+similar component is already on a level, match it rather than re-deciding.
+
+**1 · canvas** — `canvas/background` `#e6e6e7` / dark `#050505`
+
+| where | note |
+| --- | --- |
+| App Layout root | the page itself |
+| App Layout `Aside` | **no fill declared** — canvas shows through; this is the level, not an omission |
+| Slider track (`--cx-slider-axis-color`) | the groove reads as "cut into the page" |
+
+Its two interaction shades are **opaque** and are used as row fills, not as page
+backgrounds: `canvas/backgorund-hover` (DS typo preserved) on Nav Item hover;
+`canvas/background-active` on Nav Item active + focus and on Menu Item active.
+
+**2 · surface** — `surface/background` `#f7f7f8` / dark `#0f0f10`
+
+| where | note |
+| --- | --- |
+| App Layout `Main` pane | + top-only `radius/md` + `elevation/10` |
+| App Layout `Main Header` | same fill as the pane — separated only by `elevation/20` |
+| Calendar body + header | `--cx-calendar-background-color` / `-header-` |
+| DateTimePicker | `--cx-datetimepicker-background-color` |
+| MonthPicker | `--cx-monthpicker-background-color` |
+
+Also used as the **gap colour inside focus rings** (`0 0 0 1px surface, 0 0 0 2px
+accent`) so the ring tracks light/dark — the DS specs a raw `#FFFFFF` there; flagged.
+
+**3 · subtle** — `subtle/background` `#fafafa` / dark `#111213`
+
+| where | note |
+| --- | --- |
+| `Section` | `--cx-section-background-color` — the canonical card |
+| LookupField multiselect tag chip | + `radius/xs` + `--shadow-30`, no solid border |
+| Slider handle border | the handle's own 1px rim |
+
+**4 · overlay** — `overlay/background` `#fcfcfddf` (87.5%) / dark `#1b1c1de5` (90%)
+
+| where | note |
+| --- | --- |
+| `Window` | `--cx-window-background-color`; header has **no** separate fill |
+| `Dropdown` | via the map merge, + `radius/md` |
+| Checkbox check mark | `--cx-checkbox-checked-color` — the tick, over the checked fill |
+| Switch handle | fill **and** border, so it reads as one disc |
+
+Two members of the overlay *family* that are NOT this token:
+- **Toast** → `overlay/background-inverse` (`#141415ba` / dark `#fcfdfde6`) — it inverts.
+- **Tooltip** → a **fixed opaque `#343638` in both modes**. Confirmed on the node; it is
+  deliberately not mode-adaptive. Do not "fix" it to an overlay token.
+
+**Not a level · `strong/*`** — the interactive-control fill. Light `#fafafa` (identical
+to `subtle`, which is why it gets mistaken for one); dark `#fcfcfd09`, a translucent
+tint. Used by: Button (base `-alt`, neutral idle `strong/background`, hover/active
+shades), Input hover + focus fill, Accordion header, Breadcrumbs floating button + inner
+hover, Split Button card, Tab active, Pagination, Tag, StatusIcon, Timeline badges, Grid
+rows, List rows, Menu item hover, Calendar / MonthPicker / DateTimePicker selection,
+Card `neutral` mod (`-alt`), Tabbar track (`-indent`), Input tag (`-indent`).
+
+### Elevation inventory — which component sits on which rung
+
+| rung | token | who uses it |
+| --- | --- | --- |
+| indent | `--shadow-indent` | recessed wells (inset 1px, no drop) |
+| 10 | `--shadow-10` | App Layout `Main` pane — inset highlight **only**, casts nothing |
+| 20 | `--shadow-20` | App Layout `Main Header` |
+| 30 | `--shadow-30` | Button (neutral idle), Input hover/focus, LookupField + its tag chip, `Section`, Tab active, Wizard step badge |
+| 40 | `--shadow-40` | Button hover, Breadcrumbs floating button, Split Button card |
+| 50 | `--shadow-50` | Window, Dropdown (+ backdrop-blur) |
+
+**`-drop` variants** (`--shadow-30-drop` / `-40-drop` / `-50-drop`) are the same drop
+shadow **without** the 1px inset highlight. Reach for them when the element already has
+its own 1px rim, or the DS effect is DROP_SHADOW-only — otherwise the highlight stacks a
+second near-white ring inside the border. Current users: Slider handle (30/40-drop, it
+has a `subtle` border), Tooltip and Toast (50-drop, the DS effect has no inner
+highlight).
+
+**`elevation/50` also carries a 14px BACKGROUND_BLUR** (`--elevation-50-background-blur`)
+that `box-shadow` cannot express. Overlay surfaces need it applied separately as
+`backdrop-filter`.
+
 ### Layout comes from auto-layout, never from coordinates
 
 Reproduce layout from Figma **auto-layout** → flex/grid + bound `space/*` tokens
