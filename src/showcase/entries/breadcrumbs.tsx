@@ -4,6 +4,7 @@ import { Button } from "cx/widgets";
 
 import { Breadcrumbs } from "../../components/breadcrumbs";
 import { BreadcrumbItem } from "../../components/breadcrumbs/model";
+import { Section } from "../../components/section";
 
 /**
  * Showcase entry for the Telco DS **Breadcrumb** family (node `1937:3966`). Mapped
@@ -58,15 +59,12 @@ export const BreadcrumbsShowcase = createFunctionalComponent(() => (
             </p>
         </header>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Live — Breadcrumbs (floating back button)
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                Click any crumb to navigate up to it, or the back button to step up
-                one level. The trail shortens and the readout updates.
-            </p>
-            <div class="flex flex-col gap-3 p-5 rounded-md border border-global-border bg-surface-background">
+        <Section title="Live — Breadcrumbs (floating back button)">
+            <div class="flex flex-col gap-3">
+                <p class="text-sm text-global-text-subtle">
+                    Click any crumb to navigate up to it, or the back button to step up
+                    one level. The trail shortens and the readout updates.
+                </p>
                 <Breadcrumbs items={trail} activeIndex={$page.stdIndex} />
                 <div class="flex items-center gap-3">
                     <span class="text-sm text-global-text-subtle">
@@ -80,18 +78,15 @@ export const BreadcrumbsShowcase = createFunctionalComponent(() => (
                     />
                 </div>
             </div>
-        </section>
+        </Section>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Live — Inner Breadcrumbs (<code>mod="inner"</code>)
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                Same live navigation, secondary-context styling: a plain ghost back
-                button, tighter gap, and a grey pill (
-                <code>strong/background-hover</code>) on hover.
-            </p>
-            <div class="flex flex-col gap-3 p-5 rounded-md border border-global-border bg-surface-background">
+        <Section title='Live — Inner Breadcrumbs (mod="inner")'>
+            <div class="flex flex-col gap-3">
+                <p class="text-sm text-global-text-subtle">
+                    Same live navigation, secondary-context styling: a plain ghost back
+                    button, tighter gap, and a grey pill (
+                    <code>strong/background-hover</code>) on hover.
+                </p>
                 <Breadcrumbs items={trail} activeIndex={$page.innerIndex} mod="inner" />
                 <div class="flex items-center gap-3">
                     <span class="text-sm text-global-text-subtle">
@@ -105,20 +100,18 @@ export const BreadcrumbsShowcase = createFunctionalComponent(() => (
                     />
                 </div>
             </div>
-        </section>
+        </Section>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Static — <code>Title -</code> prefix, no back button
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                Omit both <code>onBack</code> and <code>activeIndex</code> and the
-                leading button disappears; links navigate via their <code>href</code>.
-                The current page carries a regular-weight <code>Title -</code> prefix.
-            </p>
-            <div class="p-5 rounded-md border border-global-border bg-surface-background w-fit">
+        <Section title="Static — Title - prefix, no back button">
+            <div class="flex flex-col gap-3">
+                <p class="text-sm text-global-text-subtle">
+                    Omit both <code>onBack</code> and <code>activeIndex</code> and the
+                    leading button disappears; links navigate via their{" "}
+                    <code>href</code>. The current page carries a regular-weight{" "}
+                    <code>Title -</code> prefix.
+                </p>
                 <Breadcrumbs items={titledTrail} />
             </div>
-        </section>
+        </Section>
     </div>
 ));

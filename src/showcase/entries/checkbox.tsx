@@ -2,6 +2,8 @@ import { createModel } from "cx/data";
 import { createFunctionalComponent, expr } from "cx/ui";
 import { Checkbox, PrivateStore } from "cx/widgets";
 
+import { Section } from "../../components/section";
+
 /**
  * Showcase entry for the DS **Checkbox** — a leaf widget mapping 1:1 to the CxJS
  * `Checkbox` (kind-1, like Button). Each instance is a vanilla widget; the DS
@@ -45,11 +47,8 @@ export const CheckboxShowcase = createFunctionalComponent(() => (
             </p>
         </header>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                States
-            </h2>
-            <div class="grid grid-cols-2 gap-4 p-5 rounded-md border border-global-border bg-surface-background w-fit">
+        <Section title="States" className="w-fit">
+            <div class="grid grid-cols-2 gap-4">
                 <Checkbox value={false} text="Unselected" />
                 <Checkbox value={true} text="Selected" />
                 <Checkbox value={false} disabled text="Unselected · disabled" />
@@ -62,17 +61,14 @@ export const CheckboxShowcase = createFunctionalComponent(() => (
                     text="Indeterminate · disabled"
                 />
             </div>
-        </section>
+        </Section>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Live (bound)
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                Bound to a private store — click or tab + space to toggle and see
-                the checked fill and the focus ring.
-            </p>
-            <div class="flex flex-col gap-3 p-5 rounded-md border border-global-border bg-surface-background">
+        <Section title="Live (bound)">
+            <div class="flex flex-col gap-3">
+                <p class="text-sm text-global-text-subtle">
+                    Bound to a private store — click or tab + space to toggle and see
+                    the checked fill and the focus ring.
+                </p>
                 <PrivateStore>
                     <Checkbox
                         value={$local.terms}
@@ -84,18 +80,15 @@ export const CheckboxShowcase = createFunctionalComponent(() => (
                     />
                 </PrivateStore>
             </div>
-        </section>
+        </Section>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Indeterminate (third state)
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                The select-all pattern: a column header that's neither fully on
-                nor off when only some rows are checked. The indicator is the DS
-                "Minus" dash inside the filled box.
-            </p>
-            <div class="flex flex-col gap-4 p-5 rounded-md border border-global-border bg-surface-background w-fit">
+        <Section title="Indeterminate (third state)" className="w-fit">
+            <div class="flex flex-col gap-4">
+                <p class="text-sm text-global-text-subtle">
+                    The select-all pattern: a column header that's neither fully on nor
+                    off when only some rows are checked. The indicator is the DS
+                    "Minus" dash inside the filled box.
+                </p>
                 <PrivateStore>
                     <div class="flex flex-col gap-3">
                         <Checkbox
@@ -127,6 +120,6 @@ export const CheckboxShowcase = createFunctionalComponent(() => (
                     </div>
                 </PrivateStore>
             </div>
-        </section>
+        </Section>
     </div>
 ));

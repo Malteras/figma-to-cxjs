@@ -2,6 +2,9 @@ import { createModel } from "cx/data";
 import { createFunctionalComponent } from "cx/ui";
 import { MonthField, LabelsTopLayout, PrivateStore } from "cx/widgets";
 
+import { Card } from "../../components/card";
+import { Section } from "../../components/section";
+
 /**
  * Showcase entry for the DS **MonthField** — a leaf widget mapping 1:1 to the CxJS
  * `MonthField` (kind-1, themed not wrapped, like Button/Checkbox/Input/DateField).
@@ -48,34 +51,31 @@ export const MonthFieldShowcase = createFunctionalComponent(() => (
             </p>
         </header>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                States
-            </h2>
+        <Section title="States">
             <div class="grid grid-cols-2 gap-4">
-                <div class="flex flex-col gap-3 p-4 rounded-md border border-global-border bg-surface-background">
+                <Card className="gap-3">
                     <span class="text-sm font-semibold text-global-text">Idle</span>
                     <LabelsTopLayout>
                         <MonthField label="Label" value="2026-01-01" />
                     </LabelsTopLayout>
-                </div>
-                <div class="flex flex-col gap-3 p-4 rounded-md border border-global-border bg-surface-background">
+                </Card>
+                <Card className="gap-3">
                     <span class="text-sm font-semibold text-global-text">
                         Disabled
                     </span>
                     <LabelsTopLayout>
                         <MonthField label="Label" value="2026-01-01" disabled />
                     </LabelsTopLayout>
-                </div>
-                <div class="flex flex-col gap-3 p-4 rounded-md border border-global-border bg-surface-background">
+                </Card>
+                <Card className="gap-3">
                     <span class="text-sm font-semibold text-global-text">
                         Read-only
                     </span>
                     <LabelsTopLayout>
                         <MonthField label="Label" value="2026-01-01" readOnly />
                     </LabelsTopLayout>
-                </div>
-                <div class="flex flex-col gap-3 p-4 rounded-md border border-global-border bg-surface-background">
+                </Card>
+                <Card className="gap-3">
                     <span class="text-sm font-semibold text-global-text">Error</span>
                     <LabelsTopLayout>
                         <MonthField
@@ -86,21 +86,18 @@ export const MonthFieldShowcase = createFunctionalComponent(() => (
                             validationMode="help-block"
                         />
                     </LabelsTopLayout>
-                </div>
+                </Card>
             </div>
-        </section>
+        </Section>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Live (bound)
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                Click a field to open the month-picker dropdown — scroll years and pick a
-                month (the selected month shows the DS teal ring; hovered cells take the
-                DS tint; year + quarter cells read teal). The required field shows the
-                error state until a month is chosen.
-            </p>
-            <div class="flex flex-col gap-4 p-5 rounded-md border border-global-border bg-surface-background">
+        <Section title="Live (bound)">
+            <div class="flex flex-col gap-4">
+                <p class="text-sm text-global-text-subtle">
+                    Click a field to open the month-picker dropdown — scroll years and
+                    pick a month (the selected month shows the DS teal ring; hovered
+                    cells take the DS tint; year + quarter cells read teal). The
+                    required field shows the error state until a month is chosen.
+                </p>
                 <PrivateStore>
                     <LabelsTopLayout>
                         <MonthField
@@ -118,6 +115,6 @@ export const MonthFieldShowcase = createFunctionalComponent(() => (
                     </LabelsTopLayout>
                 </PrivateStore>
             </div>
-        </section>
+        </Section>
     </div>
 ));

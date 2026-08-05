@@ -1,6 +1,8 @@
 import { createFunctionalComponent } from "cx/ui";
 import { Icon, Link } from "cx/widgets";
 
+import { Section } from "../../components/section";
+
 /**
  * Showcase entry for the DS **Link** — mapped 1:1 onto the CxJS `Link` widget (kind:
  * leaf; confirmed with the user). Source of truth: the DS "Navigation" page (file
@@ -43,11 +45,8 @@ export const LinkShowcase = createFunctionalComponent(() => (
             </p>
         </header>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Idle and hover
-            </h2>
-            <div class="flex flex-col items-start gap-3 p-5 rounded-md border border-global-border bg-surface-background">
+        <Section title="Idle and hover">
+            <div class="flex flex-col items-start gap-3">
                 <Link href="#/link-demo" text="Link" />
                 <Link href="#/link-demo">
                     Documentation
@@ -59,6 +58,6 @@ export const LinkShowcase = createFunctionalComponent(() => (
                     and picks up the DS accent colour.
                 </p>
             </div>
-        </section>
+        </Section>
     </div>
 ));

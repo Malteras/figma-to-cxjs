@@ -9,6 +9,7 @@ import {
     NavSeparator,
     NavTitle,
 } from "../../components/nav";
+import { Section } from "../../components/section";
 
 /**
  * Showcase entry for the custom kind-3 **`Nav`** component family — the DS "Aside Nav"
@@ -65,91 +66,89 @@ export const NavShowcase = createFunctionalComponent(() => (
             </p>
         </header>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                All four states — hover, click, and Tab through
-            </h2>
+        <Section
+            title="All four states — hover, click, and Tab through"
+            className="w-72"
+        >
             <PrivateStore controller={NavDemoController}>
-                <div class="w-72 p-2 rounded-md border border-global-border bg-surface-background">
-                    <Nav>
-                        <NavTitle text="Main" />
+                <Nav>
+                    <NavTitle text="Main" />
+                    <NavItem
+                        text="Overview"
+                        icon="search"
+                        href="#/overview"
+                        url={$local.route}
+                        onClick={(e, { store }) =>
+                            store.set($local.route, "#/overview")
+                        }
+                    />
+                    <NavItem
+                        text="Reports"
+                        icon="file"
+                        href="#/reports"
+                        url={$local.route}
+                        onClick={(e, { store }) =>
+                            store.set($local.route, "#/reports")
+                        }
+                    />
+                    <NavItem
+                        text="Schedule"
+                        icon="calendar"
+                        href="#/schedule"
+                        url={$local.route}
+                        onClick={(e, { store }) =>
+                            store.set($local.route, "#/schedule")
+                        }
+                    />
+
+                    <NavSeparator />
+
+                    <NavTitle text="Network" />
+                    <NavGroup text="Infrastructure" icon="server">
                         <NavItem
-                            text="Overview"
-                            icon="search"
-                            href="#/overview"
+                            text="Routers"
+                            icon="list"
+                            href="#/infrastructure/routers"
                             url={$local.route}
                             onClick={(e, { store }) =>
-                                store.set($local.route, "#/overview")
+                                store.set($local.route, "#/infrastructure/routers")
                             }
                         />
                         <NavItem
-                            text="Reports"
-                            icon="file"
-                            href="#/reports"
+                            text="Subnets"
+                            icon="list"
+                            href="#/infrastructure/subnets"
                             url={$local.route}
                             onClick={(e, { store }) =>
-                                store.set($local.route, "#/reports")
+                                store.set($local.route, "#/infrastructure/subnets")
                             }
                         />
+                    </NavGroup>
+                    <NavGroup text="Provisioning" icon="clock">
                         <NavItem
-                            text="Schedule"
-                            icon="calendar"
-                            href="#/schedule"
+                            text="Queue"
+                            icon="list"
+                            href="#/provisioning/queue"
                             url={$local.route}
                             onClick={(e, { store }) =>
-                                store.set($local.route, "#/schedule")
+                                store.set($local.route, "#/provisioning/queue")
                             }
                         />
+                    </NavGroup>
 
-                        <NavSeparator />
+                    <NavSeparator />
 
-                        <NavTitle text="Network" />
-                        <NavGroup text="Infrastructure" icon="server">
-                            <NavItem
-                                text="Routers"
-                                icon="list"
-                                href="#/infrastructure/routers"
-                                url={$local.route}
-                                onClick={(e, { store }) =>
-                                    store.set($local.route, "#/infrastructure/routers")
-                                }
-                            />
-                            <NavItem
-                                text="Subnets"
-                                icon="list"
-                                href="#/infrastructure/subnets"
-                                url={$local.route}
-                                onClick={(e, { store }) =>
-                                    store.set($local.route, "#/infrastructure/subnets")
-                                }
-                            />
-                        </NavGroup>
-                        <NavGroup text="Provisioning" icon="clock">
-                            <NavItem
-                                text="Queue"
-                                icon="list"
-                                href="#/provisioning/queue"
-                                url={$local.route}
-                                onClick={(e, { store }) =>
-                                    store.set($local.route, "#/provisioning/queue")
-                                }
-                            />
-                        </NavGroup>
-
-                        <NavSeparator />
-
-                        <NavItem
-                            text="Settings"
-                            icon="folder"
-                            href="#/settings"
-                            url={$local.route}
-                            onClick={(e, { store }) =>
-                                store.set($local.route, "#/settings")
-                            }
-                        />
-                    </Nav>
-                </div>
+                    <NavItem
+                        text="Settings"
+                        icon="folder"
+                        href="#/settings"
+                        url={$local.route}
+                        onClick={(e, { store }) =>
+                            store.set($local.route, "#/settings")
+                        }
+                    />
+                </Nav>
             </PrivateStore>
-        </section>
+        </Section>
     </div>
 ));

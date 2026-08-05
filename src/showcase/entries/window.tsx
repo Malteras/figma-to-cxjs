@@ -2,6 +2,8 @@ import { createModel } from "cx/data";
 import { createFunctionalComponent } from "cx/ui";
 import { Button, PrivateStore, Window } from "cx/widgets";
 
+import { Section } from "../../components/section";
+
 /**
  * Showcase entry for the DS **Window** — mapped onto the CxJS `Window` overlay
  * widget (kind-1 leaf → widget; names align, no collision). Confirmed with the user
@@ -56,15 +58,13 @@ export const WindowShowcase = createFunctionalComponent(() => (
         </header>
 
         <PrivateStore>
-            <section class="flex flex-col gap-3">
-                <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                    Live — modal window
-                </h2>
-                <p class="text-sm text-global-text-subtle">
-                    Open the window, then close it with the header ✕ or the footer
-                    button. The translucent surface frosts the dimmed page behind it.
-                </p>
-                <div>
+            <Section title="Live — modal window">
+                <div class="flex flex-col items-start gap-3">
+                    <p class="text-sm text-global-text-subtle">
+                        Open the window, then close it with the header ✕ or the footer
+                        button. The translucent surface frosts the dimmed page behind
+                        it.
+                    </p>
                     <Button
                         mod="primary"
                         text="Open window"
@@ -96,7 +96,7 @@ export const WindowShowcase = createFunctionalComponent(() => (
                         </p>
                     </div>
                 </Window>
-            </section>
+            </Section>
         </PrivateStore>
     </div>
 ));

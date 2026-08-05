@@ -13,6 +13,13 @@ import { Section } from "../../components/section";
  *   instance (click `«` → 42px rail → `»` back), and a primary+secondary split card.
  * - **Card** (standalone catalog component, node `249:413`): the flat bordered box,
  *   `subtle` / `neutral` mods.
+ *
+ * ⚠️ DELIBERATE EXCEPTION to the catalog-wide rule that a demo block is a `Section`.
+ * This is the entry that DEMONSTRATES Section and Card, so wrapping each demo in a
+ * Section would put a panel inside a panel and you could no longer tell which one is
+ * the specimen. The headings here stay plain markup on purpose; every other entry uses
+ * the real components. (Nothing is hand-rolling a demo BOX here either — the boxes on
+ * this page are the components themselves.)
  */
 export const SectionShowcase = createFunctionalComponent(() => (
     <div class="flex flex-col gap-8 max-w-3xl">

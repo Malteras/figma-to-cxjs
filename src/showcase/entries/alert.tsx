@@ -3,6 +3,7 @@ import { createFunctionalComponent } from "cx/ui";
 import { Button, PrivateStore } from "cx/widgets";
 
 import { Alert } from "../../components/alert";
+import { Section } from "../../components/section";
 
 /**
  * Showcase entry for the Telco DS **Alert** — a functional component that extends
@@ -47,84 +48,80 @@ export const AlertShowcase = createFunctionalComponent(() => (
             </p>
         </header>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold tracking-wide text-global-text-subtle uppercase">
-                Static reference (inline)
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                The three DS variants rendered <code>inline</code> (in document flow, no
-                portal) so all mods are visible at once. Title + Body; no close
-                affordance.
-            </p>
+        <Section title="Static reference (inline)">
             <div class="flex flex-col items-start gap-3">
+                <p class="text-sm text-global-text-subtle">
+                    The three DS variants rendered <code>inline</code> (in document
+                    flow, no portal) so all mods are visible at once. Title + Body; no
+                    close affordance.
+                </p>
                 <Alert inline mod="danger" title="Title" text="Body Text" />
                 <Alert inline mod="warning" title="Title" text="Body Text" />
                 <Alert inline mod="positive" title="Title" text="Body Text" />
             </div>
-        </section>
+        </Section>
 
         <PrivateStore>
-            <section class="flex flex-col gap-3">
-                <h2 class="text-xs font-semibold tracking-wide text-global-text-subtle uppercase">
-                    Live — top-center overlay
-                </h2>
-                <p class="text-sm text-global-text-subtle">
-                    Each button opens its alert in the standard alert position (top
-                    center). It auto-dismisses after 4s or via the ✕. Because{" "}
-                    <code>open</code> is bound, each trigger is re-fireable.
-                </p>
-                <div class="flex flex-wrap gap-2">
-                    <Button
-                        text="Danger"
-                        onClick={(_e, { store }: StoreInstance) =>
-                            store.set($local.dangerOpen, true)
+            <Section title="Live — top-center overlay">
+                <div class="flex flex-col gap-3">
+                    <p class="text-sm text-global-text-subtle">
+                        Each button opens its alert in the standard alert position (top
+                        center). It auto-dismisses after 4s or via the ✕. Because{" "}
+                        <code>open</code> is bound, each trigger is re-fireable.
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <Button
+                            text="Danger"
+                            onClick={(_e, { store }: StoreInstance) =>
+                                store.set($local.dangerOpen, true)
+                            }
+                        />
+                        <Button
+                            text="Warning"
+                            onClick={(_e, { store }: StoreInstance) =>
+                                store.set($local.warningOpen, true)
+                            }
+                        />
+                        <Button
+                            text="Positive"
+                            onClick={(_e, { store }: StoreInstance) =>
+                                store.set($local.positiveOpen, true)
+                            }
+                        />
+                    </div>
+
+                    <Alert
+                        mod="danger"
+                        title="Title"
+                        text="Body Text"
+                        open={$local.dangerOpen}
+                        timeout={4000}
+                        onClose={(_e, { store }: StoreInstance) =>
+                            store.set($local.dangerOpen, false)
                         }
                     />
-                    <Button
-                        text="Warning"
-                        onClick={(_e, { store }: StoreInstance) =>
-                            store.set($local.warningOpen, true)
+                    <Alert
+                        mod="warning"
+                        title="Title"
+                        text="Body Text"
+                        open={$local.warningOpen}
+                        timeout={4000}
+                        onClose={(_e, { store }: StoreInstance) =>
+                            store.set($local.warningOpen, false)
                         }
                     />
-                    <Button
-                        text="Positive"
-                        onClick={(_e, { store }: StoreInstance) =>
-                            store.set($local.positiveOpen, true)
+                    <Alert
+                        mod="positive"
+                        title="Title"
+                        text="Body Text"
+                        open={$local.positiveOpen}
+                        timeout={4000}
+                        onClose={(_e, { store }: StoreInstance) =>
+                            store.set($local.positiveOpen, false)
                         }
                     />
                 </div>
-
-                <Alert
-                    mod="danger"
-                    title="Title"
-                    text="Body Text"
-                    open={$local.dangerOpen}
-                    timeout={4000}
-                    onClose={(_e, { store }: StoreInstance) =>
-                        store.set($local.dangerOpen, false)
-                    }
-                />
-                <Alert
-                    mod="warning"
-                    title="Title"
-                    text="Body Text"
-                    open={$local.warningOpen}
-                    timeout={4000}
-                    onClose={(_e, { store }: StoreInstance) =>
-                        store.set($local.warningOpen, false)
-                    }
-                />
-                <Alert
-                    mod="positive"
-                    title="Title"
-                    text="Body Text"
-                    open={$local.positiveOpen}
-                    timeout={4000}
-                    onClose={(_e, { store }: StoreInstance) =>
-                        store.set($local.positiveOpen, false)
-                    }
-                />
-            </section>
+            </Section>
         </PrivateStore>
     </div>
 ));

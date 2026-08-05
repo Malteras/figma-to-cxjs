@@ -28,6 +28,17 @@ import { $local, SectionProps } from "./model";
  * `PrivateStore` gives each instance its own `$local.collapsed`; the `«` / `»`
  * buttons are cx `Button` widgets (`mod="hollow"`), so their hover + focus ring come
  * from the Button theme (the DS Section surface itself defines no hover/focus).
+ *
+ * ⚠️ The `PrivateStore` is created **only when `collapsible`**, and that is load-bearing,
+ * not an optimisation. `PrivateStore` (cx `Restate`) builds a fully ISOLATED store —
+ * only keys passed through its `data` prop are projected down from the parent, and this
+ * component passes none. So anything mounted inside one is cut off from the surrounding
+ * model: a child binding `$page.selectedId` would silently read and write a private copy
+ * and the binding would appear dead. Since a plain section has no collapse flag to keep,
+ * it renders WITHOUT a sub-store, which is what lets consumers put store-bound content
+ * (a bound Pagination, a live Tabbar, a Toast trigger) in the body slot at all. The same
+ * hazard is why the catalog's own `NavGroup`s are the controlled variant — see
+ * `showcase/index.tsx`.
  */
 export const Section = createFunctionalComponent(
     ({
@@ -60,6 +71,21 @@ export const Section = createFunctionalComponent(
             );
         }
 
+        // Plain (non-collapsible) section — NO PrivateStore, so store-bound content in
+        // the body keeps talking to the surrounding model (see the note above). There is
+        // no collapse flag to hold, so the root class is static and the rail is not built.
+        if (!collapsible) {
+            return (
+                <CxSection class="section" className={className} pad={false}>
+                    <div putInto="header" class="section_header">
+                        {renderTitle()}
+                        <div class="section_headerslot">{headerSlot}</div>
+                    </div>
+                    <div class="section_body">{children}</div>
+                </CxSection>
+            );
+        }
+
         return (
             <PrivateStore>
                 <CxSection
@@ -71,36 +97,32 @@ export const Section = createFunctionalComponent(
                     <div putInto="header" class="section_header">
                         {renderTitle()}
                         <div class="section_headerslot">{headerSlot}</div>
-                        {collapsible ? (
-                            <Button
-                                class="section_collapse"
-                                mod="hollow"
-                                icon="chevrons-left"
-                                onClick={(_e, { store }) =>
-                                    store.toggle($local.collapsed)
-                                }
-                            />
-                        ) : null}
+                        <Button
+                            class="section_collapse"
+                            mod="hollow"
+                            icon="chevrons-left"
+                            onClick={(_e, { store }) =>
+                                store.toggle($local.collapsed)
+                            }
+                        />
                     </div>
 
                     {/* Expanded body — the open content slot; hidden when collapsed. */}
                     <div class="section_body">{children}</div>
 
-                    {/* Collapsed rail — hidden until collapsed; only built when
-                        collapsible. Expand button on top, title rotated at the bottom. */}
-                    {collapsible ? (
-                        <div class="section_rail">
-                            <Button
-                                class="section_expand"
-                                mod="hollow"
-                                icon="chevrons-right"
-                                onClick={(_e, { store }) =>
-                                    store.toggle($local.collapsed)
-                                }
-                            />
-                            <div class="section_railtitle">{renderTitle()}</div>
-                        </div>
-                    ) : null}
+                    {/* Collapsed rail — hidden until collapsed. Expand button on top,
+                        title rotated at the bottom. */}
+                    <div class="section_rail">
+                        <Button
+                            class="section_expand"
+                            mod="hollow"
+                            icon="chevrons-right"
+                            onClick={(_e, { store }) =>
+                                store.toggle($local.collapsed)
+                            }
+                        />
+                        <div class="section_railtitle">{renderTitle()}</div>
+                    </div>
                 </CxSection>
             </PrivateStore>
         );

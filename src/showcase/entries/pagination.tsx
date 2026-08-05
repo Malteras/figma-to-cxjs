@@ -2,6 +2,7 @@ import { createModel } from "cx/data";
 import { createFunctionalComponent } from "cx/ui";
 
 import { Pagination } from "../../components/pagination";
+import { Section } from "../../components/section";
 
 /**
  * Showcase entry for the Telco DS **Pagination** (node `675:1416`, page
@@ -42,31 +43,24 @@ export const PaginationShowcase = createFunctionalComponent(() => (
             </p>
         </header>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                12 pages — ellipsis truncation
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                Click a page or the arrows; tab in and use ↑/↓ or Enter to move.
-                Near the start it reads <code>1 2 3 … 12</code>, in the middle
-                <code>1 … 5 6 7 … 12</code>. The arrow at either end is
-                disabled.
-            </p>
-            <div class="p-5 rounded-md border border-global-border bg-surface-background w-fit">
+        <Section title="12 pages — ellipsis truncation" className="w-fit">
+            <div class="flex flex-col gap-3">
+                <p class="text-sm text-global-text-subtle">
+                    Click a page or the arrows; tab in and use ↑/↓ or Enter to move.
+                    Near the start it reads <code>1 2 3 … 12</code>, in the middle{" "}
+                    <code>1 … 5 6 7 … 12</code>. The arrow at either end is disabled.
+                </p>
                 <Pagination page={$page.manyPage} pageCount={12} />
             </div>
-        </section>
+        </Section>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                3 pages — no truncation
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                A short range fits without an ellipsis — every page is shown.
-            </p>
-            <div class="p-5 rounded-md border border-global-border bg-surface-background w-fit">
+        <Section title="3 pages — no truncation" className="w-fit">
+            <div class="flex flex-col gap-3">
+                <p class="text-sm text-global-text-subtle">
+                    A short range fits without an ellipsis — every page is shown.
+                </p>
                 <Pagination page={$page.fewPage} pageCount={3} />
             </div>
-        </section>
+        </Section>
     </div>
 ));

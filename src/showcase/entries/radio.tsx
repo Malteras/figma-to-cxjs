@@ -2,6 +2,8 @@ import { createModel } from "cx/data";
 import { createFunctionalComponent } from "cx/ui";
 import { Radio, PrivateStore } from "cx/widgets";
 
+import { Section } from "../../components/section";
+
 /**
  * Showcase entry for the DS **Radio button** — a leaf widget mapping 1:1 to the
  * CxJS `Radio` (kind-1, like Button/Checkbox). Each instance is a vanilla widget;
@@ -40,28 +42,22 @@ export const RadioShowcase = createFunctionalComponent(() => (
             </p>
         </header>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                States
-            </h2>
-            <div class="grid grid-cols-2 gap-4 p-5 rounded-md border border-global-border bg-surface-background w-fit">
+        <Section title="States" className="w-fit">
+            <div class="grid grid-cols-2 gap-4">
                 <Radio value="a" option="b" text="Unselected" />
                 <Radio value="a" option="a" text="Selected" />
                 <Radio value="a" option="b" disabled text="Unselected · disabled" />
                 <Radio value="a" option="a" disabled text="Selected · disabled" />
             </div>
-        </section>
+        </Section>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Live (group)
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                Bound to a private store — click or tab + space to select. Radios
-                sharing a <code>value</code> bind are mutually exclusive; only one
-                option is selectable at a time.
-            </p>
-            <div class="flex flex-col gap-3 p-5 rounded-md border border-global-border bg-surface-background">
+        <Section title="Live (group)">
+            <div class="flex flex-col gap-3">
+                <p class="text-sm text-global-text-subtle">
+                    Bound to a private store — click or tab + space to select. Radios
+                    sharing a <code>value</code> bind are mutually exclusive; only one
+                    option is selectable at a time.
+                </p>
                 <PrivateStore>
                     <Radio value={$local.plan} option="basic" text="Basic" />
                     <Radio value={$local.plan} option="pro" text="Pro" />
@@ -72,20 +68,17 @@ export const RadioShowcase = createFunctionalComponent(() => (
                     />
                 </PrivateStore>
             </div>
-        </section>
+        </Section>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Disabled (group)
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                A fully disabled group — the pre-selected option keeps the
-                #51515c dot, dimmed to 50% opacity along with its label.
-            </p>
-            <div class="flex flex-col gap-3 p-5 rounded-md border border-global-border bg-surface-background">
+        <Section title="Disabled (group)">
+            <div class="flex flex-col gap-3">
+                <p class="text-sm text-global-text-subtle">
+                    A fully disabled group — the pre-selected option keeps the #51515c
+                    dot, dimmed to 50% opacity along with its label.
+                </p>
                 <Radio value="annual" option="monthly" disabled text="Monthly" />
                 <Radio value="annual" option="annual" disabled text="Annual" />
             </div>
-        </section>
+        </Section>
     </div>
 ));

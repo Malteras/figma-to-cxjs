@@ -1,6 +1,7 @@
 import { createFunctionalComponent } from "cx/ui";
 import { Button } from "cx/widgets";
 
+import { Section } from "../../components/section";
 import { SplitButton } from "../../components/split-button";
 
 /**
@@ -39,24 +40,18 @@ export const ButtonShowcase = createFunctionalComponent(() => (
             </p>
         </header>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Mods
-            </h2>
-            <div class="flex flex-wrap items-center gap-3 p-5 rounded-md border border-global-border bg-surface-background">
+        <Section title="Mods">
+            <div class="flex flex-wrap items-center gap-3">
                 <Button text="Neutral" />
                 <Button mod="subtle" text="Subtle" />
                 <Button mod="primary" text="Primary" />
                 <Button mod="danger" text="Danger" />
                 <Button mod="link" text="Link Button" />
             </div>
-        </section>
+        </Section>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                With icon
-            </h2>
-            <div class="flex flex-wrap items-center gap-3 p-5 rounded-md border border-global-border bg-surface-background">
+        <Section title="With icon">
+            <div class="flex flex-wrap items-center gap-3">
                 <Button icon="search" text="Neutral" />
                 <Button mod="subtle" icon="search" text="Subtle" />
                 <Button mod="primary" icon="search" text="Primary" />
@@ -68,55 +63,51 @@ export const ButtonShowcase = createFunctionalComponent(() => (
                 <Button mod="danger" icon="search" />
                 <Button mod="link" icon="search" />
             </div>
-        </section>
+        </Section>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Disabled
-            </h2>
-            <div class="flex flex-wrap items-center gap-3 p-5 rounded-md border border-global-border bg-surface-background">
+        <Section title="Disabled">
+            <div class="flex flex-wrap items-center gap-3">
                 <Button disabled text="Neutral" />
                 <Button mod="subtle" disabled text="Subtle" />
                 <Button mod="primary" disabled text="Primary" />
                 <Button mod="danger" disabled text="Danger" />
                 <Button mod="link" disabled text="Link Button" />
             </div>
-        </section>
+        </Section>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Split button
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                Composed catalog component → floating card + two{" "}
-                <code class="font-mono">mod="subtle"</code> Buttons + a CxJS{" "}
-                <code class="font-mono">Dropdown</code> with an open content slot.
-                Hover the halves; click the chevron to open.
-            </p>
-            <div class="flex flex-wrap items-start gap-3 p-5 rounded-md border border-global-border bg-surface-background">
-                <SplitButton
-                    text="Split Button"
-                    icon="search"
-                    onClick={() => alert("Primary action")}
-                >
-                    <Button
-                        mod="hollow"
-                        className="text-left w-full"
+        <Section title="Split button">
+            <div class="flex flex-col gap-3">
+                <p class="text-sm text-global-text-subtle">
+                    Composed catalog component → floating card + two{" "}
+                    <code class="font-mono">mod="subtle"</code> Buttons + a CxJS{" "}
+                    <code class="font-mono">Dropdown</code> with an open content slot.
+                    Hover the halves; click the chevron to open.
+                </p>
+                <div class="flex flex-wrap items-start gap-3">
+                    <SplitButton
+                        text="Split Button"
                         icon="search"
-                        text="First action"
-                    />
-                    <Button
-                        mod="hollow"
-                        className="text-left w-full"
-                        text="Second action"
-                    />
-                    <Button
-                        mod="hollow"
-                        className="text-left w-full"
-                        text="Third action"
-                    />
-                </SplitButton>
+                        onClick={() => alert("Primary action")}
+                    >
+                        <Button
+                            mod="hollow"
+                            className="text-left w-full"
+                            icon="search"
+                            text="First action"
+                        />
+                        <Button
+                            mod="hollow"
+                            className="text-left w-full"
+                            text="Second action"
+                        />
+                        <Button
+                            mod="hollow"
+                            className="text-left w-full"
+                            text="Third action"
+                        />
+                    </SplitButton>
+                </div>
             </div>
-        </section>
+        </Section>
     </div>
 ));

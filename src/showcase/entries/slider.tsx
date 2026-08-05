@@ -2,6 +2,7 @@ import { createFunctionalComponent } from "cx/ui";
 import { Label, PrivateStore } from "cx/widgets";
 
 import { KeyboardSlider } from "../../components/keyboard-slider";
+import { Section } from "../../components/section";
 
 /**
  * Showcase entry for the DS **Slider** — a leaf widget mapping 1:1 to the CxJS
@@ -47,12 +48,9 @@ export const SliderShowcase = createFunctionalComponent(() => (
             </p>
         </header>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Variants
-            </h2>
+        <Section title="Variants" className="w-fit">
             <PrivateStore>
-                <div class="flex flex-col gap-5 p-5 rounded-md border border-global-border bg-surface-background w-fit">
+                <div class="flex flex-col gap-5">
                     <div class="flex flex-col">
                         <Label>Standard</Label>
                         <KeyboardSlider
@@ -78,6 +76,6 @@ export const SliderShowcase = createFunctionalComponent(() => (
                     </div>
                 </div>
             </PrivateStore>
-        </section>
+        </Section>
     </div>
 ));

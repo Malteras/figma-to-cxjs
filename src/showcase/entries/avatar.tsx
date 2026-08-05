@@ -1,6 +1,7 @@
 import { createFunctionalComponent } from "cx/ui";
 
 import { Avatar, UserBlock } from "../../components/avatar";
+import { Section } from "../../components/section";
 
 /**
  * Showcase entry for the Telco DS **Avatar** (page `405:1404`, set `275:179`) and its
@@ -32,24 +33,18 @@ export const AvatarShowcase = createFunctionalComponent(() => (
             </p>
         </header>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Variants
-            </h2>
-            <div class="flex flex-wrap items-center gap-4 p-5 rounded-md border border-global-border bg-surface-background">
+        <Section title="Variants">
+            <div class="flex flex-wrap items-center gap-4">
                 <Avatar image={demoPhoto} alt="Jane Doe" />
                 <Avatar initials="N" />
             </div>
-        </section>
+        </Section>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                User Block
-            </h2>
-            <div class="flex flex-wrap items-center gap-8 p-5 rounded-md border border-global-border bg-surface-background">
+        <Section title="User Block">
+            <div class="flex flex-wrap items-center gap-8">
                 <UserBlock image={demoPhoto} title="Title" name="Name Surname" />
                 <UserBlock initials="N" title="Title" name="Name Surname" />
             </div>
-        </section>
+        </Section>
     </div>
 ));

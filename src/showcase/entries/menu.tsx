@@ -2,6 +2,8 @@ import { createModel } from "cx/data";
 import { createFunctionalComponent } from "cx/ui";
 import { Icon, Menu, MenuItem, PrivateStore } from "cx/widgets";
 
+import { Section } from "../../components/section";
+
 /**
  * Showcase entry for the DS **Menu Item** — mapped onto the CxJS `Menu` + `MenuItem`
  * nav widgets (kind: subtree, mapping-table row 69; confirmed with the user on first
@@ -31,6 +33,9 @@ import { Icon, Menu, MenuItem, PrivateStore } from "cx/widgets";
  * Button's placeholder glyph — §6), so bundled cx glyphs stand in here. Menu Heading /
  * Menu Separator are shown for context; the DS Menu Tree Indicator (nested levels) is
  * a separate sub-component, deferred as a follow-up.
+ *
+ * Each demo block is the catalog `Section` (the heading IS the section title). The
+ * `.menudemo` box inside is NOT a demo-box wrapper — see the comment on it.
  */
 type MenuAction = { label: string; description: string; icon: string };
 
@@ -62,72 +67,78 @@ export const MenuShowcase = createFunctionalComponent(() => (
         </header>
 
         <PrivateStore>
-            <section class="flex flex-col gap-3">
-                <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                    Live — items with icon + description
-                </h2>
-                <p class="text-sm text-global-text-subtle">
-                    Hover a row for the DS hover tint. Click into the menu and use ↑/↓
-                    to move the keyboard cursor — the focused row shows the DS
-                    <code> canvas/background-active</code> fill and the teal ring.
-                </p>
-                <div class="menudemo p-2 rounded-md border border-global-border max-w-xs">
-                    <Menu itemPadding={false}>
-                        {richItems.map((item) => (
-                            <MenuItem
-                                onClick={(_e, { store }) => store.set($local.lastAction, item.label)}
-                            >
-                                <div class="flex items-start gap-2">
-                                    <Icon name={item.icon} class="w-4 h-4 shrink-0 mt-0.5 text-global-text" />
-                                    <div class="flex flex-col gap-1 min-w-0">
-                                        <span class="text-sm font-medium text-global-text" text={item.label} />
-                                        <span class="text-sm text-global-text-subtle" text={item.description} />
+            <Section title="Live — items with icon + description">
+                <div class="flex flex-col gap-3">
+                    <p class="text-sm text-global-text-subtle">
+                        Hover a row for the DS hover tint. Click into the menu and use
+                        ↑/↓ to move the keyboard cursor — the focused row shows the DS
+                        <code> canvas/background-active</code> fill and the teal ring.
+                    </p>
+                    {/* NOT a demo-box wrapper: `.menudemo` is the MENU'S OWN surface.
+                        The menu sits on white (light) / the elevated overlay (dark) so
+                        the DS hover and active tints stay distinguishable — on the DS's
+                        own off-white overlay tokens the two collapse (a token-contrast
+                        gap flagged to the designer, see showcase/index.scss). A Card
+                        here would overwrite that fill and hide the very states this
+                        demo exists to show. */}
+                    <div class="menudemo p-2 rounded-md border border-global-border max-w-xs">
+                        <Menu itemPadding={false}>
+                            {richItems.map((item) => (
+                                <MenuItem
+                                    onClick={(_e, { store }) => store.set($local.lastAction, item.label)}
+                                >
+                                    <div class="flex items-start gap-2">
+                                        <Icon name={item.icon} class="w-4 h-4 shrink-0 mt-0.5 text-global-text" />
+                                        <div class="flex flex-col gap-1 min-w-0">
+                                            <span class="text-sm font-medium text-global-text" text={item.label} />
+                                            <span class="text-sm text-global-text-subtle" text={item.description} />
+                                        </div>
                                     </div>
-                                </div>
-                            </MenuItem>
-                        ))}
-                    </Menu>
+                                </MenuItem>
+                            ))}
+                        </Menu>
+                    </div>
+                    <p class="text-sm text-global-text-subtle">
+                        Last clicked: <span class="font-medium text-global-text" text={$local.lastAction} />
+                    </p>
                 </div>
-                <p class="text-sm text-global-text-subtle">
-                    Last clicked: <span class="font-medium text-global-text" text={$local.lastAction} />
-                </p>
-            </section>
+            </Section>
         </PrivateStore>
 
         <PrivateStore>
-            <section class="flex flex-col gap-3">
-                <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                    Label-only items, with heading + separator
-                </h2>
-                <p class="text-sm text-global-text-subtle">
-                    An item omits the icon and description it doesn't have (§7 — content
-                    presence is the signal, no <code>show*</code> flags). Menu Heading and
-                    Menu Separator frame a group.
-                </p>
-                <div class="menudemo p-2 rounded-md border border-global-border max-w-xs">
-                    <Menu itemPadding={false}>
-                        {/* DS Menu Heading (334:5726): px space/30, py space/10, semibold 13 */}
-                        <div class="px-3 py-1 text-sm font-semibold text-global-text">Account</div>
-                        {plainItems.slice(0, 2).map((label) => (
-                            <MenuItem onClick={(_e, { store }) => store.set($local.lastAction, label)}>
-                                <span class="text-sm font-medium text-global-text" text={label} />
-                            </MenuItem>
-                        ))}
-                        {/* DS Menu Separator (337:8898): px space/20, py space/30, 1px global/border line */}
-                        <div class="px-2 py-3">
-                            <div class="h-px bg-global-border" />
-                        </div>
-                        {plainItems.slice(2).map((label) => (
-                            <MenuItem onClick={(_e, { store }) => store.set($local.lastAction, label)}>
-                                <span class="text-sm font-medium text-global-text" text={label} />
-                            </MenuItem>
-                        ))}
-                    </Menu>
+            <Section title="Label-only items, with heading + separator">
+                <div class="flex flex-col gap-3">
+                    <p class="text-sm text-global-text-subtle">
+                        An item omits the icon and description it doesn't have (§7 —
+                        content presence is the signal, no <code>show*</code> flags).
+                        Menu Heading and Menu Separator frame a group.
+                    </p>
+                    {/* `.menudemo` — the menu's own surface, not a demo box (see above). */}
+                    <div class="menudemo p-2 rounded-md border border-global-border max-w-xs">
+                        <Menu itemPadding={false}>
+                            {/* DS Menu Heading (334:5726): px space/30, py space/10, semibold 13 */}
+                            <div class="px-3 py-1 text-sm font-semibold text-global-text">Account</div>
+                            {plainItems.slice(0, 2).map((label) => (
+                                <MenuItem onClick={(_e, { store }) => store.set($local.lastAction, label)}>
+                                    <span class="text-sm font-medium text-global-text" text={label} />
+                                </MenuItem>
+                            ))}
+                            {/* DS Menu Separator (337:8898): px space/20, py space/30, 1px global/border line */}
+                            <div class="px-2 py-3">
+                                <div class="h-px bg-global-border" />
+                            </div>
+                            {plainItems.slice(2).map((label) => (
+                                <MenuItem onClick={(_e, { store }) => store.set($local.lastAction, label)}>
+                                    <span class="text-sm font-medium text-global-text" text={label} />
+                                </MenuItem>
+                            ))}
+                        </Menu>
+                    </div>
+                    <p class="text-sm text-global-text-subtle">
+                        Last clicked: <span class="font-medium text-global-text" text={$local.lastAction} />
+                    </p>
                 </div>
-                <p class="text-sm text-global-text-subtle">
-                    Last clicked: <span class="font-medium text-global-text" text={$local.lastAction} />
-                </p>
-            </section>
+            </Section>
         </PrivateStore>
     </div>
 ));

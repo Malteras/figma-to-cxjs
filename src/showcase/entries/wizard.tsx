@@ -2,6 +2,7 @@ import { createModel } from "cx/data";
 import { computable, createFunctionalComponent } from "cx/ui";
 import { Button } from "cx/widgets";
 
+import { Section } from "../../components/section";
 import { Wizard } from "../../components/wizard";
 import { WizardStep } from "../../components/wizard/model";
 
@@ -48,15 +49,12 @@ export const WizardShowcase = createFunctionalComponent(() => (
             </p>
         </header>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Live — bound <code>activeStep</code>
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                Advance with Prev/Next; the badges recompute from the single{" "}
-                <code>activeStep</code> index.
-            </p>
-            <div class="flex flex-col gap-3 p-5 rounded-md border border-global-border bg-surface-background">
+        <Section title="Live — bound activeStep">
+            <div class="flex flex-col gap-3">
+                <p class="text-sm text-global-text-subtle">
+                    Advance with Prev/Next; the badges recompute from the single{" "}
+                    <code>activeStep</code> index.
+                </p>
                 <Wizard steps={steps} activeStep={$page.step} />
                 <div class="flex items-center gap-3">
                     <Button
@@ -84,15 +82,13 @@ export const WizardShowcase = createFunctionalComponent(() => (
                     </span>
                 </div>
             </div>
-        </section>
+        </Section>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Static — <code>activeStep</code> omitted (first step current)
-            </h2>
-            <div class="p-5 rounded-md border border-global-border bg-surface-background w-fit">
-                <Wizard steps={steps} />
-            </div>
-        </section>
+        <Section
+            title="Static — activeStep omitted (first step current)"
+            className="w-fit"
+        >
+            <Wizard steps={steps} />
+        </Section>
     </div>
 ));

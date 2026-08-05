@@ -1,6 +1,7 @@
 import { createFunctionalComponent } from "cx/ui";
 import { Icon } from "cx/widgets";
 
+import { Section } from "../../components/section";
 import { StatusIcon } from "../../components/statusicon";
 
 /**
@@ -31,11 +32,8 @@ export const StatusIconShowcase = createFunctionalComponent(() => (
             </p>
         </header>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Mods (type + status)
-            </h2>
-            <div class="flex flex-wrap items-center gap-3 p-5 rounded-md border border-global-border bg-surface-background">
+        <Section title="Mods (type + status)">
+            <div class="flex flex-wrap items-center gap-3">
                 <StatusIcon
                     typeIcon={<Icon name="list" />}
                     statusIcon={<Icon name="check-circle" />}
@@ -56,13 +54,10 @@ export const StatusIconShowcase = createFunctionalComponent(() => (
                     mod="danger"
                 />
             </div>
-        </section>
+        </Section>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                In context &mdash; tree rows (swappable type + status glyphs)
-            </h2>
-            <div class="flex flex-col gap-2 p-5 rounded-md border border-global-border bg-surface-background">
+        <Section title="In context — tree rows (swappable type + status glyphs)">
+            <div class="flex flex-col gap-2">
                 <div class="flex items-center gap-2">
                     <StatusIcon
                         typeIcon={<Icon name="server" />}
@@ -88,6 +83,6 @@ export const StatusIconShowcase = createFunctionalComponent(() => (
                     <span class="text-sm text-global-text">2.3 Update Edge Router</span>
                 </div>
             </div>
-        </section>
+        </Section>
     </div>
 ));

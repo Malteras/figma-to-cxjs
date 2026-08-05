@@ -1,5 +1,6 @@
 import { createFunctionalComponent } from "cx/ui";
 
+import { Section } from "../../components/section";
 import { Timeline } from "../../components/timeline";
 import { TimelineItem } from "../../components/timeline/model";
 
@@ -62,13 +63,8 @@ export const TimelineShowcase = createFunctionalComponent(() => (
             </p>
         </header>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Event log — all four mods
-            </h2>
-            <div class="p-5 rounded-md border border-global-border bg-surface-background">
-                <Timeline items={events} />
-            </div>
-        </section>
+        <Section title="Event log — all four mods">
+            <Timeline items={events} />
+        </Section>
     </div>
 ));

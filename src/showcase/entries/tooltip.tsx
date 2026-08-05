@@ -1,6 +1,8 @@
 import { createFunctionalComponent } from "cx/ui";
 import { Button } from "cx/widgets";
 
+import { Section } from "../../components/section";
+
 /**
  * Showcase entry for the DS **Tooltip** — mapped onto CxJS's `Tooltip` overlay
  * (`.cxb-tooltip`; kind-1 leaf → widget, names align). A tooltip is not placed in
@@ -65,68 +67,67 @@ export const TooltipShowcase = createFunctionalComponent(() => (
             </p>
         </header>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Placement — always visible
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                The same tooltip surface, positioned on each of the four DS sides.
-                Shown with <code>alwaysVisible</code> so all four render at once.
-            </p>
-            <div class="grid grid-cols-2 gap-6">
-                {placements.map((p) => (
-                    <div class="flex items-center justify-center rounded-lg border border-global-border py-16">
-                        <span
-                            class="inline-flex items-center justify-center px-3 py-2 rounded-md bg-surface-background border border-global-border text-sm font-medium text-global-text"
-                            text={`Placement: ${p.ds}`}
-                            tooltip={{
-                                text: `Tooltip on ${p.ds.toLowerCase()}`,
-                                placement: p.cx,
-                                alwaysVisible: true,
-                            }}
-                        />
-                    </div>
-                ))}
+        {/* The Section IS the box, so each demo cell keeps only the vertical room an
+            always-visible tooltip needs — the trigger chips stay styled, since they
+            are the hover TARGETS, not surfaces. */}
+        <Section title="Placement — always visible">
+            <div class="flex flex-col gap-3">
+                <p class="text-sm text-global-text-subtle">
+                    The same tooltip surface, positioned on each of the four DS sides.
+                    Shown with <code>alwaysVisible</code> so all four render at once.
+                </p>
+                <div class="grid grid-cols-2 gap-6">
+                    {placements.map((p) => (
+                        <div class="flex items-center justify-center py-16">
+                            <span
+                                class="inline-flex items-center justify-center px-3 py-2 rounded-md bg-surface-background border border-global-border text-sm font-medium text-global-text"
+                                text={`Placement: ${p.ds}`}
+                                tooltip={{
+                                    text: `Tooltip on ${p.ds.toLowerCase()}`,
+                                    placement: p.cx,
+                                    alwaysVisible: true,
+                                }}
+                            />
+                        </div>
+                    ))}
+                </div>
             </div>
-        </section>
+        </Section>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Error mod — always visible
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                DS <code>Placement=Error</code> → cx <code>mod="error"</code>: the
-                surface, arrow, and text recolour to the <code>danger/*</code> tokens.
-            </p>
-            <div class="flex items-center justify-center rounded-lg border border-global-border py-16">
-                <span
-                    class="inline-flex items-center justify-center px-3 py-2 rounded-md bg-surface-background border border-global-border text-sm font-medium text-global-text"
-                    text="Error state"
-                    tooltip={{
-                        text: "Something went wrong",
-                        mod: "error",
-                        placement: "up",
-                        alwaysVisible: true,
-                    }}
-                />
+        <Section title="Error mod — always visible">
+            <div class="flex flex-col gap-3">
+                <p class="text-sm text-global-text-subtle">
+                    DS <code>Placement=Error</code> → cx <code>mod="error"</code>: the
+                    surface, arrow, and text recolour to the <code>danger/*</code>{" "}
+                    tokens.
+                </p>
+                <div class="flex items-center justify-center py-16">
+                    <span
+                        class="inline-flex items-center justify-center px-3 py-2 rounded-md bg-surface-background border border-global-border text-sm font-medium text-global-text"
+                        text="Error state"
+                        tooltip={{
+                            text: "Something went wrong",
+                            mod: "error",
+                            placement: "up",
+                            alwaysVisible: true,
+                        }}
+                    />
+                </div>
             </div>
-        </section>
+        </Section>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Live — hover
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                Real behaviour: hover the button and the tooltip fades + scales in
-                after a short delay, then follows cx's placement fallback order.
-            </p>
-            <div class="flex">
+        <Section title="Live — hover">
+            <div class="flex flex-col items-start gap-3">
+                <p class="text-sm text-global-text-subtle">
+                    Real behaviour: hover the button and the tooltip fades + scales in
+                    after a short delay, then follows cx's placement fallback order.
+                </p>
                 <Button
                     mod="primary"
                     text="Hover me"
                     tooltip="Tooltips fade + scale in on hover"
                 />
             </div>
-        </section>
+        </Section>
     </div>
 ));

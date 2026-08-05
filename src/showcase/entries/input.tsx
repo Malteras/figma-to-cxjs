@@ -2,6 +2,9 @@ import { createModel } from "cx/data";
 import { createFunctionalComponent } from "cx/ui";
 import { TextField, LabelsTopLayout, PrivateStore } from "cx/widgets";
 
+import { Card } from "../../components/card";
+import { Section } from "../../components/section";
+
 /**
  * Showcase entry for the DS **Input Field** — a leaf widget mapping 1:1 to the
  * CxJS `TextField` (kind-1, like Button/Checkbox/Radio/Switch). Each instance is a
@@ -44,39 +47,32 @@ export const InputShowcase = createFunctionalComponent(() => (
             </p>
         </header>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                States
-            </h2>
+        <Section title="States">
             <div class="grid grid-cols-2 gap-4">
-                <div class="flex flex-col gap-3 p-4 rounded-md border border-global-border bg-surface-background">
-                    <span class="text-sm font-semibold text-global-text">
-                        Idle
-                    </span>
+                <Card className="gap-3">
+                    <span class="text-sm font-semibold text-global-text">Idle</span>
                     <LabelsTopLayout>
                         <TextField label="Label" value="Input value" />
                     </LabelsTopLayout>
-                </div>
-                <div class="flex flex-col gap-3 p-4 rounded-md border border-global-border bg-surface-background">
+                </Card>
+                <Card className="gap-3">
                     <span class="text-sm font-semibold text-global-text">
                         Disabled
                     </span>
                     <LabelsTopLayout>
                         <TextField label="Label" value="Input value" disabled />
                     </LabelsTopLayout>
-                </div>
-                <div class="flex flex-col gap-3 p-4 rounded-md border border-global-border bg-surface-background">
+                </Card>
+                <Card className="gap-3">
                     <span class="text-sm font-semibold text-global-text">
                         Read-only
                     </span>
                     <LabelsTopLayout>
                         <TextField label="Label" value="Input value" readOnly />
                     </LabelsTopLayout>
-                </div>
-                <div class="flex flex-col gap-3 p-4 rounded-md border border-global-border bg-surface-background">
-                    <span class="text-sm font-semibold text-global-text">
-                        Error
-                    </span>
+                </Card>
+                <Card className="gap-3">
+                    <span class="text-sm font-semibold text-global-text">Error</span>
                     <LabelsTopLayout>
                         <TextField
                             label="Label"
@@ -86,20 +82,17 @@ export const InputShowcase = createFunctionalComponent(() => (
                             validationMode="help-block"
                         />
                     </LabelsTopLayout>
-                </div>
+                </Card>
             </div>
-        </section>
+        </Section>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Live (bound)
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                Bound to a private store — type to update, tab through to see the
-                hover/focus treatment, and leave the required field empty to trigger
-                the error state (red border + inline message).
-            </p>
-            <div class="flex flex-col gap-4 p-5 rounded-md border border-global-border bg-surface-background">
+        <Section title="Live (bound)">
+            <div class="flex flex-col gap-4">
+                <p class="text-sm text-global-text-subtle">
+                    Bound to a private store — type to update, tab through to see the
+                    hover/focus treatment, and leave the required field empty to
+                    trigger the error state (red border + inline message).
+                </p>
                 <PrivateStore>
                     <LabelsTopLayout>
                         <TextField
@@ -117,6 +110,6 @@ export const InputShowcase = createFunctionalComponent(() => (
                     </LabelsTopLayout>
                 </PrivateStore>
             </div>
-        </section>
+        </Section>
     </div>
 ));

@@ -2,6 +2,8 @@ import { createModel } from "cx/data";
 import { createFunctionalComponent } from "cx/ui";
 import { Switch, PrivateStore } from "cx/widgets";
 
+import { Section } from "../../components/section";
+
 /**
  * Showcase entry for the DS **Switch button** — a leaf widget mapping 1:1 to the
  * CxJS `Switch` (kind-1, like Button/Checkbox/Radio). Each instance is a vanilla
@@ -40,27 +42,21 @@ export const SwitchShowcase = createFunctionalComponent(() => (
             </p>
         </header>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                States
-            </h2>
-            <div class="grid grid-cols-2 gap-4 p-5 rounded-md border border-global-border bg-surface-background w-fit">
+        <Section title="States" className="w-fit">
+            <div class="grid grid-cols-2 gap-4">
                 <Switch value={false} text="Off" />
                 <Switch value={true} text="On" />
                 <Switch value={false} disabled text="Off · disabled" />
                 <Switch value={true} disabled text="On · disabled" />
             </div>
-        </section>
+        </Section>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Live (bound)
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                Bound to a private store — click or tab + space to toggle and see
-                the knob slide and the focus ring.
-            </p>
-            <div class="flex flex-col gap-3 p-5 rounded-md border border-global-border bg-surface-background">
+        <Section title="Live (bound)">
+            <div class="flex flex-col gap-3">
+                <p class="text-sm text-global-text-subtle">
+                    Bound to a private store — click or tab + space to toggle and see
+                    the knob slide and the focus ring.
+                </p>
                 <PrivateStore>
                     <Switch value={$local.wifi} text="Wi-Fi" />
                     <Switch
@@ -69,6 +65,6 @@ export const SwitchShowcase = createFunctionalComponent(() => (
                     />
                 </PrivateStore>
             </div>
-        </section>
+        </Section>
     </div>
 ));

@@ -2,6 +2,7 @@ import { createModel } from "cx/data";
 import { createFunctionalComponent, expr } from "cx/ui";
 import { Tab } from "cx/widgets";
 
+import { Section } from "../../components/section";
 import { Tabbar } from "../../components/tabbar";
 
 /**
@@ -63,16 +64,13 @@ export const TabbarShowcase = createFunctionalComponent(() => (
             </p>
         </header>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Default — segmented pill
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                The active tab is the white pill; the container carries the gray{" "}
-                <code>strong/background-indent</code> fill with all corners
-                rounded. The content card sits separately below.
-            </p>
-            <div class="flex flex-col gap-4 p-5 rounded-md border border-global-border bg-surface-background w-fit">
+        <Section title="Default — segmented pill" className="w-fit">
+            <div class="flex flex-col gap-4">
+                <p class="text-sm text-global-text-subtle">
+                    The active tab is the white pill; the container carries the gray{" "}
+                    <code>strong/background-indent</code> fill with all corners
+                    rounded. The content card sits separately below.
+                </p>
                 <Tabbar mod="default">
                     <Tab tab="overview" value={$page.primaryTab} text="Overview" default />
                     <Tab tab="activity" value={$page.primaryTab} text="Activity" />
@@ -85,34 +83,35 @@ export const TabbarShowcase = createFunctionalComponent(() => (
                     text={expr($page.primaryTab, (t) => PRIMARY_CONTENT[t] ?? "")}
                 />
             </div>
-        </section>
+        </Section>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Secondary Navigation — folder tabs
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                The container rounds only its top corners and hugs its tabs (no
-                inset); each tab is a folder shape (top corners rounded, flat
-                bottom) so the active tab merges into the content panel below it.
-            </p>
-            <div class="flex flex-col w-fit">
-                <Tabbar mod="secondary">
-                    <Tab mod="secondary" tab="details" value={$page.secondaryTab} text="Details" default />
-                    <Tab mod="secondary" tab="history" value={$page.secondaryTab} text="History" />
-                    <Tab mod="secondary" tab="notes" value={$page.secondaryTab} text="Notes" />
-                </Tabbar>
-                {/* No top border: the folder strip sits flush on the panel's top
-                    edge, so the active (white, shadow-less) tab merges seamlessly
-                    into the panel. Border-x + border-b keep the panel outlined. */}
-                <p
-                    class="w-80 p-5 rounded-b-md rounded-tr-md border-x border-b border-global-border bg-surface-background text-sm text-global-text"
-                    text={expr(
-                        $page.secondaryTab,
-                        (t) => SECONDARY_CONTENT[t] ?? "",
-                    )}
-                />
+        <Section title="Secondary Navigation — folder tabs">
+            <div class="flex flex-col gap-3">
+                <p class="text-sm text-global-text-subtle">
+                    The container rounds only its top corners and hugs its tabs (no
+                    inset); each tab is a folder shape (top corners rounded, flat
+                    bottom) so the active tab merges into the content panel below it.
+                </p>
+                <div class="flex flex-col w-fit">
+                    <Tabbar mod="secondary">
+                        <Tab mod="secondary" tab="details" value={$page.secondaryTab} text="Details" default />
+                        <Tab mod="secondary" tab="history" value={$page.secondaryTab} text="History" />
+                        <Tab mod="secondary" tab="notes" value={$page.secondaryTab} text="Notes" />
+                    </Tabbar>
+                    {/* No top border: the folder strip sits flush on the panel's top
+                        edge, so the active (white, shadow-less) tab merges seamlessly
+                        into the panel. Border-x + border-b keep the panel outlined.
+                        This IS the demo's content panel, not a demo-box wrapper — its
+                        shape is what the folder tabs merge into, so it stays bespoke. */}
+                    <p
+                        class="w-80 p-5 rounded-b-md rounded-tr-md border-x border-b border-global-border bg-surface-background text-sm text-global-text"
+                        text={expr(
+                            $page.secondaryTab,
+                            (t) => SECONDARY_CONTENT[t] ?? "",
+                        )}
+                    />
+                </div>
             </div>
-        </section>
+        </Section>
     </div>
 ));

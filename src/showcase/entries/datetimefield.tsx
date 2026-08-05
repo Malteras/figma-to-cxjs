@@ -2,6 +2,9 @@ import { createModel } from "cx/data";
 import { createFunctionalComponent } from "cx/ui";
 import { DateTimeField, LabelsTopLayout, PrivateStore } from "cx/widgets";
 
+import { Card } from "../../components/card";
+import { Section } from "../../components/section";
+
 /**
  * Showcase entry for the DS **DateTimeField** — a leaf widget mapping 1:1 to the CxJS
  * `DateTimeField` (kind-1, themed not wrapped, like Button/Checkbox/Input/DateField/
@@ -52,18 +55,15 @@ export const DateTimeFieldShowcase = createFunctionalComponent(() => (
             </p>
         </header>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                States
-            </h2>
+        <Section title="States">
             <div class="grid grid-cols-2 gap-4">
-                <div class="flex flex-col gap-3 p-4 rounded-md border border-global-border bg-surface-background">
+                <Card className="gap-3">
                     <span class="text-sm font-semibold text-global-text">Idle</span>
                     <LabelsTopLayout>
                         <DateTimeField label="Label" value="2026-05-25T19:21" />
                     </LabelsTopLayout>
-                </div>
-                <div class="flex flex-col gap-3 p-4 rounded-md border border-global-border bg-surface-background">
+                </Card>
+                <Card className="gap-3">
                     <span class="text-sm font-semibold text-global-text">Disabled</span>
                     <LabelsTopLayout>
                         <DateTimeField
@@ -72,8 +72,8 @@ export const DateTimeFieldShowcase = createFunctionalComponent(() => (
                             disabled
                         />
                     </LabelsTopLayout>
-                </div>
-                <div class="flex flex-col gap-3 p-4 rounded-md border border-global-border bg-surface-background">
+                </Card>
+                <Card className="gap-3">
                     <span class="text-sm font-semibold text-global-text">Read-only</span>
                     <LabelsTopLayout>
                         <DateTimeField
@@ -82,8 +82,8 @@ export const DateTimeFieldShowcase = createFunctionalComponent(() => (
                             readOnly
                         />
                     </LabelsTopLayout>
-                </div>
-                <div class="flex flex-col gap-3 p-4 rounded-md border border-global-border bg-surface-background">
+                </Card>
+                <Card className="gap-3">
                     <span class="text-sm font-semibold text-global-text">Error</span>
                     <LabelsTopLayout>
                         <DateTimeField
@@ -94,22 +94,20 @@ export const DateTimeFieldShowcase = createFunctionalComponent(() => (
                             validationMode="help-block"
                         />
                     </LabelsTopLayout>
-                </div>
+                </Card>
             </div>
-        </section>
+        </Section>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Live (bound)
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                Click a field to open the picker — scroll or drag a wheel, or use the
-                chevrons (they take the DS tint on hover). The focused panel shows the
-                a11y ring, and the wheel the arrow keys drive takes the DS teal ring. The
-                second and third fields show the <code>date</code> and <code>time</code>{" "}
-                segments, which drop the wheels they do not need.
-            </p>
-            <div class="flex flex-col gap-4 p-5 rounded-md border border-global-border bg-surface-background">
+        <Section title="Live (bound)">
+            <div class="flex flex-col gap-4">
+                <p class="text-sm text-global-text-subtle">
+                    Click a field to open the picker — scroll or drag a wheel, or use
+                    the chevrons (they take the DS tint on hover). The focused panel
+                    shows the a11y ring, and the wheel the arrow keys drive takes the DS
+                    teal ring. The second and third fields show the <code>date</code>{" "}
+                    and <code>time</code> segments, which drop the wheels they do not
+                    need.
+                </p>
                 <PrivateStore>
                     <LabelsTopLayout>
                         <DateTimeField
@@ -134,6 +132,6 @@ export const DateTimeFieldShowcase = createFunctionalComponent(() => (
                     </LabelsTopLayout>
                 </PrivateStore>
             </div>
-        </section>
+        </Section>
     </div>
 ));

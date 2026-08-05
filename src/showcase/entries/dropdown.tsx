@@ -9,6 +9,8 @@ import {
     PrivateStore,
 } from "cx/widgets";
 
+import { Section } from "../../components/section";
+
 /**
  * Showcase entry for the DS **Dropdown** — mapped onto CxJS's shared `Dropdown`
  * overlay surface (`.cxb-dropdown`; kind-1 leaf → widget, names align). This is the
@@ -60,83 +62,84 @@ export const DropdownShowcase = createFunctionalComponent(() => (
         </header>
 
         <PrivateStore>
-            <section class="flex flex-col gap-3">
-                <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                    Live — dropdown surface
-                </h2>
-                <p class="text-sm text-global-text-subtle">
-                    Toggle the button to open the menu — the panel frosts the
-                    content behind it and drops under the trigger. Click a row,
-                    or use ↑/↓ + Enter.
-                </p>
-                <div class="dropdowndemo relative inline-block">
-                    <Button
-                        mod="primary"
-                        text="Toggle dropdown"
-                        onClick={(_e, { store }) => store.toggle($local.open)}
-                    />
-                    <Dropdown
-                        visible={$local.open}
-                        placement="down-left"
-                        placementOrder="down-left down-right up-left up-right"
-                        offset={4}
-                        pad
-                        onResolveRelatedElement={(beaconEl) =>
-                            beaconEl.closest(".dropdowndemo")!
-                        }
-                        focusable
-                        autoFocus
-                        dismissOnFocusOut
-                    >
-                        <Menu itemPadding={false} class="min-w-24">
-                            {actions.map((action) => (
+            <Section title="Live — dropdown surface">
+                <div class="flex flex-col items-start gap-3">
+                    <p class="text-sm text-global-text-subtle">
+                        Toggle the button to open the menu — the panel frosts the
+                        content behind it and drops under the trigger. Click a row, or
+                        use ↑/↓ + Enter.
+                    </p>
+                    {/* `.dropdowndemo` is the anchor the Dropdown resolves its related
+                        element from — positioning plumbing, not a demo-box wrapper. */}
+                    <div class="dropdowndemo relative inline-block">
+                        <Button
+                            mod="primary"
+                            text="Toggle dropdown"
+                            onClick={(_e, { store }) => store.toggle($local.open)}
+                        />
+                        <Dropdown
+                            visible={$local.open}
+                            placement="down-left"
+                            placementOrder="down-left down-right up-left up-right"
+                            offset={4}
+                            pad
+                            onResolveRelatedElement={(beaconEl) =>
+                                beaconEl.closest(".dropdowndemo")!
+                            }
+                            focusable
+                            autoFocus
+                            dismissOnFocusOut
+                        >
+                            <Menu itemPadding={false} class="min-w-24">
+                                {actions.map((action) => (
+                                    <MenuItem
+                                        onClick={(_e, { store }) => {
+                                            store.set(
+                                                $local.lastAction,
+                                                action.label,
+                                            );
+                                            store.set($local.open, false);
+                                        }}
+                                    >
+                                        <div class="flex items-center gap-2">
+                                            <Icon
+                                                name={action.icon}
+                                                class="w-4 h-4 shrink-0 text-global-text"
+                                            />
+                                            <span
+                                                class="text-sm font-medium text-global-text"
+                                                text={action.label}
+                                            />
+                                        </div>
+                                    </MenuItem>
+                                ))}
+                                {/* DS Menu Separator (337:8898): px space/20, py space/30, 1px global/border */}
+                                <div class="px-2 py-3">
+                                    <div class="h-px bg-global-border" />
+                                </div>
                                 <MenuItem
                                     onClick={(_e, { store }) => {
-                                        store.set(
-                                            $local.lastAction,
-                                            action.label,
-                                        );
+                                        store.set($local.lastAction, "Delete");
                                         store.set($local.open, false);
                                     }}
                                 >
-                                    <div class="flex items-center gap-2">
-                                        <Icon
-                                            name={action.icon}
-                                            class="w-4 h-4 shrink-0 text-global-text"
-                                        />
-                                        <span
-                                            class="text-sm font-medium text-global-text"
-                                            text={action.label}
-                                        />
-                                    </div>
+                                    <span
+                                        class="text-sm font-medium text-global-text"
+                                        text="Delete"
+                                    />
                                 </MenuItem>
-                            ))}
-                            {/* DS Menu Separator (337:8898): px space/20, py space/30, 1px global/border */}
-                            <div class="px-2 py-3">
-                                <div class="h-px bg-global-border" />
-                            </div>
-                            <MenuItem
-                                onClick={(_e, { store }) => {
-                                    store.set($local.lastAction, "Delete");
-                                    store.set($local.open, false);
-                                }}
-                            >
-                                <span
-                                    class="text-sm font-medium text-global-text"
-                                    text="Delete"
-                                />
-                            </MenuItem>
-                        </Menu>
-                    </Dropdown>
+                            </Menu>
+                        </Dropdown>
+                    </div>
+                    <p class="text-sm text-global-text-subtle">
+                        Last selected:{" "}
+                        <span
+                            class="font-medium text-global-text"
+                            text={$local.lastAction}
+                        />
+                    </p>
                 </div>
-                <p class="text-sm text-global-text-subtle">
-                    Last selected:{" "}
-                    <span
-                        class="font-medium text-global-text"
-                        text={$local.lastAction}
-                    />
-                </p>
-            </section>
+            </Section>
         </PrivateStore>
     </div>
 ));

@@ -2,6 +2,9 @@ import { createModel } from "cx/data";
 import { createFunctionalComponent } from "cx/ui";
 import { LookupField, LabelsTopLayout, PrivateStore } from "cx/widgets";
 
+import { Card } from "../../components/card";
+import { Section } from "../../components/section";
+
 /**
  * Showcase entry for the DS **Select Field** — a leaf widget mapping 1:1 to the
  * CxJS `LookupField` (kind-1, themed not wrapped, like Button/Checkbox/Radio/
@@ -73,12 +76,9 @@ export const LookupFieldShowcase = createFunctionalComponent(() => (
             </p>
         </header>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                States
-            </h2>
+        <Section title="States">
             <div class="grid grid-cols-2 gap-4">
-                <div class="flex flex-col gap-3 p-4 rounded-md border border-global-border bg-surface-background">
+                <Card className="gap-3">
                     <span class="text-sm font-semibold text-global-text">Idle</span>
                     <LabelsTopLayout>
                         <LookupField
@@ -89,8 +89,8 @@ export const LookupFieldShowcase = createFunctionalComponent(() => (
                             hideClear
                         />
                     </LabelsTopLayout>
-                </div>
-                <div class="flex flex-col gap-3 p-4 rounded-md border border-global-border bg-surface-background">
+                </Card>
+                <Card className="gap-3">
                     <span class="text-sm font-semibold text-global-text">
                         Disabled
                     </span>
@@ -103,8 +103,8 @@ export const LookupFieldShowcase = createFunctionalComponent(() => (
                             disabled
                         />
                     </LabelsTopLayout>
-                </div>
-                <div class="flex flex-col gap-3 p-4 rounded-md border border-global-border bg-surface-background">
+                </Card>
+                <Card className="gap-3">
                     <span class="text-sm font-semibold text-global-text">
                         Read-only
                     </span>
@@ -117,8 +117,8 @@ export const LookupFieldShowcase = createFunctionalComponent(() => (
                             readOnly
                         />
                     </LabelsTopLayout>
-                </div>
-                <div class="flex flex-col gap-3 p-4 rounded-md border border-global-border bg-surface-background">
+                </Card>
+                <Card className="gap-3">
                     <span class="text-sm font-semibold text-global-text">Error</span>
                     <LabelsTopLayout>
                         <LookupField
@@ -130,21 +130,18 @@ export const LookupFieldShowcase = createFunctionalComponent(() => (
                             validationMode="help-block"
                         />
                     </LabelsTopLayout>
-                </div>
+                </Card>
             </div>
-        </section>
+        </Section>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Live (bound)
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                Click a field to open the translucent overlay — type to search the
-                option list, pick a value, and (in the multi-select) see the selected
-                items render as DS tag chips. The required single-select shows the
-                error state until a value is chosen.
-            </p>
-            <div class="flex flex-col gap-4 p-5 rounded-md border border-global-border bg-surface-background">
+        <Section title="Live (bound)">
+            <div class="flex flex-col gap-4">
+                <p class="text-sm text-global-text-subtle">
+                    Click a field to open the translucent overlay — type to search the
+                    option list, pick a value, and (in the multi-select) see the
+                    selected items render as DS tag chips. The required single-select
+                    shows the error state until a value is chosen.
+                </p>
                 <PrivateStore>
                     <LabelsTopLayout>
                         <LookupField
@@ -166,6 +163,6 @@ export const LookupFieldShowcase = createFunctionalComponent(() => (
                     </LabelsTopLayout>
                 </PrivateStore>
             </div>
-        </section>
+        </Section>
     </div>
 ));

@@ -2,6 +2,8 @@ import { createModel } from "cx/data";
 import { createFunctionalComponent, PropertySelection } from "cx/ui";
 import { List, PrivateStore } from "cx/widgets";
 
+import { Section } from "../../components/section";
+
 /**
  * Showcase entry for the DS **List** — mapped onto the CxJS `List` widget (kind:
  * subtree, per the mapping table "List rows → List"). The DS "List Item" state set
@@ -49,16 +51,13 @@ export const ListShowcase = createFunctionalComponent(() => (
             </p>
         </header>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Live (single-select)
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                Click a row to select it (DS "Active" fill). Click into the list and
-                use ↑/↓ to move the keyboard cursor — the focused row shows the DS teal
-                ring ("Focus"). Hovering any row shows the DS hover tint.
-            </p>
-            <div class="p-5 rounded-md border border-global-border bg-surface-background max-w-xs">
+        <Section title="Live (single-select)" className="max-w-xs">
+            <div class="flex flex-col gap-3">
+                <p class="text-sm text-global-text-subtle">
+                    Click a row to select it (DS "Active" fill). Click into the list and
+                    use ↑/↓ to move the keyboard cursor — the focused row shows the DS
+                    teal ring ("Focus"). Hovering any row shows the DS hover tint.
+                </p>
                 <PrivateStore>
                     <List
                         records={items}
@@ -76,17 +75,14 @@ export const ListShowcase = createFunctionalComponent(() => (
                     </List>
                 </PrivateStore>
             </div>
-        </section>
+        </Section>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                With descriptions
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                The DS List Item supports an optional description line (
-                <code>global/text-subtle</code>) beneath the title.
-            </p>
-            <div class="p-5 rounded-md border border-global-border bg-surface-background max-w-xs">
+        <Section title="With descriptions" className="max-w-xs">
+            <div class="flex flex-col gap-3">
+                <p class="text-sm text-global-text-subtle">
+                    The DS List Item supports an optional description line (
+                    <code>global/text-subtle</code>) beneath the title.
+                </p>
                 <PrivateStore>
                     <List
                         records={items}
@@ -110,6 +106,6 @@ export const ListShowcase = createFunctionalComponent(() => (
                     </List>
                 </PrivateStore>
             </div>
-        </section>
+        </Section>
     </div>
 ));

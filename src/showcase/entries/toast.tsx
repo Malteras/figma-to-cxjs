@@ -2,6 +2,8 @@ import { createModel } from "cx/data";
 import { createFunctionalComponent } from "cx/ui";
 import { Button, Icon, PrivateStore, Toast } from "cx/widgets";
 
+import { Section } from "../../components/section";
+
 /**
  * Showcase entry for the DS **Toast** — mapped onto the CxJS `Toast` overlay widget
  * (kind-1 leaf → widget; names align, no collision). Like Tooltip/Window it has no
@@ -108,58 +110,65 @@ export const ToastShowcase = createFunctionalComponent(() => (
         </header>
 
         <PrivateStore>
-            <section class="flex flex-col gap-3">
-                <h2 class="text-xs font-semibold tracking-wide text-global-text-subtle uppercase">
-                    Live — trigger
-                </h2>
-                <p class="text-sm text-global-text-subtle">
-                    Fire a real toast: it scales into the top-center toaster and
-                    auto-dismisses after 4s (or click the ✕). Because <code>visible</code>{" "}
-                    is bound, each trigger is re-fireable. Default is the translucent dark
-                    surface; the three coloured mods reconcile to the DS{" "}
-                    <code>positive</code> / <code>warrning</code> / <code>danger</code>{" "}
-                    backgrounds.
-                </p>
-                <div class="flex flex-wrap gap-2">
-                    <Button
-                        text="Default"
-                        onClick={(_e, { store }) => store.set($local.defaultOpen, true)}
-                    />
-                    <Button
-                        text="Positive"
-                        onClick={(_e, { store }) => store.set($local.successOpen, true)}
-                    />
-                    <Button
-                        text="Warning"
-                        onClick={(_e, { store }) => store.set($local.warningOpen, true)}
-                    />
-                    <Button
-                        text="Danger"
-                        onClick={(_e, { store }) => store.set($local.errorOpen, true)}
-                    />
-                </div>
+            <Section title="Live — trigger">
+                <div class="flex flex-col gap-3">
+                    <p class="text-sm text-global-text-subtle">
+                        Fire a real toast: it scales into the top-center toaster and
+                        auto-dismisses after 4s (or click the ✕). Because{" "}
+                        <code>visible</code> is bound, each trigger is re-fireable.
+                        Default is the translucent dark surface; the three coloured mods
+                        reconcile to the DS <code>positive</code> /{" "}
+                        <code>warrning</code> / <code>danger</code> backgrounds.
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <Button
+                            text="Default"
+                            onClick={(_e, { store }) =>
+                                store.set($local.defaultOpen, true)
+                            }
+                        />
+                        <Button
+                            text="Positive"
+                            onClick={(_e, { store }) =>
+                                store.set($local.successOpen, true)
+                            }
+                        />
+                        <Button
+                            text="Warning"
+                            onClick={(_e, { store }) =>
+                                store.set($local.warningOpen, true)
+                            }
+                        />
+                        <Button
+                            text="Danger"
+                            onClick={(_e, { store }) =>
+                                store.set($local.errorOpen, true)
+                            }
+                        />
+                    </div>
 
-                <Toast visible={$local.defaultOpen} timeout={4000}>
-                    {toastBody("Message", (_e, { store }) =>
-                        store.set($local.defaultOpen, false),
-                    )}
-                </Toast>
-                <Toast visible={$local.successOpen} mod="success" timeout={4000}>
-                    {toastBody("Message", (_e, { store }) =>
-                        store.set($local.successOpen, false),
-                    )}
-                </Toast>
-                <Toast visible={$local.warningOpen} mod="warning" timeout={4000}>
-                    {toastBody("Message", (_e, { store }) =>
-                        store.set($local.warningOpen, false),
-                    )}
-                </Toast>
-                <Toast visible={$local.errorOpen} mod="error" timeout={4000}>
-                    {toastBody("Message", (_e, { store }) =>
-                        store.set($local.errorOpen, false),
-                    )}
-                </Toast>
-            </section>
+                    <Toast visible={$local.defaultOpen} timeout={4000}>
+                        {toastBody("Message", (_e, { store }) =>
+                            store.set($local.defaultOpen, false),
+                        )}
+                    </Toast>
+                    <Toast visible={$local.successOpen} mod="success" timeout={4000}>
+                        {toastBody("Message", (_e, { store }) =>
+                            store.set($local.successOpen, false),
+                        )}
+                    </Toast>
+                    <Toast visible={$local.warningOpen} mod="warning" timeout={4000}>
+                        {toastBody("Message", (_e, { store }) =>
+                            store.set($local.warningOpen, false),
+                        )}
+                    </Toast>
+                    <Toast visible={$local.errorOpen} mod="error" timeout={4000}>
+                        {toastBody("Message", (_e, { store }) =>
+                            store.set($local.errorOpen, false),
+                        )}
+                    </Toast>
+                </div>
+            </Section>
         </PrivateStore>
     </div>
 ));

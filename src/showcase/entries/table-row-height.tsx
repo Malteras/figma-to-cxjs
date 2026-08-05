@@ -1,6 +1,9 @@
 import { createFunctionalComponent } from "cx/ui";
 import { Button, Grid } from "cx/widgets";
 
+import { Card } from "../../components/card";
+import { Section } from "../../components/section";
+
 /**
  * Showcase entry for the **table row-height model** — a PROPOSAL study, not a DS
  * component. It renders the DS Table (cx `Grid`) under both height models at once so
@@ -21,6 +24,11 @@ import { Button, Grid } from "cx/widgets";
  * header/body height match are DEVIATIONS THIS BRANCH PROPOSES and must be signed off
  * before they are treated as DS truth — the open questions are listed at the bottom of
  * the page. Nothing in Figma was changed to build this.
+ *
+ * Layout note: the four numbered parts below are page CHAPTERS (an `h2` + intro), not
+ * demo blocks, so they stay plain `<section>`s. Every demo box inside them is a DS
+ * component — a captioned table is a `Section` (the caption IS its title), a bare box
+ * is a `Card`. The one warning-coloured panel keeps its semantic colours.
  */
 interface Interface {
     id: number;
@@ -123,28 +131,22 @@ export const TableRowHeightShowcase = createFunctionalComponent(() => (
                     </span>
                 </div>
                 <div class="grid grid-cols-2 gap-5">
-                    <div class="rounded-md border border-global-border bg-surface-background overflow-hidden">
-                        <div class="border-b border-global-border px-3 py-2 text-xs font-medium uppercase tracking-wide text-global-text-subtle">
-                            Interfaces — text only
-                        </div>
+                    <Section title="Interfaces — text only">
                         <Grid
                             records={interfaces}
                             keyField="id"
                             columns={textColumns}
                             headerMode="plain"
                         />
-                    </div>
-                    <div class="rounded-md border border-global-border bg-surface-background overflow-hidden">
-                        <div class="border-b border-global-border px-3 py-2 text-xs font-medium uppercase tracking-wide text-global-text-subtle">
-                            Alerts — with an action column
-                        </div>
+                    </Section>
+                    <Section title="Alerts — with an action column">
                         <Grid
                             records={alerts}
                             keyField="id"
                             columns={actionColumns}
                             headerMode="plain"
                         />
-                    </div>
+                    </Section>
                 </div>
                 <p class="text-sm text-global-text-subtle">
                     The right table is taller because a 34px <code>Button</code> plus
@@ -168,10 +170,7 @@ export const TableRowHeightShowcase = createFunctionalComponent(() => (
                     </span>
                 </div>
                 <div class="grid grid-cols-2 gap-5">
-                    <div class="rounded-md border border-global-border bg-surface-background overflow-hidden">
-                        <div class="border-b border-global-border px-3 py-2 text-xs font-medium uppercase tracking-wide text-global-text-subtle">
-                            Interfaces — text only
-                        </div>
+                    <Section title="Interfaces — text only">
                         <Grid
                             mod="density-md"
                             records={interfaces}
@@ -179,11 +178,8 @@ export const TableRowHeightShowcase = createFunctionalComponent(() => (
                             columns={textColumns}
                             headerMode="plain"
                         />
-                    </div>
-                    <div class="rounded-md border border-global-border bg-surface-background overflow-hidden">
-                        <div class="border-b border-global-border px-3 py-2 text-xs font-medium uppercase tracking-wide text-global-text-subtle">
-                            Alerts — with an action column
-                        </div>
+                    </Section>
+                    <Section title="Alerts — with an action column">
                         <Grid
                             mod="density-md"
                             records={alerts}
@@ -191,7 +187,7 @@ export const TableRowHeightShowcase = createFunctionalComponent(() => (
                             columns={actionColumns}
                             headerMode="plain"
                         />
-                    </div>
+                    </Section>
                 </div>
                 <p class="text-sm text-global-text-subtle">
                     Same 36px number, different owner. The row declares it; the button
@@ -229,7 +225,7 @@ export const TableRowHeightShowcase = createFunctionalComponent(() => (
                             read-only — a 16px control fails WCAG 2.5.8
                         </span>
                     </div>
-                    <div class="rounded-md border border-global-border bg-surface-background overflow-hidden">
+                    <Card>
                         <Grid
                             mod="density-xs"
                             records={interfaces}
@@ -237,7 +233,7 @@ export const TableRowHeightShowcase = createFunctionalComponent(() => (
                             columns={textColumns}
                             headerMode="plain"
                         />
-                    </div>
+                    </Card>
                 </div>
 
                 <div class="flex flex-col gap-2">
@@ -249,7 +245,7 @@ export const TableRowHeightShowcase = createFunctionalComponent(() => (
                             proposed — not in the DS · at the 24×24 floor
                         </span>
                     </div>
-                    <div class="rounded-md border border-global-border bg-surface-background overflow-hidden">
+                    <Card>
                         <Grid
                             mod="density-sm"
                             records={alerts}
@@ -257,7 +253,7 @@ export const TableRowHeightShowcase = createFunctionalComponent(() => (
                             columns={actionColumns}
                             headerMode="plain"
                         />
-                    </div>
+                    </Card>
                 </div>
 
                 <div class="flex flex-col gap-2">
@@ -272,7 +268,7 @@ export const TableRowHeightShowcase = createFunctionalComponent(() => (
                             recommended default
                         </span>
                     </div>
-                    <div class="rounded-md border border-global-border bg-surface-background overflow-hidden">
+                    <Card>
                         <Grid
                             mod="density-md"
                             records={alerts}
@@ -280,7 +276,7 @@ export const TableRowHeightShowcase = createFunctionalComponent(() => (
                             columns={actionColumns}
                             headerMode="plain"
                         />
-                    </div>
+                    </Card>
                 </div>
 
                 <div class="flex flex-col gap-2">
@@ -292,7 +288,7 @@ export const TableRowHeightShowcase = createFunctionalComponent(() => (
                             proposed — not in the DS
                         </span>
                     </div>
-                    <div class="rounded-md border border-global-border bg-surface-background overflow-hidden">
+                    <Card>
                         <Grid
                             mod="density-lg"
                             records={alerts}
@@ -300,7 +296,7 @@ export const TableRowHeightShowcase = createFunctionalComponent(() => (
                             columns={actionColumns}
                             headerMode="plain"
                         />
-                    </div>
+                    </Card>
                 </div>
 
                 <div class="flex flex-col gap-2">
@@ -312,7 +308,7 @@ export const TableRowHeightShowcase = createFunctionalComponent(() => (
                             proposed — not in the DS · touch-friendly
                         </span>
                     </div>
-                    <div class="rounded-md border border-global-border bg-surface-background overflow-hidden">
+                    <Card>
                         <Grid
                             mod="density-xl"
                             records={alerts}
@@ -320,7 +316,7 @@ export const TableRowHeightShowcase = createFunctionalComponent(() => (
                             columns={actionColumns}
                             headerMode="plain"
                         />
-                    </div>
+                    </Card>
                 </div>
             </div>
 
@@ -350,7 +346,7 @@ export const TableRowHeightShowcase = createFunctionalComponent(() => (
             </div>
 
             <div class="flex flex-col gap-3">
-                <div class="flex flex-col gap-2 rounded-md border border-global-border bg-surface-background p-4">
+                <Card className="gap-2">
                     <h3 class="text-sm font-semibold text-global-text">
                         3.1 · Who owns the row height
                     </h3>
@@ -377,9 +373,9 @@ export const TableRowHeightShowcase = createFunctionalComponent(() => (
                         also makes virtualisation possible later — windowed rendering
                         needs a known row height up front.
                     </p>
-                </div>
+                </Card>
 
-                <div class="flex flex-col gap-2 rounded-md border border-global-border bg-surface-background p-4">
+                <Card className="gap-2">
                     <h3 class="text-sm font-semibold text-global-text">
                         3.2 · Removing the padding is only half the fix
                     </h3>
@@ -401,9 +397,9 @@ export const TableRowHeightShowcase = createFunctionalComponent(() => (
                         34px control from stretching the row — enforcement has to come
                         from the control ladder (3.3), never from the table CSS.
                     </p>
-                </div>
+                </Card>
 
-                <div class="flex flex-col gap-2 rounded-md border border-global-border bg-surface-background p-4">
+                <Card className="gap-2">
                     <h3 class="text-sm font-semibold text-global-text">
                         3.3 · The control ladder — the real blocker
                     </h3>
@@ -431,9 +427,9 @@ export const TableRowHeightShowcase = createFunctionalComponent(() => (
                         is a DS-owned small size on those components. That is question 1
                         below.
                     </p>
-                </div>
+                </Card>
 
-                <div class="flex flex-col gap-2 rounded-md border border-global-border bg-surface-background p-4">
+                <Card className="gap-2">
                     <h3 class="text-sm font-semibold text-global-text">
                         3.4 · The header follows the body density
                     </h3>
@@ -457,9 +453,9 @@ export const TableRowHeightShowcase = createFunctionalComponent(() => (
                         table just as content drift does. This is a deliberate 2px
                         deviation from the DS node — question 2 below.
                     </p>
-                </div>
+                </Card>
 
-                <div class="flex flex-col gap-2 rounded-md border border-global-border bg-surface-background p-4">
+                <Card className="gap-2">
                     <h3 class="text-sm font-semibold text-global-text">
                         3.5 · Density is a named level, applied per view
                     </h3>
@@ -475,7 +471,7 @@ export const TableRowHeightShowcase = createFunctionalComponent(() => (
                         rather than per table. <code>density-xs</code> supersedes{" "}
                         <code>compact</code> — do not combine them.
                     </p>
-                </div>
+                </Card>
             </div>
         </section>
 
@@ -492,6 +488,9 @@ export const TableRowHeightShowcase = createFunctionalComponent(() => (
                 </p>
             </div>
 
+            {/* Semantic warning panel — the DS warning fill/border carry the meaning
+                here, so this is deliberately NOT a Card (a Card would drop the
+                colour that marks these as unresolved). */}
             <div class="flex flex-col gap-2 rounded-md border border-warrning-border bg-warrning-background-subtle p-4">
                 <p class="text-sm text-warrning-text">
                     <strong class="font-medium">1 · A small control size.</strong> Add

@@ -2,6 +2,8 @@ import { createModel } from "cx/data";
 import { createFunctionalComponent, PropertySelection } from "cx/ui";
 import { Grid, PrivateStore } from "cx/widgets";
 
+import { Section } from "../../components/section";
+
 /**
  * Showcase entry for the DS **Table** — mapped onto the CxJS `Grid` widget (kind:
  * subtree, per the mapping table "Table+Row+Cell → Grid"). Source of truth: the
@@ -75,40 +77,32 @@ export const TableShowcase = createFunctionalComponent(() => (
             </p>
         </header>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Default density (sortable · single-select)
-            </h2>
-            <div class="rounded-md border border-global-border bg-surface-background overflow-hidden">
-                <PrivateStore>
-                    <Grid
-                        records={tasks}
-                        keyField="id"
-                        columns={columns}
-                        headerMode="plain"
-                        clearableSort
-                        sortField={$page.sortField}
-                        sortDirection={$page.sortDirection}
-                        selection={{
-                            type: PropertySelection,
-                            bind: $page.selectedId,
-                            keyField: "id",
-                        }}
-                    />
-                </PrivateStore>
-            </div>
-        </section>
+        <Section title="Default density (sortable · single-select)">
+            <PrivateStore>
+                <Grid
+                    records={tasks}
+                    keyField="id"
+                    columns={columns}
+                    headerMode="plain"
+                    clearableSort
+                    sortField={$page.sortField}
+                    sortDirection={$page.sortDirection}
+                    selection={{
+                        type: PropertySelection,
+                        bind: $page.selectedId,
+                        keyField: "id",
+                    }}
+                />
+            </PrivateStore>
+        </Section>
 
-        <section class="flex flex-col gap-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-global-text-subtle">
-                Compact density (Table Cell <code>Mod=Compact</code>)
-            </h2>
-            <p class="text-sm text-global-text-subtle">
-                The DS Table Cell <code>Compact</code> mod tightens each row's
-                vertical padding (<code>space/05</code> 2px vs the default{" "}
-                <code>space/15</code> 6px), fitting more rows in the same space.
-            </p>
-            <div class="rounded-md border border-global-border bg-surface-background overflow-hidden">
+        <Section title="Compact density (Table Cell Mod=Compact)">
+            <div class="flex flex-col gap-3">
+                <p class="text-sm text-global-text-subtle">
+                    The DS Table Cell <code>Compact</code> mod tightens each row's
+                    vertical padding (<code>space/05</code> 2px vs the default{" "}
+                    <code>space/15</code> 6px), fitting more rows in the same space.
+                </p>
                 <PrivateStore>
                     <Grid
                         mod="compact"
@@ -125,6 +119,6 @@ export const TableShowcase = createFunctionalComponent(() => (
                     />
                 </PrivateStore>
             </div>
-        </section>
+        </Section>
     </div>
 ));
