@@ -85,20 +85,6 @@
     }
 }
 
-// A row with NO leading glyph still RESERVES its slot, so every label — a group
-// header's, a loose row's, a group child's — sits on one text column instead of the
-// iconless ones jumping 22px left. This is what the DS does in practice: on the
-// "Examples" page (`0:1`) the App Layout aside (`0:653`) gives the "Resource modeling"
-// group's children no icon, yet their labels line up under the group header's label.
-// Reserving empty glyph space is the DS's own idiom — the Nav Item node ships a
-// `chevronSpace` toggle doing exactly this on the trailing side.
-//
-// The reserve is the row's own padding plus what the icon + its gap would have
-// occupied, so an iconless row is geometrically identical to one with an icon.
-.noicon.nav_item {
-    padding-left: $space-20 + $space-40 + $space-15;
-}
-
 // Label — grows so the group chevron is pushed to the right edge (the DS row is
 // `justify-content: space-between` with the text block on `flex: 1 0 0`).
 .nav_label {
@@ -129,8 +115,8 @@
     }
 }
 
-// Group items — the DS "Nav Group Items" slot (76:257), which applies NO indent, so
-// none is invented here. Animated open/closed by transitioning height 0 ↔ auto (auto is
+// Group items — the DS "Nav Group Items" slot (76:257).
+// Animated open/closed by transitioning height 0 ↔ auto (auto is
 // interpolatable thanks to `interpolate-size` above), with `visibility` keeping the
 // collapsed rows out of the tab order and the a11y tree — the same mechanism as the
 // Accordion body, on the same DS motion tokens.
@@ -148,6 +134,18 @@
 .nav_group.expanded .nav_groupitems {
     height: auto;
     visibility: visible;
+}
+
+// Indent — and ONLY here. A row is pushed right exactly when it sits inside a group:
+// the DS App Layout aside ("Examples" page `0:1` → `781:2506` → Aside `0:653`) insets the
+// "Resource modeling" group's children (`0:727` / `0:732`) to x=20 at width 180, i.e. the
+// whole row box moves in by space/50 (20) — so this is a `margin`, not padding: the hover
+// and active fills start at the indent too, they don't bleed back out to the group edge.
+// Loose rows outside a group sit flush at the container edge whether or not they carry an
+// icon (`0:678` / `0:742` are all x=0), which is why there is no iconless-row reserve.
+// Nesting compounds by construction — a group inside a group indents once more.
+.nav_groupitems .nav_item {
+    margin-left: $space-50;
 }
 
 // Section label — DS text/label/xs (font/size/xs 10 / semibold 600 / line-height 16),

@@ -62,7 +62,7 @@ export const NavItem = createFunctionalComponent(
     }: NavItemProps) => (
         <Link
             baseClass="navitem"
-            class={{ noicon: !icon, nav_item: true }}
+            class="nav_item"
             className={className}
             icon={icon}
             href={href}
@@ -93,8 +93,8 @@ export const NavItem = createFunctionalComponent(
  *   `drop-down` glyph 180° with the DS prototype's motion tokens, rather than shipping
  *   a second identical vector.
  * - **Items** are the consumer's `children`, animated open/closed and kept out of the
- *   tab order while collapsed (see `index.scss`). The DS's "Nav Group Items" slot
- *   (`76:257`) applies **no indent**, so none is invented here.
+ *   tab order while collapsed (see `index.scss`). Being inside a group is the ONLY thing
+ *   that indents a row — 20px, applied by `.nav_groupitems .nav_item` in `index.scss`.
  *
  * Open/closed is internal BY DEFAULT: the group lives in a `PrivateStore` and owns its
  * own `$local.expanded` — no parent model, no cross-group coordination. Pass `expanded`
@@ -115,7 +115,7 @@ export const NavGroup = createFunctionalComponent(
                 className={className}
             >
                 <div
-                    class={{ noicon: !icon, nav_item: true }}
+                    class="nav_item"
                     role="button"
                     tabIndex={0}
                     aria-expanded={expr(flag, (v) => (v ? "true" : "false"))}

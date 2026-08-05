@@ -2847,20 +2847,26 @@ node could not have told us, both found by using it for real:
   canonical Feather-at-16 landmarks — verified numerically, not by eye. (A `box` glyph
   `43:2867` was registered for leaf rows first and then removed when the Examples page
   showed leaf rows carry none — deleted rather than left dead.)
-- **🛑 Iconless rows RESERVE the glyph slot — from the "Examples" page, not the component
-  page.** The component master's Nav Group Items slot (`76:257`) shows no indent, so the
-  first build let an iconless row's label sit flush at `space/20`. The DS **App Layout**
-  aside (`0:1` "Examples" → `781:2506` → Aside `0:653`) shows the real intent: the
-  "Resource modeling" group's children (`0:727` / `0:732`) have **no icon**, yet their
-  labels line up under the group header's label. → `.noicon.nav_item` pads left by
-  `space/20 + space/40 + space/15` (row padding + icon + gap), so an iconless row is
-  geometrically identical to one with an icon and every label shares one text column.
-  Reserving empty glyph space is the DS's own idiom — the Nav Item node ships a
-  `chevronSpace` toggle doing exactly this on the trailing side. *A component-page node
-  tells you what the part is; the layout page tells you how it is USED — check both before
-  concluding "the DS specifies no indent".* (The Examples instance also offsets group
-  children by a flat `x=20`; label alignment, which the render actually shows, is the
-  reproducible rule and is what was implemented.)
+- **🛑 Indent belongs to GROUP MEMBERSHIP, not to the missing icon — from the "Examples"
+  page, not the component page.** The component master's Nav Group Items slot (`76:257`) is
+  an empty slot and shows no indent, so the first build let every row sit flush. The DS
+  **App Layout** aside (`0:1` "Examples" → `781:2506` → Aside `0:653`) shows the real
+  intent: the "Resource modeling" group's children (`0:727` / `0:732`) sit at **`x=20`,
+  width 180** — the whole row box moves in by `space/50` — while every loose row outside a
+  group (`0:678`, `0:742`, `0:756`, `0:767`) is at `x=0`, width 200, icon or no icon.
+  → `.nav_groupitems .nav_item { margin-left: $space-50 }` and nothing else. It is a
+  `margin`, so the hover/active fill starts at the indent instead of bleeding back to the
+  group edge, and nesting compounds by construction. *A component-page node tells you what
+  the part is; the layout page tells you how it is USED — check both before concluding "the
+  DS specifies no indent".*
+  → **Correction (2026-08-05, user):** an earlier pass read this as *label-column
+  alignment* and padded every **iconless** row left by `space/20 + space/40 + space/15`
+  (`.noicon.nav_item`). Wrong on both ends: it indented loose iconless rows that the DS
+  keeps flush, and it moved group children by 30 rather than 20. The rule the render
+  actually encodes is the structural one — *inside a group* — so `noicon` is gone from the
+  SCSS and from both markup sites. *Lesson: when two rules explain the same picture
+  (`no icon` vs `in a group`), the one to keep is the one the geometry states directly —
+  the frame offset — not the one inferred from where the text lands.*
 
 ### Telco `App Layout` (`626:4092` "Layout" page → frame `662:2918`, `Navigation State = Expanded | Collapsed | In Dropdown`)
 
