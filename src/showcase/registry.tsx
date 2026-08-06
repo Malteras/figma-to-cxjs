@@ -18,6 +18,7 @@ import { NavShowcase } from "./entries/nav";
 import { NotificationsShowcase } from "./entries/notifications";
 import { PaginationShowcase } from "./entries/pagination";
 import { RadioShowcase } from "./entries/radio";
+import { SearchButtonShowcase } from "./entries/search-button";
 import { SectionShowcase } from "./entries/section";
 import { SliderShowcase } from "./entries/slider";
 import { SwitchShowcase } from "./entries/switch";
@@ -111,6 +112,9 @@ export const showcaseEntries: ShowcaseEntry[] = [
     { id: "wizard", label: "Wizard", section: "Components", dsPage: "Wizard", component: WizardShowcase },
     { id: "timeline", label: "Timeline", section: "Components", dsPage: "Wizard", component: TimelineShowcase },
     { id: "notifications", label: "Notifications", section: "Components", dsPage: "Layout", component: NotificationsShowcase },
+    // Nav label keeps the Figma name ("Spotlight"); the code is named after the widget it
+    // is actually made of (`SearchButton`) — see components/search-button/model.ts.
+    { id: "search-button", label: "Spotlight", section: "Components", dsPage: "Layout", component: SearchButtonShowcase },
     // "Proposals" — code-only studies that are NOT DS components yet. They exist to be
     // reviewed against the real DS and taken back INTO Figma, so they sit in their own
     // nav section rather than pretending to be part of the shipped catalog.

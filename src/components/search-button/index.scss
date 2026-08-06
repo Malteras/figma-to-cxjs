@@ -1,0 +1,34 @@
+@use "../../_tokens" as *;
+
+// Catalog Search Button — DS "Spotlight" (master 2452:12650), as placed in the App Layout
+// header (2452:12711). A cx `Button` with no mod (see index.tsx / model.ts).
+//
+// Nothing about the button's LOOK is set here on purpose: fill, border, radius,
+// elevation, text and every interactive state come from the base button map
+// (theme/maps/button.scss), which is already reconciled to DS `Mod=Neutral`. Writing them
+// again in this block would fork the Spotlight from every other Neutral button in the
+// catalog.
+//
+// What IS this block's business is the one thing the map cannot reach: where cx puts the
+// glyph inside an icon+text button.
+.searchbutton {
+    // cx pins the icon absolutely at HALF the horizontal padding (`Button.scss`:
+    // `left: cx-divide(cx-left($padding), 2)`) and then indents the text by
+    // `padding-x + icon-size`. With the DS's 8px padding that lands the glyph 4px from
+    // the border and the text at 24px — a left edge 4px tighter than the right, and a
+    // button 4px narrower than the node.
+    //
+    // The DS node is symmetric: 8px of padding, the 16px glyph, `space/10` (4) of gap,
+    // then the hint, then 8px again — 60px overall at a 22px hint. Those are hard-coded
+    // in the cx mixin's geometry rather than read from a map, so the theming ladder has
+    // no map rung for it and it is corrected here as raw CSS, scoped to this block.
+    &.cxs-icon {
+        padding-left: calc(
+            #{$cx-button-padding-x} + var(--cx-theme-icon-size) + #{$space-10}
+        );
+    }
+
+    .cxe-button-icon {
+        left: $cx-button-padding-x;
+    }
+}

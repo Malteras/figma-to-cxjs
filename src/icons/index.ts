@@ -75,3 +75,8 @@ import "./sidebar";
 // notifications button. No cx widget renders `bell` internally, so registering it has
 // no app-wide side effect. (The DS also ships "Bell off" `43:2853`, unused so far.)
 import "./bell";
+// `search` OVERRIDES cx's bundled magnifier (a FILLED 32-grid glyph) with the DS Feather
+// stroked "Search" (Icons page `41:68`). No cx widget renders `search` internally, so
+// this is app-wide but reaches only explicit call sites — the Spotlight search button and
+// the Button showcase's icon examples.
+import "./search";

@@ -350,7 +350,9 @@ shades), Input hover + focus fill, Accordion header, Breadcrumbs floating button
 hover, Split Button card, Tab active, Pagination, Tag, StatusIcon, Timeline badges, Grid
 rows, List rows, Menu item hover, Calendar / MonthPicker / DateTimePicker selection,
 Card `neutral` mod (`-alt`), Tabbar track (`-indent`), Input tag (`-indent`),
-Notifications bell (hover + active only — it rests fill-less on the `hollow` mod).
+Notifications bell (hover + active only — it rests fill-less on the `hollow` mod), the
+Spotlight search button (neutral idle `strong/background`, like any other plain Button —
+it is one).
 
 **Not a level · the Notifications unread dot** — a flat `danger/background` circle. A
 semantic accent painted ON a surface, not a rung of the ladder; nothing nests inside it.
@@ -362,8 +364,8 @@ semantic accent painted ON a surface, not a rung of the ladder; nothing nests in
 | indent | `--shadow-indent` | recessed wells (inset 1px, no drop) |
 | 10 | `--shadow-10` | App Layout `Main` pane — inset highlight **only**, casts nothing |
 | 20 | `--shadow-20` | App Layout `Main Header` |
-| 30 | `--shadow-30` | Button (neutral idle), Input hover/focus, LookupField + its tag chip, `Section`, Tab active, Wizard step badge |
-| 40 | `--shadow-40` | Button hover, Breadcrumbs floating button, Split Button card |
+| 30 | `--shadow-30` | Button (neutral idle) — including the Spotlight search button, Input hover/focus, LookupField + its tag chip, `Section`, Tab active, Wizard step badge |
+| 40 | `--shadow-40` | Button hover (Spotlight included), Breadcrumbs floating button, Split Button card |
 | 50 | `--shadow-50` | Window, Dropdown (+ backdrop-blur) |
 
 **Deliberately on NO rung:** the Notifications bell. The DS draws it with no fill, no
@@ -371,6 +373,13 @@ border and no shadow (it is the Subtle styling we ship as `hollow`), and its unr
 is a flat circle. Neither gets a shadow to "lift" it — the header strip already carries
 `elevation/20`, and a second shadow inside it would read as a third level that the node
 does not have.
+
+**Two neighbours, two different answers — and both are right.** The Spotlight search
+button sits in that same header strip, immediately beside the bell, and it *does* carry
+`elevation/30`. That is not an inconsistency to normalise away: the DS draws the bell as
+Subtle (no fill, no border, no shadow) and the Spotlight as Neutral (fill + shadow), so
+the shadow is not decoration on the header — it is what tells the two controls apart.
+Read the rung off the node's own variant, not off what its neighbour does.
 
 **`-drop` variants** (`--shadow-30-drop` / `-40-drop` / `-50-drop`) are the same drop
 shadow **without** the 1px inset highlight. Reach for them when the element already has
