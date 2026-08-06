@@ -19,3 +19,47 @@
 :where(.dark, [data-theme="dark"]) .menudemo {
     background-color: $color-overlay-background;
 }
+
+// ── Clipped-edge demo (Button page) ────────────────────────────────────────────
+// A live side-by-side for the design review: the DS Neutral Button draws its whole
+// resting edge OUTSIDE its own box (elevation/30 is a drop shadow), so any scrolling
+// or clipped ancestor slices it off. CxJS ships ~10 such containers. `_box` recreates
+// one; `_proposed` recreates the same button with its edge moved INSIDE the box, so
+// the two can be compared at a glance.
+//
+// These rules are UNLAYERED (showcase is @use'd outside `@layer components` in
+// src/index.scss), so they beat the layered widget theme without specificity hacks —
+// `.clipdemo_proposed` alone outranks `.cxb-button:hover`.
+.clipdemo {
+    // The clipping container. `overflow: auto` with no padding is exactly what cx
+    // puts on a Section body, a List, a Grid body — the clip edge lands flush on the
+    // first child. The dashed outline marks where that edge is (it sits OUTSIDE the
+    // box, so it is not itself clipped).
+    &_box {
+        overflow: auto;
+        outline: $border-base dashed $color-global-border;
+        outline-offset: $space-10;
+    }
+
+    // ILLUSTRATION ONLY — not a DS mod, and deliberately not in theme/maps/. It
+    // exists so the proposal can sit next to the current button on the same page.
+    // Edge = the 1px global/border the token layer already ships; hover swaps the
+    // fill instead of lifting; focus ring drawn inside. Nothing paints outside the
+    // border box, so no container can cut it.
+    &_proposed {
+        border-color: $color-global-border;
+        box-shadow: none;
+
+        &:hover {
+            background-color: $color-strong-background-hover;
+            border-color: $color-global-border;
+            box-shadow: none;
+        }
+
+        &:focus {
+            border-color: $color-global-border;
+            box-shadow: inset 0 0 0 calc($border-base * 2)
+                color-mix(in srgb, $color-accent-background 40%, transparent);
+        }
+    }
+}

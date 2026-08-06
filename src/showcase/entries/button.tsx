@@ -28,6 +28,16 @@ import { SplitButton } from "../../components/split-button";
  * with an open content slot. No CxJS widget covers a split button, so it lives
  * as a catalog component in `src/components/split-button/`; its DS "States" are
  * interaction states (hover the halves; click the chevron), demonstrated live.
+ *
+ * The page also carries a **design-review section** ("Open question for design"):
+ * the DS Neutral button's whole resting outline is drawn OUTSIDE its box
+ * (`elevation/30` is a drop shadow, not a border), so its visual footprint exceeds
+ * its layout footprint and every clipped/scrolling ancestor slices it — and CxJS
+ * ships ~10 of those. The section puts the current button and a bordered
+ * alternative inside identical clipping containers so the two can be compared
+ * live. The alternative is an ILLUSTRATION ONLY (`.clipdemo_proposed`, styled in
+ * `src/showcase/index.scss`), deliberately not a DS mod and not in `theme/maps/` —
+ * the shipped button stays faithful to the Figma node until design rules on it.
  */
 export const ButtonShowcase = createFunctionalComponent(() => (
     <div class="flex flex-col gap-8 max-w-3xl">
@@ -72,6 +82,73 @@ export const ButtonShowcase = createFunctionalComponent(() => (
                 <Button mod="primary" disabled text="Primary" />
                 <Button mod="danger" disabled text="Danger" />
                 <Button mod="link" disabled text="Link Button" />
+            </div>
+        </Section>
+
+        <Section title="⚠️ Open question for design — the button has no edge of its own">
+            <div class="flex flex-col gap-4">
+                <p class="text-sm text-global-text-subtle">
+                    The DS Neutral button draws its whole resting outline{" "}
+                    <strong class="font-semibold text-global-text">outside</strong>{" "}
+                    its own box — <code class="font-mono">elevation/30</code> is a
+                    drop shadow, not a border. So the button takes up more room on
+                    screen than it does in the layout, and anything that scrolls or
+                    clips cuts the outline off. CxJS clips in about ten places
+                    (section bodies, lists, grid bodies and cells, calendars,
+                    dropdowns, overlays, scrollers), so a button sitting at the edge
+                    of any of them renders half-drawn. It is not just the resting
+                    edge: the hover lift (<code class="font-mono">elevation/40</code>)
+                    and the focus ring stick out too, and a focus ring that vanishes
+                    at a container edge is an accessibility problem.
+                </p>
+                <p class="text-sm text-global-text-subtle">
+                    Both boxes below are the same clipping container — the dashed line
+                    is where it cuts. Same button, same fill, same radius. Hover them,
+                    and tab into them to compare the focus ring.
+                </p>
+                <div class="flex flex-wrap gap-6">
+                    <div class="flex flex-col gap-2">
+                        <span class="text-xs font-semibold text-global-text-subtle">
+                            TODAY — elevation/30 shadow
+                        </span>
+                        <div class="clipdemo_box flex flex-wrap items-center gap-3">
+                            <Button text="Neutral" />
+                            <Button icon="search" text="Save" />
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <span class="text-xs font-semibold text-global-text-subtle">
+                            PROPOSED — 1px global/border
+                        </span>
+                        <div class="clipdemo_box flex flex-wrap items-center gap-3">
+                            <Button className="clipdemo_proposed" text="Neutral" />
+                            <Button
+                                className="clipdemo_proposed"
+                                icon="search"
+                                text="Save"
+                            />
+                        </div>
+                    </div>
+                </div>
+                <p class="text-sm text-global-text-subtle">
+                    The proposal moves the edge inside the box: the{" "}
+                    <code class="font-mono">global/border</code> the token layer
+                    already ships, hover swapping the fill to{" "}
+                    <code class="font-mono">strong/background-hover</code> instead of
+                    lifting, and the focus ring drawn inside. Nothing paints outside
+                    the border box, so no container can cut it — anywhere. The cost is
+                    a slightly crisper edge and the loss of the hover lift. The
+                    alternative is that every scrolling container in the app reserves
+                    empty space around its contents, forever.
+                </p>
+                <p class="text-sm text-global-text-subtle">
+                    Same question applies one level up to anything whose look{" "}
+                    <em>is</em> a shadow — the Split Button card below and the
+                    Breadcrumb floating back button both get clipped the same way.
+                    Worth noting the DS node defines no focus state at all (there is a
+                    comment on it asking whether one is missing), so we are inventing
+                    that either way.
+                </p>
             </div>
         </Section>
 
