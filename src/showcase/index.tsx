@@ -4,6 +4,7 @@ import { Button } from "cx/widgets";
 import { AppLayout } from "../components/app-layout";
 import { Nav, NavGroup, NavItem, NavTitle } from "../components/nav";
 import { Notifications } from "../components/notifications";
+import { SearchButton } from "../components/search-button";
 import { $page } from "./model";
 import {
     ShowcaseEntry,
@@ -89,10 +90,14 @@ export const Showcase = createFunctionalComponent(() => (
         }
         header={
             // The DS puts Breadcrumbs on the left of this strip and the app-wide
-            // controls on the right; only the bell exists so far, so it sits alone
-            // against the right edge (`ml-auto` — nothing before it to push it there).
+            // controls on the right; the bell and the search button are what exist so
+            // far, so they sit together against the right edge (`ml-auto` — nothing
+            // before them to push them there), in the DS's own order — the header node
+            // puts Notifications at x=1168 and Spotlight at x=1212, so the bell comes
+            // first and the search button sits outermost.
             <div class="ml-auto flex items-center gap-2">
                 <Notifications showIndicator />
+                <SearchButton />
             </div>
         }
         asideFooter={

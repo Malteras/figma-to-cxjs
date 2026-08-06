@@ -3012,3 +3012,67 @@ can never drift.
   transparent fill, transparent 1px border, no shadow, `radius/md`; glyph 16px at (9, 9);
   dot 8×8 at (19, 17); dot fill `rgb(223, 45, 45)` = `#DF2D2D`. Every number matches the
   node exactly, in light and dark.
+
+### Telco `Spotlight` (master `2452:12650`, as placed in App Layout `2452:12711`)
+
+The header's search affordance — the second of the App Layout header components deferred
+by the shell pass (issue #18 → #21). Mapped as kind-3 `components/search-button/`, wrapping
+a **plain cx `Button` with no mod**.
+
+- **The node is not what its name says, and the child list proves it in one call.** The
+  ticket described "a search field the DS draws as a button". The master turns out to
+  contain exactly ONE child — an instance of the DS `Button` — and its bound variables are
+  identical *token for token* to `Button / Mod=Neutral, State=Idle` (`29:145`): same
+  `cx-button/padding-x|y` 8, `border-radius` 8, `border-width` 1, `background-color`,
+  `cx/button/box-shadow`, `font-size|weight|line-height`. There is no caret, no
+  placeholder and no value anywhere in the node. So it is not "a field styled as a
+  button" — it is a button, whose contents happen to be a magnifier and a `⌘K` hint.
+  *Diff a suspicious node's variable set against the candidate variant's; identical sets
+  settle the "which widget is this really" argument without any judgement call.*
+- **The code is named after the widget, the catalog after Figma.** Because of the above,
+  the folder/export are `search-button` / `SearchButton`, while the nav row and the page
+  heading still read "Spotlight". Presented to the user together with the base-widget
+  choice and confirmed before any code was written (the §-order the ticket asks for:
+  never make the name swap silently, and never make it separately from the widget
+  decision that causes it).
+- **Zero component CSS for the look — one rule for the geometry.** Fill, border, radius,
+  elevation, text and every interactive state come from the base (no-mod) button map,
+  already reconciled to DS Neutral in the Button pass. The ONE thing the map cannot reach
+  is where cx puts the glyph: `Button.scss` hard-codes the icon at `left: padding-x / 2`
+  and indents the text by `padding-x + icon-size`. At the DS's 8px padding that lands the
+  glyph 4px from the border and the hint at 24px — a left edge 4px tighter than the right
+  and a button 4px narrower than the node (56 vs 60). The DS is symmetric: 8 + 16 glyph +
+  `space/10` gap + hint + 8. Corrected in the component's own block as
+  `padding-left: calc(padding-x + icon-size + space/10)` and `.cxe-button-icon { left:
+  padding-x }`. *That geometry lives in the mixin, not in a map, so the theming ladder
+  has no map rung for it — raw CSS scoped to the block is rung 3, and correct.*
+- **Icon:** DS "Search" is an OVERRIDE, not a new registration — cx already ships `search`,
+  but as a FILLED magnifier on a 32 grid, against the DS's Feather stroked outline. Export
+  is a tight-crop 13.6×13.6 stroke-expanded box against a 12.5% inset on every side →
+  re-based onto the 16 grid by +1.2 on both axes (§6 icon rule). No cx widget renders
+  `search` internally, so the override is app-wide but reaches only explicit call sites —
+  which is why the Button showcase's own icon examples now draw the DS glyph too, an
+  intended side effect.
+- **P6 satisfied by the widget, no designer flag.** The Spotlight master is variant-less —
+  it draws the resting look and nothing else. But the DS Button set ships `Mod=Neutral` in
+  Idle, Hover (`324:101`), Active (`470:5217`), **Focus (`5582:9671`)** and Disabled
+  (`98:136`), and the base map already carries all five. Verified in the browser: hover
+  lifts to `--shadow-40`, focus paints the standard ring, press flattens. *A variant-less
+  master is not automatically a designer gap — check whether the widget it is an instance
+  OF defines the states.*
+- **The visible text is a terrible accessible name.** `⌘K` is the button's only text, so
+  the name is carried by `aria-label="Search"`. The `⌘` glyph is Mac-only, which is why
+  the hint is a bindable prop rather than a constant — an app that knows its platform
+  passes `Ctrl+K`.
+- **Header order comes from the node's coordinates, not from taste.** In the App Layout
+  header the DS puts Notifications at x=1168 (w 34) and the Spotlight at x=1212 — bell
+  first, search button outermost, 10px apart. The catalog shell mirrors that order. (The
+  10px gap is the same unbound value already reported for this row → #24; the shell keeps
+  `gap-2`.)
+- **Verified against the node by measurement.** Live button 60.78×34 (the node's 60×34; the
+  0.78 is the browser's `⌘K` advance width vs Figma's), padding `8 / 8 / 8 / 28`, glyph
+  16×16 at `left: 8`, radius 8, 1px transparent border, fill `rgb(250,250,250)` =
+  `#fafafa`, text `rgb(5,5,5)` = `#050505` at 13/16/500 Inter, shadow
+  `rgba(2,2,3,0.075) 0 0 2px 1px` + inset `rgba(252,252,253,0.95) 0 0 0 1px` — the
+  `elevation/30` + `elevation/highlight` composite the node binds. Checked in light and
+  dark.
