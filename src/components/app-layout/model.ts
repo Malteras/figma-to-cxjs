@@ -61,9 +61,10 @@ import { ChildNode } from "cx/ui";
  * "Main Header Navigation" group uses, and the 10px is flagged to the user.
  *
  * The floating panel (`833:2975`) adds a third: its **299px width is raw and unbound**,
- * and off the 4px grid besides. Written as a `18.6875rem` literal with a comment — the
- * same treatment the `Aside`'s 200px and the `Alert`'s width already get — rather than
- * snapped to 300.
+ * and off the 4px grid besides. Shipped as `18.75rem` (300) with the 1px raised to
+ * design — snapped, unlike the `Aside`'s 200px, because 200 written as `12.5rem` still
+ * reads as 200 while 299 written as `18.6875rem` reads as nothing at all. A literal only
+ * earns its place if the next person can match it to the node by eye.
  */
 export interface AppLayoutProps {
     /**

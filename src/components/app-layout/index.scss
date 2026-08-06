@@ -160,9 +160,11 @@
 .applayout_panel {
     display: flex;
     flex-direction: column;
-    // 299 — DS `Navigation dropdown` frame width, raw and unbound, off the 4px grid.
-    // Reported rather than snapped, same as the Aside's 200px.
-    width: 18.6875rem;
+    // 300 — the DS `Navigation dropdown` frame is 299: unbound, and off the 4px grid.
+    // Snapped to 300 and the 1px reported to design, the same treatment the Alert's
+    // off-scale 10px gap gets. Written as a literal because no DS token covers it,
+    // like the Aside's 200px above.
+    width: 18.75rem;
     // The panel is bounded to the viewport by the Dropdown's `constrain`, so the
     // column inside it has to be allowed to shrink for the nav region to scroll.
     min-height: 0;

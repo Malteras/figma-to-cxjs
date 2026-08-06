@@ -2978,8 +2978,14 @@ ad-hoc markup.
   element here is the whole header card (that is what makes the panel flush-left).
   Sensible, and reported rather than worked around — anchoring to the pill instead would
   move the panel off the pane's edge.
-- **Reported: the panel's 299px width is raw and unbound**, and off the 4px grid. Written
-  as an `18.6875rem` literal with a comment, same treatment as the `Aside`'s 200px.
+- **Reported AND snapped: the panel's 299px width.** Raw, unbound, and off the 4px grid.
+  Shipped as `18.75rem` (300) with the 1px raised to design — the same call the `Alert`'s
+  off-scale 10px gap got, not the `Aside`'s 200px treatment. *The deciding factor is
+  whether the literal stays legible.* 200 → `12.5rem` reads as 200; 299 → `18.6875rem`
+  reads as nothing, and five decimal places of precision on a value that was never
+  precise is worse than the 1px it preserves. **When exact fidelity produces an
+  unrecognisable number, snap and report — the literal has to be matchable against the
+  node by eye, or it has stopped doing its job.**
 - **`collapsed` is REQUIRED and cannot fall back to a `PrivateStore`** — unlike
   `NavGroup`'s `expanded`. Every region of this component is a caller-supplied slot, so
   an isolated sub-store would cut the caller's own nav/footer/content off from their
