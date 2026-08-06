@@ -27,6 +27,12 @@ export interface ShowcaseModel {
          * cut the nav rows off from `active` above.
          */
         navCollapsed: boolean;
+        /**
+         * App Layout floating navigation panel open/closed — the DS `In Dropdown`
+         * state. Owned here for the same reason `navCollapsed` is: the panel holds
+         * the very nav rows that read `active` above.
+         */
+        navPanelOpen: boolean;
         /** active color mode, mirrored onto `<html data-theme>` */
         theme: "light" | "dark";
     };

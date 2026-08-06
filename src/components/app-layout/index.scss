@@ -107,6 +107,73 @@
     padding-left: $space-20;
 }
 
+// Header toggle, collapsed form — the DS swaps the single 34px `Button` for the
+// `Floating Button` pill (662:2930 / 814:2910): a floating card holding the sidebar
+// button, a rest-state hairline and the chevron that opens the navigation panel.
+// Same DS component, same tokens, as the catalog's Split Button — see index.tsx for
+// why it is rebuilt here instead of reused.
+.applayout_toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-00;
+    padding: $space-05;
+    border-radius: $radius-sm;
+    background-color: $color-strong-background;
+    box-shadow: $shadow-40;
+
+    // 1px hairline between the two halves, shown only at rest — it disappears as soon
+    // as either half is hovered, which is what the DS Idle-vs-hover states show.
+    .applayout_toggledivider {
+        flex: 0 0 auto;
+        width: $border-base;
+        height: $space-50;
+        background-color: $color-global-border;
+        transition: opacity $duration-base $easing-standard;
+    }
+
+    &:hover .applayout_toggledivider {
+        opacity: 0;
+    }
+}
+
+// Chevron half — points down while the panel is shut and flips up while it is open,
+// matching the DS `Chevron down` → `Chevron up` swap between the two variants.
+.applayout_togglechevron {
+    .cxe-button-icon {
+        transition: transform $duration-base $easing-standard;
+    }
+
+    &.open .cxe-button-icon {
+        transform: rotate(180deg);
+    }
+}
+
+// The floating navigation panel — DS `Navigation dropdown` (833:2975).
+//
+// The surface itself is NOT specified here: the fill (translucent
+// `overlay/background`), `radius/md`, `elevation/50` and the 14px backdrop blur are
+// the app-wide DS reconciliation of every cx dropdown (theme/maps/dropdown.scss +
+// theme/overrides/dropdown.scss), and `--cx-dropdown-padding` already carries the
+// node's space/20 inset. Re-specifying any of that here would fork it — in
+// particular, restating the fill as an opaque hex is what kills the see-through
+// effect the state exists for.
+.applayout_panel {
+    display: flex;
+    flex-direction: column;
+    // 299 — DS `Navigation dropdown` frame width, raw and unbound, off the 4px grid.
+    // Reported rather than snapped, same as the Aside's 200px.
+    width: 18.6875rem;
+    // The panel is bounded to the viewport by the Dropdown's `constrain`, so the
+    // column inside it has to be allowed to shrink for the nav region to scroll.
+    min-height: 0;
+
+    // The panel's own inset already gives the footer row the breathing space the
+    // aside gets from its footer band, so the shared column's band collapses here.
+    .applayout_asidefooter {
+        padding: 0;
+    }
+}
+
 // The consumer's header content — breadcrumbs and the app-wide controls in the DS.
 // Grows so those controls sit against the right edge.
 .applayout_headerslot {
