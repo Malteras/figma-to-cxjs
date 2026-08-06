@@ -2951,3 +2951,64 @@ ad-hoc markup.
   ship, grouped by rung, derived from the shipped code rather than from the DS docs.
   Check it before styling a new component: if a similar one is already placed, match it
   instead of re-deciding by eye. Append to it whenever a component lands.
+
+### Telco `Notifications` (`2451:12445` `Open=False`, as placed in App Layout `2445:11604`)
+
+The header bell with its unread dot — the first of the three App Layout header/footer
+components deferred by the shell pass (issue #18 → #20). Mapped as kind-3
+`components/notifications/`, composing a cx `Button` rather than building from scratch:
+the node's button half is *exactly* the DS "Subtle" resting look already reconciled onto
+`mod="hollow"`, so reusing it also guarantees the bell and the sidebar toggle beside it
+can never drift.
+
+- **Finding the master needs `get_design_context`, not the page tree.** The set is not on
+  the "Layout" page (`626:4092` lists only `App Layout` and `User Manu`), and
+  `get_metadata` with no node id still lists only `Colors`. The master
+  (`2451:12445`) surfaced from `get_design_context` on the *instance* — its emitted
+  component name/props are the pointer back to the DS node. `search_design_system`
+  confirms the family (component_set `Notifications`, component `Notifications Dropdown`,
+  icon `Bell`) but returns component KEYS, not node ids; `list_file_components_for_code_connect`
+  needs a Dev/Full seat we don't have. *Route to a master: design-context the instance.*
+- **The node's own name is a scope signal.** The master is `Open=False`, and the DS ships
+  a separate `Notifications Dropdown` component — i.e. there is a panel behind this bell.
+  Confirmed with the user as OUT of scope for #20 and split into its own ticket, matching
+  how the rest of #18 was sliced.
+- **The "danger collision" was a false alarm — check WHERE the colour lands.** #20 was
+  written expecting a §4 mod collision (DS `danger/background` vs cx's `danger` button
+  mod). There is none: the red is on a **separate 8px circle**, not on the button, so no
+  button styling is involved at all. (And cx's `danger` mod was already reconciled to the
+  DS danger tokens in the Button pass.) *A shared token NAME is not a collision; a
+  collision is two rules competing for the same element.*
+- **Dot geometry is fully tokenised once you read it from the centre.** The DS pins the
+  8px circle's top-left at (19, 17) inside the 34px button. Raw coordinates — but 17 is
+  the box centre on both axes and 19 is that centre plus `space/05` (2), so it is written
+  `top: 50%; left: calc(50% + #{$space-05})` with `width/height: $space-20`. **No unbound
+  values, so nothing to report to the designer here** (contrast the App Layout's 10px gap
+  and 200px aside width, which really are unbound → #24). *Try re-basing raw coordinates
+  onto the element's own centre before declaring them untokenised.*
+- **🛑 An icon-only cx Button must stay CHILDLESS.** The first cut put the accessible name
+  in two `sr-only` spans inside the `Button`. cx adds `cxs-empty` (and drops the text-side
+  padding) only when the button has no content at all — so even those zero-size,
+  `position: absolute` children flipped it back to icon-plus-text padding: `padding-left`
+  jumped 8 → 24 and **the glyph rendered 4px left of centre** (measured `left: 5` vs the
+  toggle's `left: 9`). The box still measured 34×34, so the bug was invisible to a
+  size check and to the eye. Fixed by moving the name to `aria-label` and the unread
+  phrase out to a sibling `sr-only` live region. *Measure the GLYPH's offset, not just the
+  button's box; and diff a new instance against an already-shipped one on the same mod.*
+- **The live region must OUTLIVE the state it reports.** The unread phrase sits inside a
+  `role="status"` span that is ALWAYS in the DOM; only the phrase inside it is `visible`-
+  gated. A region inserted together with its text is announced unreliably — what screen
+  readers act on is a persistent region whose contents change. The first cut put the role
+  on the dot itself (which appears and disappears); corrected before commit.
+- **P6 satisfied by the widget, no designer flag.** The node draws only the resting state,
+  but hover / active / focus all come from the themed `hollow` map
+  (`theme/maps/button.scss`) — verified in the browser: hover paints the DS Subtle fill,
+  focus paints the standard ring. Same position as the App Layout toggle.
+- **Icon:** DS "Bell" (`43:2855`, Icons page `41:68`) is a NEW registration (cx ships no
+  `bell`). Export is a tight-crop 13.6×14.931 stroke-expanded box against a 12.5% x /
+  8.33% y inset → re-based onto the 16 grid by +1.2 on x and +0.5333 on y (§6 icon rule).
+- **Verified against the node by measurement, not by squinting.** Figma renders this node
+  at its natural 34px and will not upscale, so the check was numeric: button 34×34,
+  transparent fill, transparent 1px border, no shadow, `radius/md`; glyph 16px at (9, 9);
+  dot 8×8 at (19, 17); dot fill `rgb(223, 45, 45)` = `#DF2D2D`. Every number matches the
+  node exactly, in light and dark.

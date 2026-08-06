@@ -3,6 +3,7 @@ import { Button } from "cx/widgets";
 
 import { AppLayout } from "../components/app-layout";
 import { Nav, NavGroup, NavItem, NavTitle } from "../components/nav";
+import { Notifications } from "../components/notifications";
 import { $page } from "./model";
 import {
     ShowcaseEntry,
@@ -85,6 +86,14 @@ export const Showcase = createFunctionalComponent(() => (
                     </div>
                 ))}
             </Nav>
+        }
+        header={
+            // The DS puts Breadcrumbs on the left of this strip and the app-wide
+            // controls on the right; only the bell exists so far, so it sits alone
+            // against the right edge (`ml-auto` — nothing before it to push it there).
+            <div class="ml-auto flex items-center gap-2">
+                <Notifications showIndicator />
+            </div>
         }
         asideFooter={
             <div class="px-2">
