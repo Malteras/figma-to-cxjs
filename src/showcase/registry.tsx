@@ -31,6 +31,7 @@ import { TimelineShowcase } from "./entries/timeline";
 import { TagShowcase } from "./entries/tag";
 import { ToastShowcase } from "./entries/toast";
 import { TooltipShowcase } from "./entries/tooltip";
+import { UserMenuShowcase } from "./entries/user-menu";
 import { WindowShowcase } from "./entries/window";
 
 /**
@@ -115,6 +116,9 @@ export const showcaseEntries: ShowcaseEntry[] = [
     // Nav label keeps the Figma name ("Spotlight"); the code is named after the widget it
     // is actually made of (`SearchButton`) — see components/search-button/model.ts.
     { id: "search-button", label: "Spotlight", section: "Components", dsPage: "Layout", component: SearchButtonShowcase },
+    // The DS layer is misspelled "User Manu"; the typo is not carried anywhere the user
+    // can see it — the model doc records the DS spelling for traceability instead.
+    { id: "user-menu", label: "User Menu", section: "Components", dsPage: "Layout", component: UserMenuShowcase },
     // "Proposals" — code-only studies that are NOT DS components yet. They exist to be
     // reviewed against the real DS and taken back INTO Figma, so they sit in their own
     // nav section rather than pretending to be part of the shipped catalog.

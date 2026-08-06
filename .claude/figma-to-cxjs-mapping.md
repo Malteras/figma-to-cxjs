@@ -3076,3 +3076,58 @@ a **plain cx `Button` with no mod**.
   `rgba(2,2,3,0.075) 0 0 2px 1px` + inset `rgba(252,252,253,0.95) 0 0 0 1px` — the
   `elevation/30` + `elevation/highlight` composite the node binds. Checked in light and
   dark.
+
+### Telco `User Manu` (`626:4092` "Layout" page → frame `662:4601`, `State = Idle | Hover | Active`)
+
+The sidebar's profile row, the third App Layout component deferred by the shell pass
+(issue #18 → #22). Mapped as kind-3 `components/user-menu/`, composing `Avatar`.
+
+- **The DS name is a typo, and the code does not carry it.** The layer is spelled "User
+  Manu". Folder/export are `user-menu` / `UserMenu`; the catalog nav row keeps the Figma
+  spelling so the node stays findable. Same split as Spotlight → `SearchButton`, and again
+  presented to the user *before* any file was created.
+- **"We already ship the static half" turned out to be half true — measure before you
+  reuse.** `UserBlock` (`275:198`) and this row look like the same thing in a screenshot,
+  and are not: gap `space/30` (12) vs `space/10` (4), top-aligned vs centred, `space/05`
+  (2) between the two lines vs flush. Reusing `UserBlock` would have meant overriding
+  three of its layout rules from the parent block — so the user picked a sibling component
+  over `Avatar` instead, and `UserBlock` is byte-for-byte untouched (verified live: still
+  12 / flex-start / 2). *Two DS nodes drawing "an avatar and two lines of text" are not
+  automatically one component. Diff the auto-layout numbers before deciding.*
+- **The states are a fill swap and nothing else.** Idle draws NO fill at all — the sidebar
+  canvas shows through, exactly as the App Layout `Aside` does one level up. Hover is
+  `canvas/backgorund-hover` (DS typo preserved), Active is `canvas/background-active`.
+  No border, no shadow, no text-colour change, no press shift moves between the three, so
+  the §6 omission pass pins `background-color: transparent`, `border: none` and
+  `box-shadow: none` on the base rule rather than letting anything leak into the states.
+  Identical fill ladder to the Nav Item rows directly above it in the same sidebar.
+- **🚩 P6 — the DS ships NO focus state, and this one IS a designer gap.** The set is Idle
+  / Hover / Active. The row carries the catalog's standard keyboard ring (1px
+  `surface/background` gap + 2px `global/text-accent`, `:focus-visible` only), which is
+  **our invention, not a DS reading**. Flagged in the showcase entry, in the PR, and routed
+  to Marko Sikirica. Unlike the Nav Item — which has a real DS Focus variant showing fill
+  *plus* ring — plain `:focus` adds no fill here: with no variant to read, we ship the a11y
+  minimum and invent nothing further. *Contrast with Spotlight: a variant-less master whose
+  base widget defines the states is NOT a gap; a set that enumerates states and omits focus
+  IS one.*
+- **`Active` means "menu open", and the menu is out of scope.** The Active variant parents
+  a `Dropdown` (`662:4618`, 200px) holding two Menu Items — **Light Theme** and **Dark
+  Theme** — so in the DS this row is the theme switcher, not an account link. The ticket
+  scopes us to the row, which reports its press through `onClick`; the overlay is the
+  caller's. The catalog shell wires that press straight to its light/dark flip and drops
+  the old toggle button, so the footer now matches the DS (one row, nothing else) and the
+  row's second line doubles as the mode readout. `canvas/background-active` is therefore
+  mapped to `:active` (pressed) — the only piece of "menu open" this component owns.
+- **Not a raw `<button>`.** House style, and the same call the Accordion header makes: a
+  `<div role="button">` with `tabIndex` and an Enter/Space handler. The cx `Button`
+  widget's own box (fill, border, radius, `elevation/30`, press shift) would have to be
+  unwound rule by rule to reach a fill-less row wrapped around a 40px avatar.
+- **`title` / `name` are bindable here, unlike `UserBlock`'s plain strings** — the
+  signed-in user's details normally live in the store, so they are `StringProp` rendered
+  through `text=` rather than JSX children.
+- **Verified against the node by measurement.** Live row 56px tall, padding 8 all round,
+  gap 4, radius 10, `align-items: center`, avatar 40×40, text column 36 high (2 × 18) with
+  no gap, 13/18 with the title at 600 and the name at 400, idle background
+  `rgba(0,0,0,0)`. Hover and press paint the two canvas shades; Enter and Space both fire
+  the handler and Space does not scroll the page; the focus ring renders
+  `0 0 0 1px surface, 0 0 0 2px accent`. Checked in light and dark.
