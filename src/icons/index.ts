@@ -70,3 +70,8 @@ import "./folder";
 // navigation toggle. No cx widget renders `sidebar` internally, so registering it has no
 // app-wide side effect.
 import "./sidebar";
+// `bell` is a NEW name (cx ships none), a real DS icon ("Bell" `43:2855` on the Icons
+// page `41:68`), so this registers rather than overrides — the App Layout header's
+// notifications button. No cx widget renders `bell` internally, so registering it has
+// no app-wide side effect. (The DS also ships "Bell off" `43:2853`, unused so far.)
+import "./bell";

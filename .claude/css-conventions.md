@@ -349,7 +349,11 @@ tint. Used by: Button (base `-alt`, neutral idle `strong/background`, hover/acti
 shades), Input hover + focus fill, Accordion header, Breadcrumbs floating button + inner
 hover, Split Button card, Tab active, Pagination, Tag, StatusIcon, Timeline badges, Grid
 rows, List rows, Menu item hover, Calendar / MonthPicker / DateTimePicker selection,
-Card `neutral` mod (`-alt`), Tabbar track (`-indent`), Input tag (`-indent`).
+Card `neutral` mod (`-alt`), Tabbar track (`-indent`), Input tag (`-indent`),
+Notifications bell (hover + active only — it rests fill-less on the `hollow` mod).
+
+**Not a level · the Notifications unread dot** — a flat `danger/background` circle. A
+semantic accent painted ON a surface, not a rung of the ladder; nothing nests inside it.
 
 ### Elevation inventory — which component sits on which rung
 
@@ -361,6 +365,12 @@ Card `neutral` mod (`-alt`), Tabbar track (`-indent`), Input tag (`-indent`).
 | 30 | `--shadow-30` | Button (neutral idle), Input hover/focus, LookupField + its tag chip, `Section`, Tab active, Wizard step badge |
 | 40 | `--shadow-40` | Button hover, Breadcrumbs floating button, Split Button card |
 | 50 | `--shadow-50` | Window, Dropdown (+ backdrop-blur) |
+
+**Deliberately on NO rung:** the Notifications bell. The DS draws it with no fill, no
+border and no shadow (it is the Subtle styling we ship as `hollow`), and its unread dot
+is a flat circle. Neither gets a shadow to "lift" it — the header strip already carries
+`elevation/20`, and a second shadow inside it would read as a third level that the node
+does not have.
 
 **`-drop` variants** (`--shadow-30-drop` / `-40-drop` / `-50-drop`) are the same drop
 shadow **without** the 1px inset highlight. Reach for them when the element already has

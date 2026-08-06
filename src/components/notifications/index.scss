@@ -1,0 +1,38 @@
+@use "../../_tokens" as *;
+
+// Catalog Notifications — DS "Notifications" (master 2451:12445, variant `Open=False`),
+// as placed in the App Layout header (2445:11604). Kind-3 catalog component composing a
+// cx `Button` (see index.tsx / model.ts).
+//
+// The BUTTON carries no styles here on purpose: the node draws no fill, no border and
+// no shadow, which is the reconciled DS "Subtle" look already shipped as the `hollow`
+// mod (theme/maps/button.scss). Writing button CSS in this block would fork it from the
+// sidebar toggle it is meant to match. Only the dot is this block's business.
+
+// Wrapper — shrink-wraps the button so the dot's percentages resolve against the
+// button's own 34px box (1px border + 8px padding + 16px glyph on each axis).
+.notifications {
+    display: inline-flex;
+    position: relative;
+}
+
+// Unread dot. The DS pins an 8px `danger/background` circle with its top-left at
+// (19, 17) inside the 34px button: 17 is the box centre on both axes, and 19 is that
+// centre offset one `space/05` (2px) to the right — so it is expressed as an offset
+// from the centre rather than as raw coordinates, and it stays correct if the button's
+// padding tokens ever change.
+//
+// Purely decorative: `pointer-events: none` keeps the whole 34px box clickable — a click
+// landing on the dot must still press the button underneath it — and the unread state
+// reaches screen readers through a separate live region (see index.tsx), not through
+// this circle.
+.notifications_indicator {
+    position: absolute;
+    top: 50%;
+    left: calc(50% + #{$space-05});
+    width: $space-20;
+    height: $space-20;
+    border-radius: 50%;
+    background-color: $color-danger-background;
+    pointer-events: none;
+}

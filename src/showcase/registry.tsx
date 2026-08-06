@@ -15,6 +15,7 @@ import { LookupFieldShowcase } from "./entries/lookupfield";
 import { MenuShowcase } from "./entries/menu";
 import { MonthFieldShowcase } from "./entries/monthfield";
 import { NavShowcase } from "./entries/nav";
+import { NotificationsShowcase } from "./entries/notifications";
 import { PaginationShowcase } from "./entries/pagination";
 import { RadioShowcase } from "./entries/radio";
 import { SectionShowcase } from "./entries/section";
@@ -109,6 +110,7 @@ export const showcaseEntries: ShowcaseEntry[] = [
     { id: "table", label: "Table", section: "Components", dsPage: "Table", component: TableShowcase },
     { id: "wizard", label: "Wizard", section: "Components", dsPage: "Wizard", component: WizardShowcase },
     { id: "timeline", label: "Timeline", section: "Components", dsPage: "Wizard", component: TimelineShowcase },
+    { id: "notifications", label: "Notifications", section: "Components", dsPage: "Layout", component: NotificationsShowcase },
     // "Proposals" — code-only studies that are NOT DS components yet. They exist to be
     // reviewed against the real DS and taken back INTO Figma, so they sit in their own
     // nav section rather than pretending to be part of the shipped catalog.
