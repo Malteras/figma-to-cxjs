@@ -2960,6 +2960,19 @@ ad-hoc markup.
   caller's store, so a nav row clicked *inside the floating panel* still writes the
   caller's own selection. Verified live. The isolation trap is `PrivateStore`, not the
   portal.
+- **A focus-out overlay dismisses itself BEFORE the click on its own toggle — so a
+  plain `store.toggle` re-opens it.** Pressing the chevron blurs the panel;
+  `dismissOnFocusOut` fires on that blur, and on an unhurried real press that happens
+  between `mousedown` and `click`. The click then reads an already-`false` flag and
+  turns the panel back on, so it never closes from its own button. **Fast synthetic
+  clicks beat the dismissal and hide this entirely** — it only reproduces under a human
+  finger, which is exactly why it survived a scripted browser pass and was caught by the
+  user. Fix: latch the flag in `onMouseDown` and have `onClick` act on *that* (`store.set
+  (panelOpen, !pressedWhileOpen)`), not on the live value. Use a **block-bodied**
+  `onMouseDown` — cx reads a returned `false` as "skip the default", and `store.get`
+  returns a boolean. `components/split-button` has the same shape and is **not**
+  affected (verified), so this is scoped to the layout rather than pushed into the
+  shared component.
 - **Focus on close lands on the header toggle, not on the chevron that opened it.** cx
   returns focus to the first focusable inside the related element, and the related
   element here is the whole header card (that is what makes the panel flush-left).

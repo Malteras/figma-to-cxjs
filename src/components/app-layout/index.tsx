@@ -79,6 +79,11 @@ export const AppLayout = createFunctionalComponent(
         children,
         className,
     }: AppLayoutProps) => {
+        // Was the panel open when the chevron was PRESSED? Plain bookkeeping between
+        // two events on one button, deliberately not store state — see the chevron's
+        // handlers below for why the press, not the click, is the honest reading.
+        let pressedWhileOpen = false;
+
         // The sidebar's inner column — navigation over the footer row. Rendered in two
         // places: inside the aside while expanded, and inside the floating panel while
         // collapsed. See the component doc for why sharing one config is safe.
@@ -149,8 +154,24 @@ export const AppLayout = createFunctionalComponent(
                                     aria-expanded={expr(panelOpen, (v) =>
                                         v ? "true" : "false",
                                     )}
+                                    // Pressing the button blurs the panel, and a
+                                    // focus-out overlay dismisses itself right then —
+                                    // which on an unhurried real press lands BEFORE
+                                    // the click. A plain toggle would therefore find
+                                    // the flag already cleared and re-open the panel
+                                    // the press was meant to close. (Fast synthetic
+                                    // clicks beat the dismissal and hide this, so it
+                                    // only shows up under a human finger.) Read the
+                                    // state at press time and let the click act on
+                                    // that instead. Block body on purpose: cx treats
+                                    // a handler returning `false` as "skip the
+                                    // default", and `store.get` returns a boolean.
+                                    onMouseDown={(e, instance) => {
+                                        pressedWhileOpen =
+                                            instance.store.get(panelOpen);
+                                    }}
                                     onClick={(e, { store }) => {
-                                        store.toggle(panelOpen);
+                                        store.set(panelOpen, !pressedWhileOpen);
                                     }}
                                 />
                             </div>
