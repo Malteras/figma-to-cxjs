@@ -1,4 +1,4 @@
-import { AccessorChain } from "cx/data";
+import { AccessorChain, ComputableSelector } from "cx/data";
 import { ClassProp } from "cx/src/core";
 
 /**
@@ -60,8 +60,15 @@ export interface BreadcrumbRecord extends BreadcrumbItem {
 }
 
 export interface BreadcrumbsProps {
-    /** the trail, in order (root → deepest); the last item defaults to the current page */
-    items: BreadcrumbItem[];
+    /**
+     * The trail, in order (root → deepest); the last item defaults to the current page.
+     *
+     * Either a plain build-time array, or a REACTIVE source of one — an accessor chain
+     * or a `computable(...)`. The reactive form is what an app shell needs: the header
+     * trail is derived from wherever the app keeps its current page, so the whole trail
+     * (not just an index into a fixed one) changes as the user navigates.
+     */
+    items: BreadcrumbItem[] | ComputableSelector<BreadcrumbItem[]>;
     /**
      * OPTIONAL two-way bound index of the current page within `items` (a typed
      * accessor chain, e.g. `$page.folderIndex`). When bound the trail is LIVE: it
