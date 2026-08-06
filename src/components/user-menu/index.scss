@@ -1,0 +1,86 @@
+@use "../../_tokens" as *;
+
+// Catalog User Menu — DS "User Manu" (frame 662:4601; Idle 662:4602, Hover 724:1165,
+// Active 662:4600). Kind-3 (no cx widget), so this block is the whole style surface —
+// BEM only, no theme map / override. All values are DS tokens, so it follows light/dark.
+//
+// The DS name carries a typo ("Manu"); the code is spelled correctly — see model.ts.
+.usermenu {
+    display: flex;
+    align-items: center; // DS items-center — the text column is centred on the 40px avatar
+    gap: $space-10; // 4 — DS gap (NOT UserBlock's 12; different row, see model.ts)
+    width: 100%; // the DS row fills its sidebar column
+    padding: $space-20; // 8 — DS padding
+    border-radius: $radius-sm; // 10 — DS radius/sm
+    color: $color-global-text; // DS global/text
+    cursor: pointer;
+    user-select: none;
+
+    // §6 omission pass — everything the DS leaves undefined, pinned to its neutral value
+    // so the resting look cannot leak into hover / press / focus. Idle draws NO fill (the
+    // sidebar canvas shows through), no rim and no lift, in every state.
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+
+    // Motion is invisible to the MCP static read (§6 ⚠️) and this node has no keyframe
+    // data either. The fill transitions on the DS timing tokens to match the Nav Item
+    // rows directly above it in the same sidebar — a row that snapped while they faded
+    // would read as a different kind of control.
+    transition: background-color $duration-base $easing-standard;
+
+    // Hover — DS `canvas/backgorund-hover` (#f2f2f3 light). The DS token name carries a
+    // typo ("backgorund"); our token layer mirrors it verbatim rather than silently
+    // renaming a DS variable.
+    &:hover {
+        background-color: $color-canvas-backgorund-hover;
+    }
+
+    // Pressed — the DS `Active` state, `canvas/background-active` (#efeff0 light). After
+    // `:hover`, so pressing wins while the pointer is still over the row.
+    &:active {
+        background-color: $color-canvas-background-active;
+    }
+
+    // 🚩 Focus — NOT in the DS. The set ships Idle / Hover / Active and no focus state at
+    // all (P6), so this is the catalog's standard keyboard ring, not a DS reading:
+    // 1px gap + 2px `global/text-accent`, keyboard-only via `:focus-visible`. The DS
+    // specs its rings' gap as a raw #FFFFFF; we use `surface/background` so it tracks
+    // light/dark — the same substitution, and the same open flag to the designer, as the
+    // Nav / Menu / List rings. Unlike the Nav Item, plain `:focus` adds no fill: that row
+    // had a real DS Focus variant showing fill + ring, this node has none, so we add the
+    // a11y minimum and invent nothing further.
+    &:focus {
+        outline: none;
+    }
+
+    &:focus-visible {
+        box-shadow:
+            0 0 0 1px $color-surface-background,
+            0 0 0 2px $color-global-text-accent;
+    }
+
+    // Text column — DS `Frame 1`: the two lines stacked flush (no gap), left-aligned,
+    // shrinking rather than pushing the row wider. The DS text box is a fixed 102px with
+    // `word-break: break-word`; here it takes the leftover width and wraps the same way.
+    &_text {
+        display: flex;
+        flex: 1 1 auto;
+        min-width: 0;
+        flex-direction: column;
+        align-items: flex-start;
+        overflow-wrap: break-word;
+        font-size: $font-size-md; // 13 — DS font/size/md
+        line-height: $line-height-md; // 18 — DS font/line-height/md
+    }
+
+    // Title — DS text/title/sm (semibold).
+    &_title {
+        font-weight: $font-weight-semibold; // 600
+    }
+
+    // Name — DS text/body/md (regular).
+    &_name {
+        font-weight: $font-weight-regular; // 400
+    }
+}

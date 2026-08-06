@@ -1,10 +1,10 @@
 import { createFunctionalComponent, equal, expr } from "cx/ui";
-import { Button } from "cx/widgets";
 
 import { AppLayout } from "../components/app-layout";
 import { Nav, NavGroup, NavItem, NavTitle } from "../components/nav";
 import { Notifications } from "../components/notifications";
 import { SearchButton } from "../components/search-button";
+import { UserMenu } from "../components/user-menu";
 import { $page } from "./model";
 import {
     ShowcaseEntry,
@@ -21,9 +21,10 @@ import {
  * The catalog eats its own dog food twice over: the shell itself is the DS **App
  * Layout** (`components/app-layout`) — canvas page, unfilled aside, elevated rounded
  * main pane — with the catalog's own pieces dropped into its slots. The brand corner
- * takes a title instead of a product wordmark, and the aside footer takes the
- * colour-mode toggle where the DS puts a profile row; both are slots precisely so the
- * layout does not have to know.
+ * takes a title instead of a product wordmark, and the aside footer takes the DS's own
+ * profile row (`components/user-menu`), wired to the catalog's light/dark flip — which
+ * is what that row opens a menu for in the DS. Both are slots precisely so the layout
+ * does not have to know.
  *
  * The nav is the DS **Aside Nav** family
  * (`components/nav`) rather than bespoke shell CSS. "Components" / "Proposals"
@@ -101,11 +102,18 @@ export const Showcase = createFunctionalComponent(() => (
             </div>
         }
         asideFooter={
+            // The DS puts its profile row here and nothing else, and in the DS pressing
+            // that row opens a dropdown holding "Light Theme" / "Dark Theme". The row
+            // itself only reports the press, so the catalog wires it straight to the
+            // light/dark flip — the dropdown is a separate DS component and a separate
+            // ticket. The second line doubles as the mode readout, so nothing is lost by
+            // dropping the old toggle button.
             <div class="px-2">
-                <Button
-                    mod="hollow"
-                    text={expr($page.theme, (theme) =>
-                        theme === "dark" ? "☀ Light mode" : "🌙 Dark mode",
+                <UserMenu
+                    initials="C"
+                    title="Catalog"
+                    name={expr($page.theme, (theme) =>
+                        theme === "dark" ? "Dark theme" : "Light theme",
                     )}
                     onClick={(e, { store }) => {
                         let theme =

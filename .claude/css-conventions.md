@@ -302,11 +302,13 @@ similar component is already on a level, match it rather than re-deciding.
 | --- | --- |
 | App Layout root | the page itself |
 | App Layout `Aside` | **no fill declared** — canvas shows through; this is the level, not an omission |
+| `UserMenu` (the sidebar profile row) | **no fill declared** either — it sits in the Aside, so the canvas shows through it at rest |
 | Slider track (`--cx-slider-axis-color`) | the groove reads as "cut into the page" |
 
 Its two interaction shades are **opaque** and are used as row fills, not as page
-backgrounds: `canvas/backgorund-hover` (DS typo preserved) on Nav Item hover;
-`canvas/background-active` on Nav Item active + focus and on Menu Item active.
+backgrounds: `canvas/backgorund-hover` (DS typo preserved) on Nav Item hover and
+`UserMenu` hover; `canvas/background-active` on Nav Item active + focus, on Menu Item
+active, and on `UserMenu` pressed.
 
 **2 · surface** — `surface/background` `#f7f7f8` / dark `#0f0f10`
 
@@ -367,6 +369,11 @@ semantic accent painted ON a surface, not a rung of the ladder; nothing nests in
 | 30 | `--shadow-30` | Button (neutral idle) — including the Spotlight search button, Input hover/focus, LookupField + its tag chip, `Section`, Tab active, Wizard step badge |
 | 40 | `--shadow-40` | Button hover (Spotlight included), Breadcrumbs floating button, Split Button card |
 | 50 | `--shadow-50` | Window, Dropdown (+ backdrop-blur) |
+
+**Also deliberately on NO rung:** `UserMenu`, the sidebar profile row — and for the same
+reason as the Nav Item rows it sits under. The DS gives it no shadow in any of its three
+states; it is a row on the canvas, and the only thing that changes when you touch it is
+the fill.
 
 **Deliberately on NO rung:** the Notifications bell. The DS draws it with no fill, no
 border and no shadow (it is the Subtle styling we ship as `hollow`), and its unread dot
