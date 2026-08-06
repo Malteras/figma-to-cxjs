@@ -21,7 +21,11 @@ import { buildRecords } from "./util";
  * - **Trail** — a `Repeater` over `buildRecords`. In *live* mode the records are a
  *   `computable` over the bound `activeIndex` (the trail slices/rebuilds as the index
  *   changes, and clicking a crumb writes its index — navigate up); in *static* mode
- *   they're a plain built array and links navigate via `href`. Each record renders a
+ *   they're a plain built array and links navigate via `href`. `items` itself may also
+ *   be reactive (an accessor chain or a `computable`) rather than a fixed array — then
+ *   the records are a `computable` over it, so the WHOLE trail can change as the app
+ *   navigates. That is the app-shell case: a header crumb derived from the current
+ *   page. Each record renders a
  *   leading separator (hidden on the first item via `visible`) plus a label that is
  *   an `<a>` for every item except the current page — a non-link `<span
  *   aria-current="page">`. The optional `title` prefix renders as `{title} -` in
@@ -30,6 +34,11 @@ import { buildRecords } from "./util";
 export const Breadcrumbs = createFunctionalComponent(
     ({ items, activeIndex, onBack, mod, className }: BreadcrumbsProps) => {
         const inner = mod === "inner";
+        // `items` is either a build-time array or a reactive source of one (accessor
+        // chain / computable). Keeping the array in its own const is what lets the
+        // static path stay a plain build-time value instead of a needless selector.
+        const staticItems = Array.isArray(items) ? items : null;
+        const itemsSource = Array.isArray(items) ? null : items;
         // `activeIndex`/`onBack`/`mod` are STATIC props (not store state), so these
         // build-time booleans/ternaries are correct — NOT the reactive
         // `{accessorChain && <jsx>}` pitfall (accessor chains are always-truthy proxy
@@ -42,7 +51,15 @@ export const Breadcrumbs = createFunctionalComponent(
             if (activeIndex) {
                 const { store } = instance;
                 const cur = store.get(activeIndex);
-                const i = typeof cur === "number" ? cur : items.length - 1;
+                // An unset index reads as the deepest crumb — knowable only for a
+                // build-time array; with a reactive trail there is nothing to step
+                // back from until the index has been written once.
+                const i =
+                    typeof cur === "number"
+                        ? cur
+                        : staticItems
+                          ? staticItems.length - 1
+                          : -1;
                 if (i > 0) store.set(activeIndex, i - 1);
             }
             if (onBack) onBack(e, instance);
@@ -88,11 +105,22 @@ export const Breadcrumbs = createFunctionalComponent(
                 <ol class="breadcrumbs_list">
                     <Repeater
                         records={
-                            activeIndex
-                                ? computable(activeIndex, (i) =>
-                                      buildRecords(items, i ?? null),
-                                  )
-                                : buildRecords(items)
+                            staticItems
+                                ? activeIndex
+                                    ? computable(activeIndex, (i) =>
+                                          buildRecords(staticItems, i ?? null),
+                                      )
+                                    : buildRecords(staticItems)
+                                : activeIndex
+                                  ? computable(
+                                        itemsSource!,
+                                        activeIndex,
+                                        (list, i) =>
+                                            buildRecords(list ?? [], i ?? null),
+                                    )
+                                  : computable(itemsSource!, (list) =>
+                                        buildRecords(list ?? []),
+                                    )
                         }
                         recordAlias="$item"
                         keyField="id"

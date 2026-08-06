@@ -1,6 +1,8 @@
-import { createFunctionalComponent, equal, expr } from "cx/ui";
+import { computable, createFunctionalComponent, equal, expr } from "cx/ui";
 
 import { AppLayout } from "../components/app-layout";
+import { Breadcrumbs } from "../components/breadcrumbs";
+import { BreadcrumbItem } from "../components/breadcrumbs/model";
 import { Nav, NavGroup, NavItem, NavTitle } from "../components/nav";
 import { Notifications } from "../components/notifications";
 import { SearchButton } from "../components/search-button";
@@ -63,6 +65,32 @@ const navItem = (entry: ShowcaseEntry) => (
     />
 );
 
+/**
+ * The header trail for a catalog entry, in the shape the DS prototype uses
+ * (`1928:3149`): one crumb, whose regular-weight `Title -` prefix is the folder the
+ * row sits in and whose bold half is the page itself — "Resource modeling - Device
+ * Templates" in the prototype, "Form Elements - Input Field" here. There is no
+ * separate crumb per level and no back button: the header node hides the breadcrumb's
+ * own floating button, because the sidebar toggle beside it already owns that corner.
+ *
+ * Loose nav rows sit in no folder, so they carry only their own label. The section
+ * header above them ("Components") is deliberately not in the trail — the DS prototype
+ * leaves its section titles out too.
+ */
+const headerTrail = (id: string): BreadcrumbItem[] => {
+    for (const section of showcaseNavSections) {
+        for (const node of section.nodes) {
+            if (node.kind === "group") {
+                const entry = node.items.find((e) => e.id === id);
+                if (entry) return [{ text: entry.label, title: node.label }];
+            } else if (node.entry.id === id) {
+                return [{ text: node.entry.label }];
+            }
+        }
+    }
+    return [];
+};
+
 export const Showcase = createFunctionalComponent(() => (
     <AppLayout
         collapsed={$page.navCollapsed}
@@ -91,15 +119,20 @@ export const Showcase = createFunctionalComponent(() => (
         }
         header={
             // The DS puts Breadcrumbs on the left of this strip and the app-wide
-            // controls on the right; the bell and the search button are what exist so
-            // far, so they sit together against the right edge (`ml-auto` — nothing
-            // before them to push them there), in the DS's own order — the header node
-            // puts Notifications at x=1168 and Spotlight at x=1212, so the bell comes
-            // first and the search button sits outermost.
-            <div class="ml-auto flex items-center gap-2">
-                <Notifications showIndicator />
-                <SearchButton />
-            </div>
+            // controls on the right. The trail names the page the nav is currently on,
+            // so it is derived from the same `active` the nav highlight reads — click a
+            // row and the header renames itself, which is exactly what the prototype
+            // does. The controls sit together against the right edge (`ml-auto`), in
+            // the DS's own order — the header node puts Notifications at x=1168 and
+            // Spotlight at x=1212, so the bell comes first and the search button sits
+            // outermost.
+            <>
+                <Breadcrumbs items={computable($page.active, headerTrail)} />
+                <div class="ml-auto flex items-center gap-2">
+                    <Notifications showIndicator />
+                    <SearchButton />
+                </div>
+            </>
         }
         asideFooter={
             // The DS puts its profile row here and nothing else, and in the DS pressing
