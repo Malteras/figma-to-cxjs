@@ -126,13 +126,18 @@ export const Showcase = createFunctionalComponent(() => (
             // the DS's own order — the header node puts Notifications at x=1168 and
             // Spotlight at x=1212, so the bell comes first and the search button sits
             // outermost.
-            <>
+            //
+            // The two halves share one wrapping row rather than a JSX fragment:
+            // CxJS only exports `Fragment` from its production JSX runtime, so
+            // `<>…</>` fails to resolve under Vite's dev runtime. The wrapper
+            // grows to fill the slot so `ml-auto` still reaches the right edge.
+            <div class="flex flex-1 items-center">
                 <Breadcrumbs items={computable($page.active, headerTrail)} />
                 <div class="ml-auto flex items-center gap-2">
                     <Notifications showIndicator />
                     <SearchButton />
                 </div>
-            </>
+            </div>
         }
         asideFooter={
             // The DS puts its profile row here and nothing else, and in the DS pressing
