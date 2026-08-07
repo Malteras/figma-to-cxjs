@@ -80,3 +80,12 @@ import "./bell";
 // this is app-wide but reaches only explicit call sites — the Spotlight search button and
 // the Button showcase's icon examples.
 import "./search";
+// `chevron-down` / `chevron-up` are NEW names, real DS icons on the Icons page `41:68`
+// ("Chevron down" `43:2885` / "Chevron up" `43:2891`), so these register rather than
+// override — the Panel Header's expand / collapse button. `chevron-down` is the SAME
+// vector cx already gets via the `drop-down` override above; it is registered again
+// under its DS name so a call site that means "chevron pointing down" can say so
+// without borrowing cx's caret name. No cx widget reads either name internally, so
+// registering them has no app-wide side effect.
+import "./chevron-down";
+import "./chevron-up";

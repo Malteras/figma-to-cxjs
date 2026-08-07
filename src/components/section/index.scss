@@ -67,6 +67,36 @@
         display: none;
     }
 
+    // ── STATE: body folded DOWNWARDS (NOT a DS variant — see model.ts). Used when the
+    // header row is a composed `PanelHeader` whose chevron folds the whole panel: the
+    // header stays, the body animates to nothing. A SECOND metaphor beside the DS rail
+    // below; don't combine them on one section.
+    //
+    // Both the clipping and the transition are scoped to `.foldable`, which the component
+    // only adds when a `bodyCollapsed` binding was passed. That matters: an unconditional
+    // `overflow: hidden` on every section body would clip in-flow content (a sticky row,
+    // an absolutely-positioned affordance) in panels that never fold. Timing uses the DS
+    // prototype tokens, matching the Accordion and the Panel Header's own collapse.
+    &.foldable {
+        // Lets the body animate to/from the intrinsic `auto` keyword. Inherited, so it
+        // covers `.section_body`.
+        interpolate-size: allow-keywords;
+
+        .section_body {
+            overflow: hidden;
+            transition:
+                height $duration-base $easing-standard,
+                visibility $duration-base $easing-standard;
+        }
+    }
+
+    // `.section.bodyfolded` — state after block, like `.collapsed` below. `visibility`
+    // keeps the folded body out of the tab order + a11y tree.
+    &.bodyfolded .section_body {
+        height: 0;
+        visibility: hidden;
+    }
+
     // ── STATE: collapsed rail (DS Collapsed=True) — the section shrinks to a 42px
     // vertical strip (= 34px content + space/10 (4) padding both sides): header +
     // expanded body hidden, rail shown. Expand button at the top; title pinned to the
