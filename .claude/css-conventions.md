@@ -337,6 +337,7 @@ accent`) so the ring tracks light/dark — the DS specs a raw `#FFFFFF` there; f
 | --- | --- |
 | `Window` | `--cx-window-background-color`; header has **no** separate fill |
 | `Dropdown` | via the map merge, + `radius/md` |
+| App Layout `Navigation dropdown` | the floating nav panel — inherits the `Dropdown` surface untouched; it adds only its width. **Do not restate the fill on the panel**: an opaque hex there is what kills the see-through |
 | Checkbox check mark | `--cx-checkbox-checked-color` — the tick, over the checked fill |
 | Switch handle | fill **and** border, so it reads as one disc |
 
@@ -367,8 +368,8 @@ semantic accent painted ON a surface, not a rung of the ladder; nothing nests in
 | 10 | `--shadow-10` | App Layout `Main` pane — inset highlight **only**, casts nothing |
 | 20 | `--shadow-20` | App Layout `Main Header` |
 | 30 | `--shadow-30` | Button (neutral idle) — including the Spotlight search button, Input hover/focus, LookupField + its tag chip, `Section`, Tab active, Wizard step badge |
-| 40 | `--shadow-40` | Button hover (Spotlight included), Breadcrumbs floating button, Split Button card |
-| 50 | `--shadow-50` | Window, Dropdown (+ backdrop-blur) |
+| 40 | `--shadow-40` | Button hover (Spotlight included), Breadcrumbs floating button, Split Button card, App Layout collapsed header toggle (same DS Floating Button card) |
+| 50 | `--shadow-50` | Window, Dropdown (+ backdrop-blur) — including the App Layout floating navigation panel, which takes the rung from the shared dropdown surface rather than restating it |
 
 **Also deliberately on NO rung:** `UserMenu`, the sidebar profile row — and for the same
 reason as the Nav Item rows it sits under. The DS gives it no shadow in any of its three
@@ -417,6 +418,41 @@ only** — **never** emit it as positions or hardcoded widths.
 Proportional widths (e.g. the `226.5px` table columns) → Grid column config /
 flex-grow, never `w-[226.5px]`. Use absolute positioning **only** for a genuinely
 floating DS node.
+
+### 🛑 A hardcoded size must be a NUMBER A PERSON WOULD CHOOSE (HARD RULE)
+
+When no token covers a size and a literal is unavoidable (see the escape hatch above),
+that literal has to look like a decision someone made — not like the output of a
+division. **The literal exists so the next reader recognises the value on the node.** A
+number they can't recognise has stopped doing its job, and the fake precision it carries
+is worth less than the readability it costs.
+
+The bar, in order:
+
+1. **A round px value** — `300px`, `200px`, `48px`. Best case; say what you mean.
+2. **A rem value with at most TWO decimal places** — `18.75rem`, `12.5rem`, `1.25rem`.
+   Anything longer is a converted px value that didn't survive the conversion.
+3. **Nothing else.** If the honest value can't be written either way, it is off-grid or
+   mis-drawn: **round it to the nearest sensible number and report the difference to the
+   designer.** Never ship the long form to preserve a pixel nobody can see.
+
+```scss
+// ❌ WRONG — 299 ÷ 16. Precise to five decimals, recognisable to nobody.
+width: 18.6875rem;
+
+// ❌ WRONG — same problem, and it hides that the DS value was odd in the first place.
+width: 18.69rem;
+
+// ✅ CORRECT — snapped to a number a person would pick, with the truth in the comment.
+// 300 — the DS frame is 299: unbound, and off the 4px grid. Snapped, 1px reported.
+width: 18.75rem;
+```
+
+**This does NOT license snapping colours, or snapping a value that IS clean.** The
+sidebar's 200px stays exact as `12.5rem`, because 200 written that way still reads as
+200. The rule bites only where exact fidelity produces an unreadable number — and there,
+readability wins and the deviation goes to the designer, never silently into the
+stylesheet.
 
 ### Typography: one bundled `@utility` per DS text style
 

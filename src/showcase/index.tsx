@@ -94,6 +94,7 @@ const headerTrail = (id: string): BreadcrumbItem[] => {
 export const Showcase = createFunctionalComponent(() => (
     <AppLayout
         collapsed={$page.navCollapsed}
+        panelOpen={$page.navPanelOpen}
         logo={<span class="text-sm font-semibold">Telco DS Catalog</span>}
         nav={
             <Nav className="p-2">

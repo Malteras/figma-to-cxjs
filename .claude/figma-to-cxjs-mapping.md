@@ -2922,10 +2922,70 @@ ad-hoc markup.
   DS's own "Main Header Navigation" group uses; (2) the `Aside` width 200px has no DS
   token — written as a `12.5rem` literal with a comment, the same treatment the `Alert`
   width already gets. Both raised on issue #18.
-- **Variants → props (§3).** `Navigation State` collapses to ONE boolean prop
-  `collapsed` (`Collapsed` = true). `In Dropdown` is deliberately NOT a third enum value:
-  it is a real overlay (translucent `overlay/background` + `elevation/50` + dismiss-on-
-  outside-click) and is deferred (#18).
+- **Variants → props (§3).** `Navigation State` becomes TWO booleans, not one three-way
+  enum: `collapsed` (`Collapsed` = true) and `panelOpen` (`In Dropdown`). Two booleans
+  because the third state is *layered on* the second — the `In Dropdown` variant keeps
+  the whole collapsed header and adds a panel to it, so it is never reachable except
+  while collapsed. The collapse half of the toggle clears `panelOpen` with it.
+- **The floating panel (`833:2975`) needed almost NO new CSS — and that is the finding.**
+  Its whole surface (translucent `overlay/background`, `radius/md`, `elevation/50`, the
+  14px backdrop blur, the `space/20` inset via `--cx-dropdown-padding`) is *already* the
+  app-wide DS reconciliation of `.cxb-dropdown` (`theme/maps/dropdown.scss` +
+  `theme/overrides/dropdown.scss`). Ladder rung 1: the panel is a cx `Dropdown` and
+  inherits all of it. The component adds only the width and the internal column layout.
+  **Re-specifying the fill here would have been the bug the issue warned about** — an
+  opaque hex looks identical in a screenshot and silently kills the see-through.
+- **`pad` is not on by default.** cx leaves the dropdown surface unpadded unless the
+  widget asks for it, even though `--cx-dropdown-padding` is bound to the DS 8px. The
+  node's inset only appeared once `pad` was set. An omission that reads as a token bug.
+- **cx names dropdown placements by the direction the panel GROWS, not the edge it pins
+  to.** `down-left` pins the panel's RIGHT edge and grows leftward; the flush-left drop
+  the node draws is `down-right`. Got this backwards first and the panel appeared on the
+  opposite side of the screen — visible immediately in the browser, invisible in code.
+- **The header toggle CHANGES SHAPE between variants — easy to miss, and it is what
+  makes the state usable.** `Expanded` (`662:2697`) has a single 34px `Button`;
+  `Collapsed` (`662:2930`) and `In Dropdown` (`814:2910`) both replace it with the DS
+  `Floating Button` — sidebar button + chevron half, chevron-DOWN shut, chevron-UP open,
+  and the rest-state hairline between them disappears while open. Without the second
+  half there is no way out of the collapsed state once the panel is the only navigation
+  on screen, so this is a correctness point, not a decoration one.
+- **Reported: the Floating Button chrome is DUPLICATED, not reused.** The catalog already
+  ships that DS component as `components/split-button`, but it owns its dropdown
+  internally — inside a `PrivateStore` and width-matched to the button — and both are
+  exactly what this panel must not be (the panel holds the caller's own nav, and the DS
+  gives it its own width anchored to the header). So the pill's card is rebuilt in
+  `app-layout`. Worth an extraction pass if a third placement of it shows up.
+- **A `Dropdown` declared inline carries NO store isolation.** This is what let the panel
+  hold the caller's `nav` and `asideFooter` slots: it portals to the body but keeps the
+  caller's store, so a nav row clicked *inside the floating panel* still writes the
+  caller's own selection. Verified live. The isolation trap is `PrivateStore`, not the
+  portal.
+- **A focus-out overlay dismisses itself BEFORE the click on its own toggle — so a
+  plain `store.toggle` re-opens it.** Pressing the chevron blurs the panel;
+  `dismissOnFocusOut` fires on that blur, and on an unhurried real press that happens
+  between `mousedown` and `click`. The click then reads an already-`false` flag and
+  turns the panel back on, so it never closes from its own button. **Fast synthetic
+  clicks beat the dismissal and hide this entirely** — it only reproduces under a human
+  finger, which is exactly why it survived a scripted browser pass and was caught by the
+  user. Fix: latch the flag in `onMouseDown` and have `onClick` act on *that* (`store.set
+  (panelOpen, !pressedWhileOpen)`), not on the live value. Use a **block-bodied**
+  `onMouseDown` — cx reads a returned `false` as "skip the default", and `store.get`
+  returns a boolean. `components/split-button` has the same shape and is **not**
+  affected (verified), so this is scoped to the layout rather than pushed into the
+  shared component.
+- **Focus on close lands on the header toggle, not on the chevron that opened it.** cx
+  returns focus to the first focusable inside the related element, and the related
+  element here is the whole header card (that is what makes the panel flush-left).
+  Sensible, and reported rather than worked around — anchoring to the pill instead would
+  move the panel off the pane's edge.
+- **Reported AND snapped: the panel's 299px width.** Raw, unbound, and off the 4px grid.
+  Shipped as `18.75rem` (300) with the 1px raised to design — the same call the `Alert`'s
+  off-scale 10px gap got, not the `Aside`'s 200px treatment. *The deciding factor is
+  whether the literal stays legible.* 200 → `12.5rem` reads as 200; 299 → `18.6875rem`
+  reads as nothing, and five decimal places of precision on a value that was never
+  precise is worse than the 1px it preserves. **When exact fidelity produces an
+  unrecognisable number, snap and report — the literal has to be matchable against the
+  node by eye, or it has stopped doing its job.**
 - **`collapsed` is REQUIRED and cannot fall back to a `PrivateStore`** — unlike
   `NavGroup`'s `expanded`. Every region of this component is a caller-supplied slot, so
   an isolated sub-store would cut the caller's own nav/footer/content off from their
@@ -2945,7 +3005,8 @@ ad-hoc markup.
   inset → re-based onto the 16 grid with a flat +1.2 offset on both axes (§6 icon rule).
 - **Adjacent sets in this frame are distinct future entries, not part of this component:**
   `Notifications` (`2445:11604`), `Spotlight` (`2452:12711`), `User Manu` (`662:4601`,
-  DS spelling, `State = Idle | Hover | Active`) — all tracked on issue #18.
+  DS spelling, `State = Idle | Hover | Active`) — all tracked on issue #18, and all
+  three now shipped.
 - **Both ladders are now inventoried per component** in `.claude/css-conventions.md`
   ("Surface-level inventory" / "Elevation inventory") — every fill and every shadow we
   ship, grouped by rung, derived from the shipped code rather than from the DS docs.
