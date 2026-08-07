@@ -302,6 +302,53 @@ caught by the type checker — it compiles, then throws at runtime:
   tags (`<div>`, `<span>`) — CxJS processes them as part of its JSX — or the
   `HtmlElement` class from `cx/widgets` directly. (Note: `Text` is still exported.)
 
+### App Frames: `ContentPlaceholder`, not props threaded through a shell
+
+A layout that wraps many pages — an application frame with a sidebar and a top bar
+— must **not** take the page's pieces as props and thread them down. It declares
+**named sockets** with `ContentPlaceholder` (from `cx/widgets`, `name` defaults to
+`"body"`), and each page drops content into a socket with `putInto="<name>"` /
+`contentFor="<name>"`.
+
+```tsx
+// the frame — owns the sidebar and the top bar, and nothing else
+<div class="applayout_main">
+    <div class="applayout_header">…breadcrumb, bell, search…</div>
+    <ContentPlaceholder name="page" />
+</div>
+
+// a page — decides for itself what, if anything, sits under the header
+<div putInto="page">…</div>
+```
+
+Why this and not props:
+
+- **A socket nobody fills renders nothing.** No reserved gap, no `visible` flag
+  per slot, no "is this page the kind that has a heading" conditional in the frame.
+- **The frame stops needing to know the pages.** Adding a page never edits the
+  frame. A slot prop list, by contrast, grows with every page that wants one more
+  thing in the header.
+- The repo already uses the same mechanism inside `Section`
+  (`<div putInto="header">`), so it is house style, not a new idea.
+
+Reserve real props for what the frame genuinely owns and controls — e.g. whether
+the sidebar is collapsed.
+
+### Routing: real addresses, `Route` + `History`
+
+CxJS routes on **real URL paths**, via `Route` (`cx/widgets`) matching patterns like
+`~/devices/:deviceId`, driven by `History.connect(store, "url")` (`cx/ui`), which is
+built on the browser's `pushState`. `Link` resolves local URLs against `Url.setBase`.
+
+- **`History`'s `hashBinding` is NOT a hash router.** It binds the `#anchor`
+  fragment, alongside the path binding. Routing on a hash means hand-writing the
+  hash-to-store wiring and giving up what `Link` and `History` do for free — don't,
+  unless a deployment constraint forces it, and say so in the code if it does.
+- An `href` that merely mirrors store state (`#/input` in the component catalog) is
+  **not** routing. Don't cite it as precedent for one.
+- Real paths need the host to serve the app for unknown paths. Vite's dev server
+  already does; anything else is a deployment note worth writing in the ticket.
+
 ### Conditional Rendering
 
 - **NEVER** use the `{condition && <Component />}` pattern to show/hide UI

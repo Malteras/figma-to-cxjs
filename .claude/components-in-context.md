@@ -25,7 +25,44 @@ of them right **together**.
 Each rule: what to do, why, and the page that taught it. A rule earns its place
 here only once it would change what I write next time.
 
-_None yet — this file was created at the start of the pages phase (2026-08-07)._
+### R1 — The back arrow belongs to Breadcrumbs, not to the frame
+
+A page that can be backed out of shows a round back button to the left of its
+trail. That button is **part of the Breadcrumbs component** — Breadcrumbs carries
+its own floating button, switched off on top-level pages and on for pages you
+arrived at from somewhere else.
+
+Don't add a back button to the application frame, and don't give the frame a
+"show back" prop. A page that needs one passes a trail that has one.
+
+_Learned drilling the app frame (#31), 2026-08-07. Devices list and Device
+Templates both hide it; the device detail page shows it._
+
+### R2 — A list page's search / filter / refresh bar belongs to the Table
+
+The bar above a data table — search box, filter button, a free middle area,
+refresh, panel toggle — is **part of the Table component**, not of the page and
+not of the frame. Pages configure it: Devices switches search and filter on and
+leaves the middle empty; Device Templates switches both off and puts its two
+buttons ("New Device Template", "Start modeling wizard") into the middle.
+
+So when a page frame looks like it needs a toolbar slot, check whether the table
+already owns one. Building a second one above it puts two bars on the page.
+
+_Learned drilling the app frame (#31), 2026-08-07._
+
+### R3 — A page heading block is page content, not frame furniture
+
+The big page heading — title, fold chevron, subtitle, and the row of labelled
+readouts under it — sits **inside the frame's socket as page content**, supplied by
+whichever page is open. The frame does not reserve space for it.
+
+This is why the frame declares a `ContentPlaceholder` rather than a `pageHeader`
+prop: a page that has no heading block puts nothing in, and no gap appears. Copying
+a frame that shows an empty band is reproducing an oversight, not a design.
+
+_Learned drilling the app frame (#31), 2026-08-07. See the `ContentPlaceholder`
+rule in `.claude/cxjs-conventions.md` for the mechanism._
 
 ---
 

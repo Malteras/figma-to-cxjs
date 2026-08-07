@@ -47,6 +47,28 @@ GitHub shares one number space across issues and PRs, so a bare `#42` may be eit
 
 Create a GitHub issue. Add it to project #4 (`gh project item-add 4 --owner Malteras --url <issue-url>`) if it should be tracked on the board.
 
+## Specs and tickets: a spec lands IN the ticket it belongs to
+
+`/to-spec` and `/write-a-spec` save a Markdown file under `docs/specs/` and, by default,
+stop there. **When the work already has a ticket that was created before it was specced
+— a stub, a one-line placeholder, a ticket written from a frame list — the finished spec
+becomes that ticket's body.** Do not leave the ticket pointing at a file; a stub that
+outlives its spec is how two descriptions of the same work drift apart.
+
+The sequence:
+
+1. Spec skill writes `docs/specs/<feature>.md`.
+2. Replace the ticket body with that spec (`gh issue edit <n> --body-file docs/specs/<feature>.md`),
+   keeping a line at the top linking back to the file.
+3. Move the ticket's board `Status` from `Backlog` to `Ready`.
+4. Then `/to-tickets` slices it into the issues actually worked on.
+
+The local file stays the editable source; the ticket body is the published copy. When the
+spec changes, update both — re-run the `issue edit` rather than hand-patching the ticket.
+
+A ticket created *from* a spec (by `/to-tickets`) is the other direction and needs none
+of this: it links to its parent instead of restating it.
+
 ## When a skill says "fetch the relevant ticket"
 
 Run `gh issue view <number> --comments`. If status/priority/size context is needed, cross-reference `gh project item-list 4 --owner Malteras --format json` by issue number.
