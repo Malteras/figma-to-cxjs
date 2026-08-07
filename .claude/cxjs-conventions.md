@@ -14,6 +14,25 @@ This project uses CxJS, **NOT React**. Follow these rules.
 > `createFunctionalComponent(() => <div>…</div>)`, not `(() => <cx><div>…</div></cx>)`.
 > The wrapper still compiles for backward compatibility, but don't add it.
 
+> **Grouping siblings without a DOM element → `PureContainer`.** When a chunk of JSX
+> has two or more top-level elements and must NOT introduce a wrapper `<div>` (e.g. the
+> children are flex items whose growth a wrapper would swallow), use
+> `<PureContainer>` from `cx/ui` — the CxJS primitive that holds children and renders
+> no element of its own. It is what `createFunctionalComponent` uses internally, via
+> `UseParentLayout`.
+>
+> **Never a bare JS array** (`const rows = [<div/>, <div/>]`) — that leans on the
+> runtime happening to flatten children, states nothing about intent, and is not how
+> CxJS is written.
+>
+> **Never a `<>…</>` fragment** — `cx/jsx-dev-runtime` re-exports only
+> `jsxDEV`/`jsxsDEV`, never `Fragment`, so a fragment resolves in a production build but
+> takes the whole module graph down under Vite's dev server. `Fragment` exists **only**
+> on `cx/jsx-runtime`.
+>
+> If the group also takes props and is reused, promote it to a
+> `createFunctionalComponent` instead.
+
 ## Figma Layout → CxJS: Implementation Workflow
 
 > This is the **entry-point workflow** for the generator: a Figma **layout frame**

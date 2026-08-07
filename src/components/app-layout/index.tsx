@@ -1,4 +1,10 @@
-import { createFunctionalComponent, expr, falsy, truthy } from "cx/ui";
+import {
+    createFunctionalComponent,
+    expr,
+    falsy,
+    PureContainer,
+    truthy,
+} from "cx/ui";
 import { Button, Dropdown } from "cx/widgets";
 
 import { AppLayoutProps } from "./model";
@@ -29,12 +35,21 @@ import { AppLayoutProps } from "./model";
  * (`833:2975`) — a **translucent** surface with the page blurred behind it, which is
  * the whole point of the state and the easiest thing to flatten by accident.
  *
- * The column inside the aside and the column inside the panel are one shared JSX
- * fragment (`navColumn`), placed in both. The component already did exactly this for
- * the brand slot; a plain JSX config is not a live widget, so each placement builds
- * its own instance and there is no shared-instance hazard. The **brand slot is not in
- * the panel** — the node doesn't put it there, because while collapsed the logo is
- * already sitting up in the header row.
+ * The column inside the aside and the column inside the panel are one shared config
+ * (`navColumn`), placed in both. The component already did exactly this for the brand
+ * slot; a plain JSX config is not a live widget, so each placement builds its own
+ * instance and there is no shared-instance hazard. The **brand slot is not in the
+ * panel** — the node doesn't put it there, because while collapsed the logo is already
+ * sitting up in the header row.
+ *
+ * `navColumn` groups its two rows in a **`PureContainer`** — the CxJS primitive for
+ * "hold children, render no element of my own" (it is what `createFunctionalComponent`
+ * itself uses, via `UseParentLayout`). Not a `<>…</>` fragment: `cx/jsx-dev-runtime`
+ * re-exports only `jsxDEV`/`jsxsDEV`, never `Fragment`, so under Vite's dev runtime a
+ * fragment has nothing to resolve and takes the module graph down with it. Not a
+ * `<div>` either — both the aside and the panel are flex columns whose growing child is
+ * `applayout_asidenav`, and a real wrapper would swallow that growth. `PureContainer`
+ * emits no DOM, so the two rows stay direct flex children of whichever column holds them.
  *
  * The panel rides on a CxJS `Dropdown`, which brings the portal, the placement under
  * the header, close-on-Escape and close-on-click-outside. It is declared inline (not
@@ -86,12 +101,13 @@ export const AppLayout = createFunctionalComponent(
 
         // The sidebar's inner column — navigation over the footer row. Rendered in two
         // places: inside the aside while expanded, and inside the floating panel while
-        // collapsed. See the component doc for why sharing one config is safe.
+        // collapsed. See the component doc for why sharing one config is safe, and why
+        // the group is a PureContainer rather than a fragment or a wrapper element.
         const navColumn = (
-            <>
+            <PureContainer>
                 <div class="applayout_asidenav">{nav}</div>
                 <div class="applayout_asidefooter">{asideFooter}</div>
-            </>
+            </PureContainer>
         );
 
         return (
