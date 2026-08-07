@@ -1,0 +1,81 @@
+import {
+    createFunctionalComponent,
+    FirstVisibleChildLayout,
+    PureContainer,
+} from "cx/ui";
+import { RedirectRoute, Route } from "cx/widgets";
+
+import { AppLayout } from "../components/app-layout";
+import { Notifications } from "../components/notifications";
+import { SearchButton } from "../components/search-button";
+import { $m } from "./model";
+import { appRoutes } from "./routes";
+
+/**
+ * The **product app surface** — the frame every real screen is drawn inside, and the
+ * thing that decides which screen the address is naming.
+ *
+ * The frame itself is not built here: it is the DS App Layout (`components/app-layout`,
+ * node `662:2918`), already merged and already carrying all three navigation states.
+ * This file routes to it and fills its slots.
+ *
+ * ## Picking one screen
+ *
+ * Every `Route` is a `PureContainer` that makes itself invisible when its pattern does
+ * not match `url`, so wrapping them in `FirstVisibleChildLayout` renders exactly the
+ * first one that does. That is what makes the trailing `RedirectRoute` a catch-all
+ * rather than a permanent redirect: it only gets a turn once every real route has
+ * passed. Its pattern `~/(*path)` is an optional splat, so it covers both the bare
+ * `~/` and any unrecognised address — one rule, not two.
+ *
+ * The redirect is a `replaceState`, not a push, so a stale link does not leave a dead
+ * address sitting in the history for the back button to return to.
+ *
+ * ## What is still a placeholder
+ *
+ * The brand corner, the sidebar and the breadcrumb trail are deliberately stubs here,
+ * each waiting on its own ticket — the wordmark and the nav glyphs on #41, the product
+ * navigation tree on #43, the trail on #42. The bell and the search button are real and
+ * are placed in the DS's own order (bell first, search outermost, matching the header
+ * node's x=1168 / x=1212); the panels they open are #46 and #47.
+ */
+export const App = createFunctionalComponent(() => (
+    <AppLayout
+        collapsed={$m.$app.navCollapsed}
+        panelOpen={$m.$app.navPanelOpen}
+        logo={<span class="text-sm font-semibold">Telco</span>}
+        nav={<div class="p-2 text-sm">Navigation — #43.</div>}
+        header={
+            <div class="flex flex-1 items-center">
+                <div class="ml-auto flex items-center gap-2">
+                    {/*
+                        No `showIndicator` — the dot means "you have unread
+                        notifications", and the app has no notification data at all.
+                        The catalog sets it to demo the variant; painting it here would
+                        be a lie. #46 binds it once there is something to bind it to.
+                    */}
+                    <Notifications />
+                    <SearchButton />
+                </div>
+            </div>
+        }
+    >
+        <PureContainer layout={FirstVisibleChildLayout}>
+            {/*
+                No `key` — `RouteConfig` does not declare one, and none is needed: the
+                table is static build-time data, so the children never reorder.
+            */}
+            {appRoutes.map((route) => (
+                <Route path={route.path} url={$m.url}>
+                    {route.content}
+                </Route>
+            ))}
+
+            <RedirectRoute
+                route="~/(*path)"
+                url={$m.url}
+                redirect="~/dashboard"
+            />
+        </PureContainer>
+    </AppLayout>
+));

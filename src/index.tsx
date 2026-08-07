@@ -1,12 +1,20 @@
 /// <reference types="vite/client" />
 
 import { Store } from "cx/data";
-import { startHotAppLoop } from "cx/ui";
+import {
+    FirstVisibleChildLayout,
+    History,
+    PureContainer,
+    startHotAppLoop,
+    Url,
+} from "cx/ui";
 import { Debug } from "cx/util";
-import { enableTooltips } from "cx/widgets";
+import { enableTooltips, Route } from "cx/widgets";
 import { renderThemeVariables, defaultPreset } from "cx-theme-variables";
 
 import "./icons";
+import { App } from "./app";
+import { $m, AppModel } from "./app/model";
 import { Showcase } from "./showcase";
 import { $page, ShowcaseModel } from "./showcase/model";
 
@@ -240,7 +248,10 @@ enableTooltips();
 
 Debug.enable("app-data");
 
-const store = new Store<ShowcaseModel>();
+// Two surfaces, one store: the product app (`$app`, plus the root-level `url`) and
+// the component catalog (`$page`). Separate models, deliberately — the catalog does
+// not route and the app does not read the catalog's selection.
+const store = new Store<AppModel & ShowcaseModel>();
 
 // Seed the catalog selection + color mode. The theme toggle (in the showcase
 // shell) flips `$page.theme` and mirrors it onto `<html data-theme>`, the hook
@@ -250,7 +261,43 @@ store.init($page.expandedGroups, {});
 store.init($page.navCollapsed, false);
 store.init($page.theme, "light");
 
-const App = <Showcase />;
+store.init($m.$app.navCollapsed, false);
+store.init($m.$app.navPanelOpen, false);
+
+/**
+ * Real addresses, not a hash (#31). `Url` resolves every `~/`-prefixed link against
+ * this base, and `History` binds the browser's address into the store — so `Route`
+ * matching, `Link` clicks, the back button and a refresh are all the same one
+ * mechanism, built on `pushState`.
+ *
+ * The base comes from Vite so a future deploy under a subpath needs no code change.
+ * It is `/` in development, which is also why Vite's dev server already serves the
+ * app for unrecognised paths. **Any other host needs the same one line of
+ * configuration — serve `index.html` for unknown paths — or a deep link will 404 on
+ * refresh.** Flagged in #31 as an open question; nothing here can fix it.
+ */
+Url.setBase(import.meta.env.BASE_URL);
+History.connect(store, "url");
+
+/**
+ * The one place the two surfaces are told apart. Everything under `~/catalog` is the
+ * component catalog, unchanged and un-routed — it keeps selecting entries through the
+ * store, and its `#/…` links keep behaving exactly as they did. Every other address
+ * belongs to the product app, which owns its own address table (`app/routes.tsx`).
+ *
+ * `FirstVisibleChildLayout` renders only the first child that matches, so the app is
+ * reached precisely when the catalog route does not match — no second condition to
+ * keep in step with the first.
+ */
+const Surface = (
+    <PureContainer layout={FirstVisibleChildLayout}>
+        <Route path="~/catalog" prefix url={$m.url}>
+            <Showcase />
+        </Route>
+
+        <App />
+    </PureContainer>
+);
 
 // remove later
 if (!import.meta.hot.data.state) import.meta.hot.data.state = {};
@@ -259,7 +306,7 @@ startHotAppLoop(
     { hot: import.meta.hot },
     document.getElementById("app")!,
     store,
-    App,
+    Surface,
 );
 
 // this is required even though startHotAppLoop calls it too
