@@ -20,6 +20,12 @@ import { $local, SectionProps } from "./model";
  *  - **Secondary** (`Collapsed=Secondary`) — a header-less continuation panel with a
  *    square top, via the `secondary` prop. No header, no collapse.
  *
+ * A fourth shape carries a page heading: passing `header` replaces the whole header row
+ * (normally with a `PanelHeader`) and `bodyCollapsed` folds the body DOWNWARDS while that
+ * heading stays — a second collapse metaphor beside the DS's sideways rail, and the house
+ * default for "a page panel that folds shut". It is a product-side pattern, not a DS
+ * reading (no DS node nests the two components); provenance is recorded in `model.ts`.
+ *
  * Collapse is internal (§7) AND driven by a reactive **`class` map + CSS**, NOT by
  * `visible`: a `visible` bound to an as-yet-`undefined` store flag falls back to a
  * regular widget's default (`visible: true`), which would render BOTH states — so the
@@ -48,6 +54,8 @@ export const Section = createFunctionalComponent(
         children,
         collapsible = false,
         secondary = false,
+        header,
+        bodyCollapsed,
         className,
     }: SectionProps) => {
         // Title group (icon + label) — a FACTORY, not a shared element: the header
@@ -67,6 +75,37 @@ export const Section = createFunctionalComponent(
             return (
                 <CxSection mod="secondary" className={className} pad={false}>
                     {children}
+                </CxSection>
+            );
+        }
+
+        // Composed header (NOT a DS reading — see model.ts) and/or a vertical body fold.
+        // `foldable` is a BUILD-TIME check of whether the binding was passed, not a read
+        // of the flag — an accessor chain is a proxy and always truthy. It gates the CSS
+        // that clips + animates the body, so a section that never folds keeps its body
+        // unclipped exactly as before.
+        //
+        // Takes the plain (railless) branch and no PrivateStore: `bodyCollapsed` belongs
+        // to the caller, who shares it with the header's chevron.
+        const foldable = bodyCollapsed != null;
+        if (header || foldable) {
+            return (
+                <CxSection
+                    class={{
+                        section: true,
+                        foldable,
+                        bodyfolded: bodyCollapsed,
+                    }}
+                    className={className}
+                    pad={false}
+                >
+                    <div putInto="header" class="section_header">
+                        {header ?? [
+                            renderTitle(),
+                            <div class="section_headerslot">{headerSlot}</div>,
+                        ]}
+                    </div>
+                    <div class="section_body">{children}</div>
                 </CxSection>
             );
         }

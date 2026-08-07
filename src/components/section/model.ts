@@ -1,4 +1,4 @@
-import { createModel } from "cx/data";
+import { AccessorChain, createModel } from "cx/data";
 import { ClassProp } from "cx/src/core";
 import { ChildNode } from "cx/ui";
 
@@ -44,6 +44,40 @@ export interface SectionProps {
     collapsible?: boolean;
     /** header-less continuation panel with a square top (DS `Collapsed=Secondary`) */
     secondary?: boolean;
+    /**
+     * Replace the built-in header row wholesale, so another component can BE the header —
+     * chiefly `header={<PanelHeader … />}`, which is the standard way to give a panel a
+     * page heading that folds it (see `components/panel-header/`).
+     *
+     * When set, `title` / `icon` / `headerSlot` are ignored, and so is `collapsible`: the
+     * DS rail collapse lives on the header row this prop replaces, and shipping both
+     * would put two collapse controls with two different metaphors on one panel. A
+     * composed header folds the body vertically via {@link SectionProps.bodyCollapsed}
+     * instead.
+     *
+     * 📌 **Worth knowing where this came from:** no DS node nests one component in the
+     * other — the DS Section (`131:269`) draws its own header (icon · title · slot · `«`)
+     * and the DS Panel Header (`1878:3849`) sits on a bare pane. The pairing is a
+     * product-side pattern the user asked for and now prefers, so treat it as the house
+     * default but not as something to read BACK into the DS. Raised with the designer.
+     */
+    header?: ChildNode | ChildNode[];
+    /**
+     * Two-way binding for a VERTICAL body fold — the body collapses to nothing while the
+     * header stays. Meant to be driven by a composed {@link SectionProps.header}, sharing
+     * one flag with it (`<Section header={<PanelHeader collapsed={$page.f} …/>}
+     * bodyCollapsed={$page.f}>`).
+     *
+     * This is a SECOND, distinct collapse metaphor beside the DS one: `collapsible` folds
+     * the panel SIDEWAYS into a 42px rail (what the DS `Collapsed=True` variant draws),
+     * while this folds it DOWNWARDS and keeps the header visible. Don't reach for both on
+     * one section. Same provenance note as `header` above — a house pattern, not a DS
+     * reading.
+     *
+     * Controlled by design: the flag has to be shared with the header component that
+     * shows the chevron, so a private sub-store could not reach it.
+     */
+    bodyCollapsed?: AccessorChain<boolean>;
     /** extra class on the section root */
     className?: ClassProp;
 }

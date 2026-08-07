@@ -173,6 +173,17 @@
     line-height: var(--leading-sm);
 }
 
+/* text/title/md = Inter Semi Bold 20 / line-height 28 — the DS page-heading style
+   (Panel Header's title). The showcase entries' own <h1>s still decompose this into
+   atomic utilities (`text-xl font-semibold`); they predate this bundle and are left
+   alone rather than migrated as a side effect. */
+@utility text-title-md {
+    font-family: var(--font-base);
+    font-size: var(--text-xl);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--leading-xl);
+}
+
 /* ── DS component-token layer (issue #15) ────────────────────────────────────
    The DS "Components" collection — 115 vars across 18 cx-* widgets — purpose-built
    to feed CxJS v26 `cx-theme-variables`. Each token is an alias to a primitive/

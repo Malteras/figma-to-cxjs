@@ -1,0 +1,97 @@
+@use "../../_tokens" as *;
+
+// Catalog Panel Header — DS "Panel Header" (page "Page Header" 1883:3867, set
+// 1878:3849; variants Collapsed=False 1874:3544 / Collapsed=True 1878:3850).
+// Standalone kind-3 component (no cx widget covers a bare collapsible page-title
+// block). All values are DS tokens (mode-reactive).
+//
+// The block has NO fill, border or shadow in either variant — it inherits whatever
+// surface it is dropped on, so there is nothing here to place on the surface /
+// elevation ladder. Its only own geometry is the left padding below, which IS a bound
+// value in the node (space/20), not a stray instance tweak.
+
+.panelheader {
+    display: flex;
+    flex-direction: column;
+    padding-left: $space-20;
+    color: $color-global-text;
+
+    // Fill the width of whatever holds it. The variant node is a fixed 372px box, but the
+    // DS's own Example instance overrides that to `flex: 1 0 0` + `min-width: 0` — the
+    // header is meant to stretch, which is what lets the title slot take the free space
+    // and push its content hard right. Needed when the header is a flex item (as a
+    // Section's header row is); inert in a block parent, where the div is full width
+    // anyway.
+    flex: 1 0 0;
+    min-width: 0;
+
+    // Let the collapsible blocks animate to/from the intrinsic `auto` keyword.
+    // Inherited, so it covers `&_subtitle` + `&_content`.
+    interpolate-size: allow-keywords;
+
+    // Heading row — title, collapse button, then the open slot taking the rest of the
+    // row. DS gap space/10 (4px), vertically centered.
+    &_head {
+        display: flex;
+        align-items: center;
+        gap: $space-10;
+        width: 100%;
+    }
+
+    // Heading text — DS text/title/md, supplied by the bundled `text-title-md`
+    // utility (family / size / weight / line-height); colour is inherited from the
+    // block. `<h2>` resets are cx/Tailwind's; nothing DS-specific to add beyond
+    // keeping it on one line as the node does.
+    &_title {
+        white-space: nowrap;
+    }
+
+    // Collapse button (a cx Button, mod="hollow") — no styling of its own: the DS
+    // "Subtle" reconciliation in the Button theme owns its fill, radius, padding,
+    // hover and focus ring. Only stop it from being squeezed by the slot beside it.
+    &_toggle {
+        flex-shrink: 0;
+    }
+
+    // Title slot — DS: flex-1 with a fixed 32px height, so slotted content lines up
+    // with the heading whether or not the consumer fills it. `min-width: 0` lets it
+    // shrink instead of pushing the row wider than its container.
+    &_titleslot {
+        display: flex;
+        align-items: center;
+        flex: 1 0 0;
+        min-width: 0;
+        height: $space-70;
+    }
+
+    // Subtitle — DS text/label/md in global/text-subtle, sitting DIRECTLY under the
+    // heading row (the node sets no gap between them).
+    &_subtitle {
+        color: $color-global-text-subtle;
+    }
+
+    // Content — the open slot below the subtitle, full width, no padding of its own
+    // (the node's content frame adds none; spacing is the slotted content's business).
+    &_content {
+        width: 100%;
+    }
+
+    // Collapsing hides the subtitle + content only; the heading row stays. Both blocks
+    // remain mounted so the change can animate — height 0 ↔ auto (auto is
+    // interpolatable via `interpolate-size` above) with the DS prototype's timing
+    // tokens, since the collapse motion is prototype behaviour the MCP cannot show
+    // (§6 ⚠️). `visibility` keeps collapsed content out of the tab order + a11y tree.
+    &_subtitle,
+    &_content {
+        overflow: hidden;
+        transition:
+            height $duration-base $easing-standard,
+            visibility $duration-base $easing-standard;
+    }
+
+    &.collapsed &_subtitle,
+    &.collapsed &_content {
+        height: 0;
+        visibility: hidden;
+    }
+}

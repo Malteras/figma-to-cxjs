@@ -17,6 +17,7 @@ import { MonthFieldShowcase } from "./entries/monthfield";
 import { NavShowcase } from "./entries/nav";
 import { NotificationsShowcase } from "./entries/notifications";
 import { PaginationShowcase } from "./entries/pagination";
+import { PanelHeaderShowcase } from "./entries/panel-header";
 import { RadioShowcase } from "./entries/radio";
 import { SearchButtonShowcase } from "./entries/search-button";
 import { SectionShowcase } from "./entries/section";
@@ -119,6 +120,7 @@ export const showcaseEntries: ShowcaseEntry[] = [
     // The DS layer is misspelled "User Manu"; the typo is not carried anywhere the user
     // can see it — the model doc records the DS spelling for traceability instead.
     { id: "user-menu", label: "User Menu", section: "Components", dsPage: "Layout", component: UserMenuShowcase },
+    { id: "panel-header", label: "Panel Header", section: "Components", dsPage: "Page Header", component: PanelHeaderShowcase },
     // "Proposals" — code-only studies that are NOT DS components yet. They exist to be
     // reviewed against the real DS and taken back INTO Figma, so they sit in their own
     // nav section rather than pretending to be part of the shipped catalog.

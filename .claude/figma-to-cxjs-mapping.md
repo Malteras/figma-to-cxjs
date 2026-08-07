@@ -3192,3 +3192,125 @@ The sidebar's profile row, the third App Layout component deferred by the shell 
   `rgba(0,0,0,0)`. Hover and press paint the two canvas shades; Enter and Space both fire
   the handler and Space does not scroll the page; the focus ring renders
   `0 0 0 1px surface, 0 0 0 2px accent`. Checked in light and dark.
+
+### Telco `Panel Header` (page "Page Header" `1883:3867` → set `1878:3849`)
+
+- **Kind-3, and the rare STANDALONE build (decided with the user).** The set is a bare
+  page-title block: heading, collapse button, an open slot filling the rest of that row,
+  a grey subtitle, an open content block. cx ships nothing like it — `Section` is a card
+  with a header slot (it would drag in a fill, radius, shadow and padding the DS header
+  does not have) and `Heading` is only an `<h*>` wrapper that fights putting the button
+  beside the title. Presented both alternatives per the kind-3 rule; the user chose
+  standalone. Only the collapse button reuses a widget: a cx `Button` on `mod="hollow"`
+  (the reconciled DS "Subtle" styling), which is what supplies its hover + focus ring.
+- **Naming.** cx has no widget by either candidate name, so there is no collision. The
+  user chose the DS component name — `panel-header/`, export `PanelHeader`, registry id
+  `panel-header` — over the DS *page* name ("Page Header") and the layer text ("Page
+  Heading"). Nav label and h1 stay "Panel Header".
+- **One axis, two variants, no interaction states.** `Collapsed = True` (`1878:3850`) /
+  `False` (`1874:3544`). Collapsing hides **the subtitle and the content only** — the
+  heading row and its button stay put and the chevron flips from up (⌃) to down (⌄).
+- **Prop surface (§7).** `showPageHeading` / `showPageSubheading` → **dropped**
+  (layer-visibility: passing the text is the signal, omitting it renders nothing).
+  `showCollapseButton` → kept as **`collapsible`**, real consumer intent, exactly as the
+  catalog `Section` treats `isCollapsible`. The `Collapsed` variant → **dropped as a
+  prop**; internal interaction state in a `PrivateStore` as `$local.collapsed`
+  (Accordion/Section precedent). Net props: `title` / `subtitle` / `titleSlot` /
+  `children` / `collapsible` / `className`.
+- **`PrivateStore` only when `collapsible`** — the same load-bearing decision the
+  `Section` entry documents. `Restate` isolates the store and nothing is passed through
+  `data`, so a non-collapsible header renders WITHOUT a sub-store; that is what lets
+  consumers put store-bound content in the slots.
+- **No surface, no elevation.** Both variants have **no fill, no border, no shadow** —
+  the block inherits whatever surface it is dropped on, so it takes no rung on either
+  ladder and there was nothing of cx's to strip (the standalone build ships no default
+  superset). Its only own geometry is `padding-left: space/20` (8px) on the root, a real
+  bound value in the node, kept as-is. The showcase therefore nests every demo in a
+  `Section` so the header has something visible to sit ON.
+- **P6 mandatory states — satisfied without a designer gap.** The node shows only
+  resting states, but the sole control is the themed cx `Button`, which already carries
+  default/hover/focus. The heading text is not a click target (the DS marks only the
+  button as a control), so nothing else needs a state and nothing was invented →
+  **no escalation to Marko**. *Same shape as Spotlight: a variant-less control whose base
+  widget defines the states is not a designer gap.*
+- **Collapse + chevron motion is prototype behaviour (§6 ⚠️).** The two stills say
+  nothing about how the block opens; rather than read "no motion" from the MCP, the
+  subtitle and content animate `height 0 ↔ auto` (via `interpolate-size`) on the DS
+  prototype timing tokens (`--duration-base` / `--easing-standard`), matching the
+  Accordion. Both blocks stay mounted so the change can animate, with `visibility:
+  hidden` keeping collapsed content out of the tab order and the a11y tree. **OPEN:**
+  confirm the prototype's own timing via the REST API when the file is next read.
+- **Icons — two NEW registry names, no override (decided with the user).**
+  `chevron-down` (`43:2885`) + `chevron-up` (`43:2891`), both from the Icons page
+  `41:68`. `chevron-up` fills a real gap (cx ships no up-chevron). `chevron-down` is the
+  **same vector cx already gets** through our `drop-down` override, registered again
+  under its DS name so a call site meaning "chevron pointing down" can say so without
+  borrowing cx's generic caret name — the user picked this over reusing `drop-down`.
+  Neither name is read internally by any cx widget, so no app-wide side effect.
+- **New DS text style bundled.** The heading is `text/title/md` (Inter 600, 20/28,
+  `global/text`), which had no `@utility` yet → added `text-title-md` to `tailwind.css`
+  per the one-utility-per-text-style rule. The showcase entries' own `<h1>`s still
+  decompose it into atomic utilities; they predate the bundle and were left alone rather
+  than migrated as a side effect.
+- **Heading level is a judgement, recorded as one.** Renders `<h2>`: a panel header sits
+  inside a page that already owns its `<h1>`, so `<h2>` keeps the outline honest without
+  the component having to know its nesting depth.
+- **🚩 Adjacent unmapped DS component: `Labeled Container`.** The "Example" frame
+  (`1883:3881`) fills the content slot with three instances of it (a small grey label
+  over a value). Not part of Panel Header — a future entry. The showcase approximates the
+  shape with plain markup rather than pretending a catalog component exists.
+- **Verified:** `tsc --noEmit` clean for every new file (the remaining `src/` errors are
+  pre-existing, in files not touched here); `vite build` succeeds; the compiled CSS emits
+  all eight `.panelheader*` rules plus `.text-title-md`. **Not yet checked in a browser —
+  the user verifies.**
+
+#### Addendum — composed into `Section` (a deliberate NON-DS addition)
+
+The user asked why the Panel Header isn't the header of a `Section`, with its chevron
+collapsing the whole panel. Checked against the nodes first, and the answer is that the
+DS does not describe that pairing:
+
+- **The DS draws Panel Header on a bare pane, not in a card.** Its own Example frame
+  (`1883:3881`) is a plain **white** frame with 37/40 padding — no radius, border or
+  shadow. That is the main content surface (our App Layout's `Main`), not a Section.
+- **The two collapse metaphors differ.** DS Section (`131:269`) collapses **sideways**
+  into a 42px rail with the title rotated; Panel Header's `Collapsed=True` keeps the
+  heading row, button *and* title slot and drops only the subtitle + content. Neither
+  folds a body below it, because neither owns one.
+- So "Panel Header as Section's header, folding the section" is a **third behaviour in
+  neither node**. The user chose to add it anyway (option "keep both"), knowingly.
+- **Also recorded: the question that produced the standalone build was biased.** The
+  Section option was framed as "use it as the base widget and strip its card" — a
+  force-fit — and **composition was never offered**. The user's proposal was the better
+  of the two Section readings and wasn't on the ballot. → *Lesson: when a widget could be
+  a BASE or a CONTAINER, put both on the ballot; "force-fit onto X" is not the same
+  question as "compose into X".*
+
+**What was added** (both flagged in code as non-DS, both opt-in, nothing existing changed):
+
+- `PanelHeader.collapsed?: AccessorChain<boolean>` — optional controlled flag. Omitted,
+  the flag stays private per instance exactly as before (the DS reading); passed, no
+  `PrivateStore` is built and the caller owns it, so a sibling can fold with the chevron.
+- `Section.header?: ChildNode` — replaces the built-in header row wholesale. Ignores
+  `title`/`icon`/`headerSlot` **and `collapsible`**: the rail control lives on the row
+  being replaced, and two collapse metaphors on one panel would be incoherent.
+- `Section.bodyCollapsed?: AccessorChain<boolean>` — vertical body fold, header stays.
+  Controlled by necessity (the flag is shared with the header's chevron).
+- The clip + transition are scoped to a `.foldable` class the component adds **only when
+  the binding was passed**, so a section that never folds keeps its body unclipped — an
+  unconditional `overflow: hidden` would have clipped in-flow content in every existing
+  panel.
+
+**🚩 Route to the designer (Marko Sikirica).** Ask whether Panel Header is meant to sit in
+a Section. If yes, the DS is missing the composition *and* Section is missing a vertical
+collapse; if no, this pairing stays a product-side extension and should not be read back
+as DS truth.
+
+**Follow-up — the composed form is now the HOUSE DEFAULT (user's call).** After seeing it
+run, the user's verdict was that a page heading belongs in the panel's header, so the
+composition is no longer framed as an exception: the showcase leads with
+`<Section header={<PanelHeader/>}>` (the bare-pane form is demoted to a last "how the DS
+draws it" demo) and the component docs recommend it. The provenance note stays in
+`section/model.ts` — the DS still nests neither component in the other, so this must not
+be read BACK into the DS as spec. Nothing about the DS-faithful standalone path changed;
+both forms ship.
