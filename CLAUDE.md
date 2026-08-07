@@ -68,6 +68,29 @@ rendered node, mapping a per-state color wrong). The render is truth, not the to
 name; tokens give VALUES, not element/state bindings. Diff your live result against
 the Figma render before declaring done.
 
+## Building Real Pages (the app surface)
+
+The catalog proves components one at a time. `src/app/` is the second surface,
+where the Figma **page** frames get built out of those components with mock data.
+
+**There is a live, clickable prototype of these pages** —
+[Telco DS prototype](https://www.figma.com/proto/YNlF4oqlgUjnRPRW7AWVZg/Telco-Design-System?node-id=2391-6476&t=td7Se87OHdpsYFNQ-0&scaling=contain&content-scaling=fixed&page-id=0%3A1)
+(it opens on Service Orders; every frame on the Examples page `0:1` is reachable from
+it). Use it for the questions a static node cannot answer: **what a click actually
+does**, which frame follows which, which overlays open from where, what the real
+navigation flow is. When a spec asks "what happens on row click" or "is this a tab or a
+route", the prototype is the answer — check it before asking the user or guessing. It
+does **not** replace node inspection: the DS master node is still the source of truth
+for a component's variants and bound tokens.
+
+**Before starting any page ticket, read
+[.claude/components-in-context.md](.claude/components-in-context.md)** — the rules
+QA has already extracted from watching these components fail *together* in a real
+page, plus the open findings list. Repeating one of those rules is a regression,
+not a discovery. That file is also where QA findings from a page session get
+logged: page bugs are fixed on the same branch, component bugs additionally get a
+GitHub issue against the component.
+
 > **🛑 MANDATORY INTERACTIVE STATES (pitfalls P6).** Every interactive component MUST
 > ship **default + hover + focus**, even if the Figma node omits them (many Telco DS
 > components ship only Default/Disabled). Focus is non-negotiable (a11y). When hover or
