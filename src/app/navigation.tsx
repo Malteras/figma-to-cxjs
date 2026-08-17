@@ -40,13 +40,23 @@ const resourceModelingBase = "~/resource-modeling";
  * BOTH rows: the child matches its own `href`, and the header matches the shared start
  * of both children's addresses.
  *
- * ## The naming trap
+ * ## The Device Templates label — a deliberate departure from the design
  *
- * The sidebar row reads **"Device"**. The screen it opens calls itself **"Device
- * Templates"**, and its address says `device-templates`. Three strings, deliberately not
- * derived from one another — the label lives here, the title lives with the screen
- * (#45), and neither may be generated from the address. This is drawn that way in the
- * DS; it is not a mistake to tidy up.
+ * The design draws this row as **"Device"** while the screen it opens calls itself
+ * **"Device Templates"**. #43 copied that faithfully and #31 wrote it up as a naming
+ * trap to be preserved. It reads as a missing word, and the user has since called it an
+ * error in the design file, so the row says **"Device Templates"** here: the row, the
+ * screen's own title and the address (`device-templates`) now all say the same thing.
+ *
+ * **This is the one place the app knowingly disagrees with the design**, so it needs to
+ * go back to the designer rather than sit here as a silent fix. Until they change the
+ * design file, anyone diffing this sidebar against Figma will find this row and must not
+ * "correct" it back.
+ *
+ * What has NOT changed is that these are still three separate strings in three separate
+ * places — this label, the screen's title (`pages/device-templates.tsx`) and the address.
+ * They happen to agree; none is generated from another. Deriving the label from the
+ * address would look tidy and would rename this row the next time the address moved.
  *
  * ## Glyphs
  *
@@ -85,9 +95,9 @@ export const ProductNav = createFunctionalComponent(() => (
                     url?.indexOf(`${resourceModelingBase}/`) === 0,
             )}
         >
-            {/* Reads "Device"; the screen behind it is "Device Templates". */}
+            {/* The design says "Device" here — see the note above on why this does not. */}
             <NavItem
-                text="Device"
+                text="Device Templates"
                 href={`${resourceModelingBase}/device-templates`}
                 url={$m.url}
             />
