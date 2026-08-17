@@ -89,3 +89,14 @@ import "./search";
 // registering them has no app-wide side effect.
 import "./chevron-down";
 import "./chevron-up";
+// `package` / `table` / `compass` are NEW names (cx ships none of the three), real DS
+// icons on the Icons page `41:68` ("Package" `43:3145` / "Table" `43:3261` / "Compass"
+// `43:2933`), so these register rather than override — the leading glyphs on the product
+// navigation's rows (Dashboard / Devices / everything else). Read off the DS App Layout
+// as instantiated on a real screen (Service Orders `2391:6476`), where each Nav Item
+// swaps this one icon slot; the nested rows under a group hide it entirely, so a child
+// row carries no glyph. No cx widget renders any of the three internally, so registering
+// them has no app-wide side effect.
+import "./package";
+import "./table";
+import "./compass";

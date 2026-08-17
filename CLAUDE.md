@@ -153,6 +153,28 @@ person talking, not like a spec:
 - No shorthand the user hasn't used first — no "kind-3", "superset audit",
   "no-op", "map-merge" — unless it's spelled out in the same sentence.
 
+**🛑 NO UNEXPLAINED JARGON. EVER. (the rule that keeps getting broken.)** Every
+term of art gets said in ordinary words the FIRST time it appears, in the same
+sentence, before anything is built on top of it. This applies to *any* specialist
+vocabulary — design/branding words, Figma words, framework words, CSS words — not
+just the repo's own shorthand.
+
+- **A word being in the ticket is NOT permission to use it.** Tickets are written
+  in design-and-dev dialect. If the ticket says "wordmark", "glyph", "socket",
+  "token", "slot", "variant", the first mention still reads: plain description,
+  then the ticket's word in brackets. Real failure: "the product wordmark" was
+  used for several turns without ever saying it means **the logo in the sidebar's
+  top-left corner**.
+- **Never invent a compound to sound precise.** "outlined artwork", "asset
+  pipeline", "elevation ladder" mean nothing to a reader. Say what the thing IS:
+  "the letters are drawn shapes, not typed text, so they can't be retyped."
+- **The test:** could someone who has never opened Figma and never written CSS
+  read the sentence out loud and know what you mean? If not, rewrite it. Not a
+  glossary at the end — rewrite the sentence.
+- **When asked what a word means, that is a process failure, not a question.**
+  Answer it plainly, then go back and re-say every other specialist word already
+  used in that thread.
+
 Tables and token lists are fine for **findings**. The rule applies to
 explanations, questions, options, and recommendations.
 
