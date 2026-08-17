@@ -92,6 +92,10 @@ export const NavItem = createFunctionalComponent(
  *   same symmetric Feather stroke mirrored — so this rotates the registered DS
  *   `drop-down` glyph 180° with the DS prototype's motion tokens, rather than shipping
  *   a second identical vector.
+ * - **Highlight** is a prop, not something the header works out. A row derives its own
+ *   highlight from `href` vs `url`; a header has no `href` to derive from, so the caller
+ *   passes `active`. The DS lights the group AND the child together when a child is the
+ *   current screen, so the pair reads as the trail to where you are.
  * - **Items** are the consumer's `children`, animated open/closed and kept out of the
  *   tab order while collapsed (see `index.scss`). Being inside a group is the ONLY thing
  *   that indents a row — 20px, applied by `.nav_groupitems .nav_item` in `index.scss`.
@@ -104,7 +108,7 @@ export const NavItem = createFunctionalComponent(
  * escape. Controlled groups keep their rows in the caller's store.
  */
 export const NavGroup = createFunctionalComponent(
-    ({ text, icon, children, className, expanded }: NavGroupProps) => {
+    ({ text, icon, children, className, expanded, active }: NavGroupProps) => {
         // Whichever flag this instance runs on. A plain accessor/binding handoff, not a
         // hoisted `expr()` — reactivity is unaffected.
         const flag = expanded ?? $local.expanded;
@@ -115,7 +119,7 @@ export const NavGroup = createFunctionalComponent(
                 className={className}
             >
                 <div
-                    class="nav_item"
+                    class={{ nav_item: true, active }}
                     role="button"
                     tabIndex={0}
                     aria-expanded={expr(flag, (v) => (v ? "true" : "false"))}

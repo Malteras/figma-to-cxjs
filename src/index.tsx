@@ -16,7 +16,7 @@ import "./icons";
 import { App } from "./app";
 import { $m, AppModel } from "./app/model";
 import { Showcase } from "./showcase";
-import { $page, ShowcaseModel } from "./showcase/model";
+import { ShowcaseModel } from "./showcase/model";
 
 import "./tailwind.css";
 import "./index.scss";
@@ -251,18 +251,12 @@ Debug.enable("app-data");
 // Two surfaces, one store: the product app (`$app`, plus the root-level `url`) and
 // the component catalog (`$page`). Separate models, deliberately — the catalog does
 // not route and the app does not read the catalog's selection.
+//
+// Created empty, and it stays that way. Each surface seeds its own keys from its own
+// controller's `onInit` (`app/controller.ts`, `showcase/controller.ts`): starting
+// state is surface state, so this file has no business knowing what either one needs,
+// and neither surface pays for the other's defaults when it is the one on screen.
 const store = new Store<AppModel & ShowcaseModel>();
-
-// Seed the catalog selection + color mode. The theme toggle (in the showcase
-// shell) flips `$page.theme` and mirrors it onto `<html data-theme>`, the hook
-// `tailwind.css` keys off for the DS light/dark token swap.
-store.init($page.active, "button");
-store.init($page.expandedGroups, {});
-store.init($page.navCollapsed, false);
-store.init($page.theme, "light");
-
-store.init($m.$app.navCollapsed, false);
-store.init($m.$app.navPanelOpen, false);
 
 /**
  * Real addresses, not a hash (#31). `Url` resolves every `~/`-prefixed link against

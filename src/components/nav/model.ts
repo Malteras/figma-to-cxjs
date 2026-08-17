@@ -78,6 +78,15 @@ export interface NavGroupProps {
     /** leading 16px glyph on the header row — the slot is reserved when omitted */
     icon?: StringProp;
     /**
+     * Light the header row, the same fill a current-route {@link NavItem} gets.
+     *
+     * A group header is not a link — it toggles — so it cannot derive this the way a
+     * row does, and the caller passes it in. The DS lights a group whose CHILD is the
+     * current screen *as well as* the child itself, so both rows read as the trail to
+     * where you are. Derive it from the address, never from a click.
+     */
+    active?: BooleanProp;
+    /**
      * Two-way binding for the open/closed flag — the CONTROLLED variant. A typed
      * accessor chain (e.g. `$page.expandedGroups[label]`), never a literal: the
      * header toggles it.

@@ -58,6 +58,25 @@ export interface AppModel {
          * state. Only meaningful while {@link AppModel.$app.navCollapsed} is set.
          */
         navPanelOpen: boolean;
+        /**
+         * Open/closed flag for each collapsible group in the sidebar — today just
+         * Resource modeling, the only group the DS draws.
+         *
+         * This has to live in the app's own store rather than inside the group, and
+         * that is not a style preference. A `NavGroup` left to own its flag privately
+         * gets an isolated sub-store, and its rows can no longer see the surrounding
+         * model at all — which for these rows means `url` reads back undefined and the
+         * highlight silently never fires. Handing the group a flag from here keeps its
+         * rows in this store, where `url` is.
+         *
+         * Starts open, which is how the DS draws it on every screen. The user may shut
+         * it; navigating to a child does not force it back open, because fighting a
+         * deliberate collapse is worse than a highlight you have to expand to see.
+         */
+        navGroups: {
+            /** Resource modeling — holds the Device and VPN IDs rows */
+            resourceModeling: boolean;
+        };
     };
 }
 
