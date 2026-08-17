@@ -3,7 +3,7 @@ import {
     FirstVisibleChildLayout,
     PureContainer,
 } from "cx/ui";
-import { RedirectRoute, Route } from "cx/widgets";
+import { ContentPlaceholder, RedirectRoute, Route } from "cx/widgets";
 
 import logoUrl from "../assets/logo.svg";
 import { AppLayout } from "../components/app-layout";
@@ -13,6 +13,7 @@ import { AppController } from "./controller";
 import { $m } from "./model";
 import { ProductNav } from "./navigation";
 import { appRoutes } from "./routes";
+import { socket } from "./sockets";
 
 /**
  * The **product app surface** — the frame every real screen is drawn inside, and the
@@ -34,17 +35,32 @@ import { appRoutes } from "./routes";
  * The redirect is a `replaceState`, not a push, so a stale link does not leave a dead
  * address sitting in the history for the back button to return to.
  *
+ * ## Two holes with names on them
+ *
+ * The frame opens two labelled holes and fills neither: one at the left end of the top
+ * strip for the crumb trail, one under the strip for the screen itself. What a hole is
+ * and why there are two is written down once, in `./sockets.ts`.
+ *
+ * The address table sits BESIDE the frame rather than inside it, and that is a
+ * readability call, not a requirement — a screen can reach a hole from anywhere in the
+ * tree. Nesting the table inside the very hole its screens fill would have the frame
+ * walking through pages to find its own content, which reads as a circle even though
+ * CxJS tolerates it. Outside, the arrow only points one way: the frame opens holes, the
+ * table's screens fill them.
+ *
  * ## What is still a placeholder
  *
- * The breadcrumb trail is deliberately a stub here, waiting on #42. The sidebar is real:
- * the product tree lives in `navigation.tsx` and lights its own row from the address.
- * One config feeds both the sidebar and the floating panel it becomes when collapsed, so
- * the tree needs no second placement. The brand corner is real too: the logo is the
- * designer's own SVG export of the DS `Logo`
- * (`653:2080` in the aside head), dropped into `assets/` and rendered at the 136×19 the
- * DS draws it at. The bell and the search button are real and
- * are placed in the DS's own order (bell first, search outermost, matching the header
- * node's x=1168 / x=1212); the panels they open are #46 and #47.
+ * Every screen behind the addresses below is a marked stub (#32–#38, #44–#45); two of
+ * them have real files, to prove the sockets and the two trail shapes.
+ *
+ * The sidebar is real: the product tree lives in `navigation.tsx` and lights its own row
+ * from the address. One config feeds both the sidebar and the floating panel it becomes
+ * when collapsed, so the tree needs no second placement. The brand corner is real too:
+ * the logo is the designer's own SVG export of the DS `Logo` (`653:2080` in the aside
+ * head), dropped into `assets/` and rendered at the 136×19 the DS draws it at. The bell
+ * and the search button are real and are placed in the DS's own order (bell first,
+ * search outermost, matching the header node's x=1168 / x=1212); the panels they open
+ * are #46 and #47.
  */
 export const App = createFunctionalComponent(() => (
     <PureContainer controller={AppController}>
@@ -61,7 +77,13 @@ export const App = createFunctionalComponent(() => (
             }
             nav={<ProductNav />}
             header={
+                // The design puts the crumb trail at the left of this strip and the
+                // app-wide controls at the right. The trail is a hole this file opens
+                // and does not fill; a screen with nothing to say up here leaves it
+                // empty, and an empty one takes up no room, so the controls stay put.
                 <div class="flex flex-1 items-center">
+                    <ContentPlaceholder name={socket.breadcrumb} />
+
                     <div class="ml-auto flex items-center gap-2">
                         {/*
                             No `showIndicator` — the dot means "you have unread
@@ -76,23 +98,29 @@ export const App = createFunctionalComponent(() => (
                 </div>
             }
         >
-            <PureContainer layout={FirstVisibleChildLayout}>
-                {/*
-                    No `key` — `RouteConfig` does not declare one, and none is needed:
-                    the table is static build-time data, so the children never reorder.
-                */}
-                {appRoutes.map((route) => (
-                    <Route path={route.path} url={$m.url}>
-                        {route.content}
-                    </Route>
-                ))}
-
-                <RedirectRoute
-                    route="~/(*path)"
-                    url={$m.url}
-                    redirect="~/dashboard"
-                />
-            </PureContainer>
+            <ContentPlaceholder name={socket.body} />
         </AppLayout>
+
+        {/*
+            The address table. It draws nothing here — whichever entry matches fills
+            the frame's two holes above, and CxJS pairs them up by name while it walks
+            the tree.
+
+            No `key` on the routes — `RouteConfig` does not declare one, and none is
+            needed: the table is static build-time data, so the children never reorder.
+        */}
+        <PureContainer layout={FirstVisibleChildLayout}>
+            {appRoutes.map((route) => (
+                <Route path={route.path} url={$m.url}>
+                    {route.content}
+                </Route>
+            ))}
+
+            <RedirectRoute
+                route="~/(*path)"
+                url={$m.url}
+                redirect="~/dashboard"
+            />
+        </PureContainer>
     </PureContainer>
 ));

@@ -10,13 +10,25 @@ import { ChildNode } from "cx/ui";
  * There is no `label` here on purpose. The sidebar's row label and the screen's own
  * title are separate strings that must not be derived from one another (the DS sidebar
  * says "Device" where the screen it opens calls itself "Device Templates"), and the
- * breadcrumb trail is a socket the page fills for itself (#42). A label on the route
- * would quietly become the one place both are read from.
+ * crumb trail is written by the screen itself into one of the frame's named holes
+ * (`./sockets.ts`). A label on the route would quietly become the one place both are
+ * read from.
  */
 export interface AppRoute {
     /** the address pattern, e.g. `~/devices/:deviceId` — always `~/`-prefixed */
     path: string;
-    /** the screen that fills the frame's content area at this address */
+    /**
+     * The screen at this address. It draws nothing where the table sits: each of its
+     * pieces is tagged with the name of a hole in the frame (`./sockets.ts`), and the
+     * frame draws it there.
+     *
+     * **The trap:** a screen that forgets the tag is not a type error and not a warning
+     * — it renders nowhere, and the main pane is simply blank. The type cannot catch it,
+     * because #31 chose not to fix the list of holes onto the route (a screen decides
+     * for itself which ones it fills, and how many). It gets less likely as #45 moves
+     * every screen into its own file, where the tag is written once and read often
+     * rather than copied down a table.
+     */
     content: ChildNode;
 }
 

@@ -1,4 +1,7 @@
 import { AppRoute } from "./model";
+import { DeviceTemplatesPage } from "./pages/device-templates";
+import { DevicesPage } from "./pages/devices";
+import { socket } from "./sockets";
 
 /**
  * **The address table.** One flat list, one place — every address the product app
@@ -19,54 +22,83 @@ import { AppRoute } from "./model";
  * Order matters: the app renders the FIRST route that matches, so a more specific
  * address must come before a broader one.
  *
- * Every screen here is a marked placeholder until its own ticket fills it in
- * (#32–#38). The point of this slice is that the address resolves, not what it shows.
+ * ## Nothing here is drawn where it sits
  *
- * These one-liners are **not** the placeholder screens #45 is for. #45 gives each
- * screen a body that names it properly and a breadcrumb trail to match, and it waits on
- * the frame's sockets (#42). They exist here only because the sidebar (#43) cannot be
- * looked at otherwise: a row whose address falls through to the dashboard can never be
- * seen to light up. #45 replaces every body below.
+ * A matched screen produces no markup at this point in the tree. Every piece of it is
+ * tagged with the name of a hole the frame opened elsewhere (`./sockets.ts`), and the
+ * frame draws it there. So each entry below either names a screen file that tags its own
+ * pieces, or tags its one piece inline.
+ *
+ * Two entries are real screen files, because #42 needed something to prove the holes
+ * with: Devices and Device Templates, one for each shape the crumb trail takes. The rest
+ * tag only a body and leave the trail alone — which is the other half of the proof,
+ * since the top strip has to come out of that with no gap in it.
+ *
+ * These stubs are **not** the placeholder screens #45 is for. #45 gives each screen a
+ * body that names it properly and a trail to match, moving every one of them into its
+ * own file beside the two that are already there. They exist here only because the
+ * sidebar (#43) cannot be looked at otherwise: a row whose address falls through to the
+ * dashboard can never be seen to light up.
  */
 export const appRoutes: AppRoute[] = [
     {
         path: "~/dashboard",
-        content: <div class="p-10">Dashboard — placeholder, see #32.</div>,
+        content: (
+            <div putInto={socket.body} class="p-10">
+                Dashboard — placeholder, see #32.
+            </div>
+        ),
     },
     {
         path: "~/devices",
-        content: <div class="p-10">Devices — placeholder, see #33.</div>,
+        content: <DevicesPage />,
     },
     {
         // One device's own screen. #44 builds it properly — the parameterised address,
         // the two-crumb trail and the back arrow. It is stubbed here because it is the
-        // only way to SEE the rule this ticket is about: standing on a device, the
-        // Devices row above must stay lit.
+        // only way to SEE the rule #43 is about: standing on a device, the Devices row
+        // above must stay lit.
         path: "~/devices/:deviceId",
-        content: <div class="p-10">One device — placeholder, see #44.</div>,
-    },
-    {
-        path: "~/resource-modeling/device-templates",
         content: (
-            <div class="p-10">Device Templates — placeholder, see #34.</div>
+            <div putInto={socket.body} class="p-10">
+                One device — placeholder, see #44.
+            </div>
         ),
     },
     {
+        path: "~/resource-modeling/device-templates",
+        content: <DeviceTemplatesPage />,
+    },
+    {
         path: "~/resource-modeling/vpn-ids",
-        content: <div class="p-10">VPN IDs — no design yet, see #35.</div>,
+        content: (
+            <div putInto={socket.body} class="p-10">
+                VPN IDs — no design yet, see #35.
+            </div>
+        ),
     },
     {
         path: "~/executions",
-        content: <div class="p-10">Executions — placeholder, see #36.</div>,
+        content: (
+            <div putInto={socket.body} class="p-10">
+                Executions — placeholder, see #36.
+            </div>
+        ),
     },
     {
         path: "~/service-inventory",
         content: (
-            <div class="p-10">Service Inventory — placeholder, see #37.</div>
+            <div putInto={socket.body} class="p-10">
+                Service Inventory — placeholder, see #37.
+            </div>
         ),
     },
     {
         path: "~/service-orders",
-        content: <div class="p-10">Service Orders — placeholder, see #38.</div>,
+        content: (
+            <div putInto={socket.body} class="p-10">
+                Service Orders — placeholder, see #38.
+            </div>
+        ),
     },
 ];
