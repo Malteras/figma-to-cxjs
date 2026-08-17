@@ -1,4 +1,10 @@
-import { computable, createFunctionalComponent, equal, expr } from "cx/ui";
+import {
+    computable,
+    createFunctionalComponent,
+    equal,
+    expr,
+    PureContainer,
+} from "cx/ui";
 
 import { AppLayout } from "../components/app-layout";
 import { Breadcrumbs } from "../components/breadcrumbs";
@@ -7,6 +13,7 @@ import { Nav, NavGroup, NavItem, NavTitle } from "../components/nav";
 import { Notifications } from "../components/notifications";
 import { SearchButton } from "../components/search-button";
 import { UserMenu } from "../components/user-menu";
+import { ShowcaseController } from "./controller";
 import { $page } from "./model";
 import {
     ShowcaseEntry,
@@ -91,7 +98,7 @@ const headerTrail = (id: string): BreadcrumbItem[] => {
     return [];
 };
 
-export const Showcase = createFunctionalComponent(() => (
+const ShowcaseShell = createFunctionalComponent(() => (
     <AppLayout
         collapsed={$page.navCollapsed}
         panelOpen={$page.navPanelOpen}
@@ -176,4 +183,19 @@ export const Showcase = createFunctionalComponent(() => (
             })}
         </div>
     </AppLayout>
+));
+
+/**
+ * The catalog, with its starting state seeded before the shell reads any of it.
+ *
+ * The controller sits on a wrapper rather than on the shell itself so it runs FIRST —
+ * the shell reads `$page.navCollapsed` and `$page.expandedGroups` as it renders, and a
+ * controller placed inside would seed them a beat too late and flash the wrong sidebar.
+ * A wrapper also keeps the shell's markup untouched; `PureContainer` emits no element,
+ * so nothing about the rendered page changes.
+ */
+export const Showcase = createFunctionalComponent(() => (
+    <PureContainer controller={ShowcaseController}>
+        <ShowcaseShell />
+    </PureContainer>
 ));

@@ -9,7 +9,9 @@ import logoUrl from "../assets/logo.svg";
 import { AppLayout } from "../components/app-layout";
 import { Notifications } from "../components/notifications";
 import { SearchButton } from "../components/search-button";
+import { AppController } from "./controller";
 import { $m } from "./model";
+import { ProductNav } from "./navigation";
 import { appRoutes } from "./routes";
 
 /**
@@ -34,58 +36,63 @@ import { appRoutes } from "./routes";
  *
  * ## What is still a placeholder
  *
- * The sidebar's navigation and the breadcrumb trail are deliberately stubs here, each
- * waiting on its own ticket — the product navigation tree on #43, the trail on #42. The
- * brand corner is real: the logo is the designer's own SVG export of the DS `Logo`
+ * The breadcrumb trail is deliberately a stub here, waiting on #42. The sidebar is real:
+ * the product tree lives in `navigation.tsx` and lights its own row from the address.
+ * One config feeds both the sidebar and the floating panel it becomes when collapsed, so
+ * the tree needs no second placement. The brand corner is real too: the logo is the
+ * designer's own SVG export of the DS `Logo`
  * (`653:2080` in the aside head), dropped into `assets/` and rendered at the 136×19 the
  * DS draws it at. The bell and the search button are real and
  * are placed in the DS's own order (bell first, search outermost, matching the header
  * node's x=1168 / x=1212); the panels they open are #46 and #47.
  */
 export const App = createFunctionalComponent(() => (
-    <AppLayout
-        collapsed={$m.$app.navCollapsed}
-        panelOpen={$m.$app.navPanelOpen}
-        logo={
-            <img
-                src={logoUrl}
-                alt="CXOrchestrator"
-                width="136"
-                height="19"
-            />
-        }
-        nav={<div class="p-2 text-sm">Navigation — #43.</div>}
-        header={
-            <div class="flex flex-1 items-center">
-                <div class="ml-auto flex items-center gap-2">
-                    {/*
-                        No `showIndicator` — the dot means "you have unread
-                        notifications", and the app has no notification data at all.
-                        The catalog sets it to demo the variant; painting it here would
-                        be a lie. #46 binds it once there is something to bind it to.
-                    */}
-                    <Notifications />
-                    <SearchButton />
+    <PureContainer controller={AppController}>
+        <AppLayout
+            collapsed={$m.$app.navCollapsed}
+            panelOpen={$m.$app.navPanelOpen}
+            logo={
+                <img
+                    src={logoUrl}
+                    alt="CXOrchestrator"
+                    width="136"
+                    height="19"
+                />
+            }
+            nav={<ProductNav />}
+            header={
+                <div class="flex flex-1 items-center">
+                    <div class="ml-auto flex items-center gap-2">
+                        {/*
+                            No `showIndicator` — the dot means "you have unread
+                            notifications", and the app has no notification data at
+                            all. The catalog sets it to demo the variant; painting it
+                            here would be a lie. #46 binds it once there is something
+                            to bind it to.
+                        */}
+                        <Notifications />
+                        <SearchButton />
+                    </div>
                 </div>
-            </div>
-        }
-    >
-        <PureContainer layout={FirstVisibleChildLayout}>
-            {/*
-                No `key` — `RouteConfig` does not declare one, and none is needed: the
-                table is static build-time data, so the children never reorder.
-            */}
-            {appRoutes.map((route) => (
-                <Route path={route.path} url={$m.url}>
-                    {route.content}
-                </Route>
-            ))}
+            }
+        >
+            <PureContainer layout={FirstVisibleChildLayout}>
+                {/*
+                    No `key` — `RouteConfig` does not declare one, and none is needed:
+                    the table is static build-time data, so the children never reorder.
+                */}
+                {appRoutes.map((route) => (
+                    <Route path={route.path} url={$m.url}>
+                        {route.content}
+                    </Route>
+                ))}
 
-            <RedirectRoute
-                route="~/(*path)"
-                url={$m.url}
-                redirect="~/dashboard"
-            />
-        </PureContainer>
-    </AppLayout>
+                <RedirectRoute
+                    route="~/(*path)"
+                    url={$m.url}
+                    redirect="~/dashboard"
+                />
+            </PureContainer>
+        </AppLayout>
+    </PureContainer>
 ));

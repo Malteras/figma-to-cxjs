@@ -517,6 +517,69 @@ visible={expr($record.name, (name) => name.toUpperCase())}
 text={computable($window.isOpen, (isOpen) => isOpen && someCondition)}
 ```
 
+### Starting state lives in a Controller's `onInit`, and NEVER seeds a falsy value
+
+Two rules, both easy to get wrong at once.
+
+**1. Seed in `onInit`, not at module level.** A surface's starting state belongs to that
+surface, set from its own `Controller.onInit`. Never call `store.init(...)` beside
+`new Store()` in the entry file.
+
+```tsx
+// ❌ entry file seeds two surfaces' state at module load
+const store = new Store<AppModel & ShowcaseModel>();
+store.init($page.active, "button");
+store.init($m.$app.navCollapsed, false);
+
+// ✅ each surface seeds its own, in its own controller
+export class AppController extends Controller {
+    onInit() {
+        this.store.init($m.$app.navGroups.resourceModeling, true);
+    }
+}
+```
+
+Why: the entry file otherwise has to change every time either surface grows a setting,
+it writes the catalog's keys even when only the app is on screen, and module-level code
+runs before any widget exists, so a default can never be derived from the address or a
+saved preference without moving it.
+
+Put the controller on a `PureContainer` **above** the frame, not inside it — a frame
+reads its own flags while rendering, and a controller nested inside seeds them a beat
+late and flashes the wrong state.
+
+**2. NEVER `init` a falsy value.** An unset key already reads as `undefined`, which is
+exactly what `false` / `null` / `undefined` / `{}` / `[]` mean to every CxJS read. The
+call is pure noise: it adds a line, implies the key is special, and buys nothing.
+
+```tsx
+// ❌ all four of these do nothing
+this.store.init($m.$app.navCollapsed, false);
+this.store.init($page.expandedGroups, {});
+this.store.init($m.$app.selected, null);
+this.store.init($m.$app.tags, []);
+
+// ✅ seed ONLY a value that differs from unset
+this.store.init($page.active, "button");
+this.store.init($m.$app.navGroups.resourceModeling, true);
+```
+
+This is safe by construction, not by luck — check `cx/src/data/Binding.ts`:
+
+- **Reads** compile to an optional-chained getter (`x?.["a"]?.["b"]`), so a missing
+  parent never throws.
+- **Writes** rebuild the path with `Object.assign({}, o[part])`, and
+  `Object.assign({}, undefined)` is `{}` — so `store.set($page.expandedGroups.Network,
+  true)` creates `expandedGroups` on the way down. An empty-object seed is never needed
+  to "make the container exist".
+- `truthy()` / `falsy()` and `visible` treat `undefined` as false already.
+
+Corollary for props, with a real trap in it: omit a prop whose own default already is
+the value you are passing (`visible={true}`, `disabled={false}`). But do NOT strip a
+`false` from a prop cx defaults to **true** — `<Dropdown matchWidth={false}>` and
+`<Section pad={false}>` are load-bearing, and removing them changes the layout. Check the
+widget's default before deleting; "it looks falsy" is not the test.
+
 ### Expression Helpers (typed boolean/string selectors)
 
 v26 provides typed helper functions (from `cx/ui`) that build reactive selectors from
