@@ -5,6 +5,7 @@ import {
 } from "cx/ui";
 import { RedirectRoute, Route } from "cx/widgets";
 
+import logoUrl from "../assets/logo.svg";
 import { AppLayout } from "../components/app-layout";
 import { Notifications } from "../components/notifications";
 import { SearchButton } from "../components/search-button";
@@ -33,9 +34,11 @@ import { appRoutes } from "./routes";
  *
  * ## What is still a placeholder
  *
- * The brand corner, the sidebar and the breadcrumb trail are deliberately stubs here,
- * each waiting on its own ticket — the wordmark and the nav glyphs on #41, the product
- * navigation tree on #43, the trail on #42. The bell and the search button are real and
+ * The sidebar's navigation and the breadcrumb trail are deliberately stubs here, each
+ * waiting on its own ticket — the product navigation tree on #43, the trail on #42. The
+ * brand corner is real: the logo is the designer's own SVG export of the DS `Logo`
+ * (`653:2080` in the aside head), dropped into `assets/` and rendered at the 136×19 the
+ * DS draws it at. The bell and the search button are real and
  * are placed in the DS's own order (bell first, search outermost, matching the header
  * node's x=1168 / x=1212); the panels they open are #46 and #47.
  */
@@ -43,7 +46,14 @@ export const App = createFunctionalComponent(() => (
     <AppLayout
         collapsed={$m.$app.navCollapsed}
         panelOpen={$m.$app.navPanelOpen}
-        logo={<span class="text-sm font-semibold">Telco</span>}
+        logo={
+            <img
+                src={logoUrl}
+                alt="CXOrchestrator"
+                width="136"
+                height="19"
+            />
+        }
         nav={<div class="p-2 text-sm">Navigation — #43.</div>}
         header={
             <div class="flex flex-1 items-center">
