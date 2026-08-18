@@ -1,4 +1,4 @@
-import { computable, createFunctionalComponent, Repeater } from "cx/ui";
+import { computable, createFunctionalComponent, History, Repeater } from "cx/ui";
 import { Button } from "cx/widgets";
 
 import { BreadcrumbsProps } from "./model";
@@ -21,7 +21,8 @@ import { buildRecords } from "./util";
  * - **Trail** — a `Repeater` over `buildRecords`. In *live* mode the records are a
  *   `computable` over the bound `activeIndex` (the trail slices/rebuilds as the index
  *   changes, and clicking a crumb writes its index — navigate up); in *static* mode
- *   they're a plain built array and links navigate via `href`. `items` itself may also
+ *   they're a plain built array and links navigate via `href` — an app address (`~/…`)
+ *   moves inside the app instead of reloading it. `items` itself may also
  *   be reactive (an accessor chain or a `computable`) rather than a fixed array — then
  *   the records are a `computable` over it, so the WHOLE trail can change as the app
  *   navigates. That is the app-shell case: a header crumb derived from the current
@@ -85,14 +86,27 @@ export const Breadcrumbs = createFunctionalComponent(
             )
         ) : null;
 
-        // Live: navigate to the clicked crumb (write its index). Static: let the
-        // anchor's href handle navigation (no click handler).
+        // Live: navigate to the clicked crumb (write its index).
+        //
+        // Static: the anchor's own href does the work, EXCEPT for an app address
+        // (`~/…`), which has to move inside the app rather than reload it. The anchor
+        // keeps the real resolved path either way — that is what makes hover preview,
+        // copy-link and open-in-new-tab behave — so only a plain left click is taken
+        // over. Any modifier, or a click that is not the primary button, is left to
+        // the browser.
         const onItemClick = live
             ? (e: any, { store }: any) => {
                   e.preventDefault();
                   store.set(activeIndex, store.get("$item.index"));
               }
-            : undefined;
+            : (e: any, { store }: any) => {
+                  const href = store.get("$item.href");
+                  if (!href || href.indexOf("~/") !== 0) return;
+                  if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)
+                      return;
+                  e.preventDefault();
+                  History.pushState({}, null, href);
+              };
 
         return (
             <nav
@@ -153,7 +167,7 @@ export const Breadcrumbs = createFunctionalComponent(
                             {/* Other items — link (idle grey → hover accent/pill). */}
                             <a
                                 class="breadcrumbs_label breadcrumbs_link"
-                                href={{ bind: "$item.href" }}
+                                href={{ bind: "$item.resolvedHref" }}
                                 onClick={onItemClick}
                                 visible={{ expr: "!{$item.active}" }}
                             >

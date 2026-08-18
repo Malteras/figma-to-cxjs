@@ -1,4 +1,5 @@
 import { AppRoute } from "./model";
+import { DevicePage } from "./pages/device";
 import { DeviceTemplatesPage } from "./pages/device-templates";
 import { DevicesPage } from "./pages/devices";
 import { socket } from "./sockets";
@@ -29,10 +30,11 @@ import { socket } from "./sockets";
  * frame draws it there. So each entry below either names a screen file that tags its own
  * pieces, or tags its one piece inline.
  *
- * Two entries are real screen files, because #42 needed something to prove the holes
- * with: Devices and Device Templates, one for each shape the crumb trail takes. The rest
- * tag only a body and leave the trail alone — which is the other half of the proof,
- * since the top strip has to come out of that with no gap in it.
+ * Three entries are real screen files, one for each shape the crumb trail takes: Devices
+ * (one plain crumb), Device Templates (one crumb in two weights) and one device (two
+ * crumbs, with a back arrow). The first two came in with #42, to prove the holes; the
+ * third with #44. The rest tag only a body and leave the trail alone — which is the other
+ * half of the proof, since the top strip has to come out of that with no gap in it.
  *
  * These stubs are **not** the placeholder screens #45 is for. #45 gives each screen a
  * body that names it properly and a trail to match, moving every one of them into its
@@ -54,16 +56,12 @@ export const appRoutes: AppRoute[] = [
         content: <DevicesPage />,
     },
     {
-        // One device's own screen. #44 builds it properly — the parameterised address,
-        // the two-crumb trail and the back arrow. It is stubbed here because it is the
-        // only way to SEE the rule #43 is about: standing on a device, the Devices row
-        // above must stay lit.
+        // One device's own screen — the only address here with a piece that changes.
+        // There is deliberately no `~/devices/:deviceId/slots` beneath it: Details and
+        // Slots are a switch on this one screen, not two destinations, and the switch
+        // was kept out of the address (#44, decided 2026-08-18). See `./pages/device`.
         path: "~/devices/:deviceId",
-        content: (
-            <div putInto={socket.body} class="p-10">
-                One device — placeholder, see #44.
-            </div>
-        ),
+        content: <DevicePage />,
     },
     {
         path: "~/resource-modeling/device-templates",
