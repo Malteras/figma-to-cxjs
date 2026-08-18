@@ -19,9 +19,9 @@ import { socket } from "../sockets";
  * chose the file (`../routes.tsx`), so the trail is already a consequence of the
  * address. No click is involved and nothing is read back out of the store.
  *
- * No back arrow: there is nowhere above a top-level screen to go. The trail only grows
- * an arrow on a screen you drilled into, and that shape arrives with the device detail
- * screen (#44).
+ * No back arrow: there is nowhere above a top-level screen to go. The trail only grows an
+ * arrow on a screen you drilled into — `./device.tsx`, which passes `onBack` where this
+ * one passes nothing.
  */
 export const DevicesPage = createFunctionalComponent(() => (
     <PureContainer>

@@ -39,7 +39,15 @@ import { ClassProp } from "cx/src/core";
 export interface BreadcrumbItem {
     /** link label (rendered medium-weight) */
     text: string;
-    /** navigation target; omit on the current page (rendered as non-link text) */
+    /**
+     * Navigation target; omit on the current page (rendered as non-link text).
+     *
+     * An app address is written `~/`-relative, e.g. `~/devices`. Those move inside the
+     * app without a page reload: the anchor still carries the real resolved path, so
+     * hovering shows it and ctrl/middle-click still opens a new tab, but a plain click
+     * is intercepted and pushed onto the browser's history instead. Anything else —
+     * `#`, an absolute URL — is left to the browser untouched.
+     */
     href?: string;
     /** optional regular-weight prefix rendered as `{title} -` before the label */
     title?: string;
@@ -57,6 +65,8 @@ export interface BreadcrumbRecord extends BreadcrumbItem {
     showSeparator: boolean;
     /** resolved current-page flag (last visible item, or the explicit `active` in static mode) */
     active: boolean;
+    /** {@link BreadcrumbItem.href} with a leading `~/` swapped for the app's real base path — what the anchor actually carries */
+    resolvedHref?: string;
 }
 
 export interface BreadcrumbsProps {

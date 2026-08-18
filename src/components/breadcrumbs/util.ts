@@ -1,9 +1,15 @@
+import { Url } from "cx/ui";
+
 import { BreadcrumbItem, BreadcrumbRecord } from "./model";
 
 /**
  * Resolve the raw `items` into render records: assign a stable key + index, derive
- * the leading-separator flag from position (every item but the first), and resolve
- * the current-page flag. Pure — no store access.
+ * the leading-separator flag from position (every item but the first), resolve the
+ * current-page flag, and turn an app-relative `~/` target into the real path the
+ * browser needs. No store access.
+ *
+ * `Url.resolve` leaves everything that is not `~/`-prefixed alone (`#`, `https://…`),
+ * so it is safe to run over every item.
  *
  * @param activeIndex live-mode current index. `null`/`undefined` → static mode (show
  *   all items; `active` is the explicit flag or the last item). A number → live mode:
@@ -25,5 +31,6 @@ export function buildRecords(
         index: i,
         showSeparator: i > 0,
         active: live ? i === lastIdx : item.active ?? i === lastIdx,
+        resolvedHref: item.href ? Url.resolve(item.href) : undefined,
     }));
 }

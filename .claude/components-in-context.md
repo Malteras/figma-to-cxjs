@@ -64,6 +64,22 @@ a frame that shows an empty band is reproducing an oversight, not a design.
 _Learned drilling the app frame (#31), 2026-08-07. See the `ContentPlaceholder`
 rule in `.claude/cxjs-conventions.md` for the mechanism._
 
+### R4 — A catalog link proven against `#` has never really been clicked
+
+Every link in the catalog points at `"#"`, because in isolation there is nowhere for
+it to go. So the first time a component carries a **real app address**, nobody has
+ever seen it navigate — and the default behaviour of a plain `<a href="~/devices">`
+is not "go to the devices list", it is a broken link, or (once resolved) a full page
+reload that throws away the whole app and rebuilds it.
+
+Before putting a real address into a catalog component, check what its links actually
+do on click. The fix is the same each time: keep the resolved path on the anchor so
+hover, copy-link and open-in-new-tab still work, and take over only the plain
+left-click, pushing the address onto the browser's history instead.
+
+_Learned wiring the device screen's parent crumb (#44), 2026-08-18. Breadcrumbs was
+the first component to carry one; assume the next one has the same hole._
+
 ---
 
 ## Part 2 — Open findings
