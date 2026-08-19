@@ -25,9 +25,10 @@ export interface AppRoute {
      * **The trap:** a screen that forgets the tag is not a type error and not a warning
      * — it renders nowhere, and the main pane is simply blank. The type cannot catch it,
      * because #31 chose not to fix the list of holes onto the route (a screen decides
-     * for itself which ones it fills, and how many). It gets less likely as #45 moves
-     * every screen into its own file, where the tag is written once and read often
-     * rather than copied down a table.
+     * for itself which ones it fills, and how many). #45 made it much less likely: every
+     * screen is its own file now, and the tag on the one piece they all share — the
+     * stand-in body — is written inside that shared piece rather than copied into each
+     * file (`./pages/placeholder.tsx`).
      */
     content: ChildNode;
 }

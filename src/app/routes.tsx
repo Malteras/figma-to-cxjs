@@ -1,8 +1,12 @@
 import { AppRoute } from "./model";
+import { DashboardPage } from "./pages/dashboard";
 import { DevicePage } from "./pages/device";
 import { DeviceTemplatesPage } from "./pages/device-templates";
 import { DevicesPage } from "./pages/devices";
-import { socket } from "./sockets";
+import { ExecutionsPage } from "./pages/executions";
+import { ServiceInventoryPage } from "./pages/service-inventory";
+import { ServiceOrdersPage } from "./pages/service-orders";
+import { VpnIdsPage } from "./pages/vpn-ids";
 
 /**
  * **The address table.** One flat list, one place — every address the product app
@@ -11,7 +15,9 @@ import { socket } from "./sockets";
  * Deliberately boring. Spec #31 chose readability over test coverage here: this repo
  * has no test runner, so the mapping has to be verifiable by reading it. If this list
  * ever stops being scannable at a glance, that is the signal to revisit the decision —
- * not to add cleverness.
+ * not to add cleverness. Every entry is now one address and one screen name, nothing
+ * else; #45 moved the last of the inline stubs out into files so the list stayed that
+ * shape as it filled up.
  *
  * Two addresses are NOT in this list, because they are not app screens:
  *
@@ -27,29 +33,30 @@ import { socket } from "./sockets";
  *
  * A matched screen produces no markup at this point in the tree. Every piece of it is
  * tagged with the name of a hole the frame opened elsewhere (`./sockets.ts`), and the
- * frame draws it there. So each entry below either names a screen file that tags its own
- * pieces, or tags its one piece inline.
+ * frame draws it there. So each entry below names a screen file, and that file tags its
+ * own pieces.
  *
- * Three entries are real screen files, one for each shape the crumb trail takes: Devices
- * (one plain crumb), Device Templates (one crumb in two weights) and one device (two
- * crumbs, with a back arrow). The first two came in with #42, to prove the holes; the
- * third with #44. The rest tag only a body and leave the trail alone — which is the other
- * half of the proof, since the top strip has to come out of that with no gap in it.
+ * Adding a screen is a file and a line here — the frame is not touched, and neither is
+ * anything else. That was the point of the holes (#42) and it is what #45 exercised
+ * seven times over.
  *
- * These stubs are **not** the placeholder screens #45 is for. #45 gives each screen a
- * body that names it properly and a trail to match, moving every one of them into its
- * own file beside the two that are already there. They exist here only because the
- * sidebar (#43) cannot be looked at otherwise: a row whose address falls through to the
- * dashboard can never be seen to light up.
+ * ## The screens are all still stand-ins
+ *
+ * Every body below says, on the screen, that it has not been built yet — nothing is
+ * invented and nothing is borrowed from a neighbouring design. What IS finished is the
+ * way in: the address, the crumb trail in its right shape, and the sidebar row lighting
+ * up. The real content lands per screen in #32–#38 and #52.
+ *
+ * The trail comes in three shapes, and one screen of each was built first (#42, #44) to
+ * prove them: one plain crumb for a top-level screen, one crumb in two weights for a
+ * screen inside the Resource modeling group, and two crumbs plus a back arrow for a
+ * screen you drilled into. VPN IDs is the odd one — it has no design at all, anywhere,
+ * so its body says so rather than guessing (#35).
  */
 export const appRoutes: AppRoute[] = [
     {
         path: "~/dashboard",
-        content: (
-            <div putInto={socket.body} class="p-10">
-                Dashboard — placeholder, see #32.
-            </div>
-        ),
+        content: <DashboardPage />,
     },
     {
         path: "~/devices",
@@ -69,34 +76,18 @@ export const appRoutes: AppRoute[] = [
     },
     {
         path: "~/resource-modeling/vpn-ids",
-        content: (
-            <div putInto={socket.body} class="p-10">
-                VPN IDs — no design yet, see #35.
-            </div>
-        ),
+        content: <VpnIdsPage />,
     },
     {
         path: "~/executions",
-        content: (
-            <div putInto={socket.body} class="p-10">
-                Executions — placeholder, see #36.
-            </div>
-        ),
+        content: <ExecutionsPage />,
     },
     {
         path: "~/service-inventory",
-        content: (
-            <div putInto={socket.body} class="p-10">
-                Service Inventory — placeholder, see #37.
-            </div>
-        ),
+        content: <ServiceInventoryPage />,
     },
     {
         path: "~/service-orders",
-        content: (
-            <div putInto={socket.body} class="p-10">
-                Service Orders — placeholder, see #38.
-            </div>
-        ),
+        content: <ServiceOrdersPage />,
     },
 ];

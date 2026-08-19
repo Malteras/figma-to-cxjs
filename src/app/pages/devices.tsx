@@ -2,14 +2,16 @@ import { createFunctionalComponent, PureContainer } from "cx/ui";
 
 import { Breadcrumbs } from "../../components/breadcrumbs";
 import { socket } from "../sockets";
+import { Placeholder } from "./placeholder";
 
 /**
  * **Devices** — the device list screen at `~/devices`.
  *
- * The body is still a marked placeholder; #33 builds the real list. What is real here
- * is the shape of a screen file: two pieces, each tagged with the name of the hole in
- * the frame it belongs in (`putInto`, see `../sockets.ts`). The frame is handed nothing
- * and knows nothing about this file.
+ * The body is still a stand-in; #33 builds the real list. What is real here is the shape
+ * of a screen file: two pieces, each tagged with the name of the hole in the frame it
+ * belongs in (`putInto`, see `../sockets.ts`). The frame is handed nothing and knows
+ * nothing about this file. The trail carries its tag here; the stand-in body carries its
+ * own (`./placeholder.tsx`).
  *
  * ## The trail
  *
@@ -27,8 +29,9 @@ export const DevicesPage = createFunctionalComponent(() => (
     <PureContainer>
         <Breadcrumbs putInto={socket.breadcrumb} items={[{ text: "Devices" }]} />
 
-        <div putInto={socket.body} class="p-10">
-            Devices — placeholder, see #33.
-        </div>
+        <Placeholder
+            title="Devices"
+            note="This screen has not been built yet — see #33."
+        />
     </PureContainer>
 ));

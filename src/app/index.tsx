@@ -50,8 +50,9 @@ import { socket } from "./sockets";
  *
  * ## What is still a placeholder
  *
- * Every screen behind the addresses below is a marked stub (#32–#38, #44–#45); two of
- * them have real files, to prove the sockets and the two trail shapes.
+ * Every screen behind the addresses below says on itself that it has not been built yet
+ * (#32–#38, #52). Each one is its own file now (#45), with its own crumb trail in the
+ * right shape and its own sidebar row lighting up — only the content is missing.
  *
  * The sidebar is real: the product tree lives in `navigation.tsx` and lights its own row
  * from the address. One config feeds both the sidebar and the floating panel it becomes
