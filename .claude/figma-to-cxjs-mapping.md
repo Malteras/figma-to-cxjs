@@ -3388,3 +3388,83 @@ slot, and BOTH were already reconciled onto their cx widgets by earlier passes.
 Also new: the DS **Settings** glyph (`43:3215`) registered as `icons/settings` — a NEW cx
 name, no widget reads it internally. It is the DS's placeholder choice on all four rows,
 not a chosen glyph, and is the first thing that changes when gap 1 is answered.
+
+### Telco `Spotlight Modal` (`2452:12843`, master `2452:12653`) — the panel behind the search button
+
+The panel the header's search button opens (#47). Mapped as kind-3
+`components/search-overlay/`, composing cx `Window` (headerless) + `TextField` + two
+`Button`s. Node found where #46 said it would be — beside the Notifications Dropdown on
+the Examples page — so no hunt was needed this time.
+
+- **A `Window` with no title bar is the honest widget for a free-standing overlay.** The
+  bell's panel is a `Dropdown` because it hangs off the bell; this one hangs off nothing —
+  the design draws it alone, never attached to the button, and calls it a Modal. cx builds
+  a Window's title bar only when it has something to put in it, so no title + no header
+  content + `closable={false}` renders the bare surface and nothing else. That surface is
+  already the DS reconciliation (`theme/maps/window.scss` + `overrides/window.scss`):
+  translucent fill, 14px blur, `elevation/50`, `radius/md`. The whole component's own SCSS
+  is the box, the search row and the results region. *When a widget's chrome is optional,
+  check whether switching it off leaves exactly the DS surface before building a new one.*
+- **`center` is a trap on a panel that is not its final size yet.** cx's `center` prop
+  measures the overlay once as it arrives and writes the answer in as a fixed position. It
+  measured 90px wide and landed the panel ~220px off-centre; it also does not survive a
+  window resize. Replaced with `inset: 0; margin: auto; height: max-content` — the browser
+  does the arithmetic, at the real size, on every resize. *Verify a JS-positioned overlay
+  by measuring it, not by looking at it; ours looked plausibly placed and was not.*
+- **A `baseClass` rename is the cheap way to get an UNSTYLED cx field.** The DS search row
+  is a bare frame: no fill, no border, no radius, no placeholder. Every text field in this
+  app wears the reconciled DS Input look, so the usual route would be painting that on and
+  scraping it back off per state (`:hover`, `.cxs-focus`, …) inside this block. Instead the
+  field is given its own `baseClass` — cx only generates CSS for the standard name, so a
+  renamed field arrives with nothing on it, there is no per-state strip to get wrong, and
+  no rule here can leak back into the app's real forms. *Renaming beats stripping when the
+  DS wants none of a widget's look.*
+- **`dismissOnFocusOut` shuts an overlay on a click INSIDE it, if the click lands on
+  something unfocusable.** The bell's panel never hit this because every row in it is
+  focusable. Here two-thirds of the panel is a blank region, and clicking it pushed focus
+  to the page and closed the panel. Fixed with `tabIndex={-1}` on the region (plus
+  `outline: none` — it is not a keyboard stop). *Any overlay that closes on focus-out needs
+  every clickable square inch of itself to be able to hold focus.*
+- **§6, measured not eyeballed:** the first cut gave the search row transparent 1px borders
+  on its three unused sides, on the usual "omission ≠ none, hold the box steady" reasoning.
+  Nothing here ever swaps those for a visible border, so all they did was make the bar 36
+  tall where the design draws 34 — and the panel 292 where the design draws 290. Width 0 is
+  the right no-op when no state can bring the border back. *The anti-jitter transparent
+  border is a rule with a reason; when the reason is absent it is just 2px of error.*
+
+🛑 **Four things the design does not say — all routed to Marko Sikirica**
+(https://codaxy.slack.com/archives/D1NJF4TS6):
+
+1. **No placement.** The component exists only on the canvas; it is never drawn over a
+   screen and no prototype step opens it. Centred here (its own name says "Modal"), with
+   **no dimming layer**, because the design draws none.
+2. **Two widths, and one off-grid gap.** The reusable master is 375, the drawn copy 535 —
+   both raw numbers, no variable. The drawn copy wins. The gap between the search bar and
+   the results region is a raw 10, which is not a step on the DS's own spacing scale
+   (…4, 8, 12…); snapped to 8, the panel's own inset, so the panel is 288 tall where the
+   node draws 290. The 2px is reported rather than preserved.
+3. **No results and no empty state.** The lower two-thirds is a blank 230-tall region with
+   a hairline over it. Reproduced exactly that way and opened as a slot; nothing invented,
+   which is also what #47 asks for.
+4. **P6 — the search row has ONE state drawn, empty and at rest.** No hover and no focus,
+   and no label or placeholder text either. Covered: the DS Input's own `strong/background`
+   hover fill without its shadow (the row has no box to lift), an `aria-label` so the field
+   has a name that is read out without inventing visible words, and — see below — the caret
+   rather than a ring for focus. The `Clear` and ✕ buttons need no flag — DS Buttons on the
+   reconciled "Subtle" styling, states from the themed widget.
+
+**🛑 P6 precedent — the focus ring is not the only way to satisfy the focus rule.** The
+theme ring (`--cx-theme-focus-box-shadow`) was applied to the search row first, per the
+standing "supply the a11y default" answer, and the user rejected it on sight: a hard 2px
+rectangle around a strip that has no box of its own, square-cornered inside a 16px-rounded
+panel, dead-ending into the divider before the ✕. It read as a stray outline, not as focus.
+Dropped, with nothing put in its place. What the rule requires is that a keyboard user can
+always see where they are, and in this panel they can: the field is the only thing focused
+on open and shows a blinking caret, and Tab from it lands on `Clear` and the ✕, which carry
+the DS button ring. *Check whether focus is already visible before reaching for the ring —
+on a control that is bare by design, the ring can be the thing that looks broken. The DS
+gap is still reported either way; this changes how it is covered, not whether.*
+
+Also carried as drawn: **`Clear` is always visible**, including over an empty field where
+it does nothing. Hiding it when there is nothing to clear is the more usual behaviour and
+is not what the node shows.

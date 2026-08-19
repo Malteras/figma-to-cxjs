@@ -10,6 +10,7 @@ import { AppLayout } from "../components/app-layout";
 import { Notifications } from "../components/notifications";
 import { DS_PLACEHOLDER_ROWS } from "../components/notifications-dropdown";
 import { SearchButton } from "../components/search-button";
+import { SearchOverlay } from "../components/search-overlay";
 import { AppController } from "./controller";
 import { $m } from "./model";
 import { ProductNav } from "./navigation";
@@ -109,13 +110,42 @@ export const App = createFunctionalComponent(() => (
                             items={DS_PLACEHOLDER_ROWS}
                             open={$m.$app.notificationsOpen}
                         />
-                        <SearchButton />
+                        {/*
+                            The button OPENS the panel; it does not toggle it. Pressing
+                            it while the panel is up pulls focus off the panel, and a
+                            panel that closes when focus leaves it has already shut
+                            itself by the time the click lands — so a toggle would find
+                            the flag clear and re-open the thing the click was meant to
+                            close. The App Layout's navigation chevron works around that
+                            by reading the state at press time, because it is genuinely
+                            a two-way toggle. This is not: it is an "open search"
+                            affordance, and the panel has three ways of its own to close
+                            (Escape, a click outside, its own ✕).
+                        */}
+                        <SearchButton
+                            onClick={(_e, { store }) => {
+                                store.set($m.$app.searchOpen, true);
+                            }}
+                        />
                     </div>
                 </div>
             }
         >
             <ContentPlaceholder name={socket.body} />
         </AppLayout>
+
+        {/*
+            The search panel (#47). It floats over the middle of the page rather than
+            hanging off the button, so it sits beside the frame rather than inside it —
+            it is not part of any one screen, and it is reachable from every address
+            because it is declared out here, above the address table.
+
+            It draws nothing at all until the flag is set.
+        */}
+        <SearchOverlay
+            open={$m.$app.searchOpen}
+            query={$m.$app.searchQuery}
+        />
 
         {/*
             The address table. It draws nothing here — whichever entry matches fills

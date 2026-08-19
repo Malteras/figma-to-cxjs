@@ -20,6 +20,7 @@ import { PaginationShowcase } from "./entries/pagination";
 import { PanelHeaderShowcase } from "./entries/panel-header";
 import { RadioShowcase } from "./entries/radio";
 import { SearchButtonShowcase } from "./entries/search-button";
+import { SearchOverlayShowcase } from "./entries/search-overlay";
 import { SectionShowcase } from "./entries/section";
 import { SliderShowcase } from "./entries/slider";
 import { SwitchShowcase } from "./entries/switch";
@@ -117,6 +118,9 @@ export const showcaseEntries: ShowcaseEntry[] = [
     // Nav label keeps the Figma name ("Spotlight"); the code is named after the widget it
     // is actually made of (`SearchButton`) — see components/search-button/model.ts.
     { id: "search-button", label: "Spotlight", section: "Components", dsPage: "Layout", component: SearchButtonShowcase },
+    // The panel that button opens. Nav label keeps the Figma name ("Spotlight Modal");
+    // the code is named after what it is — see components/search-overlay/model.ts.
+    { id: "search-overlay", label: "Spotlight Modal", section: "Components", dsPage: "Layout", component: SearchOverlayShowcase },
     // The DS layer is misspelled "User Manu"; the typo is not carried anywhere the user
     // can see it — the model doc records the DS spelling for traceability instead.
     { id: "user-menu", label: "User Menu", section: "Components", dsPage: "Layout", component: UserMenuShowcase },

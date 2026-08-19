@@ -83,6 +83,28 @@ export interface AppModel {
          */
         notificationsOpen: boolean;
         /**
+         * The search panel, open or closed (#47).
+         *
+         * Here rather than inside the panel for the same reason every other flag on this
+         * list is: a component that owns its open state privately gets an isolated
+         * sub-store, and the button that opens it lives somewhere else entirely — up in
+         * the header strip, while the panel floats over the middle of the page. One flag
+         * in the app's own store is what lets those two find each other, and it is also
+         * what a keyboard shortcut would reach for when the button's "⌘K" hint is made
+         * real.
+         */
+        searchOpen: boolean;
+        /**
+         * What has been typed into the search panel (#47).
+         *
+         * Kept beside the open flag rather than inside the panel because the moment
+         * anything real is searched, whatever does the searching has to be able to read
+         * it. Nothing reads it today — there is no backend and no data here, and results
+         * are explicitly out of scope — so it goes in and comes back out again when
+         * "Clear" is pressed, and nothing else happens.
+         */
+        searchQuery: string;
+        /**
          * Open/closed flag for each collapsible group in the sidebar — today just
          * Resource modeling, the only group the DS draws.
          *

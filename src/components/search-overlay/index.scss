@@ -1,0 +1,180 @@
+@use "../../_tokens" as *;
+
+// Catalog Search Overlay — DS "Spotlight Modal" (2452:12843), the panel the header's
+// search button opens. Kind-3 catalog component composing cx `Window` + `TextField` +
+// two `Button`s (see index.tsx / model.ts).
+//
+// The floating surface itself is NOT styled here. Its translucent fill, 14px backdrop
+// blur, elevation/50 shadow, 1px inner highlight and radius/md corners are the app-wide
+// reconciliation of the cx Window (theme/maps/window.scss + theme/overrides/window.scss),
+// shared with every other overlay in the app. Re-declaring any of it here would fork
+// this panel from the rest of them.
+//
+// What belongs in here is the panel's own box, the search row, and the results region.
+
+.searchoverlay {
+    // ⚠️ UNBOUND IN THE DS, and the design gives TWO different answers: the reusable
+    // master is 375 wide, the copy actually drawn is 535. Both are raw numbers typed
+    // onto the box, so there is no token to reach for. The drawn copy wins; the
+    // disagreement is reported to the designer (see model.ts).
+    width: 535px;
+
+    // Centred on the page, in CSS rather than by the widget.
+    //
+    // cx `Window` has a `center` prop, and it does not work for this panel: it measures
+    // the panel once, as it is being put on the page, and writes the answer into the
+    // element as a fixed position. This panel is not its full width yet at that moment,
+    // so it lands measurably off-centre — and having been written as a fixed position,
+    // it stays where it landed when the browser window is resized.
+    //
+    // The four zero edges plus automatic margins is the old, boring way of centring a
+    // floating box, and it has neither problem: the browser does the arithmetic, at the
+    // real size, again on every resize. `max-content` for the height because the panel
+    // is as tall as its contents; without it the zero top and bottom edges would stretch
+    // it to the full height of the window.
+    inset: 0;
+    margin: auto;
+    height: max-content;
+
+    // The node's space/20 inset all round. cx `Window` would otherwise apply its own
+    // generic inset, which is why `pad` is turned off on the widget.
+    padding: $space-20;
+}
+
+// The panel's two rows — the search bar over the results region.
+//
+// A wrapper of this component's own rather than laying out on cx's body element: the
+// body is cx's to own, and one element here keeps the gap and the column in this file's
+// vocabulary instead of reaching into the widget's internals.
+.searchoverlay_frame {
+    display: flex;
+    flex-direction: column;
+
+    // ⚠️ UNBOUND AND OFF-GRID IN THE DS — the node puts 10 here, as a raw number rather
+    // than a variable, and 10 is not a step on the DS's own spacing scale (…4, 8, 12…).
+    // Snapped to the nearest step that is, which is also the panel's own 8px inset, so
+    // the whole box reads as one measurement. The panel comes out 288 tall where the
+    // node draws 290; the 2px is reported to the designer with the widths.
+    gap: $space-20;
+}
+
+// The top bar — the search row, then the close ✕.
+//
+// `stretch`, not `center`: the search row carries the hairline that separates it from
+// the ✕, and that line has to run the full height of the bar. The row centres its own
+// contents.
+.searchoverlay_topbar {
+    display: flex;
+    align-items: stretch;
+    gap: $space-05;
+}
+
+// The search row itself — bare, exactly as the node draws it: no fill, no corners, and
+// a border on ONE side only, which is the divider before the close ✕.
+.searchoverlay_search {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+
+    // ⚠️ UNBOUND IN THE DS — the node draws no gap between the magnifier and the text,
+    // because it draws no text. space/10 (4) is borrowed from the search BUTTON that
+    // opens this panel, which is the same glyph beside the same kind of text.
+    gap: $space-10;
+
+    padding-left: $space-20;
+    padding-right: $space-05;
+
+    // §6 omission — everything the DS does NOT draw on this row, said out loud so no
+    // default can leak in: no fill, no corners, and a border on ONE side only.
+    //
+    // The three unused sides are width 0, not a transparent 1px. A transparent border
+    // holds the box's size steady when a state swaps it for a visible one, and nothing
+    // here ever does — neither state below touches the border. Keeping them would just
+    // make the bar 36 tall where the design draws 34.
+    background: none;
+    border-radius: 0;
+    border: 0;
+    border-right: $border-base solid $color-global-border;
+
+    // MANDATORY STATES (pitfalls P6) — the node draws ONE state, the empty resting one.
+    //
+    // Hover: the DS's own Input hover fill, and only the fill. The DS Input pairs that
+    // fill with an elevation/30 shadow, which would be wrong here — this row has no box
+    // of its own to lift off the panel. Supplied rather than skipped, and reported to the
+    // designer (see model.ts).
+    &:hover {
+        background: $color-strong-background;
+    }
+
+    // 🛑 FOCUS IS DELIBERATELY NOT DRAWN HERE — the user's call, and a departure from the
+    // usual "supply the theme's focus ring" answer.
+    //
+    // The ring was built and rejected on sight: a 2px hard-edged rectangle around a strip
+    // that has no box of its own, square-cornered inside a 16px-rounded panel, dead-ending
+    // into the divider before the ✕. It read as a stray outline, not as "the cursor is
+    // here."
+    //
+    // What the rule actually asks for is that a keyboard user can always see where they
+    // are, and here they can without it. The field is the only thing focused when the
+    // panel opens and it shows a blinking text cursor; Tab from there lands on Clear and
+    // the ✕, which draw the DS's own button focus ring. There is no moment where focus is
+    // in this panel and invisible. The missing focus state is still a DS gap and is still
+    // reported (see model.ts) — this is a decision about how to cover it, not a decision
+    // to leave it uncovered.
+}
+
+// The field. `baseClass="searchfield"` on the widget (see index.tsx) means cx writes no
+// styling of its own for it, so there is nothing to strip: it arrives bare and is built
+// up from nothing here.
+//
+// The typed text has no look drawn on the node either — the node draws no text at all —
+// so the DS's own input text tokens are the honest source: the same size, leading and
+// colour every other field in the app uses.
+//
+// The inner element is nested rather than written at the top level. Its class comes from
+// the name given to the widget, so a rule on it standing alone would reach any other
+// field that is ever given the same name — which is exactly the leak the rename was
+// meant to prevent.
+.searchoverlay_field {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+
+    .cxe-searchfield-input {
+        width: 100%;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: $cx-input-color;
+        font-size: $cx-input-font-size;
+        line-height: $cx-input-line-height;
+        font-family: inherit;
+
+        // The row draws the focus ring for the whole control, so the browser's own
+        // outline on the input inside it would be a second ring around the same thing.
+        &:focus {
+            outline: none;
+        }
+    }
+}
+
+// The results region — the design's own empty slot, kept at the height and with the
+// hairline it draws, and filled with nothing.
+//
+// ⚠️ UNBOUND IN THE DS — 230 is a raw number on the node's box. Reported with the widths.
+// There is no data to search in this repo and the design has no results and no empty
+// state, so the region is deliberately blank rather than filled with an invented message
+// (see model.ts).
+.searchoverlay_results {
+    min-height: 230px;
+    border-top: $border-base solid $color-global-border;
+
+    // The region is focusable only so that a click on the blank area is not read as
+    // focus leaving the panel (which would shut it on a click that landed inside it). It
+    // is not a keyboard stop and must not show a ring of its own.
+    &:focus {
+        outline: none;
+    }
+}
