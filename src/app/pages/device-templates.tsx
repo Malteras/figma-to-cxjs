@@ -2,12 +2,13 @@ import { createFunctionalComponent, PureContainer } from "cx/ui";
 
 import { Breadcrumbs } from "../../components/breadcrumbs";
 import { socket } from "../sockets";
+import { Placeholder } from "./placeholder";
 
 /**
  * **Device Templates** — the templates list at `~/resource-modeling/device-templates`.
  *
- * The body is a marked placeholder; #34 builds the real list. The file exists now to
- * prove the second of the trail's shapes, alongside `./devices.tsx`.
+ * The body is a stand-in; #34 builds the real list. The file exists now to prove the
+ * second of the trail's shapes, alongside `./devices.tsx`.
  *
  * ## The trail
  *
@@ -41,8 +42,9 @@ export const DeviceTemplatesPage = createFunctionalComponent(() => (
             items={[{ title: "Resource modeling", text: "Device Templates" }]}
         />
 
-        <div putInto={socket.body} class="p-10">
-            Device Templates — placeholder, see #34.
-        </div>
+        <Placeholder
+            title="Device Templates"
+            note="This screen has not been built yet — see #34."
+        />
     </PureContainer>
 ));
