@@ -338,6 +338,7 @@ accent`) so the ring tracks light/dark — the DS specs a raw `#FFFFFF` there; f
 | `Window` | `--cx-window-background-color`; header has **no** separate fill |
 | `Dropdown` | via the map merge, + `radius/md` |
 | App Layout `Navigation dropdown` | the floating nav panel — inherits the `Dropdown` surface untouched; it adds only its width. **Do not restate the fill on the panel**: an opaque hex there is what kills the see-through |
+| `Spotlight Modal` | the search panel — inherits the `Window` surface untouched; it adds only its box, its search row and its results region. Its search row and its results region are **fill-less at rest**: they sit ON the overlay, they are not a level below it, and a second resting fill there would flatten the see-through. The one fill in the panel is the search row's `strong/background` on hover — the interactive-control tint, not a level |
 | Checkbox check mark | `--cx-checkbox-checked-color` — the tick, over the checked fill |
 | Switch handle | fill **and** border, so it reads as one disc |
 
@@ -369,7 +370,7 @@ semantic accent painted ON a surface, not a rung of the ladder; nothing nests in
 | 20 | `--shadow-20` | App Layout `Main Header` |
 | 30 | `--shadow-30` | Button (neutral idle) — including the Spotlight search button, Input hover/focus, LookupField + its tag chip, `Section`, Tab active, Wizard step badge |
 | 40 | `--shadow-40` | Button hover (Spotlight included), Breadcrumbs floating button, Split Button card, App Layout collapsed header toggle (same DS Floating Button card) |
-| 50 | `--shadow-50` | Window, Dropdown (+ backdrop-blur) — including the App Layout floating navigation panel, which takes the rung from the shared dropdown surface rather than restating it |
+| 50 | `--shadow-50` | Window, Dropdown (+ backdrop-blur) — including the App Layout floating navigation panel and the `Spotlight Modal` search panel, both of which take the rung from the shared surface rather than restating it |
 
 **Also deliberately on NO rung:** `UserMenu`, the sidebar profile row — and for the same
 reason as the Nav Item rows it sits under. The DS gives it no shadow in any of its three
