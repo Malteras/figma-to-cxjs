@@ -3,6 +3,7 @@ import { createFunctionalComponent } from "cx/ui";
 import { Button, PrivateStore } from "cx/widgets";
 
 import { Notifications } from "../../components/notifications";
+import { DS_PLACEHOLDER_ROWS } from "../../components/notifications-dropdown";
 import { Section } from "../../components/section";
 
 /**
@@ -11,9 +12,10 @@ import { Section } from "../../components/section";
  * (`2445:11604`). Mapped as a kind-3 catalog component composing a cx `Button` on
  * `mod="hollow"` (see `components/notifications/model.ts`).
  *
- * Two sections: the **two states of the node** side by side (dot off / dot on), and a
+ * Three sections: the **two states of the node** side by side (dot off / dot on), a
  * **live toggle** so the indicator can be flipped against a store binding — which is
- * how a real app drives it (an unread count reduced to a boolean).
+ * how a real app drives it (an unread count reduced to a boolean) — and the **panel the
+ * bell opens**.
  *
  * MANDATORY STATES (pitfalls P6): the node draws only the resting look, but hover,
  * pressed and focus all come from the themed cx `Button` — the `hollow` map in
@@ -21,14 +23,19 @@ import { Section } from "../../components/section";
  * standard focus ring. No designer flag is needed here (the App Layout's sidebar toggle
  * is in exactly the same position).
  *
- * The DS master is named `Open=False` and the DS ships a separate `Notifications
- * Dropdown` component — the panel behind this bell. It is deliberately out of scope
- * here and tracked as a follow-up to issue #20.
+ * 🛑 **The panel has no real content in the design.** The DS Notifications Dropdown
+ * (`2452:12593`) is four identical rows reading "Menu Label" over "Manu Description",
+ * each with the same settings gear — the generic Menu Item with its factory text left
+ * in. Nothing says what a real notification looks like, and there is no empty state.
+ * Reproduced exactly as drawn, typo and all, and routed to the UI designer (see
+ * `components/notifications-dropdown`).
  */
 const { $local } = createModel<{
     $local: {
         /** drives the demo toggle in the live section */
         unread: boolean;
+        /** open/closed for the panel demo in the last section */
+        panelOpen: boolean;
     };
 }>();
 
@@ -80,6 +87,33 @@ export const NotificationsShowcase = createFunctionalComponent(() => (
                             }}
                         />
                     </div>
+                </div>
+            </PrivateStore>
+        </Section>
+
+        <Section title="The panel it opens">
+            <PrivateStore>
+                <div class="flex flex-col items-start gap-3">
+                    <p class="text-sm text-global-text-subtle">
+                        Hand the bell <code>items</code> and an <code>open</code> flag
+                        and it owns the DS Notifications Dropdown: click to open, then
+                        Escape, a click outside, or a row to close. Hover a row for the
+                        DS tint, or tab into the panel and use ↑/↓ for the teal focus
+                        ring — the rows are cx menu items, already reconciled against
+                        the DS's own four-state Menu Item.
+                    </p>
+                    <p class="text-sm text-global-text-subtle">
+                        The four rows are the design's own placeholders, reproduced
+                        exactly: the same label, the same misspelled description and the
+                        same settings gear on every one. There is no notification design
+                        to build from — that gap is flagged to the designer rather than
+                        filled in here.
+                    </p>
+                    <Notifications
+                        showIndicator
+                        items={DS_PLACEHOLDER_ROWS}
+                        open={$local.panelOpen}
+                    />
                 </div>
             </PrivateStore>
         </Section>

@@ -72,6 +72,17 @@ export interface AppModel {
          */
         navPanelOpen: boolean;
         /**
+         * The header bell's panel, open or closed (#46).
+         *
+         * It sits here rather than inside the bell for the same reason every other flag
+         * on this list does: a component that owns its open state privately gets an
+         * isolated sub-store, and everything inside it — including the unread dot's own
+         * binding — stops being able to see this model. Keeping the flag here also means
+         * something other than a click can reach it later (a keyboard shortcut, or
+         * closing the panel on navigation).
+         */
+        notificationsOpen: boolean;
+        /**
          * Open/closed flag for each collapsible group in the sidebar — today just
          * Resource modeling, the only group the DS draws.
          *

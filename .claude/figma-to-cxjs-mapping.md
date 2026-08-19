@@ -3314,3 +3314,67 @@ draws it" demo) and the component docs recommend it. The provenance note stays i
 `section/model.ts` — the DS still nests neither component in the other, so this must not
 be read BACK into the DS as spec. Nothing about the DS-faithful standalone path changed;
 both forms ship.
+
+### Telco `Notifications Dropdown` (`2452:12593`) — the panel behind the header bell
+
+The four-row panel the bell opens (#46). Mapped as kind-3 `components/notifications-dropdown/`,
+composing cx `Dropdown` + `Menu`/`MenuItem` — almost no new styling, because the node is
+the generic DS `Dropdown` (`2452:12589`) with DS `Menu Item` instances in its content
+slot, and BOTH were already reconciled onto their cx widgets by earlier passes.
+
+- **A master with no instance in the page tree is still findable — dump the Examples page
+  and grep it.** `get_metadata` with no node id lists only `Colors`; the previous pass
+  (#20) recorded "design-context the instance" as the route to a master, but there was no
+  instance of THIS component anywhere near the header. Probing sibling ids fails two
+  different ways (`not found` vs `invalid node selection … visible page`), which is not a
+  signal to read into. What worked: `get_metadata` on the Examples page `0:1` — it
+  overflows the token cap, and the tool **writes the whole dump to a file**. Parse that
+  file (JSON `[{type,text}]`, `\n`-escaped — PowerShell `ConvertFrom-Json`, not `sed`) and
+  grep it for the component name. `2452:12593` sits in its own showcase frame
+  (`2464:7204`) on the Examples page, beside `Spotlight Modal` (`2452:12843`, which is
+  #47's node — noted here so the next ticket does not repeat the hunt).
+  *A component drawn nowhere on a screen is still drawn SOMEWHERE on the canvas.*
+- **The composition was already built — check the theme before writing a line of CSS.**
+  The panel's fill, 14px backdrop blur, `elevation/50` shadow, inner highlight, `radius/md`
+  corners and 0 border come from `theme/maps/dropdown.scss` + `overrides/dropdown.scss`;
+  the row's 8/8 padding, `radius/sm` corners, hover tint, current-row fill and teal focus
+  ring from `theme/maps/menu.scss` + `overrides/menu.scss`. The whole component's SCSS is
+  TWO rules — the panel width and the row gap. *When the DS composes two components you
+  have already reconciled, the new work is the composition, not the styling.*
+- **P6 is satisfied by the widget, so no state flag.** The node draws only the resting
+  row, but the themed `MenuItem` carries the DS's own four Menu Item states, reconciled
+  per-variant when the Menu landed. Verified live: hover tint, Tab into the first row →
+  DS teal ring + active fill, ↑/↓ moves the cursor, Escape closes and returns focus to the
+  bell, a click outside dismisses, a row click closes.
+- **`itemPadding={false}` is CARGO here — measure before copying a prop across.** The Menu
+  showcase passes it and documents that leaving it on stacks a second inset. Measured on
+  this panel it changes nothing: the row renders at exactly 8px with cx's padding class
+  still applied, because the map's `default.padding` wins. Dropped rather than carried
+  (it also needs an `as any` — cx declares the prop `string`, the widget reads
+  `string | boolean`). *A prop that a sibling component needs is not automatically a prop
+  this one needs; the rendered box is the arbiter.*
+- **The DS `cx-dropdown/padding` 8 is NOT in the global reconciliation** — `maps/dropdown.scss`
+  carries only background + radius. Applied scoped to this panel instead: `.cxb-dropdown`
+  is the one surface every overlay renders into, several of which already pad their own
+  contents, so padding them all from underneath would double up somewhere unrelated.
+  Widening it is a job for an audit of those overlays together.
+
+**🛑 Two gaps routed to the UI designer (Marko Sikirica, https://codaxy.slack.com/archives/D1NJF4TS6):**
+
+1. **There is no notification design at all.** The panel is four IDENTICAL rows reading
+   "Menu Label" over "Manu Description", each carrying the same Settings gear — the
+   generic Menu Item with its factory text left in. Nothing says what a real
+   notification's title, body, timestamp, read/unread mark or dismiss control look like;
+   there is no empty state and no "mark all read". Reproduced EXACTLY as drawn and
+   invented nothing, misspelling included ("Manu", the same slip the DS makes in "User
+   Manu") — correcting the wording would quietly tidy the gap away. The rows ship as
+   `DS_PLACEHOLDER_ROWS`, one exported constant, so there is a single thing to delete when
+   the real design arrives.
+2. **The node's fixed 298px height is not copied.** It centres four 54px rows in a 298 box,
+   leaving ~60px of dead space under the last row. Same shape of oversight as the empty
+   42px band on the DS Devices frame that #31 deliberately made impossible to copy, so the
+   panel sizes to its rows (238) instead.
+
+Also new: the DS **Settings** glyph (`43:3215`) registered as `icons/settings` — a NEW cx
+name, no widget reads it internally. It is the DS's placeholder choice on all four rows,
+not a chosen glyph, and is the first thing that changes when gap 1 is answered.

@@ -8,6 +8,7 @@ import { ContentPlaceholder, RedirectRoute, Route } from "cx/widgets";
 import logoUrl from "../assets/logo.svg";
 import { AppLayout } from "../components/app-layout";
 import { Notifications } from "../components/notifications";
+import { DS_PLACEHOLDER_ROWS } from "../components/notifications-dropdown";
 import { SearchButton } from "../components/search-button";
 import { AppController } from "./controller";
 import { $m } from "./model";
@@ -60,8 +61,12 @@ import { socket } from "./sockets";
  * the logo is the designer's own SVG export of the DS `Logo` (`653:2080` in the aside
  * head), dropped into `assets/` and rendered at the 136×19 the DS draws it at. The bell
  * and the search button are real and are placed in the DS's own order (bell first,
- * search outermost, matching the header node's x=1168 / x=1212); the panels they open
- * are #46 and #47.
+ * search outermost, matching the header node's x=1168 / x=1212). The bell now opens its
+ * panel too (#46); the search overlay is still #47.
+ *
+ * The bell's rows are the design's own placeholders, because the design has no real
+ * notification in it — reproduced exactly rather than invented, and flagged to the
+ * designer (`components/notifications-dropdown`).
  */
 export const App = createFunctionalComponent(() => (
     <PureContainer controller={AppController}>
@@ -87,13 +92,17 @@ export const App = createFunctionalComponent(() => (
 
                     <div class="ml-auto flex items-center gap-2">
                         {/*
-                            No `showIndicator` — the dot means "you have unread
+                            Still no `showIndicator` — the dot means "you have unread
                             notifications", and the app has no notification data at
                             all. The catalog sets it to demo the variant; painting it
-                            here would be a lie. #46 binds it once there is something
-                            to bind it to.
+                            here would be a lie. The panel's rows are the design's own
+                            placeholders (see `components/notifications-dropdown`),
+                            which is not the same as having something unread.
                         */}
-                        <Notifications />
+                        <Notifications
+                            items={DS_PLACEHOLDER_ROWS}
+                            open={$m.$app.notificationsOpen}
+                        />
                         <SearchButton />
                     </div>
                 </div>
