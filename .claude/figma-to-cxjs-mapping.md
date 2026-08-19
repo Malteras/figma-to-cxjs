@@ -3365,11 +3365,21 @@ slot, and BOTH were already reconciled onto their cx widgets by earlier passes.
    "Menu Label" over "Manu Description", each carrying the same Settings gear — the
    generic Menu Item with its factory text left in. Nothing says what a real
    notification's title, body, timestamp, read/unread mark or dismiss control look like;
-   there is no empty state and no "mark all read". Reproduced EXACTLY as drawn and
-   invented nothing, misspelling included ("Manu", the same slip the DS makes in "User
-   Manu") — correcting the wording would quietly tidy the gap away. The rows ship as
-   `DS_PLACEHOLDER_ROWS`, one exported constant, so there is a single thing to delete when
-   the real design arrives.
+   there is no empty state and no "mark all read". Reproduced as drawn and invented
+   nothing. The rows ship as `DS_PLACEHOLDER_ROWS`, one exported constant, so there is a
+   single thing to delete when the real design arrives.
+   - **One word departs from the node, on the user's call: "Manu Description" → "Menu
+     Description".** The first cut kept the misspelling on the reasoning that correcting
+     it would tidy the gap away; the user overruled that — fix it in the app, not in
+     Figma. It is also the consistent answer, because the repo already does exactly this
+     with the SAME slip: the DS layer is "User Manu" and the code is `user-menu` /
+     `UserMenu`, with nothing user-facing carrying the typo. *A DS typo is a DS bug, not a
+     spec; copying it faithfully is not fidelity. The gap is kept visible by the four
+     identical rows and the flag, not by a misspelled word.*
+   - This leaves the app **knowingly disagreeing with the design file**, so it is
+     recorded here and routed back rather than left as a silent fix — same handling as the
+     "Device Templates" sidebar row (`app/navigation.tsx`). Anyone diffing the panel
+     against Figma will find this word and must not "correct" it back.
 2. **The node's fixed 298px height is not copied.** It centres four 54px rows in a 298 box,
    leaving ~60px of dead space under the last row. Same shape of oversight as the empty
    42px band on the DS Devices frame that #31 deliberately made impossible to copy, so the

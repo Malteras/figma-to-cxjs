@@ -21,7 +21,7 @@ const ANCHOR_SELECTOR = ".notifications";
 
 /**
  * 🛑 **What the design actually draws in this panel** — four identical rows, reproduced
- * verbatim, invented nothing.
+ * as drawn apart from one corrected misspelling (below), inventing nothing.
  *
  * There is no notification design. The DS panel (`2452:12593`) is the generic Menu Item
  * with its factory text still in it: the same label, the same description and the same
@@ -29,9 +29,17 @@ const ANCHOR_SELECTOR = ".notifications";
  * timestamp, read/unread mark or dismiss control look like; there is no empty state and
  * no "mark all read".
  *
- * The misspelling is the design's, not a typo here — the DS writes "Manu Description",
- * the same slip it makes in "User Manu". Correcting it would quietly tidy the gap away;
- * leaving it makes the gap visible to anyone who opens the panel.
+ * **One word is deliberately NOT what the design says.** The DS writes "Manu
+ * Description" — the same misspelling of "Menu" it makes in "User Manu" — and the second
+ * line here reads "Menu Description" instead. The user called it a typo to fix in the
+ * app, and the repo already treats that exact slip this way everywhere else: the profile
+ * row is `user-menu` / `UserMenu` in code while the DS layer is still "User Manu".
+ * Nothing user-facing carries the misspelling.
+ *
+ * **That leaves the app knowingly disagreeing with the design file**, so it has to go
+ * back to the designer rather than sit here as a silent fix — same as the sidebar's
+ * "Device Templates" row (see `app/navigation.tsx`). Until the file is corrected, anyone
+ * diffing this panel against Figma will find this word and must not "correct" it back.
  *
  * **Routed to the UI designer, Marko Sikirica**
  * (https://codaxy.slack.com/archives/D1NJF4TS6).
@@ -41,10 +49,10 @@ const ANCHOR_SELECTOR = ".notifications";
  * own and never touches this.
  */
 export const DS_PLACEHOLDER_ROWS: NotificationItem[] = [
-    { id: "1", title: "Menu Label", description: "Manu Description" },
-    { id: "2", title: "Menu Label", description: "Manu Description" },
-    { id: "3", title: "Menu Label", description: "Manu Description" },
-    { id: "4", title: "Menu Label", description: "Manu Description" },
+    { id: "1", title: "Menu Label", description: "Menu Description" },
+    { id: "2", title: "Menu Label", description: "Menu Description" },
+    { id: "3", title: "Menu Label", description: "Menu Description" },
+    { id: "4", title: "Menu Label", description: "Menu Description" },
 ];
 
 /**

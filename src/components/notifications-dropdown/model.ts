@@ -42,11 +42,12 @@ import { ClassProp } from "cx/src/core";
  * state and no "mark all read".
  *
  * Nothing is invented to fill that in. The component takes whatever rows it is handed
- * and draws them exactly as the DS draws a row; the app currently hands it the DS's own
- * four placeholders verbatim, typo included ("Manu", which is the same misspelling the
- * DS makes in "User Manu"). **This is routed to the UI designer, Marko Sikirica**
- * (https://codaxy.slack.com/archives/D1NJF4TS6) — see the finding logged in
- * `.claude/figma-to-cxjs-mapping.md`.
+ * and draws them exactly as the DS draws a row; the app hands it the DS's own four
+ * placeholders, with the one word the DS misspells put right — "Menu Description", not
+ * "Manu". See `./index.tsx` for why that correction is made in the app and not left to
+ * the design file. **Both this and the missing notification design are routed to the UI
+ * designer, Marko Sikirica** (https://codaxy.slack.com/archives/D1NJF4TS6) — see the
+ * finding logged in `.claude/figma-to-cxjs-mapping.md`.
  *
  * ## Why a `Menu`, when the Split Button's panel deliberately is not one
  *
@@ -61,7 +62,7 @@ export interface NotificationItem {
     id: string;
     /** the row's heading — the DS "Menu Label" line, medium weight */
     title: string;
-    /** the line under it — the DS "Manu Description" line, regular weight and subtler */
+    /** the line under it — the DS's second line, regular weight and subtler */
     description: string;
     /**
      * registered icon name for the row's leading glyph; defaults to the DS's own

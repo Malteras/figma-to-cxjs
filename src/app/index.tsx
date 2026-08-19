@@ -92,14 +92,20 @@ export const App = createFunctionalComponent(() => (
 
                     <div class="ml-auto flex items-center gap-2">
                         {/*
-                            Still no `showIndicator` — the dot means "you have unread
-                            notifications", and the app has no notification data at
-                            all. The catalog sets it to demo the variant; painting it
-                            here would be a lie. The panel's rows are the design's own
+                            `showIndicator` is ON so the red dot can be SEEN on a real
+                            screen — asked for, and the only way to look at it outside
+                            the catalog. It is not driven by anything: the app has no
+                            notification data, and the panel's rows are the design's own
                             placeholders (see `components/notifications-dropdown`),
                             which is not the same as having something unread.
+
+                            So it is a hardcoded `true`, and it has to STOP being one the
+                            moment real notifications exist — a dot that is always lit
+                            says "unread" forever and trains people to ignore it. Bind it
+                            to the unread count then.
                         */}
                         <Notifications
+                            showIndicator
                             items={DS_PLACEHOLDER_ROWS}
                             open={$m.$app.notificationsOpen}
                         />

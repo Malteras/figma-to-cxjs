@@ -27,8 +27,9 @@ import { Section } from "../../components/section";
  * (`2452:12593`) is four identical rows reading "Menu Label" over "Manu Description",
  * each with the same settings gear — the generic Menu Item with its factory text left
  * in. Nothing says what a real notification looks like, and there is no empty state.
- * Reproduced exactly as drawn, typo and all, and routed to the UI designer (see
- * `components/notifications-dropdown`).
+ * Reproduced as drawn apart from the DS's misspelling of "Menu", which is put right here
+ * exactly as it is for the User Menu row. Both the missing design and the corrected word
+ * are routed to the UI designer (see `components/notifications-dropdown`).
  */
 const { $local } = createModel<{
     $local: {
@@ -103,11 +104,13 @@ export const NotificationsShowcase = createFunctionalComponent(() => (
                         the DS's own four-state Menu Item.
                     </p>
                     <p class="text-sm text-global-text-subtle">
-                        The four rows are the design's own placeholders, reproduced
-                        exactly: the same label, the same misspelled description and the
-                        same settings gear on every one. There is no notification design
-                        to build from — that gap is flagged to the designer rather than
-                        filled in here.
+                        The four rows are the design's own placeholders: the same label,
+                        the same description and the same settings gear on every one.
+                        There is no notification design to build from — that gap is
+                        flagged to the designer rather than filled in here. The one
+                        change is the spelling: the design writes &ldquo;Manu
+                        Description&rdquo;, and that word is put right here, exactly as
+                        it is for the User Menu row.
                     </p>
                     <Notifications
                         showIndicator
