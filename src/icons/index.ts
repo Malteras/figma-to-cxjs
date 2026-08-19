@@ -100,3 +100,11 @@ import "./chevron-up";
 import "./package";
 import "./table";
 import "./compass";
+// `settings` is a NEW name (cx ships no gear), a real DS icon on the Icons page `41:68`
+// ("Settings" `43:3215`), so this registers rather than overrides — the glyph on every
+// row of the notifications panel (`2452:12593`). It is the DS's own placeholder there:
+// the panel was drawn from the generic Menu Item and all four rows carry the same gear,
+// which is not what a notification looks like (flagged to the designer, see
+// `components/notifications-dropdown/model.ts`). No cx widget renders `settings`
+// internally, so registering it has no app-wide side effect.
+import "./settings";

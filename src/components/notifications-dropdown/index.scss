@@ -1,0 +1,55 @@
+@use "../../_tokens" as *;
+
+// Catalog Notifications Dropdown — DS "Notifications Dropdown" (2452:12593), the panel
+// the header bell opens. Kind-3 catalog component composing cx `Dropdown` + `Menu`
+// (see index.tsx / model.ts).
+//
+// Almost nothing about this panel is styled here, and that is the point. The DS panel is
+// the generic DS Dropdown surface with DS Menu Items inside it, and BOTH were already
+// reconciled onto their cx widgets app-wide:
+//
+//   • the translucent fill, 14px backdrop blur, elevation/50 shadow, 1px inner highlight,
+//     radius/md corners and 8px pad  →  theme/maps/dropdown.scss + overrides/dropdown.scss
+//   • the row's 8/8 padding, radius/sm corners, hover tint, current-row fill and teal
+//     focus ring                     →  theme/maps/menu.scss + overrides/menu.scss
+//
+// Re-declaring any of that here would fork this panel from every other overlay in the
+// app. Only the two things the DS states about THIS panel specifically belong in here.
+
+// The panel's width. 230 is the node's own box (214 of content inside the surface's 8px
+// pad on each side).
+//
+// ⚠️ UNBOUND IN THE DS — 230 is a raw number on the node, not a variable, so there is no
+// token to reach for and a literal is the honest way to write it. Reported to the
+// designer alongside the missing notification content (see model.ts); same situation as
+// the App Layout's 200px aside width. A round px, so it stays a number a person would
+// choose.
+.notificationsdropdown {
+    width: 230px;
+
+    // The DS surface's own 8px inset (`cx-dropdown/padding`), which the rows sit inside
+    // — 230 of panel around 214 of content.
+    //
+    // Scoped to this panel rather than added to the global `.cxb-dropdown`
+    // reconciliation, even though the DS states it on the shared Dropdown. Every overlay
+    // in the app renders into that one surface — Select, the date pickers, menu submenus
+    // — and several of them already pad their own contents, so padding them all from
+    // underneath would double up somewhere unrelated. Widening it is a job for whoever
+    // audits those overlays together, not a side effect of this panel.
+    padding: $cx-dropdown-padding;
+}
+
+// Row rhythm — space/05 (2px) between rows, per the node's content slot. cx's vertical
+// Menu stacks its items with no gap of its own, so the column is declared here rather
+// than nudged with margins.
+//
+// ⚠️ The panel is NOT given the node's fixed 298px height. The node draws four 54px rows
+// centred in a 298 box, which leaves ~60px of dead space under the last row — the same
+// kind of oversight as the empty band on the DS Devices frame, which #31 deliberately
+// made impossible to copy. It sizes to its rows instead. Reported to the designer with
+// the missing notification content (see index.tsx).
+.notificationsdropdown_list {
+    display: flex;
+    flex-direction: column;
+    gap: $space-05;
+}

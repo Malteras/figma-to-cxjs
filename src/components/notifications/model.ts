@@ -1,8 +1,11 @@
 // BooleanProp/StringProp come from `cx/ui` (the BUILD copy), NOT `cx/src/core`: the
 // JSX widget configs resolve to `cx/build/ui/Prop`, and the two declaration copies are
 // structurally incompatible to TypeScript.
+import { AccessorChain } from "cx/data";
 import { BooleanProp, StringProp } from "cx/ui";
 import { ClassProp } from "cx/src/core";
+
+import { NotificationItem } from "../notifications-dropdown/model";
 
 /**
  * Types for the catalog **Notifications** — the DS "Notifications" component set
@@ -33,12 +36,27 @@ import { ClassProp } from "cx/src/core";
  * ring). So P6 is satisfied by the widget and there is **no designer flag** here —
  * exactly the situation the App Layout toggle is already in.
  *
- * ## Scope — decided with the user
+ * ## The panel behind the bell
  *
- * The DS master is named `Open=False`, so the set has a second variant, and the DS
- * ships a separate `Notifications Dropdown` component: a panel of notifications behind
- * this bell. **Not built here** — it is its own DS component needing its own node
- * inspection, and it is tracked as a follow-up to issue #20.
+ * The DS master is named `Open=False`, so the set has a second variant, and the DS ships
+ * a separate `Notifications Dropdown` component (`2452:12593`) — a panel of rows behind
+ * this bell. That panel is its own catalog component
+ * (`components/notifications-dropdown`, #46); this file only opens it.
+ *
+ * Opening it is optional. Hand this component {@link NotificationsProps.items} and
+ * {@link NotificationsProps.open} and the bell owns the panel: clicking flips the flag,
+ * and the panel closes itself on Escape, on a click outside, and on a row. Hand it
+ * neither and it is exactly the bare button it has always been, firing only
+ * {@link NotificationsProps.onClick}. Both are real uses — the bell is placed on its own
+ * in the catalog and with its panel in the app shell.
+ *
+ * **The open flag is the caller's, not a private one.** A `PrivateStore` here would look
+ * tidier, but it isolates everything inside it from the surrounding model — and
+ * {@link NotificationsProps.showIndicator} is normally bound to app state sitting in
+ * exactly that model, so the dot would silently stop reading. (The same trap the sidebar's
+ * collapsible group hit; see the app model's note on `navGroups`.) The flag belongs beside
+ * the app's other shell-UI flags anyway, where a keyboard shortcut or a route change can
+ * reach it.
  *
  * ## Accessibility
  *
@@ -72,7 +90,25 @@ export interface NotificationsProps {
      * `"unread"` — so the button reads "Notifications unread".
      */
     indicatorLabel?: StringProp;
-    /** click handler — opens the caller's notifications surface */
+    /**
+     * The rows of the panel this bell opens. Omit it and the bell opens nothing — it is
+     * just a button firing {@link onClick}.
+     *
+     * Pass it together with {@link open}; one without the other draws no panel, because
+     * the rows have nowhere to be shown and the flag has nothing to show.
+     */
+    items?: NotificationItem[];
+    /**
+     * TWO-WAY bound open flag for the panel (a typed accessor chain, e.g.
+     * `$m.$app.notificationsOpen`). Typed `AccessorChain` rather than a plain boolean
+     * because the bell writes it on click and the panel writes it back when it dismisses
+     * itself.
+     */
+    open?: AccessorChain<boolean>;
+    /**
+     * click handler for the bell itself. Fires whether or not a panel is attached, so a
+     * caller can mark notifications seen on the same click that opens them.
+     */
     onClick?: (e: any, instance: any) => void;
     /** extra class on the wrapper */
     className?: ClassProp;
