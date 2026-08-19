@@ -1,4 +1,5 @@
-import { ChildNode } from "cx/ui";
+import { AccessorChain } from "cx/data";
+import { ChildNode, StringProp } from "cx/ui";
 import { ClassProp } from "cx/src/core";
 
 /**
@@ -32,10 +33,25 @@ import { ClassProp } from "cx/src/core";
 export type TagMod = "positive" | "warning" | "danger";
 
 export interface TagProps {
-    /** the tag label (DS "Label"). */
-    text: string;
-    /** DS `Mod` variant — the tag's semantic colour. Omit for the neutral `Default`. */
-    mod?: TagMod;
+    /**
+     * the tag label (DS "Label").
+     *
+     * Reactive (`StringProp`), because a status chip almost always reads its word off a
+     * record — the device screen's Status tag says whatever the device the address
+     * points at says. A plain literal still works and is what the showcase passes.
+     */
+    text: StringProp;
+    /**
+     * DS `Mod` variant — the tag's semantic colour. Omit for the neutral `Default`.
+     *
+     * Takes a store binding as well as a literal, because a status chip's colour
+     * usually travels with the thing it is labelling: the device screen reads both the
+     * word and its colour off the device record, and both have to change together when
+     * the address points somewhere else. That works without any special handling —
+     * `class` is a structured prop, so cx resolves a binding sitting inside the class
+     * array the same way it resolves one on any other prop.
+     */
+    mod?: TagMod | AccessorChain<TagMod | undefined>;
     /**
      * leading glyph. Defaults to the DS status `dot-circle` (a solid disc in the mod's
      * text colour); pass a node to override it (e.g. `<Icon name="check" />`).

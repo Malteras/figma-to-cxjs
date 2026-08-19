@@ -186,6 +186,30 @@
     min-width: 0;
 }
 
+// The header card's second row — the DS `Main Header Content` (1386:2968) wrapping
+// `Main Header Slot` (781:1427), where a page's heading block goes.
+//
+// The node stacks three space/20 steps here: 8px below the header row, then the
+// hairline, then 8px above the slot's content. The first is written as a MARGIN so the
+// gap sits outside the border rather than inside it — one element instead of the node's
+// two, same rendering.
+//
+// `:empty` is load-bearing, not tidying. Every screen hands the frame a
+// `ContentPlaceholder` for this region whether it fills it or not, so the wrapper is
+// always here; when nothing filled it the placeholder renders no children at all and
+// the whole row — margin, hairline and padding — must vanish with it. The DS `Devices`
+// frame leaves an empty band in exactly this spot, which is an oversight; collapsing
+// makes it impossible to copy by accident (see ../../app/sockets.ts).
+.applayout_headercontent {
+    margin-top: $space-20;
+    padding-top: $space-20;
+    border-top: $border-base solid $color-global-border;
+
+    &:empty {
+        display: none;
+    }
+}
+
 // Page body — the DS `Main Content` slot, which carries no padding of its own; spacing
 // is the page's business. This is the scroll container.
 .applayout_content {

@@ -28,7 +28,12 @@ export const Tag = createFunctionalComponent(
     ({ text, mod, icon, className }: TagProps) => (
         <div class={[mod, "tag"]} className={className}>
             {icon ?? <span class="tag_dot" aria-hidden="true" />}
-            <span class="tag_label">{text}</span>
+            {/*
+                `text=` rather than a child: the label may be a store binding (a status
+                read off a record), and a binding handed in as a CHILD is a config object
+                cx would try to render as a widget rather than a value to print.
+            */}
+            <span class="tag_label" text={text} />
         </div>
     ),
 );

@@ -37,11 +37,16 @@ import { socket } from "./sockets";
  * The redirect is a `replaceState`, not a push, so a stale link does not leave a dead
  * address sitting in the history for the back button to return to.
  *
- * ## Two holes with names on them
+ * ## Three holes with names on them
  *
- * The frame opens two labelled holes and fills neither: one at the left end of the top
- * strip for the crumb trail, one under the strip for the screen itself. What a hole is
- * and why there are two is written down once, in `./sockets.ts`.
+ * The frame opens three labelled holes and fills none of them: one at the left end of
+ * the top strip for the crumb trail, one below that trail inside the same card for the
+ * screen's heading block, and one under the whole strip for the screen itself. What a
+ * hole is and why there are three is written down once, in `./sockets.ts`.
+ *
+ * The heading hole is the newest (#52) and the one that says most about the shape: a
+ * screen with no heading puts nothing in it and it collapses to nothing, so the seven
+ * screens that predate it are untouched and look exactly as they did.
  *
  * The address table sits BESIDE the frame rather than inside it, and that is a
  * readability call, not a requirement — a screen can reach a hole from anywhere in the
@@ -52,9 +57,10 @@ import { socket } from "./sockets";
  *
  * ## What is still a placeholder
  *
- * Every screen behind the addresses below says on itself that it has not been built yet
- * (#32–#38, #52). Each one is its own file now (#45), with its own crumb trail in the
- * right shape and its own sidebar row lighting up — only the content is missing.
+ * One screen behind the addresses below is real — a single device (#52). Every other one
+ * says on itself that it has not been built yet (#32–#38). Each is its own file (#45),
+ * with its own crumb trail in the right shape and its own sidebar row lighting up — only
+ * the content is missing.
  *
  * The sidebar is real: the product tree lives in `navigation.tsx` and lights its own row
  * from the address. One config feeds both the sidebar and the floating panel it becomes
@@ -129,6 +135,12 @@ export const App = createFunctionalComponent(() => (
                         />
                     </div>
                 </div>
+            }
+            headerContent={
+                // The heading block's hole, inside the same card as the trail and
+                // below it. A screen with no heading puts nothing here and the row
+                // collapses to nothing — no band, no hairline (#52).
+                <ContentPlaceholder name={socket.heading} />
             }
         >
             <ContentPlaceholder name={socket.body} />

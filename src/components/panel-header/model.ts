@@ -1,6 +1,6 @@
 import { AccessorChain, createModel } from "cx/data";
 import { ClassProp } from "cx/src/core";
-import { ChildNode } from "cx/ui";
+import { ChildNode, StringProp } from "cx/ui";
 
 /**
  * Types for the catalog **Panel Header** — the Telco DS "Panel Header" set (file
@@ -35,10 +35,24 @@ import { ChildNode } from "cx/ui";
  *    (§7), held per instance in a `PrivateStore` as `$local.collapsed`.
  */
 export interface PanelHeaderProps {
-    /** the large heading text (DS `page heading`, text/title/md) */
-    title?: string;
-    /** the small grey line under the heading (DS `page subheading`, text/label/md) */
-    subtitle?: string;
+    /**
+     * the large heading text (DS `page heading`, text/title/md).
+     *
+     * Reactive (`StringProp`), because the commonest real use is a heading that NAMES
+     * A RECORD — the device screen's title is whichever device the address points at,
+     * and it has to follow the address without the header being rebuilt. A plain
+     * literal still works and is what the showcase passes.
+     *
+     * ⚠️ The layer is dropped when this prop is ABSENT, which is a build-time test of
+     * whether it was passed at all — not of what it currently holds. An accessor chain
+     * is a proxy object and always truthy, so a bound title whose value is momentarily
+     * empty still renders its (empty) heading rather than removing it. That is the
+     * intended behaviour: a heading that vanished and re-appeared as data arrived would
+     * make the whole block jump.
+     */
+    title?: StringProp;
+    /** the small grey line under the heading (DS `page subheading`, text/label/md). Reactive, for the same reason {@link PanelHeaderProps.title} is. */
+    subtitle?: StringProp;
     /** arbitrary content filling the rest of the heading row — DS "Panel Header Title Slot" */
     titleSlot?: ChildNode | ChildNode[];
     /** the block below the subtitle — an open slot (DS "Panel Header Content") */

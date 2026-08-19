@@ -40,12 +40,14 @@ import { VpnIdsPage } from "./pages/vpn-ids";
  * anything else. That was the point of the holes (#42) and it is what #45 exercised
  * seven times over.
  *
- * ## The screens are all still stand-ins
+ * ## One screen is real; the rest are still stand-ins
  *
- * Every body below says, on the screen, that it has not been built yet — nothing is
- * invented and nothing is borrowed from a neighbouring design. What IS finished is the
- * way in: the address, the crumb trail in its right shape, and the sidebar row lighting
- * up. The real content lands per screen in #32–#38 and #52.
+ * `~/devices/:deviceId` is built (#52) — heading block, the Details/Slots switch and
+ * the field list, off hand-written records in `./data/devices.ts`. Every other body
+ * below says, on the screen, that it has not been built yet: nothing is invented and
+ * nothing is borrowed from a neighbouring design. What IS finished everywhere is the
+ * way in — the address, the crumb trail in its right shape, and the sidebar row
+ * lighting up. The real content lands per screen in #32–#38.
  *
  * The trail comes in three shapes, and one screen of each was built first (#42, #44) to
  * prove them: one plain crumb for a top-level screen, one crumb in two weights for a
