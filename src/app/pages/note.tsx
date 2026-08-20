@@ -25,7 +25,8 @@ export interface NoteProps {
  * ## Why it says nothing about where it goes
  *
  * This block carries no `putInto` (see `../sockets.ts` for what that is). The screen
- * placing it decides which of the frame's holes it lands in, and the device screen needs
+ * placing it decides which of the frame's holes it lands in, and the one-device screen
+ * (`./devices/[deviceId]/`) needs
  * two of these inside one hole, switching between them — so a hole name baked in here
  * would be exactly wrong. `./placeholder.tsx` is the thin wrapper that adds the hole
  * name for the six screens that all want the same one.

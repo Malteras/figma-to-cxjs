@@ -1,8 +1,8 @@
 import { AppRoute } from "./model";
 import { DashboardPage } from "./pages/dashboard";
-import { DevicePage } from "./pages/device";
 import { DeviceTemplatesPage } from "./pages/device-templates";
 import { DevicesPage } from "./pages/devices";
+import { DevicePage } from "./pages/devices/[deviceId]";
 import { ExecutionsPage } from "./pages/executions";
 import { ServiceInventoryPage } from "./pages/service-inventory";
 import { ServiceOrdersPage } from "./pages/service-orders";
@@ -68,7 +68,9 @@ export const appRoutes: AppRoute[] = [
         // One device's own screen — the only address here with a piece that changes.
         // There is deliberately no `~/devices/:deviceId/slots` beneath it: Details and
         // Slots are a switch on this one screen, not two destinations, and the switch
-        // was kept out of the address (#44, decided 2026-08-18). See `./pages/device`.
+        // was kept out of the address (#44, decided 2026-08-18). It lives in a folder
+        // INSIDE the list's folder — `./pages/devices/[deviceId]` — because its address
+        // lives inside the list's address.
         path: "~/devices/:deviceId",
         content: <DevicePage />,
     },

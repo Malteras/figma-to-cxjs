@@ -210,6 +210,11 @@ Quick reference (see the file for full rules, examples, and exceptions):
 - `model.ts` owns types, interfaces, and the single `$m` accessor proxy
 - Import directly from source files, never through re-export intermediaries
 
+**Page structure (`src/app/pages/`):**
+- A page with a controller splits three ways — `index.tsx` (markup), `controller.ts` (class + its derive functions), `model.ts` (types + its own store branch). No controller and no types → one flat `.tsx` file
+- Folders mirror the address, but only nest under a parent that is itself a screen — never create a folder with no `index.tsx`
+- A changing piece of the address is a folder in square brackets named after the route param: `~/devices/:deviceId` → `pages/devices/[deviceId]/`. `routes.tsx` is still the only router — nothing parses the tree
+
 **CxJS framework:**
 - **No `<cx>` wrapper** — TS-first build (`jsxImportSource: "cx"`, no transform plugin); write `createFunctionalComponent(() => <div>…</div>)`, omit the legacy `<cx>…</cx>`
 - **NEVER** use `{condition && <Component />}` — always use the `visible` prop (the `&&` form is non-reactive; accessor chains are always truthy)

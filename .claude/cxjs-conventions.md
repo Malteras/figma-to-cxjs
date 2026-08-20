@@ -274,6 +274,82 @@ export interface EditableRoleSectionProps {
 
 ---
 
+## Page Folder Structure
+
+A **page** is a screen of the product app — one entry in the address table
+(`src/app/routes.tsx`). Pages live in `src/app/pages/` and follow the component folder
+rules above, plus four of their own.
+
+```
+src/app/pages/
+├── executions.tsx              # a screen with no state — one file is enough
+└── devices/                    # ~/devices
+    ├── index.tsx               # the screen's markup
+    ├── controller.ts           # its computables and triggers
+    ├── model.ts                # its types + its own store branch
+    └── [deviceId]/             # ~/devices/:deviceId
+        ├── index.tsx
+        ├── controller.ts
+        └── model.ts
+```
+
+### 1. The controller goes in its own file, not in `index.tsx`
+
+A page that has a `Controller` splits into three files: `index.tsx` for the markup,
+`controller.ts` for the class and any plain function it derives values with, `model.ts`
+for the types and the store branch. A page with **no** controller and no types of its own
+can stay a single `.tsx` file (`executions.tsx`, `dashboard.tsx`).
+
+Constants that both the markup and the controller need — the value each tab writes, a
+default — go in `controller.ts`, not `model.ts`. A model file holds types and the one
+accessor and nothing else, and the controller is usually what writes the default anyway.
+`controller.ts` must never import `index.tsx`, or the two form a cycle.
+
+### 2. A page's store branch is its own, and it is not `$page`
+
+`$page` belongs to the component catalog (`src/showcase/model.ts`) and `$app` belongs to
+the frame (the sidebar, the bell, the search panel). Both surfaces share one store, so a
+page takes a branch named after itself — `$device`, `$devices` — declared in its own
+`model.ts`. Two models writing one branch is how keys start colliding.
+
+**A child page does not nest its branch inside the parent's.** Nested folders say the
+addresses are related; nested branches would say the state is, and it usually isn't.
+
+### 3. Folders mirror the address — but only where the parent is itself a screen
+
+Nest a page inside another page's folder when its address sits inside that page's
+address AND that parent address is a real screen. `~/devices` is a screen, so
+`~/devices/:deviceId` becomes a folder inside `pages/devices/`.
+
+**Do not nest under an address that has no screen.** `~/resource-modeling` is a sidebar
+group, not a screen — there is nothing at that address — so `device-templates.tsx` and
+`vpn-ids.tsx` stay flat rather than sitting in a `resource-modeling/` folder with no
+`index.tsx` in it. A folder that is not a screen is worse than a flat file.
+
+### 4. A dynamic segment is a folder in square brackets, named after the route param
+
+`~/devices/:deviceId` → `pages/devices/[deviceId]/`. The brackets exist because every
+other folder in the tree is a literal piece of the URL and a variable one is not: a
+folder called `device` cannot tell you whether the address is `/devices/device` or
+`/devices/<anything>`, and `[deviceId]` can.
+
+**Name it after the parameter, never `[id]`.** The folder name is then the same word the
+code reads (`$route.deviceId`), in two places, visible side by side — so renaming the
+param in `routes.tsx` leaves a stale folder name as the reminder that something else
+needs updating.
+
+This is the Next.js / SvelteKit / Nuxt / Astro convention. Two things about borrowing it:
+
+- **`routes.tsx` is still the only router.** There is no file-based routing here and
+  there will not be — #31 chose a hand-written address table so the mapping stays
+  verifiable by reading it. The folder tree is a **map of the addresses**, and nothing
+  parses it. Adding a page is still a folder and a line in the table.
+- **Square brackets are glob syntax.** `ls src/app/pages/devices/[deviceId]` finds
+  nothing in a shell — the brackets read as a character class. Quote the path in every
+  shell command. Vite and TypeScript resolve it fine.
+
+---
+
 ## CxJS Framework Rules
 
 ### Import Map — which subpackage exports what

@@ -28,9 +28,10 @@ export type PlaceholderProps = NoteProps;
  *
  * ## One screen does not use this
  *
- * `./device.tsx` is built (#52), so it has a real body. It still reaches for the block
- * underneath — twice, for its undesigned Slots half and for an address naming no device
- * — but it places those itself, because both share the body hole with the real content.
+ * `./devices/[deviceId]/` is built (#52), so it has a real body. It still reaches for the
+ * block underneath — twice, for its undesigned Slots half and for an address naming no
+ * device — but it places those itself, because both share the body hole with the real
+ * content.
  */
 export const Placeholder = createFunctionalComponent(
     ({ title, note }: PlaceholderProps) => (
