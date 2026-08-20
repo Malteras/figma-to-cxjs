@@ -13,11 +13,11 @@ rule about passing defaults. A file path cannot be mis-identified that way.
 
 | About to write / edit …               | Read first                                        |
 | ------------------------------------- | ------------------------------------------------- |
-| `src/components/*/model.ts`           | `bindings.md` + `structure.md` ⏳                   |
+| `src/components/*/model.ts`           | [`bindings.md`](bindings.md) + `structure.md` ⏳     |
 | `src/components/*/index.tsx`          | `jsx.md` ⏳                                         |
 | `src/app/pages/**/index.tsx`          | `jsx.md` + `structure.md` ⏳                        |
-| `src/app/pages/**/controller.ts`      | `controllers.md` + `bindings.md` ⏳                 |
-| `src/app/pages/**/model.ts`           | `bindings.md` + `structure.md` ⏳                   |
+| `src/app/pages/**/controller.ts`      | `controllers.md` ⏳ + [`bindings.md`](bindings.md)  |
+| `src/app/pages/**/model.ts`           | [`bindings.md`](bindings.md) + `structure.md` ⏳     |
 | `src/app/routes.tsx`, `src/app/index.tsx` | `api.md` ⏳                                     |
 | `src/showcase/entries/*.tsx`          | `jsx.md` ⏳                                         |
 | a new folder or a new file, anywhere  | `structure.md` ⏳ — where it goes, what it is named |
@@ -25,14 +25,13 @@ rule about passing defaults. A file path cannot be mis-identified that way.
 | any `*.scss`                          | [`../css-conventions.md`](../css-conventions.md)  |
 | anything, before saying "done"        | `CHECKLIST.md` ⏳                                   |
 
-⏳ **means the file does not exist yet.** Every rule still lives in one place —
-[`conventions.md`](conventions.md), the whole 2,036-line original. The split into the seven
-topic files above is issue #60, arriving over slices 2–7; this slice only created the folder
-and this router. **Until a file appears, read the sections named in the table below.**
+⏳ **means the file does not exist yet.** The split is issue #60, arriving one file at a
+time; `bindings.md` has landed, the rest have not. Everything not yet carved out is still in
+[`conventions.md`](conventions.md). **Until a file appears, read the sections named in the
+table below.**
 
 | Not written yet   | Read these sections of `conventions.md` instead                                                                                                                    |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `bindings.md`     | "Accessor Proxy: Single Source of Truth in `model.ts`" through "Accessor Chains vs String Paths"; "Prefer Typed Prop Forms" through "Forbidden: `window.store`"; "Presentation Components Must Not Import Parent Model" |
 | `jsx.md`          | "Conditional Rendering" through "Creating Reusable Components with Props"; all of "JSX & Component Patterns"                                                        |
 | `structure.md`    | "Component Folder Structure" and "Page Folder Structure"                                                                                                           |
 | `controllers.md`  | "Controller Method References in Event Handlers" through "Guard After `await show...Window()`"; all of "Controller Conventions"                                     |
@@ -46,7 +45,7 @@ and this router. **Until a file appears, read the sections named in the table be
 | ------------------------------------------------- | ---------------------------------------------------------------------------- |
 | Which package do I import X from?                 | `api.md` ⏳ — "Import Map", and the 18 names that come from **both** packages   |
 | How do I hide something?                          | `jsx.md` ⏳ — the `visible` prop; never `{cond && <X/>}`, which does not react  |
-| How do I read or write store state?               | `bindings.md` ⏳ — the `$m` accessor, `expr`/`tpl` helpers, `DataProxy`, `Restate` |
+| How do I read or write store state?               | [`bindings.md`](bindings.md) — the `$m` accessor, `expr`/`tpl` helpers, `Restate`, `DataProxy` |
 | How do I call a controller method from a handler?  | `controllers.md` ⏳ — prefer `instance.getControllerByType(Ctrl).method()`      |
 | Where does this new file go, and what is it named? | `structure.md` ⏳                                                              |
 | Which Figma node becomes which widget?             | [`../figma-to-cxjs-mapping.md`](../figma-to-cxjs-mapping.md)                  |
@@ -58,4 +57,5 @@ and this router. **Until a file appears, read the sections named in the table be
 | File                                 | What it is                                                            |
 | ------------------------------------ | --------------------------------------------------------------------- |
 | `INDEX.md`                           | this router                                                           |
-| [`conventions.md`](conventions.md)   | every CxJS rule, one file, unsplit — the source the topic files come out of |
+| [`bindings.md`](bindings.md)         | store access, accessors, data flow — `$m`, accessor chains, `onInit` seeding, `Restate`/`DataProxy` |
+| [`conventions.md`](conventions.md)   | the rules not carved out yet — the source the remaining topic files come out of |
