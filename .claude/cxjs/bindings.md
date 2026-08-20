@@ -1,9 +1,8 @@
 # Store access, accessors and data flow
 
 Read this before writing any `model.ts`, any `controller.ts`, or any markup that reads or
-writes shared data. Markup rules are in `jsx.md` ⏳, controller structure in
-`controllers.md` ⏳, which package exports what in `api.md` ⏳. **⏳ = not carved out yet;
-until it exists, read the section [`INDEX.md`](INDEX.md) names for it.**
+writes shared data. Markup rules are in [`jsx.md`](jsx.md), controller structure in
+[`controllers.md`](controllers.md), which package exports what in [`api.md`](api.md).
 
 ## 1. One `$m` per model, and it lives in `model.ts`
 
@@ -54,7 +53,7 @@ export const { $tab, $record } = createModel<PageModel>();
 ```
 
 `createModel` comes from `cx/data`; the `AccessorChain<T>` type comes from `cx/src/core`.
-Full import map: `api.md` ⏳.
+Full import map: [`api.md`](api.md).
 
 ## 2. Typed accessor chains, never string paths
 
@@ -454,7 +453,7 @@ export const ProfileSection = createFunctionalComponent(
 - **Single `export const $m`** — not destructured (no `{ $page, $record, profile }`)
 - **No `controller.ts` of its own** — handlers reach an ancestor controller with
   `instance.getControllerByType(Ctrl).method()`, the same call used everywhere else (see
-  `controllers.md` ⏳)
+  [`controllers.md`](controllers.md))
 
 **B2 — with a controller class: borrowed data at root, owned state under `$page`.**
 
