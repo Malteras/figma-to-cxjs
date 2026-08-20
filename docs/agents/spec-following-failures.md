@@ -5,6 +5,10 @@ branch `github-52-device-page`): five things I reported as rule violations after
 the file and failing to catch any of them in my own post-edit check — and one of the five
 that turned out not to be a violation at all.
 
+> **Path note (2026-08-20, issue #61):** every `.claude/cxjs-conventions.md` below is a
+> historical path — that file now lives at `.claude/cxjs/conventions.md`, behind the router
+> `.claude/cxjs/INDEX.md`. The paths are left as written so the record stays accurate.
+
 Written 2026-08-20, after the user asked me to find the problems cold and I found them in
 one pass. Same file, same rules, same model — the only thing that changed was that I had
 not just written it.

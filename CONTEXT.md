@@ -108,7 +108,7 @@ Claude **stops and reports** rather than guessing — guessing risks rebuilding 
 existing widget.
 
 ### Mapping-table authoring (resolved — Q5)
-The **DS-component → CxJS mapping table** lives in `cxjs-conventions.md` as the
+The **DS-component → CxJS mapping table** lives in `.claude/cxjs/conventions.md` as the
 single authority, **seeded** now with high-confidence widget mappings (the 18
 `cx-*` widgets from #15 + `Grid`, `Link`, `Menu`/`MenuItem`, `Tab`, `Pagination`,
 `Select`/`LookupField`, `List`, `Section`) and **grown by report-and-classify**:
@@ -271,12 +271,12 @@ missing value.
 
 ## Deliverable of the current phase — DONE
 
-Hardened `.claude/css-conventions.md` and `.claude/cxjs-conventions.md` into the
+Hardened `.claude/css-conventions.md` and `.claude/cxjs/conventions.md` into the
 **single source of truth** Claude reads before implementing a layout frame, so
 that frame-in → styled-CxJS-out is deterministic and DS-faithful. The resolved
 decisions (Q1–Q11) are now written into:
 
-- **`.claude/cxjs-conventions.md` → "Figma Layout → CxJS: Implementation Workflow"**
+- **`.claude/cxjs/conventions.md` → "Figma Layout → CxJS: Implementation Workflow"**
   — widget-first decomposition, mapping-table identification, the three mapping
   kinds + seed table, variants→`mod`, slight-alteration reporting, catalog protocol
   + no-rebuild guard, unknowns→report, acceptance bar.

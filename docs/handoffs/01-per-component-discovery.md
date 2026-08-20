@@ -19,7 +19,7 @@ frame stress-test is the separate Pass 2 handoff, to be done **after** this.
 
 - `CONTEXT.md` — glossary + all 11 resolved decisions (Q1–Q11) from the grilling session.
 - `docs/adr/0001-frame-to-component-mapping-and-lazy-catalog.md` — the mapping/catalog architecture + rejected alternatives.
-- `.claude/cxjs-conventions.md` → **"Figma Layout → CxJS: Implementation Workflow"** — mapping table, three kinds, variants→`mod`, catalog protocol, no-rebuild guard, unknowns→report.
+- `.claude/cxjs/conventions.md` → **"Figma Layout → CxJS: Implementation Workflow"** — mapping table, three kinds, variants→`mod`, catalog protocol, no-rebuild guard, unknowns→report.
 - `.claude/css-conventions.md` → **"Styling from a Figma Layout Frame"** — binding→token lookup, layout, typography `@utility`, missing-token policy, icon color.
 - `docs/figma-to-cxjs-token-migration-issues.md` — the token plumbing history (#5/#11/#12/#15); already-known unresolved items (3 light-color assumptions in 1.2; elevation/50 backdrop-blur 7.4).
 
@@ -50,7 +50,7 @@ is unsure about this mapping; do not commit it without checking the nav subtree.
 ## Output of this pass
 
 - A growing `components/` catalog (only what's actually built).
-- Mapping-table updates committed into `.claude/cxjs-conventions.md` (new entries, variant→`mod` rows, `Menu` decision once made).
+- Mapping-table updates committed into `.claude/cxjs/conventions.md` (new entries, variant→`mod` rows, `Menu` decision once made).
 - A findings log — recommend a running file `docs/figma-to-cxjs-component-findings.md` (Symptom → Cause → Resolution/Status, same format as the token-migration doc): missing tokens (and whether mode-independent auto-gen or color/shadow report), impl-vs-design deltas, CxJS bugs.
 - Any missing **mode-independent** token: auto-generate per the policy. Any missing **color/shadow** token: try a dark-mode frame first, else report (do NOT fabricate a dark value).
 

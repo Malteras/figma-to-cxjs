@@ -2,7 +2,7 @@
 
 When implementing a Figma layout frame, Claude does **not** translate the
 component tree node-for-node. Each DS component instance is classified through an
-authoritative **DS-component → CxJS mapping table** (in `cxjs-conventions.md`)
+authoritative **DS-component → CxJS mapping table** (in `.claude/cxjs/conventions.md`)
 into one of three kinds: **leaf → CxJS widget** (`Button`→`Button`), **subtree →
 one widget + config** (`Table`+`Row`+`Cell`+`Header Cell` collapse into a single
 `Grid`; the inner instances are scaffolding, not components), or **no widget →
@@ -33,5 +33,5 @@ confirmation rather than guess.
   over time, should expect this.
 - Implementing a frame can **pause** on an unknown DS component pending a
   classification decision — by design, not a defect.
-- The mapping table in `cxjs-conventions.md` is load-bearing: it is the single
+- The mapping table in `.claude/cxjs/conventions.md` is load-bearing: it is the single
   guard against rebuilding existing widgets and must be kept authoritative.

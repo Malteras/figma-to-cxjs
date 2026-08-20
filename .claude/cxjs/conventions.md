@@ -39,7 +39,7 @@ This project uses CxJS, **NOT React**. Follow these rules.
 > (built only from Telco DS component instances) comes in, convention-compliant
 > CxJS comes out. The rules below decide *what each Figma node becomes*; the rest
 > of this doc governs *how to write* the resulting CxJS. The full rationale is in
-> [`docs/adr/0001-frame-to-component-mapping-and-lazy-catalog.md`](../docs/adr/0001-frame-to-component-mapping-and-lazy-catalog.md)
+> [`docs/adr/0001-frame-to-component-mapping-and-lazy-catalog.md`](../../docs/adr/0001-frame-to-component-mapping-and-lazy-catalog.md)
 > and `CONTEXT.md`.
 >
 > **The DS Figma file is sealed.** Tokens + the mapping table below are the
@@ -121,12 +121,12 @@ Verified against the DS Button node (`24:19` → `28:5`). The DS property is
 
 > There is **no `Hollow` and no `Outline`** Button mod in the DS — an earlier
 > version of this table listed them and it was wrong. This row set comes from the
-> node (see the [Drill Through the DS](../CLAUDE.md) rule). `Subtle` maps onto the
+> node (see the [Drill Through the DS](../../CLAUDE.md) rule). `Subtle` maps onto the
 > CxJS stock `hollow` mod (same concept), exposed under both names; `link` is
 > app-added; `primary`/`danger` are reconciled to the exact DS hover/active/text
 > tokens. All live in `src/theme/maps/button.scss`. Whenever a DS mod overlaps an
 > existing CxJS mod like this, **ask the user first** — see
-> [figma-to-cxjs-mapping.md § Mod collisions](figma-to-cxjs-mapping.md).
+> [figma-to-cxjs-mapping.md § Mod collisions](../figma-to-cxjs-mapping.md).
 
 Each widget's variant→`mod` translation is added to this section as it's used.
 
@@ -136,7 +136,7 @@ Subtle`) has no built-in CxJS mod, add it via the widget **SCSS map-merge** —
 `cx-deep-map-merge` into `$cx-button-mods` in `src/theme/maps/<widget>.scss`,
 styled with DS **semantic** tokens. cx compiles it to a `.cxb-<widget>.cxm-<name>`
 rule, so call sites use a clean `mod="<name>"` exactly like the stock mods. See
-[css-conventions.md → CxJS Widget Theming](css-conventions.md) for the chain and
+[css-conventions.md → CxJS Widget Theming](../css-conventions.md) for the chain and
 the worked Button `outline` example. (`outline` is implemented this way.) Never
 express a variant with `className` overrides on widget internals.
 
@@ -163,7 +163,7 @@ deliberate instance-level alteration. **Do not** snap it to the nearest token an
   it's an Unknown → report.
 - **API mirrors the DS variant set:** props derive from the DS component's Figma
   variants (`Tag` → `status: active | in-design | rejected | …`), not ad hoc per frame.
-- Styled with DS tokens per `css-conventions.md`; sourced from the **frame**
+- Styled with DS tokens per `.claude/css-conventions.md`; sourced from the **frame**
   (carries bindings), so no DS-file access is needed.
 
 ### Unknowns → stop and report (never guess)
