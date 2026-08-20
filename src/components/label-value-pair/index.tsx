@@ -52,19 +52,24 @@ import { LabelValuePairProps } from "./model";
  * screen to be findable, not to claim it is finished. Worth a ticket.
  */
 export const LabelValuePair = createFunctionalComponent(
-    ({ label, direction, children }: LabelValuePairProps) =>
-        direction == "horizontal" ? (
-            <div class="col-span-2 grid grid-cols-subgrid items-baseline">
-                <div
-                    class="py-0.5 text-body-md text-global-text-subtle"
-                    text={label}
-                />
-                <div class="flex items-start gap-1">{children}</div>
-            </div>
-        ) : (
-            <div class="flex flex-col items-start">
-                <div class="text-body-md text-global-text-subtle" text={label} />
-                <div class="flex items-start gap-1">{children}</div>
-            </div>
-        ),
+    ({ label, direction, children }: LabelValuePairProps) => (
+        <div
+            class={{
+                // Horizontal joins the parent grid's two columns; vertical stacks.
+                "col-span-2 grid grid-cols-subgrid items-baseline":
+                    direction == "horizontal",
+                "flex flex-col items-start": direction != "horizontal",
+            }}
+        >
+            <div
+                class={{
+                    "text-body-md text-global-text-subtle": true,
+                    // Sits the label on the value's text baseline across a row.
+                    "py-0.5": direction == "horizontal",
+                }}
+                text={label}
+            />
+            <div class="flex items-start gap-1">{children}</div>
+        </div>
+    ),
 );

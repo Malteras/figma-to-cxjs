@@ -15,6 +15,10 @@ export interface LabelValuePairProps {
      *   because that grid is what makes the values line up on one straight edge; the
      *   pair joins the parent's columns rather than making its own. On its own it will
      *   render, but each pair sizes to its own label and the edge goes ragged.
+     *
+     * Read once when the component is built, not from the store — the two shapes are the
+     * same markup with different classes (`class={{…}}`), so there is no second subtree
+     * and nothing for `visible` or a `FirstVisibleChildLayout` to switch between.
      */
     direction?: "vertical" | "horizontal";
     /** the value — plain text usually, but any content: the device screen puts a `Tag` here */
