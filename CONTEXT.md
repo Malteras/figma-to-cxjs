@@ -276,10 +276,12 @@ Hardened `.claude/css-conventions.md` and `.claude/cxjs/conventions.md` into the
 that frame-in → styled-CxJS-out is deterministic and DS-faithful. The resolved
 decisions (Q1–Q11) are now written into:
 
-- **`.claude/cxjs/conventions.md` → "Figma Layout → CxJS: Implementation Workflow"**
-  — widget-first decomposition, mapping-table identification, the three mapping
-  kinds + seed table, variants→`mod`, slight-alteration reporting, catalog protocol
-  + no-rebuild guard, unknowns→report, acceptance bar.
+- **`.claude/figma-to-cxjs-mapping.md` → the opening "workflow" section** —
+  widget-first decomposition, mapping-table identification, the mapping kinds (four,
+  in §2) + seed table, variants→`mod` (§3–§5), slight-alteration reporting, catalog
+  protocol + no-rebuild guard, unknowns→report, acceptance bar. *(This started life
+  in `.claude/cxjs/conventions.md` and was folded into the mapping doc, which held
+  the same rules at greater length.)*
 - **`.claude/css-conventions.md` → "Styling from a Figma Layout Frame"** —
   binding→token lookup, auto-layout-not-coordinates, typography `@utility` per text
   style, missing-token policy, icon `currentColor`.

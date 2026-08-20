@@ -19,7 +19,7 @@ frame stress-test is the separate Pass 2 handoff, to be done **after** this.
 
 - `CONTEXT.md` — glossary + all 11 resolved decisions (Q1–Q11) from the grilling session.
 - `docs/adr/0001-frame-to-component-mapping-and-lazy-catalog.md` — the mapping/catalog architecture + rejected alternatives.
-- `.claude/cxjs/conventions.md` → **"Figma Layout → CxJS: Implementation Workflow"** — mapping table, three kinds, variants→`mod`, catalog protocol, no-rebuild guard, unknowns→report.
+- `.claude/figma-to-cxjs-mapping.md` → its **opening workflow section** — mapping table, the mapping kinds, variants→`mod`, catalog protocol, no-rebuild guard, unknowns→report. *(Was `.claude/cxjs/conventions.md` → "Figma Layout → CxJS: Implementation Workflow" when this handoff was written.)*
 - `.claude/css-conventions.md` → **"Styling from a Figma Layout Frame"** — binding→token lookup, layout, typography `@utility`, missing-token policy, icon color.
 - `docs/figma-to-cxjs-token-migration-issues.md` — the token plumbing history (#5/#11/#12/#15); already-known unresolved items (3 light-color assumptions in 1.2; elevation/50 backdrop-blur 7.4).
 

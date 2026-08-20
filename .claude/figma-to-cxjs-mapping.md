@@ -20,6 +20,111 @@
 
 ---
 
+## The workflow — a layout frame in, CxJS out (start here)
+
+> **This is the entry point for the generator.** A Figma **layout frame** — built
+> only from DS component instances — comes in, and convention-compliant CxJS comes
+> out. This file decides *what each Figma node becomes*;
+> [`cxjs/INDEX.md`](cxjs/INDEX.md) routes you to the rules for *how to write* the
+> resulting CxJS. The rationale and the rejected alternatives are in
+> [`../docs/adr/0001-frame-to-component-mapping-and-lazy-catalog.md`](../docs/adr/0001-frame-to-component-mapping-and-lazy-catalog.md)
+> and `CONTEXT.md`.
+>
+> **Open the DS node — always.** An earlier version of this workflow said the DS
+> file was "sealed" and that the tokens plus the seed table below were its
+> substitute, so only layout frames were ever read. That is **not** how this project
+> works: §1 (and `../CLAUDE.md`) require you to drill into the real component node
+> before building anything, and every entry in the §8 log was written that way. The
+> layout frame tells you *which* component and *which* variant; the DS node is truth
+> for *what the component is*.
+
+### Widget-first decomposition
+
+Map every DS element to a **real CxJS widget wherever one exists**; hand-author
+custom markup **only** for layout and for DS elements with no widget equivalent.
+Minimal hand-styling is the goal — the global `cx-theme-variables` theme (bridged
+from the DS in `src/index.tsx`) already carries the DS colours, metrics and
+typography, so **don't reach for CSS by reflex**.
+
+But "the theme is wired" is **not** the same as "this widget matches the DS". A DS
+frame specifies only a *subset* of a widget's look; cx ships a *superset*. You still
+owe the per-state, per-mod audit in **§6** before calling a widget done — the Button
+needed four hand-written corrections (resting shadow, press dip, hover border tint,
+disabled border ring) *after* the theme had done its job.
+
+### Identification is by the mapping table, NOT by node name
+
+DS component instances are named in **design terms** (`Button`, `Table`, `Tag`,
+`Select Field`, `App Layout`), **not** `cx/*`. CxJS alignment lives at the *token*
+level (`cx-button/*`, `cx-input/*`), not the component name. **Never** infer the
+target widget from the node name alone — *design names lie* (`Table` is a CxJS
+`Grid`, not a thing to hand-build). Always resolve through the mapping table below,
+then classify with the **four kinds** in §2.
+
+### Seed mapping table
+
+Authoritative DS-component → CxJS target. **Seeded** below; **grown** by
+report-and-classify (an unmapped component is an Unknown — §2). Confirmed entries:
+
+| DS component(s) | CxJS target | Kind |
+| --- | --- | --- |
+| `Button` | `Button` | leaf |
+| `Link` | `Link` | leaf |
+| `Pagination` | `Pagination` | leaf |
+| `Select Field` | `LookupField` (chosen over `Select` — native `<select>` can't style the DS overlay/tags; see the §8 entry) | leaf |
+| `Table` (+ `Row` / `Cell` / `Header Cell`) | `Grid` (columns + records) | subtree |
+| `Menu Item` | `Menu` / `MenuItem` | subtree *(confirmed 2026-07-23 — see the §8 entry)* |
+| `Nav Item` / `Nav Group` / `Nav Title` / `Nav Separator` (DS "Aside Nav" `41:1231`) | **catalog component** `nav` — built ON cx **`Link`** (`href`/`url`/`match` ⇒ the DS Active = current route) (built) | kind-3 |
+| List rows | `List` | subtree |
+| `Section` | `Section` | leaf |
+| `Window`, `Toast`, `Tooltip`, `Dropdown` | `Window` / `Toast` / `Tooltip` / `Dropdown` | leaf |
+| `TextField`, `NumberField`, `TextArea`, `Checkbox`, `Radio`, `Switch`, `Calendar`, `DateTimePicker`, `MonthPicker`, `ColorField`, `Wheel`, `Label` | matching `cx/widgets` form widget | leaf |
+| `Tag`, `Breadcrumbs`, `Spotlight` (`2452:12711`), `Notifications` (`2445:11604`), `User Manu` (`662:4601`, DS spelling) | **catalog component** — all built; the last three are the App Layout header/footer slot fillers (Spotlight ships as `search-button` + `search-overlay`, `User Manu` as `user-menu` — named after what the code is, per §2) | kind-3 |
+| `Floating Button` (DS split button, node `818:1865`) | **catalog component** `split-button` (built) | kind-3 |
+| `Accordion` + `Accordion Item` (DS nodes `1244:2676` / `683:1642`) | **catalog component** `accordion` (built) | kind-3 |
+| `Tabbar` (+ `Tab` / `Secondary Tab`, DS node `15:30`) | **catalog container** `tabbar` wrapping cx **`Tab`** widgets (built) | kind-3 container + leaf |
+| `Alert` (DS frame `275:69`, `Mod = Danger \| Warning \| Positive`) | **catalog component** `alert` — a functional component that **extends the cx `Toast` overlay** (`styled={false}`), rendering the DS banner as a top-center toast (built) | kind-3 + leaf overlay |
+| `App Layout` (+ `Aside` / `Main` / `Main Header`, DS node `662:2918`, `Navigation State = Expanded \| Collapsed \| In Dropdown`) | **catalog component** `app-layout` — one shell with five open slots (`logo` / `nav` / `asideFooter` / `header` / `children`) and two state bindings (`collapsed` / `panelOpen`); all three variants built, `In Dropdown` on a cx `Dropdown` | kind-3 |
+| Generic containers (rows, columns, spacers with no DS component behind them) | custom markup (`FlexBox` / `<div>`) | kind-4 (layout) |
+
+> The form-widget row is the DS **Components** collection (the 18 `cx-*` widgets
+> from issue #15) — they are already DS-themed globally; just pick the widget.
+
+**Variants are handled in §3–§5.** A frame instance carries a Figma variant (Type /
+Size / State) that maps to the widget's CxJS **`mod`/prop**, never to `className`
+overrides on widget internals: §3 for the baseline-maps-to-nothing rule and the
+per-value decision, §4 for the prompt-the-user rule when a DS variant collides with
+a `mod` cx already ships, §5 for adding a mod via the SCSS map-merge. The worked
+Button variant set lives in the §8 Button entry.
+
+### Catalog protocol (kind-3 components)
+
+- Catalog lives in `components/<name>/` (kebab-case; four files — see §2's scaffold).
+- **Grown lazily:** the first frame needing a `Tag` authors `components/tag/`;
+  later frames import it.
+- **Catalog-first check (mandatory):** before authoring any kind-3 element, check
+  whether `components/<name>/` already exists and **reuse** it.
+- **No-rebuild guard (load-bearing):** author a catalog entry **only after**
+  confirming no CxJS widget covers it — *including under another name*. If unsure,
+  it's an Unknown → report. And before building standalone, survey cx for the
+  closest behavioural match to **build on** (the kind-3 hard rule in §2).
+- **API mirrors the DS variant set:** props derive from the DS component's Figma
+  variants (`Tag` → `status: active | in-design | rejected | …`), not ad hoc per frame.
+- Styled with DS tokens per [`css-conventions.md`](css-conventions.md), read off the
+  DS node (§1) and the frame's bindings.
+
+### Acceptance bar
+
+- **Hard gate (must pass):** `vite build` green + convention audit (no raw px/hex,
+  flex+`space/*` layout, widgets use `mod`s not overrides) + every frame binding
+  resolved-to-token or reported.
+- **Advisory:** run the app, compare the rendered route side-by-side with the
+  Figma `get_screenshot` of the same frame by eye.
+- **Rejected:** pixel-diffing — chasing pixel-equality pushes toward off-grid hacks
+  that defeat the token discipline.
+
+---
+
 ## 1. Source of truth: drill to the DS node (HARD RULE)
 
 **Before designing or implementing ANY DS component, drill through the Figma DS
@@ -72,16 +177,23 @@ a doc, not this file's tables, not memory.** (Mirrors the rule in
 ## 2. Which node becomes what (the four kinds)
 
 Identify the CxJS target through the **mapping table**, never by the node's design
-name — design names lie. Full table + rationale in
-[`cxjs/conventions.md` → "Figma Layout → CxJS"](cxjs/conventions.md). The kinds:
+name — design names lie. The table itself is in
+[the workflow section above](#the-workflow--a-layout-frame-in-cxjs-out-start-here); the
+rationale is in
+[`../docs/adr/0001-frame-to-component-mapping-and-lazy-catalog.md`](../docs/adr/0001-frame-to-component-mapping-and-lazy-catalog.md).
+The kinds:
 
 1. **leaf → widget (1:1)** — the node maps to one CxJS widget; variants become
    `mod`/props (§3). _Example:_ `Button`→`Button`, `Link`→`Link`.
 2. **subtree → one widget + config** — a whole DS subtree collapses to one widget.
-   _Example:_ `Table`+`Row`+`Cell` → one `Grid` (columns + records).
+   _Example:_ `Table` + `Table Row` + `Table Cell` + `Table Header Cell` → one `Grid`
+   (columns array + records binding). **The inner Row/Cell instances are structural
+   scaffolding — do NOT generate components for them.**
 3. **no widget → catalog component** — a reusable `createFunctionalComponent` in
    `components/<name>/`. _Example:_ `Tag`, `Breadcrumbs`.
-4. **layout → custom markup** — `<div>`/flex. _Example:_ `App Layout`, `Aside`.
+4. **layout → custom markup** — `<div>`/flex. _Example:_ the rows, columns and
+   spacers with no DS component behind them. (Not `App Layout` — an early table row
+   called the shell "layout" and it was rewritten to kind-3; see the §8 entry.)
 
 > **🛑 BUILD ON AN EXISTING cx WIDGET BEFORE BUILDING FROM SCRATCH (kind-3 HARD
 > RULE).** When a DS component has **no direct cx widget** (kind-3), do **not** jump
@@ -215,7 +327,10 @@ any one component: **write no prop, and give the baseline no name.**
 - **No stock CxJS `mod` covers it** → add a new `mod` via the SCSS map-merge (§5).
 - **It's an off-variant per-instance tweak** (a raw, unbound value on one layout
   instance, not part of the component's DS variant set) → **stop and report it**;
-  do not snap it to a token and do not emulate it with overrides.
+  do not snap it to a token and do not emulate it with overrides. *How you spot one:*
+  layout frames keep the DS variables **bound**, so `get_variable_defs` comes back with
+  DS token names. A property arriving as a **raw value with no binding** is the signal of
+  a deliberate instance-level alteration.
 
 ---
 
