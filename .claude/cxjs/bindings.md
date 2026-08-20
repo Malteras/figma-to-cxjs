@@ -239,8 +239,8 @@ This is safe by construction, not by luck — check `cx/src/data/Binding.ts`:
 **Corollary for props.** The same logic applies to JSX props — a prop equal to its own
 default is the same nothing as seeding `false` over an unset key. That rule has its own
 heading, because it gets broken while writing markup, not while writing a controller:
-"Omit a prop whose value is already its default", moving to `jsx.md` ⏳ (until then, it is
-in [`conventions.md`](conventions.md#omit-a-prop-whose-value-is-already-its-default)).
+see [Omit a prop whose value is already its
+default](jsx.md#omit-a-prop-whose-value-is-already-its-default) in `jsx.md`.
 
 ## 6. Handing data from a parent to a child component
 
