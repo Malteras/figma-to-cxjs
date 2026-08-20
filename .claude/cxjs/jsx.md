@@ -112,14 +112,14 @@ in its props and apply it explicitly to an inner element (see
 [`bindings.md`](bindings.md) § 6.4, the `DataProxy` case).
 
 ```tsx
-// ❌ WRONG - a raw element config cannot accept props
+// ⚠️ WORKS, but not advised - a plain element config takes no props of its own
 export const MyComponent = (
     <PureContainer controller={Controller}>
         <Card ... />
     </PureContainer>
 );
 
-// Usage requires wrapping in PureContainer
+// So every use has to be surrounded by a cx component that carries the prop for it
 <PureContainer visible={expr($page.isVisible, (v) => v)}>
     {MyComponent}
 </PureContainer>
@@ -134,6 +134,13 @@ export const MyComponent = createFunctionalComponent(() => (
 // Clean usage - visible is inherited automatically
 <MyComponent visible={expr($page.isVisible, (v) => v)} />
 ```
+
+**Side note — the first form is not broken, just worse.** Exporting a plain element
+config and surrounding it with a `PureContainer` at every use site compiles and runs
+correctly; the config genuinely cannot take a prop itself, so the surrounding cx
+component is required and is doing real work. What you lose is one line per use site
+and the ability to pass anything in. Prefer `createFunctionalComponent`: it takes
+`visible` and the other control props directly, so nothing has to be wrapped.
 
 **Rules:**
 
