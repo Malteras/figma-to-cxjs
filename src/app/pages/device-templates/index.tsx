@@ -1,14 +1,14 @@
 import { createFunctionalComponent, PureContainer } from "cx/ui";
 
-import { Breadcrumbs } from "../../components/breadcrumbs";
-import { socket } from "../sockets";
-import { Placeholder } from "./placeholder";
+import { Breadcrumbs } from "../../../components/breadcrumbs";
+import { Placeholder } from "../../../components/placeholder";
+import { contentName } from "../../content-names";
 
 /**
  * **Device Templates** — the templates list at `~/resource-modeling/device-templates`.
  *
  * The body is a stand-in; #34 builds the real list. The file exists now to prove the
- * second of the trail's shapes, alongside `./devices.tsx`.
+ * second of the trail's shapes, alongside `../devices/`.
  *
  * ## The trail
  *
@@ -38,7 +38,7 @@ import { Placeholder } from "./placeholder";
 export const DeviceTemplatesPage = createFunctionalComponent(() => (
     <PureContainer>
         <Breadcrumbs
-            putInto={socket.breadcrumb}
+            putInto={contentName.breadcrumb}
             items={[{ title: "Resource modeling", text: "Device Templates" }]}
         />
 

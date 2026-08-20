@@ -1,8 +1,8 @@
 import { AppRoute } from "./model";
 import { DashboardPage } from "./pages/dashboard";
-import { DevicePage } from "./pages/device";
 import { DeviceTemplatesPage } from "./pages/device-templates";
 import { DevicesPage } from "./pages/devices";
+import { DevicePage } from "./pages/devices/[deviceId]";
 import { ExecutionsPage } from "./pages/executions";
 import { ServiceInventoryPage } from "./pages/service-inventory";
 import { ServiceOrdersPage } from "./pages/service-orders";
@@ -32,20 +32,22 @@ import { VpnIdsPage } from "./pages/vpn-ids";
  * ## Nothing here is drawn where it sits
  *
  * A matched screen produces no markup at this point in the tree. Every piece of it is
- * tagged with the name of a hole the frame opened elsewhere (`./sockets.ts`), and the
+ * tagged with the name of a spot the frame opened elsewhere (`./content-names.ts`), and the
  * frame draws it there. So each entry below names a screen file, and that file tags its
  * own pieces.
  *
  * Adding a screen is a file and a line here — the frame is not touched, and neither is
- * anything else. That was the point of the holes (#42) and it is what #45 exercised
+ * anything else. That was the point of the spots (#42) and it is what #45 exercised
  * seven times over.
  *
- * ## The screens are all still stand-ins
+ * ## One screen is real; the rest are still stand-ins
  *
- * Every body below says, on the screen, that it has not been built yet — nothing is
- * invented and nothing is borrowed from a neighbouring design. What IS finished is the
- * way in: the address, the crumb trail in its right shape, and the sidebar row lighting
- * up. The real content lands per screen in #32–#38 and #52.
+ * `~/devices/:deviceId` is built (#52) — heading block, the Details/Slots switch and
+ * the field list, off hand-written records in `./data/devices.ts`. Every other body
+ * below says, on the screen, that it has not been built yet: nothing is invented and
+ * nothing is borrowed from a neighbouring design. What IS finished everywhere is the
+ * way in — the address, the crumb trail in its right shape, and the sidebar row
+ * lighting up. The real content lands per screen in #32–#38.
  *
  * The trail comes in three shapes, and one screen of each was built first (#42, #44) to
  * prove them: one plain crumb for a top-level screen, one crumb in two weights for a
@@ -66,7 +68,9 @@ export const appRoutes: AppRoute[] = [
         // One device's own screen — the only address here with a piece that changes.
         // There is deliberately no `~/devices/:deviceId/slots` beneath it: Details and
         // Slots are a switch on this one screen, not two destinations, and the switch
-        // was kept out of the address (#44, decided 2026-08-18). See `./pages/device`.
+        // was kept out of the address (#44, decided 2026-08-18). It lives in a folder
+        // INSIDE the list's folder — `./pages/devices/[deviceId]` — because its address
+        // lives inside the list's address.
         path: "~/devices/:deviceId",
         content: <DevicePage />,
     },

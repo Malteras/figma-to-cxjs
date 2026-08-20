@@ -54,7 +54,7 @@ _Learned drilling the app frame (#31), 2026-08-07._
 ### R3 — A page heading block is page content, not frame furniture
 
 The big page heading — title, fold chevron, subtitle, and the row of labelled
-readouts under it — sits **inside the frame's socket as page content**, supplied by
+label-and-value pairs under it — sits **inside the frame's socket as page content**, supplied by
 whichever page is open. The frame does not reserve space for it.
 
 This is why the frame declares a `ContentPlaceholder` rather than a `pageHeader`
@@ -80,6 +80,41 @@ left-click, pushing the address onto the browser's history instead.
 _Learned wiring the device screen's parent crumb (#44), 2026-08-18. Breadcrumbs was
 the first component to carry one; assume the next one has the same hole._
 
+### R5 — A named hole holds ONE thing, and the loser is silent
+
+Tag two separate pieces of a page with the same hole name and they do not appear one
+after the other — the second one **replaces** the first, with no error and no warning.
+The device screen wanted three bodies (Details, Slots, and a "no such device" line) and
+tagging each of them lost two.
+
+A page with several alternative bodies puts **one** tagged piece in the hole and does
+the choosing inside it, with a wrapper that renders no element of its own
+(`PureContainer`) holding the alternatives.
+
+Worth knowing because it fails the same way a misspelt hole name does: the piece simply
+never appears, so the instinct is to go hunting for a typo in a name that is fine.
+
+_Learned building the device screen (#52), 2026-08-19._
+
+### R6 — A catalog prop typed `string` cannot carry live data
+
+A catalog component that types its text as a plain `string` can only ever be given a
+literal written into the source. The first page that wants that text to come from a
+record — a heading naming the device the address points at, a status chip saying what
+the record says — does not compile.
+
+The fix is on the component, not the page: type the prop as a reactive string
+(`StringProp`) and make sure the component **passes it to `text=`** rather than dropping
+it in as a child. A binding handed in as a child is a config object, and the component
+tries to render it as a widget instead of printing it.
+
+So when a component is built for the catalog, ask which of its text props a real page
+would want to bind. Every one that names a record is one of them.
+
+_Learned building the device screen (#52), 2026-08-19 — `PanelHeader.title` /
+`.subtitle` and `Tag.text` all had to be widened before the first real page could use
+them._
+
 ---
 
 ## Part 2 — Open findings
@@ -92,6 +127,7 @@ fixed on the page's own branch and struck through here when they land.
 |---|---|---|---|---|
 | 1 | App frame — sidebar | Four different destinations share one compass icon: Resource modeling, Executions, Service Inventory and Service Orders are all drawn with the same glyph, while Dashboard and Devices get their own. Reads as the Nav Item's default icon nobody swapped, not a choice. Built as drawn (#41). | Design | Ask **Marko Sikirica** — [DM](https://codaxy.slack.com/archives/D1NJF4TS6) |
 | 2 | App frame — brand corner | The logo's letters are near-black (`#050505`), so on a dark sidebar the product name all but disappears; only the small coloured mark stays visible. The DS `Logo` is a variant set, so a dark version may already exist — we have no link to it. Shipped light-mode-correct in #41. | Design | Ask **Marko Sikirica** — [DM](https://codaxy.slack.com/archives/D1NJF4TS6) |
+| 3 | Device screen — Slots tab | The Slots half of the device screen was never drawn. In `1865:2518` the switch is there and everything below it is blank, so the tab opens onto nothing. Shipped as a marked "not designed yet" note rather than an invention or a blank pane (#52, agreed with the user 2026-08-19). Ask what belongs there. | Design | Ask **Marko Sikirica** — [DM](https://codaxy.slack.com/archives/D1NJF4TS6) |
 
 ### How a finding moves through here
 

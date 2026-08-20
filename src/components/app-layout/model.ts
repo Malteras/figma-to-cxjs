@@ -90,6 +90,23 @@ export interface AppLayoutProps {
      */
     header?: ChildNode;
     /**
+     * The header card's SECOND row — the DS "Main Header Content" (`1386:2968`) and the
+     * "Main Header Slot" (`781:1427`) inside it: a `global/border` hairline across the
+     * card with an open slot beneath. The DS fills it with a `Panel Header` — the page's
+     * title block — and whatever the page attaches under it (the Device frame puts its
+     * Details/Slots `Tabbar` there).
+     *
+     * **Empty takes no room.** Left unfilled the region draws nothing at all — no band,
+     * no hairline (`:empty` in `index.scss`). That is not tidiness: the DS `Devices`
+     * frame leaves an empty 42px strip here where a heading would go, which is an
+     * oversight, and a region that held itself open would reproduce it on every screen
+     * without a heading.
+     *
+     * This is `hidden` in all three variants of the App Layout node itself, so it was
+     * left unbuilt until a screen needed it (#52).
+     */
+    headerContent?: ChildNode;
+    /**
      * Two-way binding for the sidebar's hidden/shown flag — the DS `Navigation State`
      * variant reduced to a boolean (`Collapsed` = true). The header's toggle button
      * writes it.

@@ -184,6 +184,27 @@
     line-height: var(--leading-xl);
 }
 
+/* text/body/md = Inter Medium 13 / line-height 18 — the plain running text the DS
+   uses for a labelled value and its label: the Device frame's Location / Management
+   IP readouts and its whole Details list (781:2505, 1865:2412).
+
+   Two things worth knowing before changing it. It is NOT a named DS text style —
+   those nodes compose it out of raw bindings (font/family/base + font/weight/medium
+   + font/size/md + font/line-height/md), and the labels reach the same place via the
+   cx Label component's own tokens. So the name is ours, describing what the DS draws.
+   And the weight is MEDIUM, read off the node, where the css-conventions example of
+   this same utility sketches regular — the render is the source, not the snippet. If
+   the DS ever publishes a real text/body/md, reconcile against it rather than
+   assuming this matches.
+
+   It differs from text-label-md above only in line-height: 18 rather than 16. */
+@utility text-body-md {
+    font-family: var(--font-base);
+    font-size: var(--text-md);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-md);
+}
+
 /* ── DS component-token layer (issue #15) ────────────────────────────────────
    The DS "Components" collection — 115 vars across 18 cx-* widgets — purpose-built
    to feed CxJS v26 `cx-theme-variables`. Each token is an alias to a primitive/

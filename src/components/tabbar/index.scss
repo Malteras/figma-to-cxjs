@@ -8,7 +8,10 @@
 //
 // Naming: block `.tabbar`; the DS `Mod` is a cx `mod` prop on the element, which
 // cx compiles to a `.cxm-<mod>` class (like `.cxb-button.cxm-primary`). The base
-// `.tabbar` already IS the "Default" look, so `cxm-default` needs no rule. The DS
+// `.tabbar` already IS the "Default" look, so there is no `cxm-default` rule here —
+// and since 2026-08-20 there is no `"default"` to pass either: the prop type offers
+// only `"secondary"`, so the dead class can no longer be emitted (see ./model.ts).
+// The DS
 // pairs each container mod with its own tab component — "Tab" (all corners
 // rounded, the pill) for Default and "Secondary Tab" (top corners only, a folder)
 // for Secondary Navigation — so a Secondary Navigation tabbar sets `mod="secondary"`

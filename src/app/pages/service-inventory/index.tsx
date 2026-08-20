@@ -1,8 +1,8 @@
 import { createFunctionalComponent, PureContainer } from "cx/ui";
 
-import { Breadcrumbs } from "../../components/breadcrumbs";
-import { socket } from "../sockets";
-import { Placeholder } from "./placeholder";
+import { Breadcrumbs } from "../../../components/breadcrumbs";
+import { Placeholder } from "../../../components/placeholder";
+import { contentName } from "../../content-names";
 
 /**
  * **Service Inventory** — the screen at `~/service-inventory`.
@@ -17,7 +17,7 @@ import { Placeholder } from "./placeholder";
 export const ServiceInventoryPage = createFunctionalComponent(() => (
     <PureContainer>
         <Breadcrumbs
-            putInto={socket.breadcrumb}
+            putInto={contentName.breadcrumb}
             items={[{ text: "Service Inventory" }]}
         />
 

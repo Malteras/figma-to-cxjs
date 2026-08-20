@@ -1,15 +1,15 @@
 import { createFunctionalComponent, PureContainer } from "cx/ui";
 
-import { Breadcrumbs } from "../../components/breadcrumbs";
-import { socket } from "../sockets";
-import { Placeholder } from "./placeholder";
+import { Breadcrumbs } from "../../../components/breadcrumbs";
+import { Placeholder } from "../../../components/placeholder";
+import { contentName } from "../../content-names";
 
 /**
  * **Dashboard** — the screen at `~/dashboard`, and the one the app opens on.
  *
  * The body is a stand-in; #32 builds the real dashboard. The trail is the plain
  * one-crumb shape every top-level screen gets, written out as a fixed list because this
- * file only ever renders at one address (`../routes.tsx`) — the address chose the file,
+ * file only ever renders at one address (`../../routes.tsx`) — the address chose the file,
  * so the trail is already settled and nothing has to be read back out of the store.
  *
  * This is also where an unrecognised address lands: the catch-all redirect in
@@ -20,7 +20,7 @@ import { Placeholder } from "./placeholder";
 export const DashboardPage = createFunctionalComponent(() => (
     <PureContainer>
         <Breadcrumbs
-            putInto={socket.breadcrumb}
+            putInto={contentName.breadcrumb}
             items={[{ text: "Dashboard" }]}
         />
 

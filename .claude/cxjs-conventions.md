@@ -274,6 +274,95 @@ export interface EditableRoleSectionProps {
 
 ---
 
+## Page Folder Structure
+
+A **page** is a screen of the product app — one entry in the address table
+(`src/app/routes.tsx`). Pages live in `src/app/pages/` and follow the component folder
+rules above, plus four of their own.
+
+```
+src/app/pages/
+├── executions/                 # ~/executions — a screen with no state yet
+│   └── index.tsx
+└── devices/                    # ~/devices
+    ├── index.tsx               # the screen's markup
+    ├── controller.ts           # its computables and triggers
+    ├── model.ts                # its types + its own store branch
+    └── [deviceId]/             # ~/devices/:deviceId
+        ├── index.tsx
+        ├── controller.ts
+        └── model.ts
+```
+
+### 1. Every page is a folder, and the controller goes in its own file
+
+A page is **always** a folder with an `index.tsx`, even a stub with no state — so every
+direct child of `pages/` is a screen and the tree reads as a map of the addresses with no
+exceptions to remember.
+
+Once a page has logic it splits three ways: `index.tsx` for the markup, `controller.ts`
+for the class and any plain function it derives values with, `model.ts` for the types and
+the store branch. Until then the folder holds `index.tsx` alone — **do not create empty
+controller and model files** to fill out the shape. The one exception is deliberate: when
+the next ticket is about to fill them and you want the landing spot mounted already
+(`pages/devices/` does this for #33).
+
+Constants that both the markup and the controller need — the value each tab writes, a
+default — go in `controller.ts`, not `model.ts`. A model file holds types and the one
+accessor and nothing else, and the controller is usually what writes the default anyway.
+`controller.ts` must never import `index.tsx`, or the two form a cycle.
+
+**Nothing else lives in `pages/`.** A block several screens share is not a page — it goes
+in `src/components/` like any other reusable piece, even when no Figma node draws it
+(`components/note/`, `components/placeholder/`).
+
+### 2. A page's store branch is its own, and it is not `$page`
+
+`$page` belongs to the component catalog (`src/showcase/model.ts`) and `$app` belongs to
+the frame (the sidebar, the bell, the search panel). Both surfaces share one store, so a
+page takes a branch named after itself — `$device`, `$devices` — declared in its own
+`model.ts`. Two models writing one branch is how keys start colliding.
+
+**A child page does not nest its branch inside the parent's.** Nested folders say the
+addresses are related; nested branches would say the state is, and it usually isn't.
+
+### 3. Folders mirror the address — but only where the parent is itself a screen
+
+Nest a page inside another page's folder when its address sits inside that page's
+address AND that parent address is a real screen. `~/devices` is a screen, so
+`~/devices/:deviceId` becomes a folder inside `pages/devices/`.
+
+**Do not nest under an address that has no screen.** `~/resource-modeling` is a sidebar
+group, not a screen — there is nothing at that address — so `device-templates/` and
+`vpn-ids/` sit at the top level, named after themselves, rather than inside a
+`resource-modeling/` folder with no `index.tsx` in it. A folder that is not a screen
+breaks the one thing this layout is for: every folder under `pages/` is a screen, so the
+tree can be read as the address map.
+
+### 4. A dynamic segment is a folder in square brackets, named after the route param
+
+`~/devices/:deviceId` → `pages/devices/[deviceId]/`. The brackets exist because every
+other folder in the tree is a literal piece of the URL and a variable one is not: a
+folder called `device` cannot tell you whether the address is `/devices/device` or
+`/devices/<anything>`, and `[deviceId]` can.
+
+**Name it after the parameter, never `[id]`.** The folder name is then the same word the
+code reads (`$route.deviceId`), in two places, visible side by side — so renaming the
+param in `routes.tsx` leaves a stale folder name as the reminder that something else
+needs updating.
+
+This is the Next.js / SvelteKit / Nuxt / Astro convention. Two things about borrowing it:
+
+- **`routes.tsx` is still the only router.** There is no file-based routing here and
+  there will not be — #31 chose a hand-written address table so the mapping stays
+  verifiable by reading it. The folder tree is a **map of the addresses**, and nothing
+  parses it. Adding a page is still a folder and a line in the table.
+- **Square brackets are glob syntax.** `ls src/app/pages/devices/[deviceId]` finds
+  nothing in a shell — the brackets read as a character class. Quote the path in every
+  shell command. Vite and TypeScript resolve it fine.
+
+---
+
 ## CxJS Framework Rules
 
 ### Import Map — which subpackage exports what
@@ -288,27 +377,84 @@ caught by the type checker — it compiles, then throws at runtime:
 | Import from        | What lives there                                                                                  |
 | ------------------ | ------------------------------------------------------------------------------------------------- |
 | `cx/data`          | `createModel` (alias: `createAccessorModelProxy`), `Store`                                         |
-| `cx/ui`            | `Controller`, `createFunctionalComponent`, `PureContainer`, `Restate`, **`DataProxy`**, `expr`, `computable`, `bind`, `tpl`, `format`, expression helpers (`truthy`, `isEmpty`, `equal`, `greaterThan`, … — see "Expression Helpers"), `Instance` |
-| `cx/widgets`       | `Button`, `TextField`, `NumberField`, `LookupField`, `MenuItem`, `LinkButton`, `HtmlElement`, …    |
+| `cx/ui`            | `Controller`, `createFunctionalComponent`, `PureContainer`, `Repeater`, `Rescope`, `Restate`, **`DataProxy`**, `History`, `expr`, `computable`, `bind`, `tpl`, `format`, expression helpers (`truthy`, `isEmpty`, `equal`, `greaterThan`, … — see "Expression Helpers"), `Instance` |
+| `cx/widgets`       | every widget — `Button`, `TextField`, `NumberField`, `LookupField`, `Grid`, `List`, `Tab`, `Icon`, `Window`, `Toast`, `MenuItem`, `LinkButton`, `HtmlElement`, `Route`, `ContentPlaceholder`, … **plus the 18 shared names below** |
 | `cx/src/core`      | Type-only: `AccessorChain`, `BooleanProp`, `StringProp`, `NumberProp`, `ClassProp`                 |
 
 **Gotchas verified against v26:**
 
-- **`DataProxy` is exported from `cx/ui`** (and re-exported from `cx/widgets`),
-  **not** from `cx/data`. `import { DataProxy } from "cx/data"` fails to compile.
-  Only `createModel` and `Store` come from `cx/data`.
+- **`DataProxy` is exported from `cx/ui`** (and re-exported from `cx/widgets` — either
+  import is fine, see the shared-names rule below), **not** from `cx/data`.
+  `import { DataProxy } from "cx/data"` fails to compile. Only `createModel` and
+  `Store` come from `cx/data`.
 - **The `<Div>` and `<Span>` widget shortcuts were removed.** `import { Div }`
   / `import { Span }` from `cx/widgets` no longer compile. Use the lowercase raw
   tags (`<div>`, `<span>`) — CxJS processes them as part of its JSX — or the
   `HtmlElement` class from `cx/widgets` directly. (Note: `Text` is still exported.)
 
+### 18 names come from BOTH `cx/ui` and `cx/widgets` — take the one the file already imports
+
+These eighteen can be imported from either package, and **it is the same object
+either way** — `cx/widgets` does `import { Repeater } from "../ui/Repeater"` at the top
+of its index and passes the binding straight through (`build/widgets/index.js:1-17`).
+One module, one class, no second copy, no behavioural difference:
+
+`Widget` · `StaticText` · `Text` · `PureContainer` · `Content` ·
+`ContentPlaceholder` · `ContentPlaceholderScope` · `ContentResolver` · `Rescope` ·
+`Repeater` · `IsolatedScope` · `DetachedScope` · `Restate` · `PrivateStore` ·
+`DataProxy` · `LabelsTopLayout` · `LabelsTopLayoutCell` · `LabelsLeftLayout`
+
+That is the complete list. Nothing else in `cx/widgets` comes from `cx/ui`, so there is
+no judgment call to make per symbol — if it is not on this list, the table above is the
+only answer.
+
+**The rule: a shared name rides along with the package the file already needs. Never
+add a second import line to move one across.**
+
+```tsx
+// ✅ the file already needs cx/widgets for Tab — Repeater joins it
+import { Repeater, Tab } from "cx/widgets";
+
+// ✅ the file already needs cx/ui for createFunctionalComponent — Repeater joins it
+import { createFunctionalComponent, Repeater } from "cx/ui";
+
+// ❌ two lines where one would do — the name was relocated for its own sake
+import { createFunctionalComponent } from "cx/ui";
+import { Repeater } from "cx/ui";
+import { Tab } from "cx/widgets";
+```
+
+This is what the repo already does, in both directions: `Icon, PrivateStore` and
+`Button, PrivateStore` and `TextField, LabelsTopLayout, PrivateStore` from `cx/widgets`
+(27 files), `createFunctionalComponent, PureContainer` and
+`computable, createFunctionalComponent, Repeater` from `cx/ui` (12 files).
+
+**The "import from source, never a re-export" rule does NOT apply to `cx` entry
+points.** That rule ([Import Conventions](#import-conventions)) is about files in
+`src/` — don't import our own `Foo` through a barrel file when `foo/index.tsx` defines
+it — and it does not transfer to a published package whose entry points are barrels by
+design. Applied literally to `cx` it gives absurd answers: `cx/ui` also re-exports
+`computable`, `createModel`, `createAccessorModelProxy` and `AccessorChain` from
+`cx/data`, so source-chasing would force `computable` out of `cx/ui` in every file that
+uses it, for no gain.
+
+_Added 2026-08-20. Before this, the table simply omitted `Repeater` and ended the
+`cx/widgets` row with an open "…", so the honest reading of the doc was "anything
+widget-shaped lives in cx/widgets" — and the repo had drifted into doing it both ways
+with no rule to appeal to. See `docs/agents/spec-following-failures.md`._
+
 ### App Frames: `ContentPlaceholder`, not props threaded through a shell
 
 A layout that wraps many pages — an application frame with a sidebar and a top bar
-— must **not** take the page's pieces as props and thread them down. It declares
-**named sockets** with `ContentPlaceholder` (from `cx/widgets`, `name` defaults to
-`"body"`), and each page drops content into a socket with `putInto="<name>"` /
-`contentFor="<name>"`.
+— must **not** take the page's pieces as props and thread them down. It leaves
+**labelled blank spots** (the specs call them **sockets**) using `ContentPlaceholder`
+(from `cx/widgets`, `name` defaults to `"body"`), and each page says which spot a piece
+of it belongs in by writing the same label — `putInto="<name>"` / `contentFor="<name>"`.
+
+**Keep the labels in one file.** The prop is a plain string and CxJS cannot check that
+the two ends agree: misspell it, or forget it, and the piece silently renders nowhere.
+Both ends import the label instead of typing it — in the product app that file is
+`src/app/content-names.ts`, exporting the `contentName` constant.
 
 ```tsx
 // the frame — owns the sidebar and the top bar, and nothing else
@@ -574,11 +720,10 @@ This is safe by construction, not by luck — check `cx/src/data/Binding.ts`:
   to "make the container exist".
 - `truthy()` / `falsy()` and `visible` treat `undefined` as false already.
 
-Corollary for props, with a real trap in it: omit a prop whose own default already is
-the value you are passing (`visible={true}`, `disabled={false}`). But do NOT strip a
-`false` from a prop cx defaults to **true** — `<Dropdown matchWidth={false}>` and
-`<Section pad={false}>` are load-bearing, and removing them changes the layout. Check the
-widget's default before deleting; "it looks falsy" is not the test.
+The same logic applies to JSX props — a prop equal to its own default is the same nothing
+as seeding `false` over an unset key. That rule has its own heading in the JSX chapter,
+because it gets broken while writing markup, not while writing a controller: see
+[Omit a prop whose value is already its default](#omit-a-prop-whose-value-is-already-its-default).
 
 ### Expression Helpers (typed boolean/string selectors)
 
@@ -1286,11 +1431,36 @@ export const ProfileSection = createFunctionalComponent(
 
 **Watch for orphaned flex-child classes:** When removing a flex wrapper, also remove any `flex-none`, `flex-1`, `flex-shrink-0`, etc. from the child — these classes only have meaning when the element is a direct child of a flex container.
 
-**Exception:** A wrapper is justified when it provides layout context for **multiple children**, or when the child component does not accept `className`.
+#### The test: can the child take the prop the wrapper is carrying?
 
-**Repeater caveat:** A `<div>` wrapping a `<Repeater>` is **not** an unnecessary wrapper. Although `Repeater` appears as a single JSX child, at runtime it produces **multiple children** (one per record). The wrapping `<div>` provides layout context (`flex-col`, `border`, `rounded-lg`, etc.) for all those repeated rows — this is the "multiple children" exception.
+A wrapper around **one** child exists to carry something — a class, or a `visible` flag.
+Ask whether the child can carry it itself. If it can, the wrapper is unnecessary. That is
+the whole rule, and it is a lookup, not a judgment call:
 
-**Spacer div caveat:** An empty `<div class="flex-1 ml-auto" />` between sibling elements is **not** an unnecessary wrapper. When one or more siblings have conditional `visible` props, a spacer div avoids needing conditional `ml-auto` on multiple elements. Without the spacer, hiding one element would require adding `ml-auto` to the next visible sibling — the spacer handles this unconditionally. Do **not** flag these as unnecessary wrappers.
+| The wrapper is there to carry | Child can take it? | Verdict |
+| --- | --- | --- |
+| a class | raw HTML element (`<div>`, `<span>`, …) — **always** takes `class`/`className` | wrapper unnecessary |
+| a class | `createFunctionalComponent` that **declares `className?: ClassProp`** in its props | wrapper unnecessary |
+| a class | `createFunctionalComponent` that does **not** declare `className` | wrapper justified — or better, add the prop to the component |
+| a class | `Repeater`, `PureContainer`, `DataProxy`, `Restate`, `ContentPlaceholder` — render no DOM element of their own | **wrapper justified**, and required: there is no element for the class to land on |
+| `visible` / `if` | any `createFunctionalComponent` — these **are** inherited automatically, unlike `className` | wrapper unnecessary |
+| `visible` / `if` | any raw element or cx widget | wrapper unnecessary |
+
+Two things this makes obvious that the old wording did not:
+
+- **`className` is not inherited but `visible` is.** So a component with no `className`
+  prop still never needs a wrapper just to be hidden — `<Note visible={…} />` works even
+  though `<Note className="…" />` does not compile. Wrapping it in a `PureContainer` to
+  hold the `visible` is dead weight.
+- **The non-visual widgets are the real exception**, and for a concrete reason: they emit
+  no element. A class on a `Repeater` has nowhere to go, so the surrounding `<div>` is
+  doing genuine work — it is the only DOM node those rows can be laid out in.
+
+Merging the wrapper's class onto the child sometimes means **re-choosing the numbers**
+(an outer `p-3` and an inner `px-2` do not merge into one padding by arithmetic). Pick the
+value the design actually wants; a spacing clash is not a reason to keep the wrapper.
+
+**Spacer div caveat:** An empty `<div class="flex-1 ml-auto" />` between sibling elements is not a wrapper at all — it wraps nothing. When one or more siblings have conditional `visible` props, it absorbs the space unconditionally, so no sibling needs a conditional `ml-auto`. Do **not** flag these.
 
 ### Forbidden: the raw `<button>` element — use the `Button` widget or `<div onClick>`
 
@@ -1446,6 +1616,41 @@ This means guarding expressions behind visibility checks is **unnecessary and ad
 ```
 
 Do **not** flag reactive expressions on invisible components as a performance issue.
+
+### Omit a prop whose value is already its default
+
+**Before writing a prop, check what the component does without it. If the answer is the
+same, leave it off.** A prop that restates the default adds a line, reads as a deliberate
+choice over some alternative, and sends the next reader to the component's props file to
+find out what it changed — nothing.
+
+This is **not** only about booleans. The value that gets missed most is a **string or enum
+default**:
+
+```tsx
+// TabbarProps: mod?: "default" | "secondary"  — "Defaults to `default`."
+
+// ❌ WRONG — restates the default; reads as "chosen over secondary"
+<Tabbar mod="default">…</Tabbar>
+
+// ✅ CORRECT — the default is the default
+<Tabbar>…</Tabbar>
+
+// ✅ CORRECT — a mod worth writing, because it is not the default
+<Tabbar mod="secondary">…</Tabbar>
+```
+
+Booleans work the same way, and `visible={true}` / `disabled={false}` are the common ones.
+
+**The trap, and it is a real one: do NOT strip a `false` from a prop cx defaults to
+`true`.** `<Dropdown matchWidth={false}>` and `<Section pad={false}>` are load-bearing —
+deleting them changes the layout. "It looks falsy" is not the test; **the component's
+declared default is the test.** Open the props interface (ours) or the widget's config
+type (cx's) and read it before deleting anything.
+
+This is the prop-level face of the store rule that an unset key already reads as
+`undefined` — see
+[Starting state lives in a Controller's `onInit`](#starting-state-lives-in-a-controllers-oninit-and-never-seeds-a-falsy-value).
 
 ### Boolean Props Shorthand
 
@@ -1709,6 +1914,13 @@ When removing or renaming a file, component, or type, **ALWAYS search for and up
 **Verify props exist on target components.** When passing props to a component, check that the component's interface actually declares that prop. A prop like `role={$m.senderRole}` passed to a component that doesn't have `role` in its props interface is a TypeScript error. After any refactor, verify every JSX prop against the target component's type definition — especially when the component was recently refactored and may have dropped or renamed props.
 
 ### Import Conventions
+
+**Scope: our own files under `src/`.** This rule is about not importing our `Foo`
+through some barrel file when `foo/index.tsx` is where it is written. It does **not**
+apply to the `cx` package, whose entry points (`cx/ui`, `cx/widgets`, `cx/data`) are
+barrels by design — for those, follow the
+[Import Map](#import-map--which-subpackage-exports-what) and the 18-shared-names rule
+under it.
 
 - **ALWAYS** import directly from the source file where the component/function is created and exported
 - **NEVER** import through intermediate re-export files

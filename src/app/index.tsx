@@ -15,7 +15,7 @@ import { AppController } from "./controller";
 import { $m } from "./model";
 import { ProductNav } from "./navigation";
 import { appRoutes } from "./routes";
-import { socket } from "./sockets";
+import { contentName } from "./content-names";
 
 /**
  * The **product app surface** — the frame every real screen is drawn inside, and the
@@ -37,24 +37,30 @@ import { socket } from "./sockets";
  * The redirect is a `replaceState`, not a push, so a stale link does not leave a dead
  * address sitting in the history for the back button to return to.
  *
- * ## Two holes with names on them
+ * ## Three spots with names on them
  *
- * The frame opens two labelled holes and fills neither: one at the left end of the top
- * strip for the crumb trail, one under the strip for the screen itself. What a hole is
- * and why there are two is written down once, in `./sockets.ts`.
+ * The frame opens three labelled spots and fills none of them: one at the left end of
+ * the top strip for the crumb trail, one below that trail inside the same card for the
+ * screen's heading block, and one under the whole strip for the screen itself. What a
+ * spot is and why there are three is written down once, in `./content-names.ts`.
+ *
+ * The heading spot is the newest (#52) and the one that says most about the shape: a
+ * screen with no heading puts nothing in it and it collapses to nothing, so the seven
+ * screens that predate it are untouched and look exactly as they did.
  *
  * The address table sits BESIDE the frame rather than inside it, and that is a
- * readability call, not a requirement — a screen can reach a hole from anywhere in the
- * tree. Nesting the table inside the very hole its screens fill would have the frame
+ * readability call, not a requirement — a screen can reach a spot from anywhere in the
+ * tree. Nesting the table inside the very spot its screens fill would have the frame
  * walking through pages to find its own content, which reads as a circle even though
- * CxJS tolerates it. Outside, the arrow only points one way: the frame opens holes, the
+ * CxJS tolerates it. Outside, the arrow only points one way: the frame opens spots, the
  * table's screens fill them.
  *
  * ## What is still a placeholder
  *
- * Every screen behind the addresses below says on itself that it has not been built yet
- * (#32–#38, #52). Each one is its own file now (#45), with its own crumb trail in the
- * right shape and its own sidebar row lighting up — only the content is missing.
+ * One screen behind the addresses below is real — a single device (#52). Every other one
+ * says on itself that it has not been built yet (#32–#38). Each is its own file (#45),
+ * with its own crumb trail in the right shape and its own sidebar row lighting up — only
+ * the content is missing.
  *
  * The sidebar is real: the product tree lives in `navigation.tsx` and lights its own row
  * from the address. One config feeds both the sidebar and the floating panel it becomes
@@ -85,11 +91,11 @@ export const App = createFunctionalComponent(() => (
             nav={<ProductNav />}
             header={
                 // The design puts the crumb trail at the left of this strip and the
-                // app-wide controls at the right. The trail is a hole this file opens
+                // app-wide controls at the right. The trail is a spot this file opens
                 // and does not fill; a screen with nothing to say up here leaves it
                 // empty, and an empty one takes up no room, so the controls stay put.
                 <div class="flex flex-1 items-center">
-                    <ContentPlaceholder name={socket.breadcrumb} />
+                    <ContentPlaceholder name={contentName.breadcrumb} />
 
                     <div class="ml-auto flex items-center gap-2">
                         {/*
@@ -130,8 +136,14 @@ export const App = createFunctionalComponent(() => (
                     </div>
                 </div>
             }
+            headerContent={
+                // The heading block's spot, inside the same card as the trail and
+                // below it. A screen with no heading puts nothing here and the row
+                // collapses to nothing — no band, no hairline (#52).
+                <ContentPlaceholder name={contentName.heading} />
+            }
         >
-            <ContentPlaceholder name={socket.body} />
+            <ContentPlaceholder name={contentName.body} />
         </AppLayout>
 
         {/*
@@ -149,7 +161,7 @@ export const App = createFunctionalComponent(() => (
 
         {/*
             The address table. It draws nothing here — whichever entry matches fills
-            the frame's two holes above, and CxJS pairs them up by name while it walks
+            the frame's two spots above, and CxJS pairs them up by name while it walks
             the tree.
 
             No `key` on the routes — `RouteConfig` does not declare one, and none is

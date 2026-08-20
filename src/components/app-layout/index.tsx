@@ -75,9 +75,12 @@ import { AppLayoutProps } from "./model";
  * dropdown internally, inside a `PrivateStore` and width-matched to the button, and
  * both of those are exactly what this panel must not be. Duplication is reported.
  *
- * `Main Header Content` — the DS's optional second header row, a `global/border`
- * hairline above a slot — is `hidden` in all three variants of the node, so it is not
- * rendered. The single `header` slot is the visible row.
+ * `Main Header Content` — the DS's second header row, a `global/border` hairline above
+ * a slot — is `hidden` in all three variants of THIS node, so it went unbuilt until a
+ * screen needed it. The device screen does (#52), and it is now the `headerContent`
+ * slot: a page's heading block belongs inside the card, not below it. Left unfilled the
+ * region collapses to nothing, which is what keeps every headingless screen looking
+ * exactly as it did before the row existed.
  *
  * See `model.ts` for the surface/elevation ladder this encodes, the scope decisions,
  * and the reported deviations (the header row's unbound 10px gap, the panel's unbound
@@ -89,6 +92,7 @@ export const AppLayout = createFunctionalComponent(
         nav,
         asideFooter,
         header,
+        headerContent,
         collapsed,
         panelOpen,
         children,
@@ -194,6 +198,14 @@ export const AppLayout = createFunctionalComponent(
 
                             <div class="applayout_headerslot">{header}</div>
                         </div>
+
+                        {/*
+                            The card's second row — the DS "Main Header Content" /
+                            "Main Header Slot", where a page's heading block goes.
+                            Unfilled it collapses away completely (see index.scss), so a
+                            screen with no heading gets no band and no hairline.
+                        */}
+                        <div class="applayout_headercontent">{headerContent}</div>
 
                         {/*
                             The floating navigation panel. Declared inside the header

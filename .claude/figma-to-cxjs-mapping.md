@@ -167,7 +167,46 @@ A DS component has variant **properties** (e.g. a `Mod` axis × a `State` axis).
 each value to the widget's CxJS **`mod`/prop**, never to `className` overrides on
 widget internals. Read the real variant set from the node (§1).
 
-For each DS variant value, exactly one of these is true:
+### The baseline variant maps to NOTHING — no prop, and no name in the prop type
+
+**Every DS variant axis has a resting value** — `Default`, `Neutral`, `Idle`, `Normal`,
+`Regular`. That value is **not** a mod. It is what the component looks like with no mod at
+all, so it maps to **no prop at the call site**, and the component's own prop type must
+**not offer it as a value**.
+
+```tsx
+// ❌ WRONG — the DS frame uses the "Default" variant, so the variant name got written down
+<Tabbar mod="default">…</Tabbar>       // emits a dead `cxm-default` class; changes nothing
+
+// ✅ CORRECT — the baseline is the absence of a mod
+<Tabbar>…</Tabbar>
+<Tabbar mod="secondary">…</Tabbar>     // only the non-baseline variant is named
+```
+
+```ts
+// ❌ WRONG — naming the baseline in the union invites the call site above
+mod?: "default" | "secondary";
+
+// ✅ CORRECT — the baseline has no name, so writing it does not compile
+mod?: "secondary";
+```
+
+Two reasons this is a hard rule and not a style note:
+
+1. **The SCSS is already built this way.** The base block *is* the baseline look, so a
+   `cxm-default` class has no rule behind it — `components/tabbar/index.scss` says exactly
+   that in its own comment. The prop was pure noise, but the type made it writable.
+2. **It is a translation artefact, and the most likely mistake in this whole pipeline.**
+   §3 says "map each DS variant value to a mod", and the layout frame will usually be
+   using the baseline variant — so the mechanical move is to write the variant's name down
+   as a mod. Resist it. What the frame is telling you is "nothing special here".
+
+This has now been rediscovered per-component three times — Button (`Mod = Neutral` → no
+mod, §8), Alert (three mods, no Default/Neutral), Tabbar (`mod="default"`, shipped by
+mistake in #52 and caught in review). It is a property of the DS's variant model, not of
+any one component: **write no prop, and give the baseline no name.**
+
+### For each remaining (non-baseline) DS variant value, exactly one of these is true
 
 - **A CxJS `mod`/prop already covers it** → use it. _Example:_ `State = Disabled` →
   `disabled`. Reconcile its tokens to the DS if they differ (§5).
