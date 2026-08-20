@@ -69,7 +69,16 @@ export const LabelValuePair = createFunctionalComponent(
                 }}
                 text={label}
             />
-            <div class="flex items-start gap-1">{children}</div>
+            {/*
+                The value's own look lives here, not at each call site: body text in
+                the ordinary text colour, on the same half-step padding as a
+                horizontal label so the two sit on one baseline. Text values inherit
+                it; a `Tag` handed in as the value paints over the font and colour and
+                keeps only the padding.
+            */}
+            <div class="flex items-start gap-1 py-0.5 text-body-md text-global-text">
+                {children}
+            </div>
         </div>
     ),
 );

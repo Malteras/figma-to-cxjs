@@ -2,7 +2,7 @@ import {
     computable,
     createFunctionalComponent,
     equal,
-    falsy,
+    FirstVisibleChildLayout,
     History,
     PureContainer,
     truthy,
@@ -123,7 +123,10 @@ export const DevicePage = createFunctionalComponent(() => (
             collapses to nothing, hairline and all, so the card looks as it does on
             every screen with no heading.
         */}
-        <div putInto={contentName.heading} visible={truthy($device.record)}>
+        <PureContainer
+            putInto={contentName.heading}
+            visible={truthy($device.record)}
+        >
             <PanelHeader
                 title={$device.record.name}
                 subtitle={$device.record.chassis}
@@ -132,16 +135,10 @@ export const DevicePage = createFunctionalComponent(() => (
             >
                 <div class="flex items-end gap-8 pt-3 pb-1">
                     <LabelValuePair label="Location">
-                        <div
-                            class="py-0.5 text-body-md text-global-text"
-                            text={$device.record.location}
-                        />
+                        <div text={$device.record.location} />
                     </LabelValuePair>
                     <LabelValuePair label="Management IP">
-                        <div
-                            class="py-0.5 text-body-md text-global-text"
-                            text={$device.record.managementIp}
-                        />
+                        <div text={$device.record.managementIp} />
                     </LabelValuePair>
                     <LabelValuePair label="Status">
                         {/* Word and colour both come off the record, and change together. */}
@@ -153,15 +150,22 @@ export const DevicePage = createFunctionalComponent(() => (
                 </div>
             </PanelHeader>
 
-            <div class="flex items-center pt-2">
-                <Tabbar>
-                    <Tab tab={DETAILS_TAB} value={$device.tab} text="Details" />
-                    <Tab tab={SLOTS_TAB} value={$device.tab} text="Slots" />
-                </Tabbar>
-            </div>
-        </div>
+            {/*
+                The strip is shrink-to-fit on its own line under the heading. It draws
+                itself as an inline row, which would put it on a text line and leave a
+                stray gap under the pill, so the class here makes it a block that is
+                still only as wide as its tabs.
+            */}
+            <Tabbar className="mt-2 flex w-fit">
+                <Tab tab={DETAILS_TAB} value={$device.tab} text="Details" />
+                <Tab tab={SLOTS_TAB} value={$device.tab} text="Slots" />
+            </Tabbar>
+        </PureContainer>
 
-        <PureContainer putInto={contentName.body}>
+        <PureContainer
+            putInto={contentName.body}
+            layout={FirstVisibleChildLayout}
+        >
             {/*
                 Details and Slots. Both sit behind one flag rather than each testing the
                 record for itself: with no record there is no tab to be on, and the empty
@@ -178,29 +182,26 @@ export const DevicePage = createFunctionalComponent(() => (
                     except a container they share. Each pair spans both columns and borrows
                     them, dropping its label in the first and its value in the second.
                 */}
-                <div class="p-3" visible={equal($device.tab, DETAILS_TAB)}>
-                    <div class="grid w-fit grid-cols-[auto_auto] gap-x-3 gap-y-1.5 px-2">
-                        <Repeater records={$device.fields} recordAlias="$field">
-                            <LabelValuePair
-                                direction="horizontal"
-                                label={{ bind: "$field.label" }}
-                            >
-                                <div
-                                    class="py-0.5 text-body-md text-global-text"
-                                    text={{ bind: "$field.value" }}
-                                />
-                            </LabelValuePair>
-                        </Repeater>
-                    </div>
+                <div
+                    class="grid w-fit grid-cols-[auto_auto] gap-x-3 gap-y-1.5 px-5 py-3"
+                    visible={equal($device.tab, DETAILS_TAB)}
+                >
+                    <Repeater records={$device.fields} recordAlias="$field">
+                        <LabelValuePair
+                            direction="horizontal"
+                            label={{ bind: "$field.label" }}
+                        >
+                            <div text={{ bind: "$field.value" }} />
+                        </LabelValuePair>
+                    </Repeater>
                 </div>
 
                 {/* Slots — the design's blank half, said out loud rather than invented. */}
-                <PureContainer visible={equal($device.tab, SLOTS_TAB)}>
-                    <Note
-                        title="Slots"
-                        note="This half of the screen has not been designed — the Figma frame is empty below the switch. Nothing is invented here on purpose; the gap is with the designer (#52)."
-                    />
-                </PureContainer>
+                <Note
+                    visible={equal($device.tab, SLOTS_TAB)}
+                    title="Slots"
+                    note="This half of the screen has not been designed — the Figma frame is empty below the switch. Nothing is invented here on purpose; the gap is with the designer (#52)."
+                />
             </PureContainer>
 
             {/*
@@ -208,15 +209,17 @@ export const DevicePage = createFunctionalComponent(() => (
                 being a fourth piece of its own: a spot holds ONE thing, and a second
                 piece tagged with the same name silently replaces the first instead of
                 appearing beside it.
+
+                It carries no condition at all — the spot shows the FIRST of its two
+                pieces that wants to be seen, so this one is simply what is left when
+                there is no device. The record is tested once, above.
             */}
-            <PureContainer visible={falsy($device.record)}>
-                <Note
-                    title="No such device"
-                    note={{
-                        tpl: "Nothing here is called “{$route.deviceId}”. Use the back arrow to return to the device list.",
-                    }}
-                />
-            </PureContainer>
+            <Note
+                title="No such device"
+                note={{
+                    tpl: "Nothing here is called “{$route.deviceId}”. Use the back arrow to return to the device list.",
+                }}
+            />
         </PureContainer>
     </PureContainer>
 ));
