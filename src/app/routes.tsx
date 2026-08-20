@@ -32,12 +32,12 @@ import { VpnIdsPage } from "./pages/vpn-ids";
  * ## Nothing here is drawn where it sits
  *
  * A matched screen produces no markup at this point in the tree. Every piece of it is
- * tagged with the name of a hole the frame opened elsewhere (`./sockets.ts`), and the
+ * tagged with the name of a spot the frame opened elsewhere (`./content-names.ts`), and the
  * frame draws it there. So each entry below names a screen file, and that file tags its
  * own pieces.
  *
  * Adding a screen is a file and a line here — the frame is not touched, and neither is
- * anything else. That was the point of the holes (#42) and it is what #45 exercised
+ * anything else. That was the point of the spots (#42) and it is what #45 exercised
  * seven times over.
  *
  * ## One screen is real; the rest are still stand-ins

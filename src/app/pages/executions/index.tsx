@@ -1,8 +1,8 @@
 import { createFunctionalComponent, PureContainer } from "cx/ui";
 
-import { Breadcrumbs } from "../../components/breadcrumbs";
-import { socket } from "../sockets";
-import { Placeholder } from "./placeholder";
+import { Breadcrumbs } from "../../../components/breadcrumbs";
+import { Placeholder } from "../../../components/placeholder";
+import { contentName } from "../../content-names";
 
 /**
  * **Executions** — the workflow executions list at `~/executions`.
@@ -24,7 +24,7 @@ import { Placeholder } from "./placeholder";
 export const ExecutionsPage = createFunctionalComponent(() => (
     <PureContainer>
         <Breadcrumbs
-            putInto={socket.breadcrumb}
+            putInto={contentName.breadcrumb}
             items={[{ text: "Executions" }]}
         />
 

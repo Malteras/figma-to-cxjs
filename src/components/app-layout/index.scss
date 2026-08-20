@@ -199,7 +199,7 @@
 // always here; when nothing filled it the placeholder renders no children at all and
 // the whole row — margin, hairline and padding — must vanish with it. The DS `Devices`
 // frame leaves an empty band in exactly this spot, which is an oversight; collapsing
-// makes it impossible to copy by accident (see ../../app/sockets.ts).
+// makes it impossible to copy by accident (see ../../app/content-names.ts).
 .applayout_headercontent {
     margin-top: $space-20;
     padding-top: $space-20;

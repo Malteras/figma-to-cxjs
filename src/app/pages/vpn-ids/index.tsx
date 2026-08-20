@@ -1,8 +1,8 @@
 import { createFunctionalComponent, PureContainer } from "cx/ui";
 
-import { Breadcrumbs } from "../../components/breadcrumbs";
-import { socket } from "../sockets";
-import { Placeholder } from "./placeholder";
+import { Breadcrumbs } from "../../../components/breadcrumbs";
+import { Placeholder } from "../../../components/placeholder";
+import { contentName } from "../../content-names";
 
 /**
  * **VPN IDs** — the screen at `~/resource-modeling/vpn-ids`.
@@ -31,7 +31,7 @@ import { Placeholder } from "./placeholder";
 export const VpnIdsPage = createFunctionalComponent(() => (
     <PureContainer>
         <Breadcrumbs
-            putInto={socket.breadcrumb}
+            putInto={contentName.breadcrumb}
             items={[{ title: "Resource modeling", text: "VPN IDs" }]}
         />
 

@@ -1,18 +1,18 @@
 import { createFunctionalComponent, PureContainer } from "cx/ui";
 
 import { Breadcrumbs } from "../../../components/breadcrumbs";
-import { socket } from "../../sockets";
-import { Placeholder } from "../placeholder";
+import { Placeholder } from "../../../components/placeholder";
+import { contentName } from "../../content-names";
 import { DevicesPageController } from "./controller";
 
 /**
  * **Devices** — the device list screen at `~/devices`.
  *
  * The body is still a stand-in; #33 builds the real list. What is real here is the shape
- * of a screen file: two pieces, each tagged with the name of the hole in the frame it
- * belongs in (`putInto`, see `../../sockets.ts`). The frame is handed nothing and knows
+ * of a screen file: two pieces, each tagged with the name of the spot in the frame it
+ * belongs in (`putInto`, see `../../content-names.ts`). The frame is handed nothing and knows
  * nothing about this file. The trail carries its tag here; the stand-in body carries its
- * own (`../placeholder.tsx`).
+ * own (`../../../components/placeholder`).
  *
  * ## One folder holds this screen and the screen below it
  *
@@ -37,7 +37,7 @@ import { DevicesPageController } from "./controller";
  */
 export const DevicesPage = createFunctionalComponent(() => (
     <PureContainer controller={DevicesPageController}>
-        <Breadcrumbs putInto={socket.breadcrumb} items={[{ text: "Devices" }]} />
+        <Breadcrumbs putInto={contentName.breadcrumb} items={[{ text: "Devices" }]} />
 
         <Placeholder
             title="Devices"

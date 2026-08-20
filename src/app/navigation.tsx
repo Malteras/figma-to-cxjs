@@ -54,7 +54,7 @@ const resourceModelingBase = "~/resource-modeling";
  * "correct" it back.
  *
  * What has NOT changed is that these are still three separate strings in three separate
- * places — this label, the screen's title (`pages/device-templates.tsx`) and the address.
+ * places — this label, the screen's title (`pages/device-templates/`) and the address.
  * They happen to agree; none is generated from another. Deriving the label from the
  * address would look tidy and would rename this row the next time the address moved.
  *

@@ -11,11 +11,11 @@ import { Repeater, Tab } from "cx/widgets";
 
 import { Breadcrumbs } from "../../../../components/breadcrumbs";
 import { BreadcrumbItem } from "../../../../components/breadcrumbs/model";
+import { Note } from "../../../../components/note";
 import { PanelHeader } from "../../../../components/panel-header";
 import { Tabbar } from "../../../../components/tabbar";
 import { Tag } from "../../../../components/tag";
-import { socket } from "../../../sockets";
-import { Note } from "../../note";
+import { contentName } from "../../../content-names";
 import { DETAILS_TAB, DevicePageController, SLOTS_TAB } from "./controller";
 import { $device, ReadoutProps } from "./model";
 
@@ -55,16 +55,16 @@ const Readout = createFunctionalComponent(({ label, children }: ReadoutProps) =>
  * spells the address. The two screens share the folder tree and nothing else — separate
  * markup, separate controller, separate branch of the store.
  *
- * The screen fills all three of the frame's named holes (`../../../sockets.ts`): the
+ * The screen fills all three of the frame's named spots (`../../../content-names.ts`): the
  * crumb trail at the left of the top strip, the heading block inside that same card below
  * the trail, and the field list under the whole card. Nothing is handed down to the frame
- * — each piece carries the name of the hole it belongs in.
+ * — each piece carries the name of the spot it belongs in.
  *
  * ## The heading block is inside the card, not above the body
  *
  * The title, its chevron, the chassis line and the three readouts sit in the top card
  * together with the crumb trail, and so does the Details/Slots switch. That is what the
- * third hole is for (#52). Putting them in the body hole instead would have dropped
+ * third spot is for (#52). Putting them in the body spot instead would have dropped
  * them onto the pane below the card's edge — the wrong surface, one step down the
  * stack of backgrounds — and every later screen with a heading would have copied it.
  *
@@ -128,7 +128,7 @@ const Readout = createFunctionalComponent(({ label, children }: ReadoutProps) =>
 export const DevicePage = createFunctionalComponent(() => (
     <PureContainer controller={DevicePageController}>
         <Breadcrumbs
-            putInto={socket.breadcrumb}
+            putInto={contentName.breadcrumb}
             items={computable(
                 "$route.deviceId",
                 (deviceId: string): BreadcrumbItem[] => [
@@ -145,7 +145,7 @@ export const DevicePage = createFunctionalComponent(() => (
             collapses to nothing, hairline and all, so the card looks as it does on
             every screen with no heading.
         */}
-        <div putInto={socket.heading} visible={truthy($device.record)}>
+        <div putInto={contentName.heading} visible={truthy($device.record)}>
             <PanelHeader
                 title={$device.record.name}
                 subtitle={$device.record.chassis}
@@ -183,7 +183,7 @@ export const DevicePage = createFunctionalComponent(() => (
             </div>
         </div>
 
-        <PureContainer putInto={socket.body}>
+        <PureContainer putInto={contentName.body}>
             {/*
                 Details and Slots. Both sit behind one flag rather than each testing the
                 record for itself: with no record there is no tab to be on, and the empty
@@ -221,8 +221,8 @@ export const DevicePage = createFunctionalComponent(() => (
             </PureContainer>
 
             {/*
-                No such device. It shares the body hole with the two tabs rather than
-                being a fourth piece of its own: a hole holds ONE thing, and a second
+                No such device. It shares the body spot with the two tabs rather than
+                being a fourth piece of its own: a spot holds ONE thing, and a second
                 piece tagged with the same name silently replaces the first instead of
                 appearing beside it.
             */}

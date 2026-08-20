@@ -282,7 +282,8 @@ rules above, plus four of their own.
 
 ```
 src/app/pages/
-├── executions.tsx              # a screen with no state — one file is enough
+├── executions/                 # ~/executions — a screen with no state yet
+│   └── index.tsx
 └── devices/                    # ~/devices
     ├── index.tsx               # the screen's markup
     ├── controller.ts           # its computables and triggers
@@ -293,17 +294,27 @@ src/app/pages/
         └── model.ts
 ```
 
-### 1. The controller goes in its own file, not in `index.tsx`
+### 1. Every page is a folder, and the controller goes in its own file
 
-A page that has a `Controller` splits into three files: `index.tsx` for the markup,
-`controller.ts` for the class and any plain function it derives values with, `model.ts`
-for the types and the store branch. A page with **no** controller and no types of its own
-can stay a single `.tsx` file (`executions.tsx`, `dashboard.tsx`).
+A page is **always** a folder with an `index.tsx`, even a stub with no state — so every
+direct child of `pages/` is a screen and the tree reads as a map of the addresses with no
+exceptions to remember.
+
+Once a page has logic it splits three ways: `index.tsx` for the markup, `controller.ts`
+for the class and any plain function it derives values with, `model.ts` for the types and
+the store branch. Until then the folder holds `index.tsx` alone — **do not create empty
+controller and model files** to fill out the shape. The one exception is deliberate: when
+the next ticket is about to fill them and you want the landing spot mounted already
+(`pages/devices/` does this for #33).
 
 Constants that both the markup and the controller need — the value each tab writes, a
 default — go in `controller.ts`, not `model.ts`. A model file holds types and the one
 accessor and nothing else, and the controller is usually what writes the default anyway.
 `controller.ts` must never import `index.tsx`, or the two form a cycle.
+
+**Nothing else lives in `pages/`.** A block several screens share is not a page — it goes
+in `src/components/` like any other reusable piece, even when no Figma node draws it
+(`components/note/`, `components/placeholder/`).
 
 ### 2. A page's store branch is its own, and it is not `$page`
 
@@ -322,9 +333,11 @@ address AND that parent address is a real screen. `~/devices` is a screen, so
 `~/devices/:deviceId` becomes a folder inside `pages/devices/`.
 
 **Do not nest under an address that has no screen.** `~/resource-modeling` is a sidebar
-group, not a screen — there is nothing at that address — so `device-templates.tsx` and
-`vpn-ids.tsx` stay flat rather than sitting in a `resource-modeling/` folder with no
-`index.tsx` in it. A folder that is not a screen is worse than a flat file.
+group, not a screen — there is nothing at that address — so `device-templates/` and
+`vpn-ids/` sit at the top level, named after themselves, rather than inside a
+`resource-modeling/` folder with no `index.tsx` in it. A folder that is not a screen
+breaks the one thing this layout is for: every folder under `pages/` is a screen, so the
+tree can be read as the address map.
 
 ### 4. A dynamic segment is a folder in square brackets, named after the route param
 
@@ -381,10 +394,15 @@ caught by the type checker — it compiles, then throws at runtime:
 ### App Frames: `ContentPlaceholder`, not props threaded through a shell
 
 A layout that wraps many pages — an application frame with a sidebar and a top bar
-— must **not** take the page's pieces as props and thread them down. It declares
-**named sockets** with `ContentPlaceholder` (from `cx/widgets`, `name` defaults to
-`"body"`), and each page drops content into a socket with `putInto="<name>"` /
-`contentFor="<name>"`.
+— must **not** take the page's pieces as props and thread them down. It leaves
+**labelled blank spots** (the specs call them **sockets**) using `ContentPlaceholder`
+(from `cx/widgets`, `name` defaults to `"body"`), and each page says which spot a piece
+of it belongs in by writing the same label — `putInto="<name>"` / `contentFor="<name>"`.
+
+**Keep the labels in one file.** The prop is a plain string and CxJS cannot check that
+the two ends agree: misspell it, or forget it, and the piece silently renders nowhere.
+Both ends import the label instead of typing it — in the product app that file is
+`src/app/content-names.ts`, exporting the `contentName` constant.
 
 ```tsx
 // the frame — owns the sidebar and the top bar, and nothing else
