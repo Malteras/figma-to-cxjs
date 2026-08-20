@@ -1,0 +1,88 @@
+# CHECKLIST — run this against the diff before saying "done"
+
+Answer every line yes or no by looking at the diff. A "yes" has one action; do it, then say
+in the report that you did. **Report what was checked and what was found — do not fix
+silently.** If the change spans more than a couple of files, hand this file and the diff to a
+fresh subagent that did not write the code.
+
+The rules themselves, and why they exist, are in the topic files behind
+[`INDEX.md`](INDEX.md). This page only catches.
+
+```bash
+git diff --name-only                                  # what this run covers
+TSX=$(git diff --name-only --diff-filter=d -- '*.tsx')
+TS=$(git diff --name-only --diff-filter=d -- '*.ts' '*.tsx')
+SCSS=$(git diff --name-only --diff-filter=d -- '*.scss')
+```
+
+Skip a section whose list came back empty — `grep` with no file argument waits on stdin.
+
+## Per changed `.tsx`
+
+1. **Any prop whose value is the component's declared default?** → delete the prop. Open the
+   props interface and read the default; do not infer it from the value. Never delete a
+   `false` from a prop cx defaults to **true** (`matchWidth={false}`, `pad={false}`).
+2. **Any container holding exactly ONE child?** → if the child can carry the class or the
+   `visible` the wrapper is carrying, delete the wrapper. The child can, unless: the wrapper
+   holds a **class** and the child is `Repeater` / `PureContainer` / `DataProxy` / `Restate` /
+   `ContentPlaceholder` (no DOM element) or a functional component with no `className` prop.
+   `visible` is inherited by everything — nothing needs a wrapper merely to be hidden.
+   `grep -n '<PureContainer\|<Restate\|<DataProxy\|<div class' $TSX`
+3. **Any class string written 3+ times in one file?** → move it into the component that owns
+   those elements.
+   `grep -oh 'class\(Name\)\?="[^"]*"' $TSX | sort | uniq -c | sort -rn | awk '$1>=3'`
+4. **Any `flex-none` / `flex-1` / `shrink-0` whose parent is no longer a flex container?** →
+   delete it. (An empty `<div class="flex-1 ml-auto" />` between siblings is a spacer, not a
+   wrapper — leave it.)
+5. `grep -n -e '-expr=' -e '-bind=' -e '-tpl=' $TSX` → **0 hits.** Else use `{{ expr: … }}` /
+   `{{ bind: … }}`.
+6. `grep -n '<button' $TSX` → **0 hits.** Else `Button` or `<div onClick>`.
+7. `grep -nF '&& <' $TSX` → **0 hits.** Else the `visible` prop.
+8. `grep -n '<cx>' $TSX` → **0 hits.**
+9. `grep -n -e 'style=' -e 'styles=' $TSX` → **0 hits.** Only exception: a runtime-resolved
+   `backgroundImage`.
+10. `grep -n -e 'window.store' -e 'bind("' $TSX` → **0 hits.** Else a typed `$m` accessor
+    chain.
+11. `grep -nF '!!' $TSX` → **0 hits** on an accessor chain. Else `truthy(...)`.
+12. **Any accessor chain or `expr(...)` assigned to a local variable?** → inline it on the
+    prop. `grep -n -e '= expr(' -e '= \$m\.' $TSX`
+13. **Any component or exported symbol created or refactored here without JSDoc?** → write it.
+
+## Per changed `.ts` / `.tsx`
+
+14. `grep -n 'import type' $TS` → **0 hits.**
+15. `grep -n '    private ' $TS` → **0 hits** in a Controller class.
+16. `grep -n '\.then(' $TS` → **0 hits** in `onInit`. Else an `async` method with `await`.
+17. **Any `let` never reassigned?** → `const`.
+
+## Per changed `.scss`
+
+18. `sed 's://.*::' $SCSS | grep -nE '[0-9]+px|#[0-9a-fA-F]{3,8}'` → **0 hits.** Else a design
+    token.
+19. `sed 's://.*::' $SCSS | grep -nE '[0-9]+\.[0-9]{3,}rem'` → **0 hits.** Round it to at most
+    two decimals and report the difference to the designer.
+20. **Every selector here referenced from a `.tsx`?** → delete the rule that is not.
+    `grep -nE '^\s*[.&][a-z0-9_&.-]*' $SCSS` lists them; grep each class name under `src/`.
+21. `grep -rn -e 'cxb-' -e 'cxe-' src/theme/maps/ | grep -vE ':[0-9]+:\s*//'` → **0 hits.**
+    Move those selectors to `src/theme/overrides/`.
+22. **Is a `--cx-theme-*` variable already covering the slot you wrote CSS for?** → map it in
+    `themePreset` (`src/index.tsx`) and delete the CSS.
+23. **Any block name with a dash, element class missing `<block>_`, or mod/state class not
+    combined with its block?** → rename it.
+24. **Any declaration inside a mod/state/child rule identical to its base?** → delete it; a mod
+    holds only what differs.
+
+## Any interactive component
+
+25. **Are default, hover and focus all styled?** → if the Figma node omits hover or focus,
+    apply the a11y default (`--cx-theme-focus-box-shadow`), say so to the user in the report,
+    and route the gap to Marko Sikirica.
+26. **Every property the DS does not show, set to its no-op — per state AND per mod?**
+    (`border-color: transparent`, `box-shadow: none`, `top: 0`.) → set it. Never a
+    semi-transparent fill colour as a border colour.
+
+## Anything read out of Figma
+
+27. **Was every value read off the rendered node, per variant — not off the token's name?** →
+    re-read the node.
+28. **Has the live result been diffed against the Figma render?** → do it before saying done.
