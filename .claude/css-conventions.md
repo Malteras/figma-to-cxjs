@@ -236,7 +236,7 @@ browser baseline that supports both.
 ## Styling from a Figma Layout Frame
 
 > The component-mapping side of the frame-in → CxJS-out workflow lives in
-> `.claude/cxjs-conventions.md` (which Figma node becomes which widget/component).
+> `.claude/cxjs/conventions.md` (which Figma node becomes which widget/component).
 > This section covers the **CSS/token** side: how a frame's bound values become
 > styles. Layout frames keep DS variables **bound**, so `get_variable_defs`
 > returns DS **token names** — styling is a lookup, not a guess.
@@ -497,7 +497,7 @@ mode's** value, so the policy splits:
 
 ### Icon color is token-driven (`currentColor`)
 
-Icons render through the CxJS `Icon` widget (see `cxjs-conventions.md`), authored
+Icons render through the CxJS `Icon` widget (see `cxjs/conventions.md`), authored
 to inherit `currentColor` so a token text-color utility drives them. **Never** bake
 a hex into an icon or hand-write inline `<svg>` with a fixed `fill`.
 

@@ -14,7 +14,9 @@ framework mechanics in general.
   `dsCoveredWidgetKeys` strip that keeps the static `--cx-*` layer authoritative (CxJS side).
 - **`.claude/css-conventions.md`** — canonical written rules: "Design Tokens & Tailwind v4"
   and "CxJS Widget Theming (v26)".
-- **`.claude/cxjs-conventions.md`** — CxJS v26 component/TypeScript conventions.
+- **`.claude/cxjs/INDEX.md`** — the router into the CxJS rules: look up the file you are
+  about to write. The rules themselves are in `.claude/cxjs/conventions.md` (CxJS v26
+  component/TypeScript conventions).
 - **`docs/figma-to-cxjs-token-migration-issues.md`** — the issues log (every problem hit moving
   tokens out of Figma and onto the three layers, and how each was resolved).
 

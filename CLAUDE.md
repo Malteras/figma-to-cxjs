@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-> **PARTIAL DRAFT** — the **CxJS conventions** in `.claude/cxjs-conventions.md`
+> **PARTIAL DRAFT** — the **CxJS conventions** in `.claude/cxjs/conventions.md`
 > have been re-validated rule-by-rule against CxJS v26.4.0 (issue #4, done). The
 > **CSS conventions** remain a draft **pending design-token finalization from
 > Figma** (see issue #5) — treat those as a starting point, not settled law,
@@ -200,10 +200,12 @@ Quick reference (see the file for full rules, examples, and exceptions):
 
 ## CxJS & Component Conventions
 
-**All CxJS, component structure, and TypeScript rules are in [.claude/cxjs-conventions.md](.claude/cxjs-conventions.md).**
-Read that file before writing or reviewing components.
+**The way in is [.claude/cxjs/INDEX.md](.claude/cxjs/INDEX.md)** — look up the file you are
+about to write in its first table and read what that row points at. Every rule itself is in
+[.claude/cxjs/conventions.md](.claude/cxjs/conventions.md); read it before writing or
+reviewing components.
 
-Quick reference (see the file for full rules, examples, and exceptions):
+Quick reference (see `.claude/cxjs/conventions.md` for full rules, examples, and exceptions):
 
 **Component structure:**
 - Kebab-case folders with `index.tsx`, `index.scss`, `model.ts`
@@ -256,7 +258,7 @@ Quick reference (see the file for full rules, examples, and exceptions):
 ## Post-Edit Convention Check
 
 After making any changes to files:
-1. Re-read [.claude/cxjs-conventions.md](.claude/cxjs-conventions.md) and [.claude/css-conventions.md](.claude/css-conventions.md)
+1. Re-read [.claude/cxjs/INDEX.md](.claude/cxjs/INDEX.md) (it says which rules apply to the files you touched) and [.claude/css-conventions.md](.claude/css-conventions.md)
 2. Check every edited file against all rules
 3. Fix any violations silently
 4. Only report to the user if a violation was found and fixed

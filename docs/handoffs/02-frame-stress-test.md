@@ -21,7 +21,7 @@ rich, representative test.
 
 - `CONTEXT.md` — glossary + the 11 resolved decisions (Q1–Q11).
 - `docs/adr/0001-frame-to-component-mapping-and-lazy-catalog.md` — mapping/catalog architecture.
-- `.claude/cxjs-conventions.md` → **"Figma Layout → CxJS: Implementation Workflow"**.
+- `.claude/cxjs/conventions.md` → **"Figma Layout → CxJS: Implementation Workflow"**.
 - `.claude/css-conventions.md` → **"Styling from a Figma Layout Frame"**.
 - Pass-1 outputs: the `components/` catalog + `docs/figma-to-cxjs-component-findings.md` (if created).
 

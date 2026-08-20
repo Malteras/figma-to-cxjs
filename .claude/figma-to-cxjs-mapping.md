@@ -5,7 +5,7 @@
 > add/override a `mod` via the SCSS map layer. Read it before mapping any DS
 > component, whatever the DS.
 >
-> Companion docs: [`cxjs-conventions.md`](cxjs-conventions.md) (how to write the
+> Companion docs: [`cxjs/INDEX.md`](cxjs/INDEX.md) (the router into how to write the
 > resulting CxJS) and [`css-conventions.md`](css-conventions.md) (tokens, widget
 > theming, the custom theme chain). This file is the single place for the
 > **mapping + mod** rules; it links out for the deep framework/CSS mechanics.
@@ -73,7 +73,7 @@ a doc, not this file's tables, not memory.** (Mirrors the rule in
 
 Identify the CxJS target through the **mapping table**, never by the node's design
 name — design names lie. Full table + rationale in
-[`cxjs-conventions.md` → "Figma Layout → CxJS"](cxjs-conventions.md). The kinds:
+[`cxjs/conventions.md` → "Figma Layout → CxJS"](cxjs/conventions.md). The kinds:
 
 1. **leaf → widget (1:1)** — the node maps to one CxJS widget; variants become
    `mod`/props (§3). _Example:_ `Button`→`Button`, `Link`→`Link`.
@@ -140,7 +140,7 @@ src/components/<name>/
 
 `model.ts` is a **types file**. The *only* runtime code allowed in it is
 `export const $m = createModel<Model>()` (see
-[`cxjs-conventions.md`](cxjs-conventions.md) — "Keep `model.ts` focused on types" and
+[`cxjs/conventions.md`](cxjs/conventions.md) — "Keep `model.ts` focused on types" and
 "Feature-specific helpers → a `util.ts` colocated with the feature folder"). Anything that
 *computes* — record builders, lookup maps, index/position math, formatters — belongs in
 `util.ts` and imports its types from `./model`.
@@ -533,7 +533,7 @@ prop surface. Recurring drop-categories (examples, not exhaustive):
   pressed, expanded) — Figma can only show these as static variants. In CxJS they
   are **runtime state the component owns**, not consumer API: keep them in a
   `PrivateStore` (private sub-store) behind a local accessor, so consumers neither
-  declare nor wire them. (PrivateStore pattern: [`cxjs-conventions.md`](cxjs-conventions.md).)
+  declare nor wire them. (PrivateStore pattern: [`cxjs/conventions.md`](cxjs/conventions.md).)
 
 > **Worked example (Telco `Floating Button` → catalog `SplitButton`, all decided
 > _with_ the user).** The DS master `818:1865` exposes `showIcon` / `showText` /
@@ -685,7 +685,7 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   `<div role="button">`
   (`tabIndex` + `aria-expanded` + Enter/Space `onKeyDown`), **not** a raw `<button>`
   element — house style is the cx `Button` widget or a `<div onClick>` when the
-  Button theme would fight the layout (see cxjs-conventions).
+  Button theme would fight the layout (see cxjs/conventions.md).
 - **🛑 Token gap — `strong/border` is not in our layer. OPEN.** The item border
   binds DS `strong/border` (#e4e4e7), absent from issue #5's output. Its **light**
   value equals `global/border` (#e4e4e7) but its **dark** value is unknown — per

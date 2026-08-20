@@ -64,9 +64,9 @@ orchestrates it rather than rebuilding it. Listed in the order it was built.
 
 | # | Phase (commit theme) | What it delivered |
 |---|---|---|
-| 1 | `github-2` — convention docs (DRAFT) | `CLAUDE.md` + `.claude/cxjs-conventions.md` + `.claude/css-conventions.md` — the rulebook. |
+| 1 | `github-2` — convention docs (DRAFT) | `CLAUDE.md` + `.claude/cxjs/conventions.md` + `.claude/css-conventions.md` — the rulebook. |
 | 2 | `github-3` — scaffold | Runnable CxJS + Vite + TS + Tailwind v4 app from the cxjs-vite template. |
-| 3 | `github-4` — re-validate CxJS | `cxjs-conventions.md` re-checked rule-by-rule against **CxJS v26.4.0** (TS-first, no `<cx>`, `createFunctionalComponent`, helpers, `getControllerByType`). |
+| 3 | `github-4` — re-validate CxJS | `.claude/cxjs/conventions.md` re-checked rule-by-rule against **CxJS v26.4.0** (TS-first, no `<cx>`, `createFunctionalComponent`, helpers, `getControllerByType`). |
 | 4 | `github-11` — Tailwind v4 | `css-conventions.md` aligned to Tailwind v4 (`@theme`, `@utility`, no JS config). |
 | 5 | `github-12` — widget theming | `css-conventions.md` aligned to **cx-theme-variables** (v26 runtime `--cx-*` theming). |
 | 6 | `github-5` — token layer | DS tokens generated from Figma into 3 layers: Tailwind `@theme` (`src/tailwind.css`), SCSS `$` mirror (`src/_tokens.scss`), and the cx-theme bridge (`src/index.tsx`); light **+ dark** modes; elevation/shadow tokens; theme toggle. |
@@ -105,7 +105,7 @@ conditions**. Steps run in order; later steps assume earlier outputs. The skill
 
 ### Step 0 — Load the rulebook
 
-- **Action:** read `CLAUDE.md`, `.claude/cxjs-conventions.md`,
+- **Action:** read `CLAUDE.md`, `.claude/cxjs/INDEX.md` (and the rules it routes you to),
   `.claude/css-conventions.md`, and `.claude/figma-to-cxjs-mapping.md`. These are
   the rules; do not re-derive them.
 - **Output:** the rules in working context, including the seed mapping table.
@@ -250,7 +250,7 @@ conditions**. Steps run in order; later steps assume earlier outputs. The skill
   or a vanilla widget instance (leaf), or a Grid+config (subtree), or flex markup
   (layout). Use `createFunctionalComponent`, typed accessor chains + `$m`, the
   `visible` prop (never `&&`), expression helpers, and the SCSS import chain.
-- **Rules:** follow `.claude/cxjs-conventions.md` exactly (no `<cx>`, no suffix
+- **Rules:** follow `.claude/cxjs/conventions.md` exactly (no `<cx>`, no suffix
   bindings, `getControllerByType`, etc.). Catalog grows lazily with a
   **catalog-first check**; reuse existing `components/<name>/`.
 - **Output:** the generated files, added to the showcase catalog when appropriate.
@@ -325,7 +325,7 @@ conditions**. Steps run in order; later steps assume earlier outputs. The skill
 - `.claude/figma-to-cxjs-mapping.md` — generic DS→CxJS mapping method, mod-collision
   prompt rule, SCSS map-merge mechanism, DS-subset / cx-default-superset audit (§6),
   Figma-property ≠ CxJS-prop curation (§7), findings log (§8).
-- `.claude/cxjs-conventions.md` — Figma Layout → CxJS workflow + how to write CxJS.
+- `.claude/cxjs/conventions.md` — Figma Layout → CxJS workflow + how to write CxJS.
 - `.claude/css-conventions.md` — tokens, widget theming, the custom theme chain.
 - `CONTEXT.md` — glossary + resolved decisions Q1–Q11.
 - `docs/adr/0001-frame-to-component-mapping-and-lazy-catalog.md` — the load-bearing
