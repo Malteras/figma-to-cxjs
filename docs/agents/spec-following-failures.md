@@ -32,14 +32,16 @@ session; the page was not.
 | --- | --- | --- | --- | --- | --- |
 | 1 | ~~`import { Repeater } from "cx/widgets"`~~ | **Withdrawn — never a violation. I was wrong twice over; see below.** | Name all 18 both-package symbols in the import table, state the ride-along rule outright, and scope the source-not-re-export rule to our own `src/` files | ✅ **DONE** 2026-08-20 — `.claude/cxjs-conventions.md`, new section "18 names come from BOTH `cx/ui` and `cx/widgets`"; table row for `cx/ui` now lists `Repeater`/`Rescope`/`History`; the open "..." dropped from the `cx/widgets` row; `DataProxy` gotcha and Import Conventions both cross-reference it | n/a — the line was already correct |
 | 2 | `mod="default"` on the Tabbar, which already defaults to that | Never saw the rule — it is filed under a heading about something else. Spec defect A. | Give "drop a prop equal to its default" its own heading in the JSX chapter, leaving a pointer in the controller-seeding section where it lives now | ✅ **DONE** 2026-08-20 — `.claude/cxjs-conventions.md`, new "Omit a prop whose value is already its default" section in the JSX chapter, with the **string/enum** case (`<Tabbar mod="default">`) as the worked example, not just booleans; the controller-seeding paragraph now points at it; one line added to the `CLAUDE.md` quick reference. **Bigger fix, same day:** the real cause was the Figma pipeline telling me to write the DS variant name down as a mod, so `.claude/figma-to-cxjs-mapping.md` §3 now leads with "the baseline variant maps to NOTHING — no prop, and no name in the prop type" | ✅ **DONE** — `TabbarProps.mod` is now `?: "secondary"`, so the baseline has no name and `mod="default"` is a type error; the prop is gone from the device page and from the showcase entry. Build green |
-| 3 | Two `PureContainer`s each holding one `Note` | Knew the rule, knew the reason it didn't apply, reached for the wrapper by reflex anyway. My fault. | Restate the single-child-wrapper rule as one mechanical test — **can the child carry the prop the wrapper is holding?** `visible` is inherited by every functional component, so nothing needs a wrapper just to be hidden (user's call, 2026-08-20) | ✅ **DONE** 2026-08-20 — `.claude/cxjs-conventions.md`, new "The test: can the child take the prop the wrapper is carrying?" table under Unnecessary Wrapper Elements; `CLAUDE.md` gotcha #5 rewritten to lead with the rule | ⬜ both `PureContainer`s still there, lines 198 and 212 |
-| 4 | A wrapper div around one Tabbar | The house summary lists the exceptions to this rule and not the rule. Spec defect B. | Same rule as #3 — Tabbar declares `className?: ClassProp`, so it can take the class and the wrapper goes. Plus: state the rule before its exception in the `CLAUDE.md` quick reference | ✅ **partly** 2026-08-20 — the wrapper entries are fixed (gotcha #5 leads with the rule, #6 reworded since a spacer wraps nothing). Defect B's wider fix is NOT done: gotcha #8 and others are still bare "don't flag this" lines with no rule beside them | ⬜ the wrapper div is still on line 156 |
-| 5 | The same three-class value string written out four times | The rule says to go grep for repeats. I didn't run the grep. My fault. | No doc change — the rule already says to grep. Checklist line: "a class string repeated 3+ times in one file moves into the component". The value styling itself should move into `LabelValuePair` | ⬜ **not yet** — checklist pending | ⬜ four copies still there, lines 136 / 141 / 189 |
+| 3 | Two `PureContainer`s each holding one `Note` | Knew the rule, knew the reason it didn't apply, reached for the wrapper by reflex anyway. My fault. | Restate the single-child-wrapper rule as one mechanical test — **can the child carry the prop the wrapper is holding?** `visible` is inherited by every functional component, so nothing needs a wrapper just to be hidden (user's call, 2026-08-20) | ✅ **DONE** 2026-08-20 — `.claude/cxjs-conventions.md`, new "The test: can the child take the prop the wrapper is carrying?" table under Unnecessary Wrapper Elements; `CLAUDE.md` gotcha #5 rewritten to lead with the rule | ✅ **DONE** 2026-08-20, commit `2286350` — both wrappers gone; each `Note` carries its own `visible` |
+| 4 | A wrapper div around one Tabbar | The house summary lists the exceptions to this rule and not the rule. Spec defect B. | Same rule as #3 — Tabbar declares `className?: ClassProp`, so it can take the class and the wrapper goes. Plus: state the rule before its exception in the `CLAUDE.md` quick reference | ✅ **partly** 2026-08-20 — the wrapper entries are fixed (gotcha #5 leads with the rule, #6 reworded since a spacer wraps nothing). Defect B's wider fix is NOT done: gotcha #8 and others are still bare "don't flag this" lines with no rule beside them | ✅ **DONE** 2026-08-20, commit `2286350` — the wrapper is gone; the `Tabbar` carries the class |
+| 5 | The same three-class value string written out four times | The rule says to go grep for repeats. I didn't run the grep. My fault. | No doc change — the rule already says to grep. Checklist line: "a class string repeated 3+ times in one file moves into the component". The value styling itself should move into `LabelValuePair` | ✅ **DONE** 2026-08-20 — the line is `.claude/cxjs/CHECKLIST.md` #3, with the grep that counts repeats | ✅ **DONE** 2026-08-20, commit `2286350` — the value's look moved into `LabelValuePair`; the call sites hand it bare text |
 
-**The page is mostly unchanged.** Finding #2 is fixed, because fixing it properly meant
-changing a type rather than a line of markup — see the section on it below. Findings #3
-through #5 are still in
-`src/app/pages/devices/[deviceId]/index.tsx`; fixing those has not been asked for yet.
+**The page is now clean.** Finding #2 was fixed by changing a type rather than a line of
+markup — see the section on it below. Findings #3 through #5 were applied to
+`src/app/pages/devices/[deviceId]/index.tsx` on 2026-08-20 in commit `2286350`. Running
+`.claude/cxjs/CHECKLIST.md` against the version of that file **before** that commit turns up
+#3 (two `PureContainer`s around a single `Note`, lines 198 and 212) and #5 (the same class
+string three times) — and against the file as it stands now, nothing.
 
 Two of the four surviving findings are mine with no excuse; two are the docs pointing the
 wrong way. All four got through the check step, and that is one cause, not four.
@@ -264,11 +266,13 @@ about.
 
 ## Part 4 — What to change, ranked
 
-Status so far: the import-map fix is **done** (see finding #1); everything below is still
-**open**. Tick items here as they land, and update the "Spec change" column in Part 1 to
-match.
+Status so far: the import-map fix is **done** (see finding #1), and so is the checklist;
+items 2 to 5 are still **open**. Tick items here as they land, and update the "Spec change"
+column in Part 1 to match.
 
-1. ⬜ **Add `.claude/CHECKLIST.md`** — one flat numbered line per mechanically checkable
+1. ✅ **DONE** 2026-08-20 (issue #63) — the checklist landed at `.claude/cxjs/CHECKLIST.md`,
+   inside the split folder rather than beside it, and `INDEX.md` routes to it as the row that
+   fires before any change is called done. Originally specified as `.claude/CHECKLIST.md` — one flat numbered line per mechanically checkable
    rule, nothing else, no rationale, roughly a page. Props equal to their default.
    Single-child wrappers. `visible` on a functional component instead of a wrapper. Class
    strings repeated 3+ times. Suffix props (`-expr`/`-bind`/`-tpl`). Raw `<button>`.

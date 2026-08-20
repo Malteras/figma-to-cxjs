@@ -23,14 +23,7 @@ rule about passing defaults. A file path cannot be mis-identified that way.
 | a new folder or a new file, anywhere  | [`structure.md`](structure.md) — where it goes, what it is named |
 | any `.ts` / `.tsx` at all             | [`typescript.md`](typescript.md) — plain TypeScript style |
 | any `*.scss`                          | [`../css-conventions.md`](../css-conventions.md)  |
-| anything, before saying "done"        | `CHECKLIST.md` ⏳                                   |
-
-⏳ **means the file does not exist yet.** The split is issue #60, arriving one file at a
-time; every topic file has now landed and `CHECKLIST.md` is the only one still missing.
-
-| Not written yet   | What to do instead                                                                                                                                                 |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `CHECKLIST.md`    | nothing yet — until it exists, the post-edit step in [`../../CLAUDE.md`](../../CLAUDE.md) is what you run                                                           |
+| anything, before saying "done"        | [`CHECKLIST.md`](CHECKLIST.md) — run it against `git diff`, then report what was checked and what was found |
 
 ## 2. By question
 
@@ -44,12 +37,14 @@ time; every topic file has now landed and `CHECKLIST.md` is the only one still m
 | Which Figma node becomes which widget?             | [`../figma-to-cxjs-mapping.md`](../figma-to-cxjs-mapping.md)                  |
 | Which colour / spacing / shadow do I use?          | [`../css-conventions.md`](../css-conventions.md)                              |
 | What has already gone wrong in a real page?        | [`../components-in-context.md`](../components-in-context.md)                  |
+| Am I done?                                        | [`CHECKLIST.md`](CHECKLIST.md) — answer every line against the diff           |
 
 ## 3. Files in this folder
 
 | File                                 | What it is                                                            |
 | ------------------------------------ | --------------------------------------------------------------------- |
 | `INDEX.md`                           | this router                                                           |
+| [`CHECKLIST.md`](CHECKLIST.md)       | the run-it list — one yes/no question per line, each with one action; fires before any change is called done |
 | [`api.md`](api.md)                   | the CxJS API surface — which package exports what, the app shell, routing, widget config shapes |
 | [`bindings.md`](bindings.md)         | store access, accessors, data flow — `$m`, accessor chains, `onInit` seeding, `Restate`/`DataProxy` |
 | [`controllers.md`](controllers.md)   | controllers and event handlers — reaching a controller method, `show`-window naming, async `onInit`, no `private` |
