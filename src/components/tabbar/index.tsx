@@ -13,9 +13,9 @@ import { TabbarProps } from "./model";
  * `src/theme/maps/tab.scss`. This component owns the container styling plus the
  * one tab property that differs between the DS mods (corner rounding), in
  * `index.scss`, switched by the DS `mod`:
- *  - `mod="default"` (default) → segmented pill: gray `strong/background-indent`
+ *  - **no `mod`** → DS "Default": segmented pill, gray `strong/background-indent`
  *    fill, all corners `radius/sm`, `space/05` inset padding; tabs are fully
- *    rounded pills.
+ *    rounded pills. The baseline has no name to pass — see `./model.ts`.
  *  - `mod="secondary"` → folder: same fill but only the top corners rounded and no
  *    padding, and the tabs become folder-shaped (top corners rounded, flat bottom)
  *    so the active tab merges into the content region below it.

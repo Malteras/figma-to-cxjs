@@ -154,7 +154,7 @@ export const DevicePage = createFunctionalComponent(() => (
             </PanelHeader>
 
             <div class="flex items-center pt-2">
-                <Tabbar mod="default">
+                <Tabbar>
                     <Tab tab={DETAILS_TAB} value={$device.tab} text="Details" />
                     <Tab tab={SLOTS_TAB} value={$device.tab} text="Slots" />
                 </Tabbar>

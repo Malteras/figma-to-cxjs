@@ -71,7 +71,8 @@ export const TabbarShowcase = createFunctionalComponent(() => (
                     <code>strong/background-indent</code> fill with all corners
                     rounded. The content card sits separately below.
                 </p>
-                <Tabbar mod="default">
+                {/* No `mod` — the DS "Default" pill IS the baseline look. */}
+                <Tabbar>
                     <Tab tab="overview" value={$page.primaryTab} text="Overview" default />
                     <Tab tab="activity" value={$page.primaryTab} text="Activity" />
                     <Tab tab="usage" value={$page.primaryTab} text="Usage" />
