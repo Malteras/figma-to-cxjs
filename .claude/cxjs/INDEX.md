@@ -14,25 +14,25 @@ rule about passing defaults. A file path cannot be mis-identified that way.
 | About to write / edit …               | Read first                                        |
 | ------------------------------------- | ------------------------------------------------- |
 | `src/components/*/model.ts`           | [`bindings.md`](bindings.md) + `structure.md` ⏳     |
-| `src/components/*/index.tsx`          | `jsx.md` ⏳                                         |
-| `src/app/pages/**/index.tsx`          | `jsx.md` + `structure.md` ⏳                        |
+| `src/components/*/index.tsx`          | [`jsx.md`](jsx.md)                                |
+| `src/app/pages/**/index.tsx`          | [`jsx.md`](jsx.md) + `structure.md` ⏳              |
 | `src/app/pages/**/controller.ts`      | `controllers.md` ⏳ + [`bindings.md`](bindings.md)  |
 | `src/app/pages/**/model.ts`           | [`bindings.md`](bindings.md) + `structure.md` ⏳     |
 | `src/app/routes.tsx`, `src/app/index.tsx` | `api.md` ⏳                                     |
-| `src/showcase/entries/*.tsx`          | `jsx.md` ⏳                                         |
+| `src/showcase/entries/*.tsx`          | [`jsx.md`](jsx.md)                                |
 | a new folder or a new file, anywhere  | `structure.md` ⏳ — where it goes, what it is named |
 | any `.ts` / `.tsx` at all             | `typescript.md` ⏳ — plain TypeScript style          |
 | any `*.scss`                          | [`../css-conventions.md`](../css-conventions.md)  |
 | anything, before saying "done"        | `CHECKLIST.md` ⏳                                   |
 
 ⏳ **means the file does not exist yet.** The split is issue #60, arriving one file at a
-time; `bindings.md` has landed, the rest have not. Everything not yet carved out is still in
+time; `bindings.md` and `jsx.md` have landed, the rest have not. Everything not yet carved
+out is still in
 [`conventions.md`](conventions.md). **Until a file appears, read the sections named in the
 table below.**
 
 | Not written yet   | Read these sections of `conventions.md` instead                                                                                                                    |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `jsx.md`          | "Conditional Rendering" through "Creating Reusable Components with Props"; all of "JSX & Component Patterns"                                                        |
 | `structure.md`    | "Component Folder Structure" and "Page Folder Structure"                                                                                                           |
 | `controllers.md`  | "Controller Method References in Event Handlers" through "Guard After `await show...Window()`"; all of "Controller Conventions"                                     |
 | `api.md`          | "Import Map" through "Routing"; "`LookupField`: `onQuery` vs `onQueryPage`"; "Typed Widget Configs"                                                                 |
@@ -44,7 +44,7 @@ table below.**
 | Question                                          | Where the answer is                                                          |
 | ------------------------------------------------- | ---------------------------------------------------------------------------- |
 | Which package do I import X from?                 | `api.md` ⏳ — "Import Map", and the 18 names that come from **both** packages   |
-| How do I hide something?                          | `jsx.md` ⏳ — the `visible` prop; never `{cond && <X/>}`, which does not react  |
+| How do I hide something?                          | [`jsx.md`](jsx.md) — the `visible` prop; never `{cond && <X/>}`, which does not react |
 | How do I read or write store state?               | [`bindings.md`](bindings.md) — the `$m` accessor, `expr`/`tpl` helpers, `Restate`, `DataProxy` |
 | How do I call a controller method from a handler?  | `controllers.md` ⏳ — prefer `instance.getControllerByType(Ctrl).method()`      |
 | Where does this new file go, and what is it named? | `structure.md` ⏳                                                              |
@@ -58,4 +58,5 @@ table below.**
 | ------------------------------------ | --------------------------------------------------------------------- |
 | `INDEX.md`                           | this router                                                           |
 | [`bindings.md`](bindings.md)         | store access, accessors, data flow — `$m`, accessor chains, `onInit` seeding, `Restate`/`DataProxy` |
+| [`jsx.md`](jsx.md)                   | writing markup — what raw elements and components accept, showing/hiding, wrappers, props to leave off |
 | [`conventions.md`](conventions.md)   | the rules not carved out yet — the source the remaining topic files come out of |
