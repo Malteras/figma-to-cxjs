@@ -71,7 +71,7 @@ orchestrates it rather than rebuilding it. Listed in the order it was built.
 | 5 | `github-12` — widget theming | `css-conventions.md` aligned to **cx-theme-variables** (v26 runtime `--cx-*` theming). |
 | 6 | `github-5` — token layer | DS tokens generated from Figma into 3 layers: Tailwind `@theme` (`src/tailwind.css`), SCSS `$` mirror (`src/_tokens.scss`), and the cx-theme bridge (`src/index.tsx`); light **+ dark** modes; elevation/shadow tokens; theme toggle. |
 | 7 | `github-15` — component-token layer | DS "Components" collection (115 `cx-*` vars / 18 widgets) emitted as a static `--cx-*` layer, wired per-widget so vanilla widgets match the DS globally. |
-| 8 | workflow definition | The **Figma Layout → CxJS** process itself: `CONTEXT.md` (glossary + decisions Q1–Q11), `docs/adr/0001`, and the workflow sections in both conventions docs. |
+| 8 | workflow definition | The **Figma Layout → CxJS** process itself: `CONTEXT.md` (glossary + decisions Q1–Q11), `docs/adr/0001`, the opening workflow section of `.claude/figma-to-cxjs-mapping.md`, and "Styling from a Figma Layout Frame" in `.claude/css-conventions.md`. |
 | 9 | component-generation proof | First real component built end-to-end: the **component catalog showcase** (`src/showcase/`, tree nav) + **Button**, drilled from the real DS node, plus the **custom theme chain** (`src/theme/`) and **SCSS map-merge** for DS mods CxJS lacks, plus the generic **`.claude/figma-to-cxjs-mapping.md`** and the **drill-to-DS** rules in `CLAUDE.md`. |
 
 **Key already-resolved decisions the skill must honor** (full text in `CONTEXT.md`
@@ -325,7 +325,7 @@ conditions**. Steps run in order; later steps assume earlier outputs. The skill
 - `.claude/figma-to-cxjs-mapping.md` — generic DS→CxJS mapping method, mod-collision
   prompt rule, SCSS map-merge mechanism, DS-subset / cx-default-superset audit (§6),
   Figma-property ≠ CxJS-prop curation (§7), findings log (§8).
-- `.claude/cxjs/conventions.md` — Figma Layout → CxJS workflow + how to write CxJS.
+- `.claude/cxjs/INDEX.md` — the router into how to write CxJS (the Figma Layout → CxJS workflow moved to `.claude/figma-to-cxjs-mapping.md`).
 - `.claude/css-conventions.md` — tokens, widget theming, the custom theme chain.
 - `CONTEXT.md` — glossary + resolved decisions Q1–Q11.
 - `docs/adr/0001-frame-to-component-mapping-and-lazy-catalog.md` — the load-bearing

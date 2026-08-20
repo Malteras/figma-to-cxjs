@@ -60,7 +60,11 @@ the user + route the gap to the designer — see the mandatory-states HARD RULE 
 the pitfalls doc below), and
 the per-component findings log — is in
 [.claude/figma-to-cxjs-mapping.md](.claude/figma-to-cxjs-mapping.md).** Read it
-before mapping any DS component.
+before mapping any DS component. That file now **opens** with the entry-point
+workflow (layout frame in, CxJS out): widget-first decomposition, identifying a node
+by the seed mapping table rather than its design name, the catalog protocol and
+no-rebuild guard, and the acceptance bar. It used to live in
+`.claude/cxjs/conventions.md`; there is nothing left to read there about mapping.
 
 **Also read [.claude/figma-migration-pitfalls.md](.claude/figma-migration-pitfalls.md)**
 — concrete migration mistakes already made (e.g. trusting a token NAME over the

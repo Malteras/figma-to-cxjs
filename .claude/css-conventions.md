@@ -236,7 +236,8 @@ browser baseline that supports both.
 ## Styling from a Figma Layout Frame
 
 > The component-mapping side of the frame-in → CxJS-out workflow lives in
-> `.claude/cxjs/conventions.md` (which Figma node becomes which widget/component).
+> [`figma-to-cxjs-mapping.md`](figma-to-cxjs-mapping.md) (which Figma node becomes
+> which widget/component).
 > This section covers the **CSS/token** side: how a frame's bound values become
 > styles. Layout frames keep DS variables **bound**, so `get_variable_defs`
 > returns DS **token names** — styling is a lookup, not a guess.

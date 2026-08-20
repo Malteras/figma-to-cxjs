@@ -51,4 +51,4 @@ rule about passing defaults. A file path cannot be mis-identified that way.
 | [`jsx.md`](jsx.md)                   | writing markup — what raw elements and components accept, showing/hiding, wrappers, props to leave off |
 | [`structure.md`](structure.md)       | where a file goes and what it is called — component folders, page folders, dynamic address segments |
 | [`typescript.md`](typescript.md)     | plain TypeScript — `const`/`let`, naming, imports, JSDoc, the banned patterns |
-| [`conventions.md`](conventions.md)   | what is not carved out yet — the Figma workflow section, plus a pointer for every section that moved |
+| [`conventions.md`](conventions.md)   | what is not carved out yet — the remaining CxJS framework rules, plus a pointer for every section that moved |
