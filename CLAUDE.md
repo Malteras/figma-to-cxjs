@@ -223,6 +223,7 @@ Quick reference (see the file for full rules, examples, and exceptions):
 - One `createModel` per model (alias: `createAccessorModelProxy`), exported as `$m` from `model.ts`
 - Use typed accessor chains, never string paths like `bind("$page.name")`
 - Prefer expression helpers (`truthy`, `isEmpty`, `equal`, `greaterThan`, …) and typed `tpl()`/`format()` over hand-written `expr(v => !!v)`
+- **Omit a prop whose value is already its default** — strings and enums too, not just booleans (`<Tabbar mod="default">` when `default` is the default). The one trap: never strip a `false` from a prop cx defaults to **true** (`matchWidth={false}`, `pad={false}` are load-bearing). Read the declared default, don't guess from the value
 - Bridge external data with `DataProxy`/`Restate`, access via `$m.*` inside
 - Presentation components must not import parent model — receive data via props
 - DataProxy does not forward DOM props — re-apply `className` etc. explicitly
@@ -245,10 +246,10 @@ Quick reference (see the file for full rules, examples, and exceptions):
 2. **DataProxy does not forward DOM props** — `DataProxy` is non-visual. After wrapping content with it, `className`/`visible`/etc. must be explicitly re-applied to the inner DOM element. Easy to silently drop props during refactors.
 3. **Borrowed data lives at root level in DataProxy models** — `DataProxy data={{ details }}` maps to a root-level `details` key in the model, NOT under `$page`. Owned state goes under `$page`, borrowed data sits alongside it.
 4. **Use `$m.*` inside DataProxy scope, not the raw prop** — the prop feeds `DataProxy data={{}}`, but inside that scope all JSX should use `$m.propName`, not the prop variable directly.
-5. **`<div>` wrapping a `<Repeater>` is NOT an unnecessary wrapper** — `Repeater` produces multiple children at runtime, so the wrapping div provides layout context for all of them.
-6. **Spacer div (`<div class="flex-1 ml-auto" />`) is NOT an unnecessary wrapper** — it handles spacing unconditionally when siblings have conditional `visible` props.
+5. **A wrapper around ONE child is unnecessary if the child can carry the prop itself** — that is the rule; the test is a lookup. Raw elements always take `class`; a `createFunctionalComponent` takes `className` only if it declares the prop; and `visible`/`if` **are** inherited by functional components, so nothing ever needs a wrapper merely to be hidden (`<Note visible={…} />`, not a `PureContainer` around it). **Exception — the non-visual widgets:** `Repeater`, `PureContainer`, `DataProxy`, `Restate`, `ContentPlaceholder` render no DOM element, so a class has nowhere to land and the surrounding `<div>` is doing real work (for `Repeater` it is also the layout context for all the rows it produces at runtime).
+6. **Spacer div (`<div class="flex-1 ml-auto" />`) is not a wrapper at all** — it wraps nothing; it absorbs space unconditionally so no sibling needs a conditional `ml-auto`. Don't flag it.
 7. **Never hoist `expr()` into variables** — always keep `expr(...)` inline on the JSX prop. Assigning it to a `let` breaks CxJS reactivity.
-8. **Props shadowing model imports is correct** — when a `createFunctionalComponent` prop has the same name as a model accessor export, the prop shadows the import inside the function. This is intentional — don't rename the prop to avoid the "collision".
+8. **When a prop and a model accessor share a name, the prop keeps the name and the accessor comes out of the import** — that is the rule. A borrowed-data prop (`details: AccessorChain<…>`) and the model key it bridges into (`export const { $tab, details }`) are *meant* to have one name; so import only `{ $tab, ItemsTabProps }`, destructure `({ details })`, and there is exactly one `details` in the file. **Never rename the prop to dodge the clash** (`({ details: detailsProp })` leaves two near-identical names and every use needs a second look). So the shadowing you see is deliberate — don't flag it, and don't "fix" it.
 
 ---
 
