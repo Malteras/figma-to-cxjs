@@ -11,9 +11,7 @@ consequence of those facts — it does not stand on its own.
 
 Not here: reading and writing store state, the `$m` accessor, `expr`/`tpl`, `Restate` and
 `DataProxy` are all in [`bindings.md`](bindings.md). Which package a widget is imported
-from, and widget config shapes, are in `api.md` — not carved out yet, so for now read
-"Import Map" through "Routing" and "Typed Widget Configs" in
-[`conventions.md`](conventions.md). Styling rules are in
+from, and widget config shapes, are in [`api.md`](api.md). Styling rules are in
 [`../css-conventions.md`](../css-conventions.md).
 
 ---
