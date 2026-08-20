@@ -44,11 +44,11 @@ export interface Device {
     name: string;
     /** the small grey line under the name — DS `page subheading`, e.g. "7750 SR-1s chassis" */
     chassis: string;
-    /** first of the three readouts under the heading */
+    /** first of the three label-and-value pairs under the heading */
     location: string;
-    /** second readout — the device's management address */
+    /** second pair — the device's management address */
     managementIp: string;
-    /** third readout, drawn as a DS `Tag` rather than plain text */
+    /** third pair, drawn as a DS `Tag` rather than plain text */
     status: DeviceStatus;
     /** the Details tab's nine rows, in the order the node lists them */
     details: DeviceDetails;

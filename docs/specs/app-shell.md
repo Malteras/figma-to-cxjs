@@ -106,7 +106,7 @@ and no per-slot visibility flag, which is what makes decision R3 below work.
 ### The page heading block is page content, not frame furniture
 
 The large heading seen on a device's screen — name, fold chevron, subtitle, and the row
-of labelled readouts beneath — goes in the socket, supplied by that page. The frame
+of label-and-value pairs beneath — goes in the socket, supplied by that page. The frame
 reserves no space for it.
 
 The Devices list frame in the design shows this region present but empty, leaving a

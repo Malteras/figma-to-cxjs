@@ -21,9 +21,9 @@ export const contentName = {
     /** The crumb trail, at the left end of the top strip. */
     breadcrumb: "breadcrumb",
     /**
-     * The page's heading block — the big title, its fold arrow, the line under it and the
-     * row of small readouts, plus anything a screen wants attached below them (the device
-     * screen puts its Details/Slots switch there).
+     * The page's heading block — the big title, its fold arrow, the line under it and
+     * the row of label-and-value pairs, plus anything a screen wants attached below them
+     * (the device screen puts its Details/Slots switch there).
      *
      * It sits in the white top card, under the crumb trail and separated from it by a
      * hairline. It is a separate spot rather than just the top of the body because the

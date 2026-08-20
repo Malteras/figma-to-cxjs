@@ -54,7 +54,7 @@ _Learned drilling the app frame (#31), 2026-08-07._
 ### R3 — A page heading block is page content, not frame furniture
 
 The big page heading — title, fold chevron, subtitle, and the row of labelled
-readouts under it — sits **inside the frame's socket as page content**, supplied by
+label-and-value pairs under it — sits **inside the frame's socket as page content**, supplied by
 whichever page is open. The frame does not reserve space for it.
 
 This is why the frame declares a `ContentPlaceholder` rather than a `pageHeader`

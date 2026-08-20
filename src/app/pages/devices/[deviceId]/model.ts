@@ -1,8 +1,4 @@
 import { createModel } from "cx/data";
-// ChildNode comes from `cx/ui` (the BUILD copy), NOT `cx/src/core` — the JSX widget
-// configs resolve to `cx/build/ui/Prop`, and the two declaration copies are
-// structurally incompatible to TypeScript.
-import { ChildNode } from "cx/ui";
 
 import { Device } from "../../../data/devices";
 
@@ -39,11 +35,3 @@ export interface DevicePageModel {
 }
 
 export const { $device } = createModel<DevicePageModel>();
-
-/** One of the three labelled readouts under the heading — see `./index.tsx`. */
-export interface ReadoutProps {
-    /** the small grey word above the value */
-    label: string;
-    /** the value itself — plain text on two of these, a `Tag` on Status */
-    children?: ChildNode | ChildNode[];
-}

@@ -11,39 +11,17 @@ import { Repeater, Tab } from "cx/widgets";
 
 import { Breadcrumbs } from "../../../../components/breadcrumbs";
 import { BreadcrumbItem } from "../../../../components/breadcrumbs/model";
+import { LabelValuePair } from "../../../../components/label-value-pair";
 import { Note } from "../../../../components/note";
 import { PanelHeader } from "../../../../components/panel-header";
 import { Tabbar } from "../../../../components/tabbar";
 import { Tag } from "../../../../components/tag";
 import { contentName } from "../../../content-names";
 import { DETAILS_TAB, DevicePageController, SLOTS_TAB } from "./controller";
-import { $device, ReadoutProps } from "./model";
+import { $device } from "./model";
 
 /** The device list this screen was drilled into from — the back arrow's and the parent crumb's one target. */
 const DEVICE_LIST = "~/devices";
-
-/**
- * One of the three labelled readouts under the heading — a small grey label with its
- * value directly beneath.
- *
- * This is the DS "Labeled Container" (`1883:3947`), which nobody has mapped into the
- * catalog yet. It is written out here rather than added to the catalog on the way past,
- * because a catalog component is its own piece of work — its own node inspection, its
- * own variants, its own showcase entry. Three uses on one screen do not justify
- * inventing one, and when that ticket does land this is the thing it replaces.
- *
- * The value is a slot rather than a string because the third readout is not text: the
- * design draws Status as a `Tag`.
- */
-const Readout = createFunctionalComponent(({ label, children }: ReadoutProps) => (
-    <div class="flex flex-col items-start">
-        <div
-            class="text-body-md text-global-text-subtle"
-            text={label}
-        />
-        <div class="flex items-start gap-1">{children}</div>
-    </div>
-));
 
 /**
  * **One device** — the detail screen at `~/devices/:deviceId`, built from the design's
@@ -55,23 +33,23 @@ const Readout = createFunctionalComponent(({ label, children }: ReadoutProps) =>
  * spells the address. The two screens share the folder tree and nothing else — separate
  * markup, separate controller, separate branch of the store.
  *
- * The screen fills all three of the frame's named spots (`../../../content-names.ts`): the
- * crumb trail at the left of the top strip, the heading block inside that same card below
- * the trail, and the field list under the whole card. Nothing is handed down to the frame
- * — each piece carries the name of the spot it belongs in.
+ * The screen fills all three of the frame's named spots (`../../../content-names.ts`):
+ * the crumb trail at the left of the top strip, the heading block inside that same card
+ * below the trail, and the field list under the whole card. Nothing is handed down to the
+ * frame — each piece carries the name of the spot it belongs in.
  *
  * ## The heading block is inside the card, not above the body
  *
- * The title, its chevron, the chassis line and the three readouts sit in the top card
- * together with the crumb trail, and so does the Details/Slots switch. That is what the
+ * The title, its chevron, the chassis line and the three label-and-value pairs sit in the
+ * top card with the crumb trail, and so does the Details/Slots switch. That is what the
  * third spot is for (#52). Putting them in the body spot instead would have dropped
  * them onto the pane below the card's edge — the wrong surface, one step down the
  * stack of backgrounds — and every later screen with a heading would have copied it.
  *
  * The heading's chevron is handed a flag from this screen's own store rather than left
  * to keep one privately. A `PanelHeader` left to itself builds an isolated sub-store,
- * and everything inside it — here, the three readouts reading the device — would be cut
- * off from this model and read back nothing.
+ * and everything inside it — here, the three label-and-value pairs reading the device —
+ * would be cut off from this model and read back nothing.
  *
  * ## The device comes from a hand-written list
  *
@@ -90,7 +68,7 @@ const Readout = createFunctionalComponent(({ label, children }: ReadoutProps) =>
  *
  * The design's "Device" and "Device/Slots" frames are one screen with a two-button
  * switch, not two destinations: everything above the switch — trail, back arrow,
- * heading, readouts, sidebar highlight — is identical in both. The user settled the
+ * heading, the pairs, sidebar highlight — is identical in both. The user settled the
  * rest on 2026-08-18: the switch stays out of the address, so there is ONE address per
  * device and arriving always shows Details. Deliberately no `~/devices/:deviceId/slots`
  * route — the absence is the decision, and re-adding one would quietly reverse it.
@@ -153,25 +131,25 @@ export const DevicePage = createFunctionalComponent(() => (
                 collapsed={$device.headerCollapsed}
             >
                 <div class="flex items-end gap-8 pt-3 pb-1">
-                    <Readout label="Location">
+                    <LabelValuePair label="Location">
                         <div
                             class="py-0.5 text-body-md text-global-text"
                             text={$device.record.location}
                         />
-                    </Readout>
-                    <Readout label="Management IP">
+                    </LabelValuePair>
+                    <LabelValuePair label="Management IP">
                         <div
                             class="py-0.5 text-body-md text-global-text"
                             text={$device.record.managementIp}
                         />
-                    </Readout>
-                    <Readout label="Status">
+                    </LabelValuePair>
+                    <LabelValuePair label="Status">
                         {/* Word and colour both come off the record, and change together. */}
                         <Tag
                             text={$device.record.status.text}
                             mod={$device.record.status.mod}
                         />
-                    </Readout>
+                    </LabelValuePair>
                 </div>
             </PanelHeader>
 
@@ -191,22 +169,27 @@ export const DevicePage = createFunctionalComponent(() => (
             */}
             <PureContainer visible={truthy($device.record)}>
                 {/*
-                    Details — nine label/value rows in two columns, each column sized to
-                    its own content so the values line up on one straight edge. Plain
-                    text, not a table: the node draws no header row, no rules and nothing
-                    sortable.
+                    Details — the same label-and-value pair as the heading above, turned
+                    on its side. Plain text, not a table: the node draws no header row, no
+                    rules and nothing sortable.
+
+                    The grid lives here rather than inside the pair, and that is what makes
+                    all nine values start at the same x — nothing can line up siblings
+                    except a container they share. Each pair spans both columns and borrows
+                    them, dropping its label in the first and its value in the second.
                 */}
                 <div class="p-3" visible={equal($device.tab, DETAILS_TAB)}>
                     <div class="grid w-fit grid-cols-[auto_auto] gap-x-3 gap-y-1.5 px-2">
                         <Repeater records={$device.fields} recordAlias="$field">
-                            <div
-                                class="py-0.5 text-body-md text-global-text-subtle"
-                                text={{ bind: "$field.label" }}
-                            />
-                            <div
-                                class="py-0.5 text-body-md text-global-text"
-                                text={{ bind: "$field.value" }}
-                            />
+                            <LabelValuePair
+                                direction="horizontal"
+                                label={{ bind: "$field.label" }}
+                            >
+                                <div
+                                    class="py-0.5 text-body-md text-global-text"
+                                    text={{ bind: "$field.value" }}
+                                />
+                            </LabelValuePair>
                         </Repeater>
                     </div>
                 </div>
