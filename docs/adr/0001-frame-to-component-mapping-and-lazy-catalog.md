@@ -2,7 +2,7 @@
 
 When implementing a Figma layout frame, Claude does **not** translate the
 component tree node-for-node. Each DS component instance is classified through an
-authoritative **DS-component → CxJS mapping table** (in `.claude/cxjs/conventions.md`)
+authoritative **DS-component → CxJS mapping table** (in `.claude/figma-to-cxjs-mapping.md`)
 into one of three kinds: **leaf → CxJS widget** (`Button`→`Button`), **subtree →
 one widget + config** (`Table`+`Row`+`Cell`+`Header Cell` collapse into a single
 `Grid`; the inner instances are scaffolding, not components), or **no widget →
@@ -19,9 +19,12 @@ confirmation rather than guess.
 - **Node-for-node generation** — rejected: design names lie (`Table` is a `Grid`),
   so it would rebuild widgets CxJS already ships and produce a brittle pixel-copy.
 - **Exhaustive up-front catalog** (walk the whole DS once) — rejected: builds
-  components no frame uses, fixes APIs without a real usage site, and needs the DS
-  file open. Lazy growth sources each component from a real frame (which carries
-  its variable bindings) and stays consistent with the sealed-DS principle.
+  components no frame uses, and fixes APIs without a real usage site. Lazy growth waits for
+  a real frame to ask for the component, then reads that frame **and** the DS component
+  node behind it. *(The original wording also rejected it for "needing the DS file open",
+  on a since-reversed assumption that the DS file was sealed after the tokens were made.
+  Opening the DS node is now required on every component — see `CONTEXT.md` Q2. The
+  rejection stands on the first two grounds alone.)*
 - **Autonomous on-the-fly classification** — rejected for unknowns: the dangerous
   case (a widget hiding under another name) is exactly where a human confirmation
   is wanted; hence report-and-classify.
@@ -33,5 +36,5 @@ confirmation rather than guess.
   over time, should expect this.
 - Implementing a frame can **pause** on an unknown DS component pending a
   classification decision — by design, not a defect.
-- The mapping table in `.claude/cxjs/conventions.md` is load-bearing: it is the single
+- The mapping table in `.claude/figma-to-cxjs-mapping.md` is load-bearing: it is the single
   guard against rebuilding existing widgets and must be kept authoritative.

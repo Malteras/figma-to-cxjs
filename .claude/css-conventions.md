@@ -498,7 +498,7 @@ mode's** value, so the policy splits:
 
 ### Icon color is token-driven (`currentColor`)
 
-Icons render through the CxJS `Icon` widget (see `cxjs/conventions.md`), authored
+Icons render through the CxJS `Icon` widget (see `cxjs/jsx.md`), authored
 to inherit `currentColor` so a token text-color utility drives them. **Never** bake
 a hex into an icon or hand-write inline `<svg>` with a fixed `fill`.
 

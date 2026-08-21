@@ -62,7 +62,7 @@ prop: a page that has no heading block puts nothing in, and no gap appears. Copy
 a frame that shows an empty band is reproducing an oversight, not a design.
 
 _Learned drilling the app frame (#31), 2026-08-07. See the `ContentPlaceholder`
-rule in `.claude/cxjs/conventions.md` for the mechanism._
+rule in `.claude/cxjs/api.md` for the mechanism._
 
 ### R4 — A catalog link proven against `#` has never really been clicked
 

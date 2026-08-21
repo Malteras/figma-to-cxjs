@@ -5,9 +5,11 @@ branch `github-52-device-page`): five things I reported as rule violations after
 the file and failing to catch any of them in my own post-edit check — and one of the five
 that turned out not to be a violation at all.
 
-> **Path note (2026-08-20, issue #61):** every `.claude/cxjs-conventions.md` below is a
-> historical path — that file now lives at `.claude/cxjs/conventions.md`, behind the router
-> `.claude/cxjs/INDEX.md`. The paths are left as written so the record stays accurate.
+> **Path note (issues #61–#67):** every `.claude/cxjs-conventions.md` below is a historical
+> path. That one long file was moved to `.claude/cxjs/conventions.md` (#61), carved into
+> seven topic files — `structure.md`, `jsx.md`, `bindings.md`, `api.md`, `controllers.md`,
+> `typescript.md`, `CHECKLIST.md` — behind the router `.claude/cxjs/INDEX.md` (#62–#66), and
+> then deleted (#67). The paths are left as written so the record stays accurate.
 
 Written 2026-08-20, after the user asked me to find the problems cold and I found them in
 one pass. Same file, same rules, same model — the only thing that changed was that I had
@@ -203,7 +205,7 @@ looked up.
 So where a rule has a finite set behind it, write the set down. The prose stays, for the
 why; the list is what makes the rule survive contact with a real file.
 
-### D. There is too much text for "read it before you start" to mean anything — ⬜ open
+### D. There is too much text for "read it before you start" to mean anything — ✅ fixed 2026-08-21
 
 The CxJS conventions are ~2,000 lines. The CSS conventions, the Figma mapping doc, the
 migration pitfalls and the in-context page rules are four more files on top, and
@@ -216,13 +218,26 @@ Fix: not shortening the docs — the prose is what makes the decisions stick. Ad
 flat checklist (Part 4) whose only job is to be run against a diff. The prose teaches; the
 checklist catches.
 
+**Done, in two parts (issues #61–#67).** The checklist landed at `.claude/cxjs/CHECKLIST.md`.
+And the ~2,000-line file was split into seven topic files behind `.claude/cxjs/INDEX.md`,
+whose first table is keyed on **the file you are about to write** — so "read it before you
+start" now means reading one file of a few hundred lines that is about the thing in front
+of you, not compressing everything into a gist. The prose was kept in full; only its
+packaging changed.
+
 ---
 
 ## Part 3 — What is wrong with the process, which matters more
 
-### The post-edit check as written cannot work
+### The post-edit check as written cannot work — ✅ rewritten 2026-08-21 (issue #67)
 
-`CLAUDE.md` says: after making changes, re-read the two conventions files, check every
+> **Fixed.** `CLAUDE.md`'s post-edit step now says: run `.claude/cxjs/CHECKLIST.md` against
+> `git diff`; hand the checklist and the diff to a fresh subagent when the change touches
+> more than a couple of files; and **report what was checked and what was found** — the
+> word "silently" is gone. What follows is the diagnosis that produced that rewrite, kept
+> as written.
+
+`CLAUDE.md` said: after making changes, re-read the two conventions files, check every
 edited file against all rules, **fix violations silently**, and only tell the user if
 something was found.
 
@@ -266,9 +281,10 @@ about.
 
 ## Part 4 — What to change, ranked
 
-Status so far: the import-map fix is **done** (see finding #1), and so is the checklist;
-items 2 to 5 are still **open**. Tick items here as they land, and update the "Spec change"
-column in Part 1 to match.
+Status so far: the import-map fix is **done** (see finding #1), and so are items 1 and 2 —
+the checklist, and the post-edit rewrite that makes anything run it. Items 3 to 5 are still
+**open**. Tick items here as they land, and update the "Spec change" column in Part 1 to
+match.
 
 1. ✅ **DONE** 2026-08-20 (issue #63) — the checklist landed at `.claude/cxjs/CHECKLIST.md`,
    inside the split folder rather than beside it, and `INDEX.md` routes to it as the row that
@@ -278,11 +294,12 @@ column in Part 1 to match.
    strings repeated 3+ times. Suffix props (`-expr`/`-bind`/`-tpl`). Raw `<button>`.
    `{cond && <JSX>}`. Hardcoded px/hex. `import type`. Derived from the conventions docs,
    not a replacement for them, and written to be run against a diff rather than read.
-2. ⬜ **Rewrite the post-edit step in `CLAUDE.md`**: run the checklist against `git diff` and
-   report the result — what was checked, what was found — rather than fixing silently.
-   Where the change spans more than a couple of files, hand the checklist and the diff to a
-   fresh subagent that did not write the code. Authorship blindness is the single biggest
-   factor in this post-mortem and a subagent is the cheapest fix for it.
+2. ✅ **DONE** 2026-08-21 (issue #67) — **the post-edit step in `CLAUDE.md` is rewritten**:
+   run the checklist against `git diff` and report the result — what was checked, what was
+   found — rather than fixing silently. Where the change spans more than a couple of files,
+   hand the checklist and the diff to a fresh subagent that did not write the code.
+   Authorship blindness is the single biggest factor in this post-mortem and a subagent is
+   the cheapest fix for it.
 3. ⬜ **Lint what is genuinely mechanical**, and only that. An eslint `no-restricted-syntax`
    pass can catch the suffix props, raw `<button>`, `import type`, and `&&` inside JSX —
    each of which is unambiguously wrong in this project. **Do not lint the cx import

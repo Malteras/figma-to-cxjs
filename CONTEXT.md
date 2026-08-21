@@ -52,16 +52,23 @@ widget** wherever a DS element corresponds to one; custom markup is hand-styled
 **only** for layout and for DS elements with no widget equivalent. Goal: the
 programmer does *minimal* styling work — the global theme does most of it.
 
-### DS-referenced-once principle (resolved — Q2)
-The **DS Figma file** is accessed only during token/style creation (#5/#15) and
-one later reconciliation pass when the user reports misalignments. After that it
-is **sealed**: its values + component vocabulary are crystallized into the three
-token layers and the two conventions docs, and the DS file is never accessed
-again. Therefore the conventions docs are the **authoritative substitute for the
-DS file** — anything not captured there is lost. DS components are already
-CxJS-aligned, so a documented `cx/* → CxJS widget` name table is the
-identification mechanism (no per-instance DS lookup). Misalignments found during
-implementation are *reported*, not silently resolved against the DS file.
+### ~~DS-referenced-once principle (resolved — Q2)~~ — REVERSED in practice
+**Superseded. Do not follow this.** Q2 originally said the DS Figma file gets opened only
+while the tokens are being made, and is **sealed** after that — the tokens plus the mapping
+table standing in for it, and nobody ever opening the DS file again.
+
+That is not how the project works. **Open the DS component node every time, before
+designing or building anything** — `CLAUDE.md` makes it a hard rule, §1 of
+`.claude/figma-to-cxjs-mapping.md` spells out how to walk the nodes, and every entry in
+that file's findings log was written by reading the real node. The reason it flipped: the
+docs were wrong about actual components more than once (the Button's variant list in the
+docs did not match the Button in Figma), so a written substitute for the file cannot be
+trusted. The layout frame tells you *which* component and *which* variant; the DS node is
+the truth about *what the component is*.
+
+What survives from Q2: DS components are already CxJS-aligned, so the mapping table — not
+the node's design name — is what identifies the target widget; and misalignments found
+during implementation are *reported* to the user, not quietly patched.
 
 ### Layout-frame binding contract (resolved — Q3)
 Layout frames keep DS variables **bound** on every styled property. `get_variable_defs`
@@ -96,8 +103,10 @@ A layout frame's component tree maps to CxJS in three distinct ways:
 The project keeps a persistent **component catalog** (`components/<name>/`) for
 kind-3 components, **grown lazily**: the first frame needing a `Tag` authors
 `components/tag/`; later frames import it. Mandatory **catalog-first check**
-before authoring. Sourced from the **frame** (carries bindings), so it stays
-consistent with the sealed-DS principle.
+before authoring. Sourced from the **frame** (which carries the variable bindings) **and
+from the DS component node itself** — the node is where the full variant set and the bound
+tokens come from. *(This originally said "sourced from the frame only, so it stays
+consistent with the sealed-DS principle"; that principle is reversed — see Q2.)*
 
 **No-rebuild guard (the load-bearing rule).** A DS component may become a catalog
 entry **only after** confirming no CxJS widget covers it — *including under a
@@ -108,13 +117,15 @@ Claude **stops and reports** rather than guessing — guessing risks rebuilding 
 existing widget.
 
 ### Mapping-table authoring (resolved — Q5)
-The **DS-component → CxJS mapping table** lives in `.claude/cxjs/conventions.md` as the
-single authority, **seeded** now with high-confidence widget mappings (the 18
+The **DS-component → CxJS mapping table** lives in `.claude/figma-to-cxjs-mapping.md` as
+the single authority, **seeded** now with high-confidence widget mappings (the 18
 `cx-*` widgets from #15 + `Grid`, `Link`, `Menu`/`MenuItem`, `Tab`, `Pagination`,
 `Select`/`LookupField`, `List`, `Section`) and **grown by report-and-classify**:
 a DS component not in the table makes Claude stop, propose a classification with
-reasoning, and add the entry on user confirmation. Unknowns are classified from
-the **frame instance** (structure + bindings), never by reopening the sealed DS file.
+reasoning, and add the entry on user confirmation. Classify from the **frame instance**
+(structure + bindings) **and the DS component node it is an instance of** — go open that
+node. *(This originally ended "never by reopening the sealed DS file"; see Q2 for why that
+is reversed.)*
 
 ### Variants vs alterations (resolved — Q6)
 A frame instance's deviation is one of two kinds, handled oppositely:
@@ -271,7 +282,8 @@ missing value.
 
 ## Deliverable of the current phase — DONE
 
-Hardened `.claude/css-conventions.md` and `.claude/cxjs/conventions.md` into the
+Hardened `.claude/css-conventions.md` and the CxJS rules (now the seven files under
+`.claude/cxjs/`, behind `INDEX.md`) into the
 **single source of truth** Claude reads before implementing a layout frame, so
 that frame-in → styled-CxJS-out is deterministic and DS-faithful. The resolved
 decisions (Q1–Q11) are now written into:
@@ -280,8 +292,8 @@ decisions (Q1–Q11) are now written into:
   widget-first decomposition, mapping-table identification, the mapping kinds (four,
   in §2) + seed table, variants→`mod` (§3–§5), slight-alteration reporting, catalog
   protocol + no-rebuild guard, unknowns→report, acceptance bar. *(This started life
-  in `.claude/cxjs/conventions.md` and was folded into the mapping doc, which held
-  the same rules at greater length.)*
+  in the long CxJS conventions file and was folded into the mapping doc, which held
+  the same rules at greater length; that file has since been split up and deleted.)*
 - **`.claude/css-conventions.md` → "Styling from a Figma Layout Frame"** —
   binding→token lookup, auto-layout-not-coordinates, typography `@utility` per text
   style, missing-token policy, icon `currentColor`.

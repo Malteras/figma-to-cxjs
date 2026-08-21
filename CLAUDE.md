@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-> **PARTIAL DRAFT** — the **CxJS conventions** in `.claude/cxjs/conventions.md`
+> **PARTIAL DRAFT** — the **CxJS conventions** in `.claude/cxjs/`
 > have been re-validated rule-by-rule against CxJS v26.4.0 (issue #4, done). The
 > **CSS conventions** remain a draft **pending design-token finalization from
 > Figma** (see issue #5) — treat those as a starting point, not settled law,
@@ -63,8 +63,9 @@ the per-component findings log — is in
 before mapping any DS component. That file now **opens** with the entry-point
 workflow (layout frame in, CxJS out): widget-first decomposition, identifying a node
 by the seed mapping table rather than its design name, the catalog protocol and
-no-rebuild guard, and the acceptance bar. It used to live in
-`.claude/cxjs/conventions.md`; there is nothing left to read there about mapping.
+no-rebuild guard, and the acceptance bar. It used to live in the long CxJS conventions
+file, which has since been split up and deleted — the mapping doc is the only place to
+read about mapping now.
 
 **Also read [.claude/figma-migration-pitfalls.md](.claude/figma-migration-pitfalls.md)**
 — concrete migration mistakes already made (e.g. trusting a token NAME over the
@@ -205,11 +206,13 @@ Quick reference (see the file for full rules, examples, and exceptions):
 ## CxJS & Component Conventions
 
 **The way in is [.claude/cxjs/INDEX.md](.claude/cxjs/INDEX.md)** — look up the file you are
-about to write in its first table and read what that row points at. Every rule itself is in
-[.claude/cxjs/conventions.md](.claude/cxjs/conventions.md); read it before writing or
-reviewing components.
+about to write in its first table and read what that row points at. The rules themselves are
+split across seven files in that folder — `structure.md` (where a file goes), `jsx.md`
+(markup), `bindings.md` (store and data flow), `api.md` (imports, shell, routing, widget
+config), `controllers.md`, `typescript.md`, and `CHECKLIST.md` (the questions you answer
+against a diff before calling anything done).
 
-Quick reference (see `.claude/cxjs/conventions.md` for full rules, examples, and exceptions):
+Quick reference (see the file INDEX.md sends you to for full rules, examples, and exceptions):
 
 **Component structure:**
 - Kebab-case folders with `index.tsx`, `index.scss`, `model.ts`
@@ -261,11 +264,21 @@ Quick reference (see `.claude/cxjs/conventions.md` for full rules, examples, and
 
 ## Post-Edit Convention Check
 
-After making any changes to files:
-1. Re-read [.claude/cxjs/INDEX.md](.claude/cxjs/INDEX.md) (it says which rules apply to the files you touched) and [.claude/css-conventions.md](.claude/css-conventions.md)
-2. Check every edited file against all rules
-3. Fix any violations silently
-4. Only report to the user if a violation was found and fixed
+Before saying a change is done — every time, not only when something feels off:
+
+1. **Run [.claude/cxjs/CHECKLIST.md](.claude/cxjs/CHECKLIST.md) against `git diff`.** Answer
+   every line yes or no by looking at the actual diff. Re-reading the rule files is not a
+   check — it produces nothing you can be held to. Use [.claude/cxjs/INDEX.md](.claude/cxjs/INDEX.md)
+   and [.claude/css-conventions.md](.claude/css-conventions.md) to look up *why* a line says
+   what it says, when you need that.
+2. **If the change touches more than a couple of files, hand the checklist and the diff to a
+   fresh subagent that did not write the code.** An author reviewing their own work minutes
+   later does not see it. This is the single biggest cause in the #52 post-mortem — the same
+   agent found all four violations in one pass, once it was no longer the author.
+3. **Report what was checked and what was found.** Say which files the diff covered, which
+   checklist lines fired, and what you did about each. Fixing without saying so is not
+   allowed: a check that leaves no trace cannot be seen to have been skipped, and gives you
+   no reason to be thorough. "Nothing fired" is a valid report; silence is not.
 
 ---
 
