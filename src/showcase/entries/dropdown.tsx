@@ -90,7 +90,10 @@ export const DropdownShowcase = createFunctionalComponent(() => (
                             autoFocus
                             dismissOnFocusOut
                         >
-                            <Menu itemPadding={false} class="min-w-24">
+                            {/* cx types `MenuProps.itemPadding` as `string`, but the `Menu` class declares
+                                `itemPadding: string | boolean` and treats `false` as "no padding at all" —
+                                the cast bridges cx's own mismatch. */}
+                            <Menu itemPadding={false as unknown as string} class="min-w-24">
                                 {actions.map((action) => (
                                     <MenuItem
                                         onClick={(_e, { store }) => {

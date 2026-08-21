@@ -1,5 +1,5 @@
 import { createModel } from "cx/data";
-import { createFunctionalComponent, expr } from "cx/ui";
+import { createFunctionalComponent, expr, Instance } from "cx/ui";
 import { Checkbox, PrivateStore } from "cx/widgets";
 
 import { Section } from "../../components/section";
@@ -104,7 +104,7 @@ export const CheckboxShowcase = createFunctionalComponent(() => (
                                         return n === 0 ? false : n === 3 ? true : null;
                                     },
                                 ),
-                                set: (v, instance) => {
+                                set: (v: boolean | null, instance: Instance) => {
                                     instance.store.set($local.rowMobile, !!v);
                                     instance.store.set($local.rowTablet, !!v);
                                     instance.store.set($local.rowDesktop, !!v);

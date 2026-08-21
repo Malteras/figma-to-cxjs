@@ -84,7 +84,10 @@ const toastBody = (text: string, onClose: ToastCloseHandler) => [
         class="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-opacity hover:opacity-70 focus-visible:shadow-(--cx-theme-focus-box-shadow) focus-visible:outline-none"
         aria-label="Dismiss"
         onClick={onClose}
-        onKeyDown={(e: KeyboardEvent, instance: Parameters<ToastCloseHandler>[1]) => {
+        onKeyDown={(
+            e: React.KeyboardEvent<HTMLDivElement>,
+            instance: Parameters<ToastCloseHandler>[1],
+        ) => {
             if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
                 onClose(e, instance);
