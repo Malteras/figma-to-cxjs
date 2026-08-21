@@ -4,6 +4,7 @@
     "jsxImportSource": "cx",
     "module": "es2022",
     "moduleResolution": "bundler",
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    "skipLibCheck": true
   }
 }

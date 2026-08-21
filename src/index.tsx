@@ -294,7 +294,7 @@ const Surface = (
 );
 
 // remove later
-if (!import.meta.hot.data.state) import.meta.hot.data.state = {};
+if (import.meta.hot && !import.meta.hot.data.state) import.meta.hot.data.state = {};
 
 startHotAppLoop(
     { hot: import.meta.hot },

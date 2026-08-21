@@ -82,7 +82,10 @@ export const MenuShowcase = createFunctionalComponent(() => (
                         here would overwrite that fill and hide the very states this
                         demo exists to show. */}
                     <div class="menudemo p-2 rounded-md border border-global-border max-w-xs">
-                        <Menu itemPadding={false}>
+                        {/* cx types `MenuProps.itemPadding` as `string`, but the `Menu` class declares
+                            `itemPadding: string | boolean` and treats `false` as "no padding at all" —
+                            the cast bridges cx's own mismatch. */}
+                        <Menu itemPadding={false as unknown as string}>
                             {richItems.map((item) => (
                                 <MenuItem
                                     onClick={(_e, { store }) => store.set($local.lastAction, item.label)}
@@ -115,7 +118,10 @@ export const MenuShowcase = createFunctionalComponent(() => (
                     </p>
                     {/* `.menudemo` — the menu's own surface, not a demo box (see above). */}
                     <div class="menudemo p-2 rounded-md border border-global-border max-w-xs">
-                        <Menu itemPadding={false}>
+                        {/* cx types `MenuProps.itemPadding` as `string`, but the `Menu` class declares
+                            `itemPadding: string | boolean` and treats `false` as "no padding at all" —
+                            the cast bridges cx's own mismatch. */}
+                        <Menu itemPadding={false as unknown as string}>
                             {/* DS Menu Heading (334:5726): px space/30, py space/10, semibold 13 */}
                             <div class="px-3 py-1 text-sm font-semibold text-global-text">Account</div>
                             {plainItems.slice(0, 2).map((label) => (
