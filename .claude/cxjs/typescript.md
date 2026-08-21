@@ -19,6 +19,10 @@ what), [`controllers.md`](controllers.md) (controllers) and
 - Use `const` for literal values (strings, numbers, arrays, objects) that are truly never reassigned — at any scope
 - Use `let` for anything assigned from a computation, function call, await, parameter, or ternary
 - `const preservedKeys = ['a', 'b']` inside a function is **correct** — it's a literal that never changes
+- **Application code only.** This rule governs `src/`. Build tooling outside it — `tools/`,
+  config files, test helpers — stays idiomatic JavaScript (`const` for anything not
+  reassigned, `for (const item of items)`), because that is what a reader of a Node script
+  expects and no linter here holds the house rule in place for those files
 
 ```tsx
 // ✅ const - literal values that are never reassigned (any scope)
