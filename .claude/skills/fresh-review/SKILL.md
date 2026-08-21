@@ -1,6 +1,6 @@
 ---
 name: fresh-review
-description: Hand a diff to reviewers that did not write it. Use when the user approves the post-edit review offer, asks to review a branch or a diff, asks whether a change matches its ticket, or when another skill needs an independent pass before a commit.
+description: Hand a diff to one reviewer that did not write it. Use when the user approves the post-edit review offer, asks to review a branch or a diff, asks whether a change matches its ticket, or when another skill needs an independent pass before a commit.
 ---
 
 # Fresh review
@@ -8,7 +8,7 @@ description: Hand a diff to reviewers that did not write it. Use when the user a
 An author reviewing their own work minutes later does not see it. That is the finding of the
 #52 post-mortem: the same agent found all four violations in one pass, once it was no longer
 the author. So the review is never done inline — it is always handed to a subagent that did
-not write the code.
+not write the code. One subagent, one round: see step 2 before reaching for more.
 
 **Never spawn a reviewer unasked.** Reaching this skill means the user already said yes, or
 typed its name. If neither happened, offer and wait.
@@ -25,25 +25,31 @@ New work is usually **untracked**, so it is absent from `git diff` — the third
 optional. Done when the brief lists every changed and new file by path. A file the reviewer
 is not told to open is a file nobody reads.
 
-## 2. Pick the axes, run them at once
+## 2. One reviewer, on Sonnet, once
 
-- **Conventions** — always. Does the code follow this repo's written rules?
-- **Spec** — whenever a ticket, issue or PRD exists. Does the code do what was asked?
+**One subagent, `model: "sonnet"`.** Not two, not Opus. Two Opus reviewers cost roughly eight
+minutes a round, and the second round found nothing the first would not have.
 
-Two axes, two subagents, both in one message so they run together. Each gets the whole file
-list; neither gets told what the other is looking at.
+It carries both axes in a single brief:
+
+- **Conventions** — does the code follow this repo's written rules?
+- **Spec** — when a ticket, issue or PRD exists, does the code do what was asked?
+
+**One round.** Fix what comes back and move on — do not send the fixes out for another pass.
+A finding you fixed with a test in front of it does not need a second opinion, and the second
+opinion is where the time goes.
 
 ## 3. Write the brief
 
-Every brief carries all seven:
+One brief, all seven:
 
 1. **Fresh framing.** "You did NOT write this code." Read-only: report problems, fix nothing,
    edit nothing.
 2. **The file list** from step 1, with an instruction to read each one in full.
 3. **The rulebooks**, by path — `.claude/cxjs/CHECKLIST.md` line by line, `.claude/cxjs/INDEX.md`
    and the topic files behind it for why a line says what it says, `.claude/css-conventions.md`
-   when any `.scss` changed, `CLAUDE.md` at the root. For the spec axis: the ticket body and
-   the spec file it names.
+   when any `.scss` changed, `CLAUDE.md` at the root. Plus, when one exists, the ticket body and
+   the spec file it names — with the acceptance criteria answered one by one.
 4. **Which files are exempt, and which are held to everything.** A file whose job is to be
    wrong — a fixture, a sample of a violation — must not be reported for the violation it
    exists to carry. Say so explicitly, or the reviewer wastes its pass on it. An **exemplar**
