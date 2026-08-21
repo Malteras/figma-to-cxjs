@@ -34,8 +34,13 @@ Skip a section whose list came back empty — `grep` with no file argument waits
 4. **Any `flex-none` / `flex-1` / `shrink-0` whose parent is no longer a flex container?** →
    delete it. (An empty `<div class="flex-1 ml-auto" />` between siblings is a spacer, not a
    wrapper — leave it.)
-5. `grep -n -e '-expr=' -e '-bind=' -e '-tpl=' $TSX` → **0 hits.** Else use `{{ expr: … }}` /
-   `{{ bind: … }}`.
+5. **`npm run check`** → **no `checklist-5` findings.** The command catches spellings the
+   grep below misses: a space around the `=`, a prop whose `=` sits on the next line, and an
+   attribute with a dash of its own (`aria-label-bind`). Else use a typed accessor chain
+   (`text={$m.field}`), `tpl()` / `format()` for templating, `expr()` / `computable()`
+   otherwise. The string object form `{{ bind: … }}` is for runtime-only vars only — a
+   `Repeater`'s `$index` and the like — not the general fix; see `bindings.md`.
+   Manual fallback: `grep -n -e '-expr=' -e '-bind=' -e '-tpl=' $TSX`.
 6. `grep -n '<button' $TSX` → **0 hits.** Else `Button` or `<div onClick>`.
 7. `grep -nF '&& <' $TSX` → **0 hits.** Else the `visible` prop.
 8. `grep -n '<cx>' $TSX` → **0 hits.**
