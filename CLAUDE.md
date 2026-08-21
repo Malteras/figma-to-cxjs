@@ -271,10 +271,13 @@ Before saying a change is done — every time, not only when something feels off
    check — it produces nothing you can be held to. Use [.claude/cxjs/INDEX.md](.claude/cxjs/INDEX.md)
    and [.claude/css-conventions.md](.claude/css-conventions.md) to look up *why* a line says
    what it says, when you need that.
-2. **If the change touches more than a couple of files, hand the checklist and the diff to a
-   fresh subagent that did not write the code.** An author reviewing their own work minutes
-   later does not see it. This is the single biggest cause in the #52 post-mortem — the same
-   agent found all four violations in one pass, once it was no longer the author.
+2. **If the change touches more than a couple of `.tsx` / `.ts` / `.scss` files, offer to hand
+   the checklist and the diff to a fresh subagent that did not write the code — and wait for
+   the user to say yes.** Never spawn one unasked. An author reviewing their own work minutes
+   later does not see it; that is the single biggest cause in the #52 post-mortem — the same
+   agent found all four violations in one pass, once it was no longer the author. So the
+   offer is not optional even though the review is: say the file count and ask. A docs-only
+   change does not trigger this — the checklist has nothing to ask about a Markdown diff.
 3. **Report what was checked and what was found.** Say which files the diff covered, which
    checklist lines fired, and what you did about each. Fixing without saying so is not
    allowed: a check that leaves no trace cannot be seen to have been skipped, and gives you
