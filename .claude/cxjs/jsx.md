@@ -278,6 +278,34 @@ value the design actually wants; a spacing clash is not a reason to keep the wra
 
 **Spacer div caveat:** An empty `<div class="flex-1 ml-auto" />` between sibling elements is not a wrapper at all — it wraps nothing. When one or more siblings have conditional `visible` props, it absorbs the space unconditionally, so no sibling needs a conditional `ml-auto`. Do **not** flag these.
 
+### Grouping siblings when a wrapper `<div>` would do harm — use `PureContainer`
+
+The reverse case: a chunk of JSX has two or more top-level elements and must **not**
+introduce a wrapper `<div>` — for instance the children are flex items whose growth a
+wrapper would swallow. Use `PureContainer` from `cx/ui`: the CxJS primitive that holds
+children and renders no element of its own. It is what `createFunctionalComponent` uses
+internally, via `UseParentLayout`.
+
+```tsx
+// ✅ CORRECT — groups the two nav blocks without becoming a flex item itself
+<PureContainer>
+    <NavPrimary />
+    <NavFooter />
+</PureContainer>
+```
+
+Two ways of grouping that look like they work and must never be used:
+
+- **Never a bare JS array** (`const rows = [<div/>, <div/>]`) — that leans on the runtime
+  happening to flatten children, states nothing about intent, and is not how CxJS is
+  written.
+- **Never a `<>…</>` fragment** — `cx/jsx-dev-runtime` re-exports only `jsxDEV`/`jsxsDEV`,
+  never `Fragment`, so a fragment resolves in a production build but takes the whole module
+  graph down under Vite's dev server. `Fragment` exists **only** on `cx/jsx-runtime`.
+
+If the group also takes props and is reused, promote it to a `createFunctionalComponent`
+instead.
+
 ---
 
 ## 4. Props: write only what changes something
@@ -360,6 +388,14 @@ Do **not** flag reactive expressions on invisible components as a performance is
 ---
 
 ## 5. Never write these in markup
+
+### Forbidden: the `<cx>` wrapper
+
+This project is TS-first (`jsxImportSource: "cx"`, no `transform-cx-jsx` plugin), so CxJS
+processes JSX directly — the legacy `<cx>…</cx>` wrapper is **not** required and must be
+omitted in new code. Write `createFunctionalComponent(() => <div>…</div>)`, not
+`createFunctionalComponent(() => <cx><div>…</div></cx>)`. The wrapper still compiles for
+backward compatibility; that is not a reason to add one.
 
 ### Forbidden: the raw `<button>` element — use the `Button` widget or `<div onClick>`
 

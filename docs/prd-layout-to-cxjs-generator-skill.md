@@ -64,9 +64,9 @@ orchestrates it rather than rebuilding it. Listed in the order it was built.
 
 | # | Phase (commit theme) | What it delivered |
 |---|---|---|
-| 1 | `github-2` — convention docs (DRAFT) | `CLAUDE.md` + `.claude/cxjs/conventions.md` + `.claude/css-conventions.md` — the rulebook. |
+| 1 | `github-2` — convention docs (DRAFT) | `CLAUDE.md` + the CxJS rules (then one file, now `.claude/cxjs/`) + `.claude/css-conventions.md` — the rulebook. |
 | 2 | `github-3` — scaffold | Runnable CxJS + Vite + TS + Tailwind v4 app from the cxjs-vite template. |
-| 3 | `github-4` — re-validate CxJS | `.claude/cxjs/conventions.md` re-checked rule-by-rule against **CxJS v26.4.0** (TS-first, no `<cx>`, `createFunctionalComponent`, helpers, `getControllerByType`). |
+| 3 | `github-4` — re-validate CxJS | The CxJS rules (then one file, now `.claude/cxjs/`) re-checked rule-by-rule against **CxJS v26.4.0** (TS-first, no `<cx>`, `createFunctionalComponent`, helpers, `getControllerByType`). |
 | 4 | `github-11` — Tailwind v4 | `css-conventions.md` aligned to Tailwind v4 (`@theme`, `@utility`, no JS config). |
 | 5 | `github-12` — widget theming | `css-conventions.md` aligned to **cx-theme-variables** (v26 runtime `--cx-*` theming). |
 | 6 | `github-5` — token layer | DS tokens generated from Figma into 3 layers: Tailwind `@theme` (`src/tailwind.css`), SCSS `$` mirror (`src/_tokens.scss`), and the cx-theme bridge (`src/index.tsx`); light **+ dark** modes; elevation/shadow tokens; theme toggle. |
@@ -250,7 +250,7 @@ conditions**. Steps run in order; later steps assume earlier outputs. The skill
   or a vanilla widget instance (leaf), or a Grid+config (subtree), or flex markup
   (layout). Use `createFunctionalComponent`, typed accessor chains + `$m`, the
   `visible` prop (never `&&`), expression helpers, and the SCSS import chain.
-- **Rules:** follow `.claude/cxjs/conventions.md` exactly (no `<cx>`, no suffix
+- **Rules:** follow the CxJS rules in `.claude/cxjs/` exactly (no `<cx>`, no suffix
   bindings, `getControllerByType`, etc.). Catalog grows lazily with a
   **catalog-first check**; reuse existing `components/<name>/`.
 - **Output:** the generated files, added to the showcase catalog when appropriate.

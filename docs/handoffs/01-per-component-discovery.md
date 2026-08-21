@@ -50,7 +50,7 @@ is unsure about this mapping; do not commit it without checking the nav subtree.
 ## Output of this pass
 
 - A growing `components/` catalog (only what's actually built).
-- Mapping-table updates committed into `.claude/cxjs/conventions.md` (new entries, variant→`mod` rows, `Menu` decision once made).
+- Mapping-table updates committed into `.claude/figma-to-cxjs-mapping.md` (new entries, variant→`mod` rows, `Menu` decision once made).
 - A findings log — recommend a running file `docs/figma-to-cxjs-component-findings.md` (Symptom → Cause → Resolution/Status, same format as the token-migration doc): missing tokens (and whether mode-independent auto-gen or color/shadow report), impl-vs-design deltas, CxJS bugs.
 - Any missing **mode-independent** token: auto-generate per the policy. Any missing **color/shadow** token: try a dark-mode frame first, else report (do NOT fabricate a dark value).
 
