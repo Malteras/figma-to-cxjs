@@ -2,18 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import {
     exitCodeFor,
+    fixturePathsFor,
     formatReport,
     normalizePaths,
     selectCheckableFiles,
 } from "./report.mjs";
 
-const RULES = [
-    {
-        id: "checklist-5",
-        title: "suffix props silently no-op in this build",
-        appliesTo: (file) => file.endsWith(".tsx"),
-    },
-];
+const RULES = [{ id: "checklist-5", title: "suffix props silently no-op in this build" }];
+const COVERED = { "checklist-5": 2 };
 
 describe("selectCheckableFiles", () => {
     it("drops the fixtures, which are deliberately broken", () => {
@@ -24,13 +20,6 @@ describe("selectCheckableFiles", () => {
             ]),
         ).toEqual(["src/app/index.tsx"]);
     });
-
-    it("dedupes a file that is both staged and edited again, and sorts", () => {
-        expect(selectCheckableFiles(["src/b.tsx", "src/a.tsx", "src/b.tsx", ""])).toEqual([
-            "src/a.tsx",
-            "src/b.tsx",
-        ]);
-    });
 });
 
 describe("normalizePaths", () => {
@@ -40,7 +29,7 @@ describe("normalizePaths", () => {
         ]);
     });
 
-    it("dedupes and sorts, and leaves a path exactly as it was given", () => {
+    it("dedupes and sorts, and drops entries that name nothing", () => {
         expect(normalizePaths(["src/b.tsx", "src/a.tsx", "src/b.tsx", "", "  "])).toEqual([
             "src/a.tsx",
             "src/b.tsx",
@@ -52,11 +41,24 @@ describe("normalizePaths", () => {
     });
 });
 
+describe("fixturePathsFor", () => {
+    it("spells the fixture pair in one place, so the drop-list and the tests agree", () => {
+        expect(fixturePathsFor({ fixtures: "suffix-props" })).toEqual({
+            bad: "tools/check/fixtures/suffix-props/bad.tsx",
+            good: "tools/check/fixtures/suffix-props/good.tsx",
+        });
+        expect(selectCheckableFiles([fixturePathsFor({ fixtures: "suffix-props" }).bad])).toEqual(
+            [],
+        );
+    });
+});
+
 describe("formatReport", () => {
     it("names the rule and every offending file:line, not just a count", () => {
         const report = formatReport({
             files: ["src/a.tsx", "src/b.tsx"],
             rules: RULES,
+            coverage: COVERED,
             findings: [
                 { ruleId: "checklist-5", file: "src/a.tsx", line: 11, message: "no-op prop" },
                 { ruleId: "checklist-5", file: "src/b.tsx", line: 4, message: "no-op prop" },
@@ -70,17 +72,11 @@ describe("formatReport", () => {
         expect(report).toContain("no-op prop");
     });
 
-    it("says a rule passed rather than staying silent about it", () => {
-        const report = formatReport({ files: ["src/a.tsx"], rules: RULES, findings: [] });
-
-        expect(report).toContain("checklist-5");
-        expect(report).toMatch(/pass/i);
-    });
-
-    it("says how many files a rule actually looked at, so a clean pass is not a silent one", () => {
+    it("says how many files a rule examined, so a clean pass is not a silent one", () => {
         const report = formatReport({
             files: ["src/a.tsx", "src/b.tsx", "src/c.scss"],
             rules: RULES,
+            coverage: COVERED,
             findings: [],
         });
 
@@ -88,8 +84,28 @@ describe("formatReport", () => {
         expect(report).toContain("2 files");
     });
 
-    it("says a rule was skipped rather than passed when no changed file applies to it", () => {
-        const report = formatReport({ files: ["src/only.scss"], rules: RULES, findings: [] });
+    it("reports what the rule examined, never what it might have examined", () => {
+        // The rule applies to both files but reported reading one — an eslint rule silently
+        // dropping a path its own ignore config matches looks exactly like this. The count
+        // must follow the rule, not the file list.
+        const report = formatReport({
+            files: ["src/a.tsx", "src/b.tsx"],
+            rules: RULES,
+            coverage: { "checklist-5": 1 },
+            findings: [],
+        });
+
+        expect(report).toContain("1 file ");
+        expect(report).not.toContain("2 files");
+    });
+
+    it("says a rule was skipped rather than passed when it examined nothing", () => {
+        const report = formatReport({
+            files: ["src/only.scss"],
+            rules: RULES,
+            coverage: {},
+            findings: [],
+        });
 
         expect(report).toMatch(/SKIP/);
         expect(report).not.toMatch(/PASS/);
@@ -99,13 +115,9 @@ describe("formatReport", () => {
         const report = formatReport({
             files: ["src/gone.tsx"],
             rules: RULES,
+            coverage: {},
             findings: [
-                {
-                    ruleId: "check-unreadable",
-                    file: "src/gone.tsx",
-                    line: 1,
-                    message: "not found",
-                },
+                { ruleId: "check-unreadable", file: "src/gone.tsx", line: 1, message: "not found" },
             ],
         });
 
@@ -115,14 +127,19 @@ describe("formatReport", () => {
     });
 
     it("counts rules that ran and rules that were skipped, without inventing a ratio", () => {
-        const report = formatReport({ files: ["src/only.scss"], rules: RULES, findings: [] });
+        const report = formatReport({
+            files: ["src/only.scss"],
+            rules: RULES,
+            coverage: {},
+            findings: [],
+        });
 
         expect(report).toContain("1 skipped");
         expect(report).not.toMatch(/of 0/);
     });
 
     it("says so when nothing changed", () => {
-        expect(formatReport({ files: [], rules: RULES, findings: [] })).toMatch(
+        expect(formatReport({ files: [], rules: RULES, findings: [], coverage: {} })).toMatch(
             /no changed files/i,
         );
     });

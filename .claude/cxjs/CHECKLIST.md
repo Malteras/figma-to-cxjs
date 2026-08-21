@@ -34,12 +34,18 @@ Skip a section whose list came back empty — `grep` with no file argument waits
 4. **Any `flex-none` / `flex-1` / `shrink-0` whose parent is no longer a flex container?** →
    delete it. (An empty `<div class="flex-1 ml-auto" />` between siblings is a spacer, not a
    wrapper — leave it.)
-5. **`npm run check`** → **no `checklist-5` findings.** The command catches spellings the
-   grep below misses: a space around the `=`, a prop whose `=` sits on the next line, and an
-   attribute with a dash of its own (`aria-label-bind`). Else use a typed accessor chain
-   (`text={$m.field}`), `tpl()` / `format()` for templating, `expr()` / `computable()`
-   otherwise. The string object form `{{ bind: … }}` is for runtime-only vars only — a
-   `Repeater`'s `$index` and the like — not the general fix; see `bindings.md`.
+5. **`npm run check`** → the output must read **`PASS  checklist-5  N files`**. `SKIP`, or
+   "no changed files to check", means the rule examined nothing — that is *not yet checked*,
+   so widen the range or name the files: `npm run check -- <path> …`. The command catches
+   spellings a grep misses: a space around the `=`, a prop whose `=` sits on the next line,
+   and an attribute with a dash of its own (`aria-label-bind`).
+   Else use a typed accessor chain (`text={$m.field}`), `tpl()` / `format()` for templating,
+   `expr()` / `computable()` otherwise. The string object form `{{ bind: … }}` is for
+   runtime-only vars only — a `Repeater`'s `$index` and the like — not the general fix; see
+   `bindings.md`.
+   **Known false positive until the eslint move:** it is a text scan, so it also fires inside
+   a comment or a string that mentions one of these props. Say so in the report and move on —
+   never contort the code to satisfy it.
    Manual fallback: `grep -n -e '-expr=' -e '-bind=' -e '-tpl=' $TSX`.
 6. `grep -n '<button' $TSX` → **0 hits.** Else `Button` or `<div onClick>`.
 7. `grep -nF '&& <' $TSX` → **0 hits.** Else the `visible` prop.
