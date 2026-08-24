@@ -17,6 +17,10 @@ SCSS=$(git diff --name-only --diff-filter=d -- '*.scss')
 
 Skip a section whose list came back empty — `grep` with no file argument waits on stdin.
 
+Items 5–12 and 14–17 run mechanically: `npm run check` lints the changed files through
+eslint (`eslint.config.mjs`) and reports each hit under its item number here. The greps on
+those items are the manual fallback for when the command cannot run, not the primary check.
+
 ## Per changed `.tsx`
 
 1. **Any prop whose value is the component's declared default?** → delete the prop. Open the
@@ -43,9 +47,8 @@ Skip a section whose list came back empty — `grep` with no file argument waits
    `expr()` / `computable()` otherwise. The string object form `{{ bind: … }}` is for
    runtime-only vars only — a `Repeater`'s `$index` and the like — not the general fix; see
    `bindings.md`.
-   **Known false positive until the eslint move:** it is a text scan, so it also fires inside
-   a comment or a string that mentions one of these props. Say so in the report and move on —
-   never contort the code to satisfy it.
+   The rule reads the syntax tree via eslint, so a comment or a string that merely mentions
+   one of these props no longer trips it — a hit is a real attribute.
    Manual fallback: `grep -n -e '-expr=' -e '-bind=' -e '-tpl=' $TSX`.
 6. `grep -n '<button' $TSX` → **0 hits.** Else `Button` or `<div onClick>`.
 7. `grep -nF '&& <' $TSX` → **0 hits.** Else the `visible` prop.
