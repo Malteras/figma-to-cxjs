@@ -22,6 +22,13 @@ changed files — a change in one file breaks the types in another, and that oth
 usually not in the diff. Its line reads `PASS  typecheck  N files`, and a type error fails
 the run.
 
+Those same rules also run **as you edit**: a hook in `.claude/settings.json` checks every
+`.tsx` / `.ts` / `.scss` file the moment it is written and hands anything it finds straight
+back, so most of this list has already been answered by the time you get here. It never
+refuses an edit — a finding is something to answer, not a wall. The cross-file rules and the
+typecheck sit that pass out; they need the whole diff, so `npm run check` is still the run
+that covers them.
+
 Items 5–12, 14–17, 18–19 and 23 run mechanically: `npm run check` lints the changed files
 — `.ts`/`.tsx` through eslint (`eslint.config.mjs`), `.scss` through stylelint
 (`stylelint.config.mjs`) — and reports each hit under its item number here. The greps on
