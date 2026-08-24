@@ -2,10 +2,10 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { noSuffixProps } from "./rules/no-suffix-props.mjs";
+import { eslintRules } from "./rules/eslint.mjs";
 
 /** Every rule the checker knows about. A rule joins the run by being added here. */
-export const rules = [noSuffixProps];
+export const rules = [...eslintRules];
 
 /**
  * The repo root, derived from this file's own location rather than from the process working

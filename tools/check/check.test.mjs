@@ -77,7 +77,10 @@ describe("the seam", () => {
     });
 
     it("reports how many files each rule actually examined", async () => {
-        expect((await check([BAD, GOOD])).coverage).toEqual({ "checklist-5": 2 });
+        const { coverage } = await check([BAD, GOOD]);
+
+        // Both fixtures are .tsx, which every code-shape rule applies to.
+        for (const rule of rules) expect(coverage[rule.id], rule.id).toBe(2);
     });
 
     it("reports a path it cannot read instead of passing it in silence", async () => {
@@ -115,11 +118,56 @@ describe("the seam", () => {
             const { bad, good } = fixturePathsFor(rule);
 
             const fired = (await check([bad])).findings.filter((f) => f.ruleId === rule.id);
-            const quiet = (await check([good])).findings.filter((f) => f.ruleId === rule.id);
+            // A good fixture must be clean outright, not merely quiet on its own rule — a
+            // "good" example that trips a neighbouring rule teaches the violation it shows.
+            const quiet = (await check([good])).findings;
 
             expect(fired.length, `${rule.id} on ${bad}`).toBeGreaterThan(0);
             expect(quiet, `${rule.id} on ${good}`).toEqual([]);
         }
+    });
+});
+
+describe("the eslint layer", () => {
+    it("reports a parse error on EVERY call, not only the first in the process", async () => {
+        // A persistent caller (the edit-time hook) calls check() repeatedly. A parse error
+        // claimed once per process would report the still-broken file as passing from the
+        // second call on — the silent false pass this checker exists to prevent.
+        const scratch = "tools/check/fixtures/parse-error.scratch.tsx";
+        writeFileSync(path.join(ROOT, scratch), "export const broken = <div\n");
+
+        try {
+            for (const attempt of [1, 2]) {
+                const { findings } = await check([scratch]);
+
+                expect(
+                    findings.filter((f) => f.ruleId === "check-eslint-parse"),
+                    `call ${attempt}`,
+                ).toHaveLength(1);
+            }
+        } finally {
+            rmSync(path.join(ROOT, scratch));
+        }
+    });
+
+    it("uses the stock rules for prefer-const and import type, not hand-written ones", async () => {
+        const config = (await import("../../eslint.config.mjs")).default;
+        const rules = Object.assign({}, ...config.map((entry) => entry.rules ?? {}));
+
+        expect(rules["prefer-const"]).toBeDefined();
+        expect(rules["@typescript-eslint/consistent-type-imports"]).toEqual([
+            "error",
+            { prefer: "no-type-imports" },
+        ]);
+    });
+
+    it("carries no rule about cx/ui versus cx/widgets imports", async () => {
+        const config = (await import("../../eslint.config.mjs")).default;
+        // Only the rules sections — the plugin objects are circular and irrelevant here.
+        const spelled = JSON.stringify(config.map((entry) => entry.rules ?? {}));
+
+        expect(spelled).not.toMatch(/cx\/(ui|widgets)/);
+        expect(spelled).not.toContain("no-restricted-imports");
     });
 });
 
