@@ -5,9 +5,10 @@ import { fileURLToPath } from "node:url";
 import { eslintRules } from "./rules/eslint.mjs";
 import { scanRules } from "./rules/scan.mjs";
 import { stylelintRules } from "./rules/stylelint.mjs";
+import { typecheckRules } from "./rules/typecheck.mjs";
 
 /** Every rule the checker knows about. A rule joins the run by being added here. */
-export const rules = [...eslintRules, ...stylelintRules, ...scanRules];
+export const rules = [...eslintRules, ...stylelintRules, ...scanRules, ...typecheckRules];
 
 /**
  * The repo root, derived from this file's own location rather than from the process working
