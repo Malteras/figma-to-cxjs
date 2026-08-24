@@ -1,0 +1,13 @@
+// Fixture: every class here is used by `usage.tsx` next to it, so the rule stays quiet.
+.usedwidget {
+    display: block;
+
+    &_caption {
+        opacity: 0.5;
+    }
+}
+
+// A cx-owned class is never written in our markup — cx renders it — so it is exempt.
+.cxb-button {
+    border-radius: 0.5rem;
+}

@@ -1,6 +1,10 @@
 import tseslint from "typescript-eslint";
 
 import { noSuffixProps } from "./tools/check/eslint/no-suffix-props.mjs";
+import { noRepeatedClassStrings } from "./tools/check/eslint/no-repeated-class-strings.mjs";
+import { noSingleChildWrapper } from "./tools/check/eslint/no-single-child-wrapper.mjs";
+import { noStrandedFlexChild } from "./tools/check/eslint/no-stranded-flex-child.mjs";
+import { requireJsdocOnExports } from "./tools/check/eslint/require-jsdoc-on-exports.mjs";
 
 /**
  * The code-shape rules from `.claude/cxjs/CHECKLIST.md`, expressed on the syntax tree.
@@ -28,11 +32,36 @@ export default [
         },
         plugins: {
             "@typescript-eslint": tseslint.plugin,
-            local: { rules: { "no-suffix-props": noSuffixProps } },
+            local: {
+                rules: {
+                    "no-suffix-props": noSuffixProps,
+                    "no-repeated-class-strings": noRepeatedClassStrings,
+                    "no-single-child-wrapper": noSingleChildWrapper,
+                    "no-stranded-flex-child": noStrandedFlexChild,
+                    "require-jsdoc-on-exports": requireJsdocOnExports,
+                },
+            },
         },
         rules: {
             // Item 5 — needs a rule, not a selector: the message names the actual attribute.
             "local/no-suffix-props": "error",
+
+            // Item 3 — needs a rule, not a selector: the verdict is a count across the file.
+            "local/no-repeated-class-strings": "error",
+
+            // Item 2 — a WARNING, deliberately: the rule lists candidates, and the verdict
+            // on a wrapper depends on its child's type, which only a person can judge.
+            // "warn" is what keeps the finding out of the exit code.
+            "local/no-single-child-wrapper": "warn",
+
+            // Item 4 — a WARNING for the same reason: the parent's layout may come from a
+            // class this file cannot see, so the rule lists candidates only.
+            "local/no-stranded-flex-child": "warn",
+
+            // Item 13 — a WARNING: the rule sees a file, not the diff. Whether an
+            // undocumented export was created here or merely brushed past, only the
+            // person holding the diff knows.
+            "local/require-jsdoc-on-exports": "warn",
 
             // Item 17 — stock rule.
             "prefer-const": "error",

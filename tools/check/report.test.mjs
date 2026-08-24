@@ -123,7 +123,7 @@ describe("formatReport", () => {
 
         expect(report).not.toMatch(/PASS/);
         expect(report).toContain("check-unreadable");
-        expect(report).toMatch(/1 finding/);
+        expect(report).toMatch(/1 failure/);
     });
 
     it("counts rules that ran and rules that were skipped, without inventing a ratio", () => {
@@ -152,5 +152,115 @@ describe("exitCodeFor", () => {
 
     it("is zero when nothing fired", () => {
         expect(exitCodeFor([])).toBe(0);
+    });
+});
+
+describe("the warning tier", () => {
+    const WARN_RULES = [
+        { id: "checklist-2", title: "a container holding exactly one child" },
+        { id: "checklist-3", title: "the same class string written 3+ times" },
+    ];
+
+    it("prints WARN, not FAIL, for a finding whose severity is warning", () => {
+        const report = formatReport({
+            files: ["src/a.tsx"],
+            rules: WARN_RULES,
+            coverage: { "checklist-2": 1, "checklist-3": 1 },
+            findings: [
+                {
+                    ruleId: "checklist-2",
+                    file: "src/a.tsx",
+                    line: 3,
+                    message: "one child",
+                    severity: "warning",
+                },
+            ],
+        });
+
+        expect(report).toMatch(/WARN {2}checklist-2/);
+        expect(report).not.toMatch(/FAIL/);
+    });
+
+    it("still prints FAIL for a finding with no severity, the way every rule reported before the tier existed", () => {
+        const report = formatReport({
+            files: ["src/a.tsx"],
+            rules: WARN_RULES,
+            coverage: { "checklist-2": 1, "checklist-3": 1 },
+            findings: [
+                { ruleId: "checklist-3", file: "src/a.tsx", line: 5, message: "repeated" },
+            ],
+        });
+
+        expect(report).toMatch(/FAIL {2}checklist-3/);
+        expect(report).not.toMatch(/WARN/);
+    });
+
+    it("tallies warnings apart from failures, so the output says which kind fired", () => {
+        const report = formatReport({
+            files: ["src/a.tsx"],
+            rules: WARN_RULES,
+            coverage: { "checklist-2": 1, "checklist-3": 1 },
+            findings: [
+                {
+                    ruleId: "checklist-2",
+                    file: "src/a.tsx",
+                    line: 3,
+                    message: "one child",
+                    severity: "warning",
+                },
+                { ruleId: "checklist-3", file: "src/a.tsx", line: 5, message: "repeated" },
+            ],
+        });
+
+        expect(report).toContain("1 failure");
+        expect(report).toContain("1 warning");
+    });
+});
+
+describe("exitCodeFor with warnings", () => {
+    it("stays zero on warnings alone — a warning that fails the build gets suppressed", () => {
+        expect(exitCodeFor([{ ruleId: "checklist-2", severity: "warning" }])).toBe(0);
+    });
+
+    it("is non-zero the moment a failure joins the warnings", () => {
+        expect(
+            exitCodeFor([
+                { ruleId: "checklist-2", severity: "warning" },
+                { ruleId: "checklist-3" },
+            ]),
+        ).not.toBe(0);
+    });
+});
+
+describe("the two modes in the report", () => {
+    const CROSS = [
+        { id: "checklist-20", title: "a selector nothing references", crossFile: true },
+    ];
+
+    it("says a cross-file rule stepped aside in single-file mode, not that it examined nothing", () => {
+        const report = formatReport({
+            files: ["src/a.scss"],
+            rules: CROSS,
+            coverage: {},
+            findings: [],
+            mode: "file",
+        });
+
+        expect(report).toMatch(/SKIP {2}checklist-20/);
+        expect(report).toContain("whole-diff");
+        expect(report).not.toContain("examined no file");
+    });
+
+    it("reports a cross-file rule normally in whole-diff mode", () => {
+        const report = formatReport({
+            files: ["src/a.scss"],
+            rules: CROSS,
+            coverage: { "checklist-20": 1 },
+            findings: [],
+            mode: "diff",
+        });
+
+        expect(report).toMatch(/PASS {2}checklist-20/);
+        expect(report).not.toContain("whole-diff");
     });
 });

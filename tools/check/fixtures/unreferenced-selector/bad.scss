@@ -1,0 +1,9 @@
+// Fixture: rules whose class names appear in no .tsx anywhere — dead CSS. The lookup is
+// fuzzy and crosses files, so these come back as warnings, candidates to confirm by eye.
+.orphanwidget {
+    display: block;
+
+    &_caption {
+        opacity: 0.5;
+    }
+}

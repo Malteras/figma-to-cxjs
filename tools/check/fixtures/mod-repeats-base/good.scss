@@ -1,0 +1,18 @@
+// Fixture: the same component where each mod and state holds only what differs from the
+// base, so the rule stays quiet.
+.btn {
+    display: block;
+    opacity: 1;
+
+    &:hover {
+        opacity: 0.8;
+    }
+
+    &.primary {
+        font-weight: 600;
+    }
+
+    &_icon {
+        display: block;
+    }
+}

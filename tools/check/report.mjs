@@ -59,9 +59,13 @@ export function selectCheckableFiles(paths) {
  * otherwise vanish from the output while still failing the run — the most confusing outcome
  * available.
  *
- * @param {{files: string[], rules: {id: string, title: string}[], findings: {ruleId: string, file: string, line: number, message: string}[], coverage: Record<string, number>}} run
+ * A cross-file rule in single-file mode is a third case: it did not step over the files, it
+ * stepped aside on purpose, and the line says so. "Examined no file" there would read as a
+ * rule that quietly matched nothing — the exact confusion this report exists to prevent.
+ *
+ * @param {{files: string[], rules: {id: string, title: string, crossFile?: boolean}[], findings: {ruleId: string, file: string, line: number, message: string, severity?: "warning"}[], coverage: Record<string, number>, mode?: "diff" | "file"}} run
  */
-export function formatReport({ files, rules, findings, coverage = {} }) {
+export function formatReport({ files, rules, findings, coverage = {}, mode = "diff" }) {
     if (files.length === 0) return "check: no changed files to check.";
 
     const lines = [`check: ${count(files.length, "changed file")}`, ""];
@@ -73,15 +77,21 @@ export function formatReport({ files, rules, findings, coverage = {} }) {
 
         if (examined === 0) {
             skipped += 1;
-            lines.push(`SKIP  ${rule.id}  ${rule.title} — examined no file`);
+            const why =
+                rule.crossFile && mode === "file"
+                    ? "cross-file rule — runs in whole-diff mode only"
+                    : "examined no file";
+            lines.push(`SKIP  ${rule.id}  ${rule.title} — ${why}`);
             continue;
         }
 
         ran += 1;
         const hits = findings.filter((finding) => finding.ruleId === rule.id);
-        lines.push(
-            `${hits.length === 0 ? "PASS" : "FAIL"}  ${rule.id}  ${count(examined, "file")}  ${rule.title}`,
-        );
+        // A warning is advice, a failure is a gate — the label must say which, because the
+        // exit code will not: warnings never change it, and a WARN printed as FAIL teaches
+        // the reader that "FAIL" sometimes doesn't matter.
+        const label = hits.length === 0 ? "PASS" : hits.some(isFailure) ? "FAIL" : "WARN";
+        lines.push(`${label}  ${rule.id}  ${count(examined, "file")}  ${rule.title}`);
         lines.push(...hits.map(asLine));
     }
 
@@ -95,16 +105,30 @@ export function formatReport({ files, rules, findings, coverage = {} }) {
     // only thing that fired was not a rule at all.
     const tally = [`${count(ran, "rule")} ran`];
     if (skipped > 0) tally.push(`${skipped} skipped`);
-    tally.push(findings.length === 0 ? "nothing fired" : count(findings.length, "finding"));
+    const failures = findings.filter(isFailure).length;
+    const warnings = findings.length - failures;
+    if (findings.length === 0) tally.push("nothing fired");
+    if (failures > 0) tally.push(count(failures, "failure"));
+    if (warnings > 0) tally.push(count(warnings, "warning"));
     lines.push("", `${tally.join(", ")}.`);
 
     return lines.join("\n");
 }
 
-/** Non-zero on any finding, so a commit hook or a CI job can gate on the same call. */
+/**
+ * Non-zero on any **failure**, so a commit hook or a CI job can gate on the same call.
+ *
+ * Warnings never touch the exit code, by design: a warning names a candidate only a person
+ * can judge, and a warning that fails the build gets suppressed — and a suppressed warning
+ * stops being read at all. A finding with no severity is a failure; only an explicit
+ * `severity: "warning"` is advice.
+ */
 export function exitCodeFor(findings) {
-    return findings.length === 0 ? 0 : 1;
+    return findings.some(isFailure) ? 1 : 0;
 }
+
+/** The default: a finding is a failure unless a rule explicitly marked it a warning. */
+const isFailure = (finding) => finding.severity !== "warning";
 
 const asLine = (finding) => `        ${finding.file}:${finding.line}  ${finding.message}`;
 const count = (n, noun) => `${n} ${noun}${n === 1 ? "" : "s"}`;

@@ -8,16 +8,18 @@
  * a commented-out `// padding: 12px` invisible here: a comment holds no declarations,
  * which is the tree-level version of the `sed 's://.*::'` the manual greps use.
  *
- * Deliberately absent: checklist item 24 ("a declaration inside a mod/state rule
- * identical to its base"). Deciding which rule is a mod's base and comparing their
- * declarations is a custom plugin, not configuration — it stays an assisted human line
- * (see issue #81).
+ * Item 24 ("a declaration inside a mod/state rule identical to its base") is the third
+ * custom plugin, and the one rule here configured as a WARNING: a repeat can be deliberate,
+ * so the plugin lists candidates and a person gives the verdict. A warning never touches
+ * the exit code — a warning that fails the run gets suppressed, and a suppressed warning
+ * stops being read.
  */
 export default {
     customSyntax: "postcss-scss",
     plugins: [
         "./tools/check/stylelint/no-overprecise-rem.mjs",
         "./tools/check/stylelint/class-naming.mjs",
+        "./tools/check/stylelint/no-duplicate-in-mod.mjs",
     ],
     rules: {
         // Item 18 — hardcoded values. Two stock rules, one checklist line: hex colours
@@ -38,5 +40,9 @@ export default {
         // pattern, the cx-class exemption, and what a pattern cannot see are documented
         // in the plugin itself.
         "local/class-naming": true,
+
+        // Item 24 — the assisted one. `severity: "warning"` is what keeps it out of the
+        // exit code; the checker prints it as WARN.
+        "local/no-duplicate-in-mod": [true, { severity: "warning" }],
     },
 };
