@@ -299,3 +299,215 @@ describe("the command", () => {
         expect(runCli([], { env: { GIT_DIR: "definitely-not-a-git-dir" } }).status).toBe(2);
     });
 });
+
+describe("checklist-3 — the same class string written 3+ times", () => {
+    const BAD3 = "tools/check/fixtures/repeated-class-strings/bad.tsx";
+
+    it("fires once per repeated string, at its first occurrence, as a failure", async () => {
+        const { findings } = await check([BAD3]);
+        const hits = findings.filter((f) => f.ruleId === "checklist-3");
+
+        expect(hits).toHaveLength(1);
+        expect(hits[0].line).toBe(8);
+        expect(hits[0].severity).not.toBe("warning");
+    });
+
+    it("names the string and the count, and says where the styling belongs", async () => {
+        const { findings } = await check([BAD3]);
+        const hit = findings.find((f) => f.ruleId === "checklist-3");
+
+        expect(hit.message).toContain("device_row flex gap-2");
+        expect(hit.message).toContain("4 times");
+        expect(hit.message).toContain("component");
+    });
+
+    it("counts class and className spellings of the same string together", async () => {
+        // The bad fixture reaches four copies only if the `className` spelling counts too.
+        const { findings } = await check([BAD3]);
+
+        expect(findings.find((f) => f.ruleId === "checklist-3").message).toContain("4 times");
+    });
+});
+
+describe("checklist-21 — widget-class selectors inside theme/maps/", () => {
+    const BAD21 = "tools/check/fixtures/maps-widget-selector/bad.scss";
+    const rule21 = () => rules.find((rule) => rule.id === "checklist-21");
+
+    it("fires on each .cxb-/.cxe- selector as a failure, and points at overrides/", async () => {
+        const { findings } = await check([BAD21]);
+        const hits = findings.filter((f) => f.ruleId === "checklist-21");
+
+        expect(hits.map((f) => f.line)).toEqual([3, 7]);
+        expect(hits.every((f) => f.severity !== "warning")).toBe(true);
+        expect(hits[0].message).toContain("overrides");
+    });
+
+    it("scopes itself to theme/maps/ — an ordinary component stylesheet is not its business", () => {
+        expect(rule21().appliesTo("src/theme/maps/button.scss")).toBe(true);
+        expect(rule21().appliesTo("src/theme/overrides/button.scss")).toBe(false);
+        expect(rule21().appliesTo("src/components/card/index.scss")).toBe(false);
+    });
+});
+
+describe("checklist-2 — a container holding exactly one child", () => {
+    const BAD2 = "tools/check/fixtures/single-child-wrapper/bad.tsx";
+    const GOOD2 = "tools/check/fixtures/single-child-wrapper/good.tsx";
+
+    it("lists each single-child wrapper as a warning, never a failure", async () => {
+        const { findings } = await check([BAD2]);
+        const hits = findings.filter((f) => f.ruleId === "checklist-2");
+
+        expect(hits).toHaveLength(2);
+        expect(hits.every((f) => f.severity === "warning")).toBe(true);
+    });
+
+    it("does not warn on the spacer div between siblings — it wraps nothing", async () => {
+        // The good fixture spells out `<div class="flex-1 ml-auto" />` among siblings.
+        const { findings } = await check([GOOD2]);
+
+        expect(findings.filter((f) => f.ruleId === "checklist-2")).toEqual([]);
+    });
+
+    it("leaves the div around a Repeater alone — the class has nowhere else to land", async () => {
+        const { findings } = await check([GOOD2]);
+
+        expect(findings).toEqual([]);
+    });
+});
+
+describe("checklist-4 — a flex-child utility whose parent is not a flex container", () => {
+    const BAD4 = "tools/check/fixtures/stranded-flex-child/bad.tsx";
+    const GOOD4 = "tools/check/fixtures/stranded-flex-child/good.tsx";
+
+    it("lists each stranded utility as a warning, naming the utility", async () => {
+        const { findings } = await check([BAD4]);
+        const hits = findings.filter((f) => f.ruleId === "checklist-4");
+
+        expect(hits).toHaveLength(2);
+        expect(hits.every((f) => f.severity === "warning")).toBe(true);
+        expect(hits[0].message).toContain("flex-1");
+        expect(hits[1].message).toContain("shrink-0");
+    });
+
+    it("stays quiet under a real flex parent, on the spacer, and where the parent is unknowable", async () => {
+        expect((await check([GOOD4])).findings).toEqual([]);
+    });
+});
+
+describe("checklist-13 — an exported symbol with no JSDoc", () => {
+    const BAD13 = "tools/check/fixtures/missing-jsdoc/bad.tsx";
+
+    it("lists each undocumented export as a warning, naming the symbol", async () => {
+        const { findings } = await check([BAD13]);
+        const hits = findings.filter((f) => f.ruleId === "checklist-13");
+
+        expect(hits).toHaveLength(2);
+        expect(hits.every((f) => f.severity === "warning")).toBe(true);
+        expect(hits[0].message).toContain("Bad");
+        expect(hits[1].message).toContain("badHelper");
+    });
+
+    it("says the verdict is the diff's — only what this diff created or refactored owes a JSDoc", async () => {
+        const { findings } = await check([BAD13]);
+
+        expect(findings.find((f) => f.ruleId === "checklist-13").message).toMatch(
+            /created or refactored/,
+        );
+    });
+});
+
+describe("checklist-20 — a selector with no apparent reference in any .tsx", () => {
+    const BAD20 = "tools/check/fixtures/unreferenced-selector/bad.scss";
+    const GOOD20 = "tools/check/fixtures/unreferenced-selector/good.scss";
+
+    it("lists each unreferenced class as a warning, resolving &-nesting the way Sass will", async () => {
+        const { findings } = await check([BAD20]);
+        const hits = findings.filter((f) => f.ruleId === "checklist-20");
+
+        expect(hits.every((f) => f.severity === "warning")).toBe(true);
+        const messages = hits.map((f) => f.message).join(" | ");
+        expect(messages).toContain("orphanwidget");
+        expect(messages).toContain("orphanwidget_caption");
+    });
+
+    it("stays quiet on a class a .tsx references, and on a cx-owned class we never write", async () => {
+        expect((await check([GOOD20])).findings).toEqual([]);
+    });
+
+    it("runs in whole-diff mode and not in single-file mode — the lookup needs the whole tree", async () => {
+        const wholeDiff = await check([BAD20], { mode: "diff" });
+        const singleFile = await check([BAD20], { mode: "file" });
+
+        expect(wholeDiff.findings.some((f) => f.ruleId === "checklist-20")).toBe(true);
+        expect(singleFile.findings.some((f) => f.ruleId === "checklist-20")).toBe(false);
+        expect(singleFile.coverage["checklist-20"]).toBeUndefined();
+    });
+
+    it("leaves the single-file rules running in single-file mode", async () => {
+        const { coverage } = await check([BAD20], { mode: "file" });
+
+        // The other SCSS rules still read the file; only the cross-file one steps aside.
+        expect(coverage["checklist-18"]).toBe(1);
+    });
+});
+
+describe("the command's two modes", () => {
+    const BAD20 = "tools/check/fixtures/unreferenced-selector/bad.scss";
+
+    it("named paths run in single-file mode, where the cross-file rule steps aside", () => {
+        const { status, out } = runCli([BAD20]);
+
+        expect(out).toContain("whole-diff");
+        expect(out).not.toContain("orphanwidget");
+        // Nothing here fails, and a warning must never set the exit code.
+        expect(status).toBe(0);
+    });
+
+    it("exits 0 on warnings alone, and says a warning is what fired", () => {
+        const { status, out } = runCli([
+            "tools/check/fixtures/single-child-wrapper/bad.tsx",
+        ]);
+
+        expect(status).toBe(0);
+        expect(out).toMatch(/WARN {2}checklist-2/);
+        expect(out).toContain("warning");
+    });
+
+    it("still exits 1 when a failure joins the warnings", () => {
+        const { status, out } = runCli([
+            "tools/check/fixtures/single-child-wrapper/bad.tsx",
+            "tools/check/fixtures/repeated-class-strings/bad.tsx",
+        ]);
+
+        expect(status).toBe(1);
+        expect(out).toMatch(/FAIL {2}checklist-3/);
+        expect(out).toMatch(/WARN {2}checklist-2/);
+    });
+});
+
+describe("checklist-24 — a declaration in a mod that repeats its base", () => {
+    const BAD24 = "tools/check/fixtures/mod-repeats-base/bad.scss";
+    const GOOD24 = "tools/check/fixtures/mod-repeats-base/good.scss";
+
+    it("lists each repeated declaration as a warning, naming the property", async () => {
+        const { findings } = await check([BAD24]);
+        const hits = findings.filter((f) => f.ruleId === "checklist-24");
+
+        expect(hits).toHaveLength(2);
+        expect(hits.every((f) => f.severity === "warning")).toBe(true);
+        expect(hits.map((f) => f.message).join(" | ")).toContain("display");
+        expect(hits.map((f) => f.message).join(" | ")).toContain("opacity");
+    });
+
+    it("leaves a child-element rule alone — a different element inherits nothing automatically", async () => {
+        const { findings } = await check([BAD24]);
+        const hits = findings.filter((f) => f.ruleId === "checklist-24");
+
+        // `.btn_icon { display: block }` repeats the base's value on purpose.
+        expect(hits.map((f) => f.line)).toEqual([9, 14]);
+    });
+
+    it("stays quiet where every mod holds only what differs", async () => {
+        expect((await check([GOOD24])).findings).toEqual([]);
+    });
+});

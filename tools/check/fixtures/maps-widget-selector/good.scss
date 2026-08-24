@@ -1,0 +1,10 @@
+// Fixture: what a maps/ file is for — a map merge and nothing else. No widget-class
+// selector, so the rule must stay quiet.
+$theme: cx-deep-map-merge(
+    $theme,
+    (
+        "button": (
+            "border-radius": 0.5rem,
+        ),
+    )
+);

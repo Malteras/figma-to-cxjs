@@ -30,6 +30,7 @@ const BY_STYLELINT_RULE = {
     "unit-disallowed-list": "checklist-18",
     "local/no-overprecise-rem": "checklist-19",
     "local/class-naming": "checklist-23",
+    "local/no-duplicate-in-mod": "checklist-24",
 };
 
 /** Not a rule firing — the file could not be parsed, so nothing checked it. */
@@ -63,7 +64,16 @@ function digest(result) {
             const message = w.text.endsWith(suffix)
                 ? w.text.slice(0, -suffix.length)
                 : w.text;
-            return [{ checklistId, line: w.line, message }];
+            return [
+                {
+                    checklistId,
+                    line: w.line,
+                    message,
+                    // stylelint's own warning severity is the checker's warning tier:
+                    // advice, exit code untouched. Anything else stays a failure.
+                    ...(w.severity === "warning" ? { severity: "warning" } : {}),
+                },
+            ];
         }),
     };
 }
@@ -132,6 +142,7 @@ function checklistRule({ n, title, fixtures }) {
                             file,
                             line: finding.line,
                             message: finding.message,
+                            ...(finding.severity ? { severity: finding.severity } : {}),
                         })),
                 );
             }
@@ -157,5 +168,10 @@ export const stylelintRules = [
         n: 23,
         title: "class name outside the naming rules (dash, prefix, double underscore)",
         fixtures: "scss-class-naming",
+    }),
+    checklistRule({
+        n: 24,
+        title: "a declaration in a mod that repeats its base — candidate, a repeat can be deliberate",
+        fixtures: "mod-repeats-base",
     }),
 ];

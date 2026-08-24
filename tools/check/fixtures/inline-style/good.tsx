@@ -2,5 +2,6 @@
 export const Good = (
     <div class="row">
         <div class="alert" />
+        <div class="alert_text" />
     </div>
 );

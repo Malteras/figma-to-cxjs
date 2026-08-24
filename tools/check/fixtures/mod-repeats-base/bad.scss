@@ -1,0 +1,25 @@
+// Fixture: a mod and a state each restating a declaration their base already sets. A mod
+// holds only what differs. The nested rule for a CHILD element is a different element and
+// inherits nothing automatically, so its repeat is legitimate and must not fire.
+.btn {
+    display: block;
+    opacity: 1;
+
+    &:hover {
+        display: block;
+        opacity: 0.8;
+    }
+
+    &.primary {
+        opacity: 1;
+    }
+
+    // A child element by Sass concatenation — `.btn_icon`, a different element.
+    &_icon {
+        display: block;
+    }
+
+    .btn_label {
+        display: block;
+    }
+}

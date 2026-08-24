@@ -24,6 +24,10 @@ import { ESLint } from "eslint";
 
 /** eslint rule id → checklist rule id, for everything that is not a tagged selector. */
 const BY_ESLINT_RULE = {
+    "local/no-single-child-wrapper": "checklist-2",
+    "local/no-stranded-flex-child": "checklist-4",
+    "local/require-jsdoc-on-exports": "checklist-13",
+    "local/no-repeated-class-strings": "checklist-3",
     "local/no-suffix-props": "checklist-5",
     "@typescript-eslint/consistent-type-imports": "checklist-14",
     "prefer-const": "checklist-17",
@@ -63,7 +67,16 @@ function digest(result) {
             const tagged = m.message.match(TAG);
             const checklistId = tagged ? tagged[1] : BY_ESLINT_RULE[m.ruleId];
             if (!checklistId) return [];
-            return [{ checklistId, line: m.line, message: m.message.replace(TAG, "") }];
+            return [
+                {
+                    checklistId,
+                    line: m.line,
+                    message: m.message.replace(TAG, ""),
+                    // eslint's "warn" is the checker's warning tier: advice, exit code
+                    // untouched. Anything else stays a failure by omission.
+                    ...(m.severity === 1 ? { severity: "warning" } : {}),
+                },
+            ];
         }),
     };
 }
@@ -147,6 +160,7 @@ function checklistRule({ n, title, fixtures, ts = false }) {
                             file,
                             line: finding.line,
                             message: finding.message,
+                            ...(finding.severity ? { severity: finding.severity } : {}),
                         })),
                 );
             }
@@ -158,6 +172,21 @@ function checklistRule({ n, title, fixtures, ts = false }) {
 
 /** Every code-shape rule, in checklist order. Item 13 (JSDoc) is judgement, not shape. */
 export const eslintRules = [
+    checklistRule({
+        n: 2,
+        title: "a container holding exactly one child — candidate, the child's type decides",
+        fixtures: "single-child-wrapper",
+    }),
+    checklistRule({
+        n: 3,
+        title: "the same class string written 3+ times in one file",
+        fixtures: "repeated-class-strings",
+    }),
+    checklistRule({
+        n: 4,
+        title: "a flex-child utility whose parent is not a flex container — candidate",
+        fixtures: "stranded-flex-child",
+    }),
     checklistRule({
         n: 5,
         title: "suffix props (-expr / -bind / -tpl) silently no-op in this build",
@@ -185,6 +214,12 @@ export const eslintRules = [
         n: 12,
         title: "expr() or an accessor chain hoisted into a variable",
         fixtures: "hoisted-expr",
+    }),
+    checklistRule({
+        n: 13,
+        title: "an exported symbol with no JSDoc — candidate, the diff decides",
+        fixtures: "missing-jsdoc",
+        ts: true,
     }),
     checklistRule({ n: 14, title: "import type", fixtures: "import-type", ts: true }),
     checklistRule({

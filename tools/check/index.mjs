@@ -3,10 +3,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { eslintRules } from "./rules/eslint.mjs";
+import { scanRules } from "./rules/scan.mjs";
 import { stylelintRules } from "./rules/stylelint.mjs";
 
 /** Every rule the checker knows about. A rule joins the run by being added here. */
-export const rules = [...eslintRules, ...stylelintRules];
+export const rules = [...eslintRules, ...stylelintRules, ...scanRules];
 
 /**
  * The repo root, derived from this file's own location rather than from the process working
@@ -43,11 +44,22 @@ const UNREADABLE = "check-unreadable";
  * Async even though today's only rule is a text scan: eslint, stylelint and `tsc` are all
  * async, and the point of the seam is that swapping in one of those changes nothing here.
  *
+ * Two modes, because one rule asks a question a single file cannot answer. In **whole-diff**
+ * mode (the default) every rule runs, cross-file ones included: "is this CSS class
+ * referenced anywhere" needs the whole tree, and the reference is usually in markup the diff
+ * never touched. In **single-file** mode — what the edit-time hook uses when one file was
+ * just written — the cross-file rules step aside rather than reporting every live class as
+ * dead. Nothing else changes: the same rules read the same files the same way.
+ *
+ * A finding carries a `severity` of `"warning"` when its rule only lists candidates a person
+ * must judge; a finding with no severity is a failure, and only failures reach the exit code.
+ *
  * @param {string[]} files Repo-relative paths, as `git diff --name-only` prints them.
- * @param {{cwd?: string}} [options] Root to resolve paths against; defaults to the repo root.
- * @returns {Promise<{findings: {ruleId: string, file: string, line: number, message: string}[], coverage: Record<string, number>}>}
+ * @param {{cwd?: string, mode?: "diff" | "file"}} [options] Root to resolve paths against
+ *   (defaults to the repo root), and which mode to run in (defaults to whole-diff).
+ * @returns {Promise<{findings: {ruleId: string, file: string, line: number, message: string, severity?: "warning"}[], coverage: Record<string, number>}>}
  */
-export async function check(files, { cwd = ROOT } = {}) {
+export async function check(files, { cwd = ROOT, mode = "diff" } = {}) {
     const findings = [];
     const coverage = {};
     const readable = [];
@@ -68,6 +80,8 @@ export async function check(files, { cwd = ROOT } = {}) {
     }
 
     for (const rule of rules) {
+        if (rule.crossFile && mode === "file") continue;
+
         const applicable = readable.filter((file) => rule.appliesTo(file));
         if (applicable.length === 0) continue;
 

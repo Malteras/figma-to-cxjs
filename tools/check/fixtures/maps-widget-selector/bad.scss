@@ -1,0 +1,12 @@
+// Fixture: widget-class selectors inside what stands for a `src/theme/maps/` file. A maps
+// file holds ONLY map merges; a `.cxb-*` / `.cxe-*` selector belongs in `theme/overrides/`.
+.cxb-button {
+    border-radius: 0.5rem;
+}
+
+.cxe-menu-item {
+    opacity: 0.5;
+}
+
+// A comment mentioning .cxb-checkbox must not fire — comments are not selectors.
+/* Nor a block comment mentioning .cxe-list-item. */

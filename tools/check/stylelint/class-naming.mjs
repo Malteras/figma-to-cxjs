@@ -1,5 +1,7 @@
 import stylelint from "stylelint";
 
+import { resolvedSelectors } from "../scss-selectors.mjs";
+
 /**
  * Checklist item 23: the shape half of the class naming rules.
  *
@@ -31,29 +33,6 @@ const ALLOWED = /^(?:cx[a-z]?-[a-z0-9-]+|[a-z][a-z0-9]*(?:_[a-z0-9]+)?)$/;
 
 /** Every class name in a resolved selector — deliberately wider than ALLOWED, so a wrong name is extracted and then rejected rather than skipped. */
 const CLASS = /\.([A-Za-z0-9_-]+)/g;
-
-/** The closest ancestor that is itself a rule, seen through any at-rule in between. */
-function nearestRule(node) {
-    for (let parent = node.parent; parent; parent = parent.parent) {
-        if (parent.type === "rule") return parent;
-    }
-    return null;
-}
-
-/**
- * The selectors this rule will compile to. Only `&` needs the parent substituted in —
- * a nested selector without `&` keeps its class names intact, which is all the pattern
- * check reads.
- */
-function resolvedSelectors(rule) {
-    const parent = nearestRule(rule);
-    if (!parent) return rule.selectors;
-
-    const bases = resolvedSelectors(parent);
-    return rule.selectors.flatMap((selector) =>
-        selector.includes("&") ? bases.map((base) => selector.replaceAll("&", base)) : [selector],
-    );
-}
 
 const ruleFunction = (primary) => (root, result) => {
     const valid = stylelint.utils.validateOptions(result, ruleName, {
