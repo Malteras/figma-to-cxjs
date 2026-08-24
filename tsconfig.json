@@ -6,5 +6,9 @@
     "moduleResolution": "bundler",
     "esModuleInterop": true,
     "skipLibCheck": true
-  }
+  },
+  // The checker's sample files are broken on purpose — each one is an example of code a
+  // rule must catch. Typechecking them would fail every run, the same reason the checker
+  // already drops them from the diff it collects.
+  "exclude": ["tools/check/fixtures"]
 }

@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { changedSinceHead } from "./git-files.mjs";
 import { check, rules } from "./index.mjs";
-import { fixturePathsFor } from "./report.mjs";
+import { exitCodeFor, fixturePathsFor } from "./report.mjs";
 
 const BAD = "tools/check/fixtures/suffix-props/bad.tsx";
 const GOOD = "tools/check/fixtures/suffix-props/good.tsx";
@@ -82,6 +82,12 @@ describe("the seam", () => {
         // Both fixtures are .tsx; every rule that applies to .tsx must count both, and a
         // rule for another file kind (the SCSS ones) must count nothing at all.
         for (const rule of rules) {
+            // The whole-project rule counts what the compiler read, which is the tree, not
+            // the two files it was handed — its own tests pin that number down.
+            if (rule.wholeProject) {
+                expect(coverage[rule.id], rule.id).toBeGreaterThan(2);
+                continue;
+            }
             expect(coverage[rule.id], rule.id).toBe(rule.appliesTo(BAD) ? 2 : undefined);
         }
     });
@@ -112,12 +118,16 @@ describe("the seam", () => {
             expect(typeof rule.title).toBe("string");
             expect(typeof rule.appliesTo).toBe("function");
             expect(typeof rule.run).toBe("function");
-            expect(typeof rule.fixtures).toBe("string");
+            // Every rule owes a fixture pair except one that reads the whole project: a
+            // sample that fires that one would have to be a broken file inside the project,
+            // which fails the run for everyone. `wholeProject` is how it says so, and its
+            // own tests write the broken sample and delete it again.
+            if (!rule.wholeProject) expect(typeof rule.fixtures).toBe("string");
         }
     });
 
     it("gives every registered rule a fixture pair that actually fires and stays quiet", async () => {
-        for (const rule of rules) {
+        for (const rule of rules.filter((rule) => !rule.wholeProject)) {
             const { bad, good } = fixturePathsFor(rule);
 
             const fired = (await check([bad])).findings.filter((f) => f.ruleId === rule.id);
@@ -509,5 +519,89 @@ describe("checklist-24 — a declaration in a mod that repeats its base", () => 
 
     it("stays quiet where every mod holds only what differs", async () => {
         expect((await check([GOOD24])).findings).toEqual([]);
+    });
+});
+
+describe("typecheck — the TypeScript compiler over the whole project", () => {
+    // A file inside `src/`, because that is what the project's tsconfig covers. The
+    // fixtures directory cannot hold this one: a sample that fires this rule has to be a
+    // broken file inside the project, and a broken file inside the project fails the run
+    // for everyone. So the sample is written, used and deleted inside the test.
+    const SCRATCH = "src/typecheck.scratch.ts";
+    const BROKEN = 'export const wrong: number = "definitely not a number";\n';
+
+    /** Writes the broken sample, runs `body`, and deletes it however `body` ends. */
+    async function withBrokenFile(body) {
+        writeFileSync(path.join(ROOT, SCRATCH), BROKEN);
+        try {
+            return await body();
+        } finally {
+            rmSync(path.join(ROOT, SCRATCH));
+        }
+    }
+
+    it("reports a type error as a file, a line and a message, like every other rule", async () => {
+        const finding = await withBrokenFile(async () => {
+            const { findings } = await check([SCRATCH]);
+            return findings.find((f) => f.ruleId === "typecheck");
+        });
+
+        expect(finding).toBeDefined();
+        expect(finding.file).toBe(SCRATCH);
+        expect(finding.line).toBe(1);
+        expect(finding.message).toContain("TS2322");
+        expect(finding.message).toContain("not assignable");
+    });
+
+    it("makes the run fail — a type error is a failure, never advice", async () => {
+        const findings = await withBrokenFile(async () => (await check([SCRATCH])).findings);
+
+        expect(findings.filter((f) => f.ruleId === "typecheck")[0].severity).toBeUndefined();
+        expect(exitCodeFor(findings)).toBe(1);
+    });
+
+    it("reports a broken file the diff never touched — that is the point of whole-project", async () => {
+        // The whole reason the scope is the project and not the diff: an edit to one file
+        // can break the types in another that the diff never mentions, and a diff-scoped
+        // run would report that as clean.
+        const findings = await withBrokenFile(async () =>
+            (await check(["src/index.tsx"])).findings.filter((f) => f.ruleId === "typecheck"),
+        );
+
+        expect(findings).toHaveLength(1);
+        expect(findings[0].file).toBe(SCRATCH);
+    });
+
+    it("counts the files the compiler actually read, not the ones it was handed", async () => {
+        const { coverage } = await check(["src/index.tsx"]);
+
+        expect(coverage.typecheck).toBeGreaterThan(1);
+    });
+
+    it("stays quiet on a clean tree, deliberately-broken fixtures and all", async () => {
+        // Nine of the fixtures do not typecheck on purpose — they are samples of code the
+        // other rules must catch. tsconfig excludes them, so they never reach this rule.
+        const { findings } = await check(["src/index.tsx"]);
+
+        expect(findings.filter((f) => f.ruleId === "typecheck")).toEqual([]);
+        expect(exitCodeFor(findings)).toBe(0);
+    });
+
+    it("steps aside in single-file mode, where its whole-program answer is not wanted", async () => {
+        const { coverage } = await withBrokenFile(async () => check([SCRATCH], { mode: "file" }));
+
+        expect(coverage.typecheck).toBeUndefined();
+    });
+
+    it("does not run at all when nothing typed changed", async () => {
+        const { coverage } = await check(["src/index.scss"]);
+
+        expect(coverage.typecheck).toBeUndefined();
+    });
+
+    it("runs when the compiler's own configuration changed, which decides what typechecks", async () => {
+        const { coverage } = await check(["tsconfig.json"]);
+
+        expect(coverage.typecheck).toBeGreaterThan(1);
     });
 });

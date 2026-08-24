@@ -17,6 +17,11 @@ SCSS=$(git diff --name-only --diff-filter=d -- '*.scss')
 
 Skip a section whose list came back empty — `grep` with no file argument waits on stdin.
 
+`npm run check` also runs the TypeScript compiler over the **whole project**, not just the
+changed files — a change in one file breaks the types in another, and that other file is
+usually not in the diff. Its line reads `PASS  typecheck  N files`, and a type error fails
+the run.
+
 Items 5–12, 14–17, 18–19 and 23 run mechanically: `npm run check` lints the changed files
 — `.ts`/`.tsx` through eslint (`eslint.config.mjs`), `.scss` through stylelint
 (`stylelint.config.mjs`) — and reports each hit under its item number here. The greps on
