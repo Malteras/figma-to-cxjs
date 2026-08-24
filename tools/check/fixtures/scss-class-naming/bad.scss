@@ -1,0 +1,29 @@
+// Deliberately broken: checklist-23 — class names outside the naming rules. Blocks are
+// lowercase with no dashes, an element is block_element with ONE underscore, and there
+// are no BEM-style -- modifiers or prefixes.
+.nav-bar {
+    display: flex;
+}
+
+.navbar_menu_item {
+    color: currentColor;
+}
+
+.Card {
+    display: block;
+}
+
+.card--subtle {
+    background: transparent;
+}
+
+// The nested spellings must fire too: stylelint has to resolve `&` the way Sass will.
+.navbar {
+    &-item {
+        display: block;
+    }
+
+    &--subtle {
+        background: transparent;
+    }
+}

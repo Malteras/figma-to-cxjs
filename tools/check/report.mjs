@@ -14,9 +14,10 @@ const FIXTURES = "tools/check/fixtures/";
  * checker refuses to fail on and the list a test drives are the same list.
  */
 export function fixturePathsFor(rule) {
+    const ext = rule.ext ?? "tsx";
     return {
-        bad: `${FIXTURES}${rule.fixtures}/bad.tsx`,
-        good: `${FIXTURES}${rule.fixtures}/good.tsx`,
+        bad: `${FIXTURES}${rule.fixtures}/bad.${ext}`,
+        good: `${FIXTURES}${rule.fixtures}/good.${ext}`,
     };
 }
 

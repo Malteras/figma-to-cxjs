@@ -1,0 +1,8 @@
+// Clean: every rem value has at most two decimals — a number a person would choose.
+// The commented-out 18.6875rem must NOT fire — a comment is not a declaration.
+.goodnote {
+    // width: 18.6875rem;
+    width: 18.75rem;
+    margin-top: 1.5rem;
+    line-height: 1.375;
+}
