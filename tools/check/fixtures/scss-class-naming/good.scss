@@ -1,0 +1,22 @@
+// Clean: lowercase block (.navbar), element as block_element (.navbar_menuitem), mod
+// combined before the block (.primary.navbar), state after (.navbar.selected), and
+// cx's own classes (.cxb-*, .cxe-*, .cxm-*, .cxs-*) left alone — we do not name those.
+.navbar {
+    display: flex;
+
+    &_menuitem {
+        color: currentColor;
+    }
+}
+
+.primary.navbar {
+    background: transparent;
+}
+
+.navbar.selected {
+    color: currentColor;
+}
+
+.cxb-button.cxm-outline {
+    background: transparent;
+}

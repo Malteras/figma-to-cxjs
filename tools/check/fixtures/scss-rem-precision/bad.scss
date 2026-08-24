@@ -1,0 +1,12 @@
+// Deliberately broken: checklist-19 — rem values with three or more decimals. A number
+// that precise did not come from a person; round it to at most two decimals and report
+// the difference to the designer.
+.badnote {
+    width: 18.6875rem;
+    margin-top: 1.125rem;
+}
+
+.badnote_aside {
+    // Unit case must not matter — REM is the same unit as rem.
+    padding-left: 0.4375REM;
+}

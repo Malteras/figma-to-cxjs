@@ -17,8 +17,9 @@ SCSS=$(git diff --name-only --diff-filter=d -- '*.scss')
 
 Skip a section whose list came back empty — `grep` with no file argument waits on stdin.
 
-Items 5–12 and 14–17 run mechanically: `npm run check` lints the changed files through
-eslint (`eslint.config.mjs`) and reports each hit under its item number here. The greps on
+Items 5–12, 14–17, 18–19 and 23 run mechanically: `npm run check` lints the changed files
+— `.ts`/`.tsx` through eslint (`eslint.config.mjs`), `.scss` through stylelint
+(`stylelint.config.mjs`) — and reports each hit under its item number here. The greps on
 those items are the manual fallback for when the command cannot run, not the primary check.
 
 ## Per changed `.tsx`

@@ -1,0 +1,9 @@
+// Clean: every size and colour comes from a design token. The commented-out values
+// below mention 12px and #e4e4e7 and must NOT fire — a comment is not a declaration.
+.goodcard {
+    // padding: 12px;
+    // border: 1px solid #e4e4e7;
+    padding: $space-30;
+    border: $border-base solid $color-global-border;
+    border-radius: 50%;
+}

@@ -1,0 +1,7 @@
+// Deliberately broken: checklist-18 — hardcoded px sizes and hex colours instead of
+// design tokens. Every value below must produce a finding.
+.badcard {
+    padding: 12px;
+    border: 1px solid #e4e4e7;
+    color: #333;
+}

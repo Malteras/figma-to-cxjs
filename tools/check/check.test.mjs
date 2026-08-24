@@ -79,8 +79,11 @@ describe("the seam", () => {
     it("reports how many files each rule actually examined", async () => {
         const { coverage } = await check([BAD, GOOD]);
 
-        // Both fixtures are .tsx, which every code-shape rule applies to.
-        for (const rule of rules) expect(coverage[rule.id], rule.id).toBe(2);
+        // Both fixtures are .tsx; every rule that applies to .tsx must count both, and a
+        // rule for another file kind (the SCSS ones) must count nothing at all.
+        for (const rule of rules) {
+            expect(coverage[rule.id], rule.id).toBe(rule.appliesTo(BAD) ? 2 : undefined);
+        }
     });
 
     it("reports a path it cannot read instead of passing it in silence", async () => {
@@ -168,6 +171,72 @@ describe("the eslint layer", () => {
 
         expect(spelled).not.toMatch(/cx\/(ui|widgets)/);
         expect(spelled).not.toContain("no-restricted-imports");
+    });
+});
+
+describe("the stylelint layer", () => {
+    it("routes px and hex to the one checklist line they share", async () => {
+        const { findings } = await check(["tools/check/fixtures/scss-hardcoded-values/bad.scss"]);
+
+        // padding: 12px / border: 1px + #e4e4e7 / color: #333 — four hardcoded values.
+        expect(findings).toHaveLength(4);
+        expect(findings.every((f) => f.ruleId === "checklist-18")).toBe(true);
+        // The checker prints checklist ids; stylelint's own "(rule-name)" suffix is noise.
+        expect(findings.every((f) => !f.message.includes("(color-no-hex)")), findings[0].message).toBe(true);
+    });
+
+    it("does not fire on a px or hex inside a // comment, the way the greps sed them away", async () => {
+        // The good fixture spells out `// padding: 12px` and `// border: … #e4e4e7`.
+        const { findings } = await check([
+            "tools/check/fixtures/scss-hardcoded-values/good.scss",
+        ]);
+
+        expect(findings).toEqual([]);
+    });
+
+    it("names the over-precise rem value and says to report the difference", async () => {
+        const { findings } = await check(["tools/check/fixtures/scss-rem-precision/bad.scss"]);
+
+        // 18.6875rem, 1.125rem, and 0.4375REM — unit case must not matter.
+        expect(findings.map((f) => f.ruleId)).toEqual([
+            "checklist-19",
+            "checklist-19",
+            "checklist-19",
+        ]);
+        expect(findings[0].message).toContain("18.6875rem");
+        expect(findings[0].message).toContain("designer");
+        expect(findings.at(-1).message).toContain("0.4375REM");
+    });
+
+    it("resolves &-nesting the way Sass will, so a nested bad name fires too", async () => {
+        // `.navbar { &-item {} }` compiles to `.navbar-item` — a dashed block name. A
+        // checker that only reads flat selectors reports the repo's dominant SCSS shape
+        // as clean without ever checking it.
+        const { findings } = await check(["tools/check/fixtures/scss-class-naming/bad.scss"]);
+        const messages = findings.map((f) => f.message).join("\n");
+
+        expect(messages).toContain("navbar-item");
+        expect(messages).toContain("navbar--subtle");
+    });
+
+    it("reports a parse error on EVERY call, not only the first in the process", async () => {
+        // Same contract as the eslint layer: a persistent caller must see the still-broken
+        // file fail on the second call too, never a silent pass.
+        const scratch = "tools/check/fixtures/parse-error.scratch.scss";
+        writeFileSync(path.join(ROOT, scratch), ".broken {\n");
+
+        try {
+            for (const attempt of [1, 2]) {
+                const { findings } = await check([scratch]);
+
+                expect(
+                    findings.filter((f) => f.ruleId === "check-stylelint-parse"),
+                    `call ${attempt}`,
+                ).toHaveLength(1);
+            }
+        } finally {
+            rmSync(path.join(ROOT, scratch));
+        }
     });
 });
 
