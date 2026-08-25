@@ -60,7 +60,8 @@ table standing in for it, and nobody ever opening the DS file again.
 That is not how the project works. **Open the DS component node every time, before
 designing or building anything** — `CLAUDE.md` makes it a hard rule, §1 of
 `.claude/figma-to-cxjs-mapping.md` spells out how to walk the nodes, and every entry in
-that file's findings log was written by reading the real node. The reason it flipped: the
+the findings log (`.claude/figma-component-findings.md`) was written by reading the real
+node. The reason it flipped: the
 docs were wrong about actual components more than once (the Button's variant list in the
 docs did not match the Button in Figma), so a written substitute for the file cannot be
 trusted. The layout frame tells you *which* component and *which* variant; the DS node is

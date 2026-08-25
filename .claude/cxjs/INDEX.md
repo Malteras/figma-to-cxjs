@@ -34,7 +34,8 @@ rule about passing defaults. A file path cannot be mis-identified that way.
 | How do I read or write store state?               | [`bindings.md`](bindings.md) — the `$m` accessor, `expr`/`tpl` helpers, `Restate`, `DataProxy` |
 | How do I call a controller method from a handler?  | [`controllers.md`](controllers.md) — prefer `instance.getControllerByType(Ctrl).method()` |
 | Where does this new file go, and what is it named? | [`structure.md`](structure.md)                                                |
-| Which Figma node becomes which widget?             | [`../figma-to-cxjs-mapping.md`](../figma-to-cxjs-mapping.md)                  |
+| Which Figma node becomes which widget?             | [`../figma-to-cxjs-mapping.md`](../figma-to-cxjs-mapping.md) — the rules: the workflow, the mapping kinds, variants → mods, the subset audit |
+| What was already decided about *this* component?   | [`../figma-component-findings.md`](../figma-component-findings.md) — one entry per component already mapped, from its real Figma node |
 | Which colour / spacing / shadow do I use?          | [`../css-conventions.md`](../css-conventions.md)                              |
 | What has already gone wrong in a real page?        | [`../components-in-context.md`](../components-in-context.md)                  |
 | Am I done?                                        | [`CHECKLIST.md`](CHECKLIST.md) — answer every line against the diff           |

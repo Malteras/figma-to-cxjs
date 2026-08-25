@@ -402,7 +402,7 @@ export const QuantityPicker = createFunctionalComponent(
   the outer model as `undefined` and its writes never escape. Two traps this has already
   caused — a nav group cut off from the app store, and `data={{…}}` reverting on the next
   click because it is re-applied whenever the parent store version bumps — are written up
-  per-component in [`../figma-to-cxjs-mapping.md`](../figma-to-cxjs-mapping.md). Do not use
+  per-component in [`../figma-component-findings.md`](../figma-component-findings.md). Do not use
   `data={{…}}` to seed mutable local state; seed it from a controller's `onInit` (§5).
 
 ### 6.4 Case B — `DataProxy`: a non-visual re-label, no store of its own
