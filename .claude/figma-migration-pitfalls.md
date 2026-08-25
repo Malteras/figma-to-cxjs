@@ -4,6 +4,16 @@ Hard-won mistakes from real DS components. Read this BEFORE mapping a component 
 it is the "what actually bit us" companion to `figma-to-cxjs-mapping.md`. Each entry
 is a concrete failure, its root cause, and the rule that prevents it.
 
+> **Coverage note (issue #86):** every entry — P1 to P11 and the meta-rule — carries a
+> **Caught now by** line: a lint rule, a checker rule, a checklist question, or nothing. Twelve
+> entries: **eight** land on a checklist question a person answers, **four on nothing at all**,
+> and not one on a lint or checker rule. That is the expected shape and not a gap to be closed
+> — reading a rendered node correctly is not something a static check can do, and automating it
+> is named as a non-goal in #75. What a checklist question buys is that the question gets asked
+> out loud; what "nothing" buys is knowing which failures can happen again. The four are
+> collected with the rest of the uncovered set in
+> [`docs/agents/resting-on-attention.md`](../docs/agents/resting-on-attention.md).
+
 ---
 
 ## P1. The token NAME lies — the rendered node is truth (Radio, 2026-06-25)
@@ -36,6 +46,9 @@ dark ring.
   aliasing / zoom" is the exact thought that ships a bug. Compare elements side by side
   (selected ring vs unselected ring) — if they differ, they differ.
 
+**Caught now by — checklist question 27**: was every value read off the rendered node, per
+variant, and not off the token's name? This entry is the failure that line exists for.
+
 ---
 
 ## P2. Drill PER-VARIANT, not just the component set
@@ -52,6 +65,10 @@ token list against its screenshot.
 variant symbol's `get_variable_defs` / `get_design_context` and reconcile it against
 that variant's render. Do not infer per-state colors from the merged set bag alone.
 
+**Caught now by — checklist question 27**, specifically its "per variant" half. Same line as
+P1, and the two halves of it are two different mistakes: P1 is reading the name instead of the
+render, P2 is reading the set instead of the variant.
+
 ---
 
 ## P3. Reused values have no dedicated token — bind to the one that exists
@@ -65,6 +82,10 @@ token carries that value (here: `--cx-radio-checked-color` for dot *and* checked
 `border-color`). Faithful to the DS = same value, even if the token name only mentions
 one of the uses.
 
+**Caught now by — nothing.** Acting on this requires knowing that two elements render the same
+colour, which only the render shows, and then deciding that no better-named token is coming.
+Rests on attention.
+
 ---
 
 ## P4. (carried) Size comes from a sibling widget's token; the obvious one is dead
@@ -73,12 +94,19 @@ cx v26 derives the Radio box size from `--cx-checkbox-size`, NOT from
 `--cx-radio-radio-size` (a dead/unread token). Don't wire the obvious-named token;
 verify the rendered `width/height` live. See `issue-15-component-token-layer` memory.
 
+**Caught now by — checklist question 28**: has the live result been diffed against the Figma
+render? A token wired to a name nothing reads shows up as a size that did not change, and the
+diff is what surfaces it. Nothing can tell in advance which of cx's tokens are dead.
+
 ---
 
 ## P5. (carried) `vite preview` serves stale `dist`
 
 Use `vite dev` for live verification — `vite preview` can serve a half-rebuilt `dist`
 and throw a minified `reading 'data'` error. Verify against the dev server.
+
+**Caught now by — nothing.** A process habit, and `preview` is a legitimate script for what it
+is actually for. Rests on attention.
 
 ---
 
@@ -111,6 +139,10 @@ Checkbox / Radio / Switch already carry the a11y focus ring + hover handling and
 as built — they only lacked the *heads-up to the user + designer* that the DS omits those
 states.
 
+**Caught now by — checklist question 25**: are default, hover and focus all styled, and if the
+node omits one, was the a11y default applied, said out loud in the report, and routed to Marko
+Sikirica? The whole of P6 is on that line, escalation included.
+
 ---
 
 ## P7. The stock `node_modules/cx/dist` CSS is NOT what the project ships
@@ -126,6 +158,12 @@ radio's dark ring on hover. Auditing the §6 superset from the stock dist alone 
 (and thus what you must reconcile), read the **live computed styles** in the running dev
 app — including the interaction pseudo-states (`:hover`, `:focus`, `:active`) by actually
 hovering/focusing the element, not just the resting state. Verify every state live.
+
+**Caught now by — nothing.** Nothing reads a hover state for you. The proof is this entry
+itself: the stock build has no `.cxe-radio-input:hover` rule and the themed build adds one, so
+auditing from the stock files said "cx ships no radio hover" and was wrong. Checklist question
+26 asks whether every property the DS omits was pinned to its no-op per state and per mod, but
+it cannot tell you that the surface you enumerated was the wrong one. Rests on attention.
 
 ---
 
@@ -180,6 +218,11 @@ setting the **swatch-board frame** to the target mode and one `get_variable_defs
 per-widget leaf reads, then to the variables-table screenshots — in that order of
 preference. Never again assume "MCP reads light only."
 
+**Caught now by — nothing.** This is about which tool to reach for, and the failure was
+believing a tool could not do something it could — for months, at the cost of a multi-step slog
+every time the dark column needed checking. No check can hold a belief about a tool. Rests on
+attention.
+
 ---
 
 ## P9. A radius/spacing VALUE doesn't say WHICH corners/sides — geometry & composition come from `get_design_context` (StatusIcon, 2026-07-28)
@@ -215,6 +258,12 @@ composition. I assumed uniform geometry from a value token + a thumbnail.
   treatment — which corners go square, where the gap is — IS the identity.** Verify it in
   `get_design_context`; never eyeball it from a low-native-res screenshot.
 
+**Caught now by — checklist question 30**, added by #86 because this entry and P11 are the same
+failure shipped twice and there was no line asking about it. It asks whether every bit of shape
+— which corners round, which sides get a border, gaps, how siblings compose, which node owns
+which elevation — was pulled from `get_design_context` on the actual variant. A person still
+answers it; what changed is that the question now gets asked.
+
 ---
 
 ## P10. A DS elevation effect + a 1px border = ONE rim in Figma, TWO in CSS (Slider, 2026-08-03)
@@ -238,6 +287,11 @@ centre — Figma (`4872:11285`, row 11): `#fafafa` · 14px `#494950` core · `#f
   small control looks soft, diff the actual pixels against the Figma PNG (decode both,
   dump the scanline through the centre) — "looks blurry" is usually an extra ring or a
   half-pixel, and the scanline names it in one shot.
+
+**Caught now by — checklist question 28**: has the live result been diffed against the Figma
+render? The scanline through the knob centre *is* that diff, done properly — and it is what
+turned "looks blurry" into "two light rings where Figma has one". Nothing can know that Figma
+paints an inside stroke over an inner shadow and CSS does not.
 
 ---
 
@@ -270,6 +324,13 @@ canvas showing through, and the shell reads wrong if you fill it. The mirror ima
 no-op*; here, an omitted **fill** means *the DS deliberately wants none*. Both are read
 off the same silence — the render tells you which.
 
+**Caught now by — checklist question 30**, the same line P9 got. This is where "which node owns
+which elevation" in that question comes from: `get_variable_defs` reports a node's whole
+subtree, so three calls up and down a parent/child chain all look like they own everything, and
+`get_design_context` answers it in one. The corollary — a node with no fill is a decision, not a
+gap — stays on attention: only the render tells you whether silence means "cx renders its
+default, pin the no-op" or "the DS wants none".
+
 ---
 
 ## The meta-rule
@@ -287,3 +348,9 @@ Using only one or two is how you ship a component that "passes" (build green, to
 consumed) yet looks wrong. Always close the loop: pull tokens, read the render per variant,
 **pull `get_design_context` for anything geometric**, then **diff your live result against
 the Figma render** before declaring done.
+
+**Caught now by — checklist questions 27, 30 and 28, one per input.** That lines up exactly:
+27 is the render read per variant, 30 is the geometry pulled from `get_design_context`, 28 is
+the closing diff. Input 1, the token values themselves, has no question of its own and needs
+none — it is the only one of the three that cannot be got wrong by reaching for the wrong tool.
+Until #86 there was no line for input 3, which is why P9 and P11 both shipped.
