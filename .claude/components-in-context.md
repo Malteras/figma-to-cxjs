@@ -10,12 +10,13 @@ already caught; repeating one of them is a regression, not a discovery.
 
 Scope boundary — this file is NOT:
 
-- `.claude/figma-to-cxjs-mapping.md` — how a DS node becomes a cx widget, and
-  the per-component findings from that mapping.
+- `.claude/figma-to-cxjs-mapping.md` — how a DS node becomes a cx widget.
+- `.claude/figma-component-findings.md` — the per-component findings from that
+  mapping: what each component's real node said, and what was decided.
 - `.claude/figma-migration-pitfalls.md` — mistakes made while *reading Figma*
   (trusting a token name over the render, etc.).
 
-Those two are about getting one component right. This one is about getting many
+Those three are about getting one component right. This one is about getting many
 of them right **together**.
 
 ---

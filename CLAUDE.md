@@ -57,8 +57,7 @@ cx adds: motion, press shifts, stray tints — keeping plumbing, a11y, **and the
 interactive states**. ⚠️ **hover + focus are always covered** (a11y focus ring +
 neutral hover) even when Figma omits them, and when Figma omits them you must NOTIFY
 the user + route the gap to the designer — see the mandatory-states HARD RULE (P6) in
-the pitfalls doc below), and
-the per-component findings log — is in
+the pitfalls doc below) — is in
 [.claude/figma-to-cxjs-mapping.md](.claude/figma-to-cxjs-mapping.md).** Read it
 before mapping any DS component. That file now **opens** with the entry-point
 workflow (layout frame in, CxJS out): widget-first decomposition, identifying a node
@@ -66,6 +65,15 @@ by the seed mapping table rather than its design name, the catalog protocol and
 no-rebuild guard, and the acceptance bar. It used to live in the long CxJS conventions
 file, which has since been split up and deleted — the mapping doc is the only place to
 read about mapping now.
+
+**The per-component findings log lives in its own file —
+[.claude/figma-component-findings.md](.claude/figma-component-findings.md).** Two files,
+two jobs: the mapping doc is the **rulebook**, read before mapping *any* DS component; the
+findings file is the **logbook**, one entry per component already mapped (`Button`,
+`Accordion`, `Tabbar`, `App Layout` and 31 more), recording what that component's real
+Figma node said and what was decided about it. Open the logbook when the component you are
+about to touch already has an entry there — the decision is made, and re-deciding it is a
+regression — and append a new entry there once you have mapped something new.
 
 **Also read [.claude/figma-migration-pitfalls.md](.claude/figma-migration-pitfalls.md)**
 — concrete migration mistakes already made (e.g. trusting a token NAME over the
