@@ -296,6 +296,29 @@ Before saying a change is done — every time, not only when something feels off
 
 ---
 
+## Answering Acceptance Criteria
+
+A ticket is not done when the work is done. It is done when every acceptance criterion on
+the issue has been **restated verbatim** — copied off the issue, word for word, not
+paraphrased into what you remember building — and **answered with evidence**: command
+output, or a `file:line` a reader can open. Never the bare word "done", and never a
+sentence restating the criterion as if saying it makes it true.
+
+- **Verbatim, because a paraphrase drifts toward the work you actually did.** Rewording a
+  criterion is how a criterion gets quietly narrowed to something you already satisfied.
+- **Evidence, because a claim nobody can check is worth nothing.** Paste the output. If the
+  criterion is about a file, cite the file and the line. If it is about a count, show the
+  count.
+- **A criterion you cannot meet gets said out loud, with the reason** — never dropped,
+  never left unticked without comment, never answered vaguely enough to pass. Say which
+  criterion, say why it cannot be met, and say what you did instead. Deciding a criterion
+  is not worth meeting is the user's call, not yours.
+
+This is the same rule as the post-edit convention check above, pointed at the issue instead
+of the diff: run the thing, then report what it said.
+
+---
+
 ## Commit Rules
 
 When running `/commit` (or otherwise staging/committing), **NEVER revert, discard, or undo changes the user may have made.** If a tracked change looks unexpected, unrelated, or like it should be reverted, **ask the user first** whether they made it — never `git checkout`/`git restore`/`git reset` or overwrite their edits without explicit confirmation.
