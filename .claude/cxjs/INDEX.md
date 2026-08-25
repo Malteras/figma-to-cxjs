@@ -23,7 +23,7 @@ rule about passing defaults. A file path cannot be mis-identified that way.
 | a new folder or a new file, anywhere  | [`structure.md`](structure.md) — where it goes, what it is named |
 | any `.ts` / `.tsx` at all             | [`typescript.md`](typescript.md) — plain TypeScript style |
 | any `*.scss`                          | [`../css-conventions.md`](../css-conventions.md)  |
-| anything, before saying "done"        | [`CHECKLIST.md`](CHECKLIST.md) — run it against `git diff`, then report what was checked and what was found |
+| anything, before saying "done"        | [`CHECKLIST.md`](CHECKLIST.md) — run `npm run check`, answer the eleven lines left in it, then report what was checked and what was found |
 
 ## 2. By question
 
@@ -38,14 +38,14 @@ rule about passing defaults. A file path cannot be mis-identified that way.
 | What was already decided about *this* component?   | [`../figma-component-findings.md`](../figma-component-findings.md) — one entry per component already mapped, from its real Figma node |
 | Which colour / spacing / shadow do I use?          | [`../css-conventions.md`](../css-conventions.md)                              |
 | What has already gone wrong in a real page?        | [`../components-in-context.md`](../components-in-context.md)                  |
-| Am I done?                                        | [`CHECKLIST.md`](CHECKLIST.md) — answer every line against the diff           |
+| Am I done?                                        | [`CHECKLIST.md`](CHECKLIST.md) — `npm run check`, then the eleven lines it cannot answer           |
 
 ## 3. Files in this folder
 
 | File                                 | What it is                                                            |
 | ------------------------------------ | --------------------------------------------------------------------- |
 | `INDEX.md`                           | this router                                                           |
-| [`CHECKLIST.md`](CHECKLIST.md)       | the run-it list — one yes/no question per line, each with one action; fires before any change is called done |
+| [`CHECKLIST.md`](CHECKLIST.md)       | the eleven questions no machine can answer — one yes/no per line, each with one action; the rest run as `npm run check` |
 | [`api.md`](api.md)                   | the CxJS API surface — which package exports what, the app shell, routing, widget config shapes |
 | [`bindings.md`](bindings.md)         | store access, accessors, data flow — `$m`, accessor chains, `onInit` seeding, `Restate`/`DataProxy` |
 | [`controllers.md`](controllers.md)   | controllers and event handlers — reaching a controller method, `show`-window naming, async `onInit`, no `private` |

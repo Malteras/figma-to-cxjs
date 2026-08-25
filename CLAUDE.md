@@ -274,9 +274,12 @@ Quick reference (see the file INDEX.md sends you to for full rules, examples, an
 
 Before saying a change is done — every time, not only when something feels off:
 
-1. **Run [.claude/cxjs/CHECKLIST.md](.claude/cxjs/CHECKLIST.md) against `git diff`.** Answer
-   every line yes or no by looking at the actual diff. Re-reading the rule files is not a
-   check — it produces nothing you can be held to. Use [.claude/cxjs/INDEX.md](.claude/cxjs/INDEX.md)
+1. **Run `npm run check`, then answer the eleven lines left in
+   [.claude/cxjs/CHECKLIST.md](.claude/cxjs/CHECKLIST.md) against `git diff`.** The command
+   answers the mechanical lines and prints a `file:line` for each hit; the eleven that remain
+   are the ones no machine can answer, five of them verdicts on what the command flagged as a
+   warning. Answer each yes or no by looking at the actual diff. Re-reading the rule files is
+   not a check — it produces nothing you can be held to. Use [.claude/cxjs/INDEX.md](.claude/cxjs/INDEX.md)
    and [.claude/css-conventions.md](.claude/css-conventions.md) to look up *why* a line says
    what it says, when you need that.
 2. **If the change touches more than a couple of `.tsx` / `.ts` / `.scss` files, offer to hand
