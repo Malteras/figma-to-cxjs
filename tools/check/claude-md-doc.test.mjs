@@ -25,14 +25,60 @@ const read = () => readFileSync(CLAUDE_MD, "utf8");
  */
 const flat = (text) => text.replace(/\s+/g, " ");
 
-/** The section carrying the rule, from its heading to the next `##` heading. */
-const section = (text) => {
-    const start = text.search(/^## Answering Acceptance Criteria$/m);
+/** One section of the document, from the heading that opens it to the next `##` heading. */
+const sectionFrom = (text, heading) => {
+    const start = text.search(heading);
     if (start < 0) return "";
     const rest = text.slice(start + 1);
     const end = rest.search(/^## /m);
     return end < 0 ? rest : rest.slice(0, end);
 };
+
+/** The section carrying the acceptance-criteria rule. */
+const section = (text) => sectionFrom(text, /^## Answering Acceptance Criteria$/m);
+
+/** The post-edit section, from its heading to the next `##` heading. */
+const postEditSection = (text) => sectionFrom(text, /^## Post-Edit Convention Check$/m);
+
+/**
+ * The post-edit step, under test — ranked change 2 of the #52 post-mortem, and the
+ * instruction every other rule in this repo depends on being carried out.
+ *
+ * The post-mortem's diagnosis was that the step as previously written could not work: it
+ * said re-read the prose, fix violations *silently*, and tell the user only if something
+ * turned up. All three halves of the rewrite are load-bearing and all three are prose, so
+ * nothing stops one of them being summarised away in an edit — which is how the step goes
+ * back to being the thing that failed. These tests hold them in place: run the checker,
+ * answer the checklist against the diff, offer a fresh reviewer on a multi-file change, and
+ * report what was found rather than fixing without saying so.
+ */
+describe("CLAUDE.md — the post-edit convention check", () => {
+    it("carries the step in its own section", () => {
+        expect(postEditSection(read())).not.toBe("");
+    });
+
+    it("names the command and the checklist, and points them at the diff", () => {
+        const body = flat(postEditSection(read()));
+        expect(body).toMatch(/npm run check/);
+        expect(body).toMatch(/CHECKLIST\.md/);
+        expect(body).toMatch(/git diff/);
+    });
+
+    it("keeps the offer of a fresh reviewer for a multi-file change", () => {
+        // Authorship blindness is the single biggest factor in the post-mortem, and a
+        // subagent that did not write the code is the cheapest fix for it.
+        const body = flat(postEditSection(read()));
+        expect(body).toMatch(/subagent/);
+        expect(body).toMatch(/did not write the code/);
+    });
+
+    it("requires the result to be reported, not fixed silently", () => {
+        const body = flat(postEditSection(read()));
+        expect(body).toMatch(/[Rr]eport what was checked/);
+        // The word the rewrite removed: a check that leaves no trace cannot be audited.
+        expect(body).toMatch(/without saying so is not\s*allowed|Fixing without saying so/);
+    });
+});
 
 describe("CLAUDE.md — answer acceptance criteria with evidence", () => {
     it("carries the rule in its own section", () => {

@@ -8,7 +8,7 @@ import { ESLint } from "eslint";
  *
  * One eslint pass per file, however many checklist rules read it: every checker rule below
  * shares a per-file cache of lint results, so the first rule to ask about a file lints it
- * and the other eleven filter the same messages. Callers of `check()` see none of this —
+ * and the other twelve filter the same messages. Callers of `check()` see none of this —
  * findings come back as rule id, file, line, message, exactly as before the migration.
  *
  * Routing an eslint message to its checklist rule:
@@ -28,6 +28,7 @@ const BY_ESLINT_RULE = {
     "local/no-stranded-flex-child": "checklist-4",
     "local/require-jsdoc-on-exports": "checklist-13",
     "local/no-repeated-class-strings": "checklist-3",
+    "local/no-duplicate-put-into": "checklist-29",
     "local/no-suffix-props": "checklist-5",
     "@typescript-eslint/consistent-type-imports": "checklist-14",
     "prefer-const": "checklist-17",
@@ -120,7 +121,7 @@ async function analyze(files, root) {
 function checklistRule({ n, title, fixtures, ts = false }) {
     const id = `checklist-${n}`;
 
-    // A parse error is one event per file, but twelve rules each see the same entry. The
+    // A parse error is one event per file, but thirteen rules each see the same entry. The
     // FIRST rule that applies to the file reports it — a decision each rule can make from
     // the registry alone, deterministically, on every run. (Claiming it via a flag on the
     // cached entry instead would report it only on the first `check()` call in a process:
@@ -239,5 +240,10 @@ export const eslintRules = [
         title: "a let that is never reassigned",
         fixtures: "let-never-reassigned",
         ts: true,
+    }),
+    checklistRule({
+        n: 29,
+        title: "two pieces tagged into the same named hole — candidate, exclusive branches are legitimate",
+        fixtures: "duplicate-put-into",
     }),
 ];

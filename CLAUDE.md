@@ -104,6 +104,15 @@ not a discovery. That file is also where QA findings from a page session get
 logged: page bugs are fixed on the same branch, component bugs additionally get a
 GitHub issue against the component.
 
+**The 18 past failures that nothing will catch again are listed in
+[docs/agents/resting-on-attention.md](docs/agents/resting-on-attention.md).** Three files
+record what has already gone wrong here — that one, the Figma pitfalls, and the #52
+post-mortem in `docs/agents/spec-following-failures.md` — and every entry in all three now
+says what catches it now: a lint rule, a checker rule, a checklist question, or nothing. The
+"nothing" ones are gathered in that one page, because #52 happened by *assuming* a failure was
+covered by a checklist that had never mentioned it. Read it as the list of mistakes you can
+still make, and when you record a new failure in any of the three, mark it the same way.
+
 > **🛑 MANDATORY INTERACTIVE STATES (pitfalls P6).** Every interactive component MUST
 > ship **default + hover + focus**, even if the Figma node omits them (many Telco DS
 > components ship only Default/Disabled). Focus is non-negotiable (a11y). When hover or
@@ -274,10 +283,10 @@ Quick reference (see the file INDEX.md sends you to for full rules, examples, an
 
 Before saying a change is done — every time, not only when something feels off:
 
-1. **Run `npm run check`, then answer the eleven lines left in
+1. **Run `npm run check`, then answer the thirteen lines left in
    [.claude/cxjs/CHECKLIST.md](.claude/cxjs/CHECKLIST.md) against `git diff`.** The command
-   answers the mechanical lines and prints a `file:line` for each hit; the eleven that remain
-   are the ones no machine can answer, five of them verdicts on what the command flagged as a
+   answers the mechanical lines and prints a `file:line` for each hit; the thirteen that remain
+   are the ones no machine can answer, six of them verdicts on what the command flagged as a
    warning. Answer each yes or no by looking at the actual diff. Re-reading the rule files is
    not a check — it produces nothing you can be held to. Use [.claude/cxjs/INDEX.md](.claude/cxjs/INDEX.md)
    and [.claude/css-conventions.md](.claude/css-conventions.md) to look up *why* a line says

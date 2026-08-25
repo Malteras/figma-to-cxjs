@@ -6,12 +6,12 @@ each with the `file:line` it fired on. Fix every `FAIL` before you read further;
 also run the moment you save a file, through the hook in `.claude/settings.json`, so most of
 them have already been answered by the time you get here.
 
-Then answer the eleven lines below against the diff, yes or no. A "yes" has one action; do it,
+Then answer the thirteen lines below against the diff, yes or no. A "yes" has one action; do it,
 then say in the report that you did. **Report what was checked and what was found — do not fix
 silently.** If the change spans more than a couple of files, hand this file and the diff to a
 fresh subagent that did not write the code.
 
-Five of the eleven are verdicts on what the checker already flagged: it prints those as `WARN`
+Six of the thirteen are verdicts on what the checker already flagged: it prints those as `WARN`
 because it can only name candidates, and only a person can say which candidate is real. A
 warning never changes the exit code — so a warning nobody reads is a rule nobody follows.
 
@@ -51,6 +51,12 @@ The rules themselves, and why they exist, are in the topic files behind
     refactored in this diff?** → if it was, write the JSDoc. The rule sees the file, not the
     diff; an export you merely brushed past is not your ticket.
 
+29. **The checker warned `checklist-29` on a hole name claimed twice in one file — are those
+    two claims really siblings?** → if they are, only the last one appears: tag ONE piece and
+    do the choosing inside it, with a `PureContainer` holding the alternatives. Claims in
+    mutually exclusive branches are legitimate — `components/section` writes
+    `putInto="header"` once per layout variant — and the rule cannot see the difference.
+
 ## Per changed `.scss`
 
 20. **The checker warned `checklist-20` on a selector it found no reference to — is that class
@@ -77,3 +83,9 @@ The rules themselves, and why they exist, are in the topic files behind
 27. **Was every value read off the rendered node, per variant — not off the token's name?** →
     re-read the node.
 28. **Has the live result been diffed against the Figma render?** → do it before saying done.
+30. **Was every bit of shape — which corners round, which sides get a border, gaps, how
+    siblings compose, which node owns which elevation — pulled from `get_design_context` on
+    the actual variant?** → pull it. A token value never says which corner or side it binds
+    to, and `get_variable_defs` reports a node's whole subtree, so neither a value bag nor a
+    small render can answer this. Two shipped components were wrong on exactly this
+    (`figma-migration-pitfalls.md` P9, P11).

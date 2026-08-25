@@ -22,10 +22,14 @@ const CHECKLIST = fileURLToPath(new URL("../../.claude/cxjs/CHECKLIST.md", impor
  * what it found, a person gives the verdict. Every one of these has a rule behind it, so
  * "has a rule" alone cannot be the test for whether a line leaves the document.
  */
-const ASSISTED = [2, 4, 13, 20, 24];
+const ASSISTED = [2, 4, 13, 20, 24, 29];
 
-/** The lines no machine can answer at all — the six the ticket (#85) enumerates. */
-const JUDGMENT = [1, 22, 25, 26, 27, 28];
+/**
+ * The lines no machine can answer at all — the six the ticket (#85) enumerates, plus 30,
+ * added by #86 when the audit of the three failure logs found two shipped components broken
+ * on Figma geometry with no line asking about it.
+ */
+const JUDGMENT = [1, 22, 25, 26, 27, 28, 30];
 
 const read = () => readFileSync(CHECKLIST, "utf8");
 
@@ -40,6 +44,14 @@ const automatedNumbers = () =>
         .filter(Boolean)
         .map((match) => Number(match[1]));
 
+/** The numbered items of each `##` section, in the order the document writes them. */
+const sectionItems = (text) =>
+    text
+        .split(/^## /m)
+        .slice(1)
+        .map(numberedItems)
+        .filter((items) => items.length > 0);
+
 describe("CHECKLIST.md — what is left for a person to answer", () => {
     it("lists exactly the judgment lines and the assisted ones", () => {
         expect(numberedItems(read()).sort((a, b) => a - b)).toEqual(
@@ -49,10 +61,15 @@ describe("CHECKLIST.md — what is left for a person to answer", () => {
 
     it("keeps every remaining line on its original number", () => {
         // Not renumbered 1..11: past PRs and the post-mortem cite these by number, and a
-        // renumbered list silently redirects every one of those citations.
+        // renumbered list silently redirects every one of those citations. Ascending WITHIN
+        // a section rather than across the whole page, because the page is grouped by the
+        // kind of file a line is about — a rule added later belongs in its own section under
+        // the next free number, not appended to the end to keep one global sequence.
         const items = numberedItems(read());
-        expect(items).toEqual([...items].sort((a, b) => a - b));
-        expect(Math.max(...items)).toBe(28);
+        expect(new Set(items).size).toBe(items.length);
+        for (const section of sectionItems(read())) {
+            expect(section).toEqual([...section].sort((a, b) => a - b));
+        }
     });
 
     it("has no line the checker answers outright", () => {

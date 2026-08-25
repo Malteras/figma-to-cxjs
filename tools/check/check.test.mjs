@@ -605,3 +605,34 @@ describe("typecheck — the TypeScript compiler over the whole project", () => {
         expect(coverage.typecheck).toBeGreaterThan(1);
     });
 });
+
+describe("checklist-29 — two pieces tagged into one named hole", () => {
+    const BAD_HOLE = "tools/check/fixtures/duplicate-put-into/bad.tsx";
+    const GOOD_HOLE = "tools/check/fixtures/duplicate-put-into/good.tsx";
+
+    it("reports one candidate per repeated hole name, at its first claim", async () => {
+        const { findings } = await check([BAD_HOLE]);
+        const mine = findings.filter((f) => f.ruleId === "checklist-29");
+
+        // One report per name, not per claim: one hole is one problem with one fix.
+        expect(mine.map((f) => f.line)).toEqual([11, 14]);
+        expect(mine[0].message).toContain("contentName.body");
+        expect(mine[0].message).toContain("3");
+        expect(mine[1].message).toContain("heading");
+    });
+
+    it("is a warning, so a deliberate repeat never fails the run", async () => {
+        // `src/components/section/index.tsx` writes `putInto="header"` three times, in three
+        // mutually exclusive branches. Only a person can tell that apart from R5's bug.
+        const { findings } = await check([BAD_HOLE]);
+
+        expect(
+            findings.filter((f) => f.ruleId === "checklist-29").every((f) => f.severity === "warning"),
+        ).toBe(true);
+        expect(exitCodeFor(findings)).toBe(0);
+    });
+
+    it("stays quiet when each hole is claimed once", async () => {
+        expect((await check([GOOD_HOLE])).findings).toEqual([]);
+    });
+});

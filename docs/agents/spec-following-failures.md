@@ -11,6 +11,14 @@ that turned out not to be a violation at all.
 > `typescript.md`, `CHECKLIST.md` — behind the router `.claude/cxjs/INDEX.md` (#62–#66), and
 > then deleted (#67). The paths are left as written so the record stays accurate.
 
+> **Coverage note (issue #86):** every entry below now carries a **Caught now by** marking —
+> a lint rule, a checker rule, a checklist question, or nothing. Fourteen entries here: four
+> caught by a lint rule, four by a checker rule, and **six by nothing at all**. The six are
+> collected with the rest of the uncovered set in
+> [`resting-on-attention.md`](resting-on-attention.md). "Nothing" is the honest answer and the
+> reason the marking exists — #52 happened because a failure was *assumed* covered by a
+> checklist that had never mentioned it.
+
 Written 2026-08-20, after the user asked me to find the problems cold and I found them in
 one pass. Same file, same rules, same model — the only thing that changed was that I had
 not just written it.
@@ -30,13 +38,13 @@ Two separate columns on purpose: **Spec change** is whether the rule now reads c
 spec and an unticked code column is the normal state here — the rule was the point of this
 session; the page was not.
 
-| # | What I reported | Why it happened | What we decided to do | Spec change | Code |
-| --- | --- | --- | --- | --- | --- |
-| 1 | ~~`import { Repeater } from "cx/widgets"`~~ | **Withdrawn — never a violation. I was wrong twice over; see below.** | Name all 18 both-package symbols in the import table, state the ride-along rule outright, and scope the source-not-re-export rule to our own `src/` files | ✅ **DONE** 2026-08-20 — `.claude/cxjs-conventions.md`, new section "18 names come from BOTH `cx/ui` and `cx/widgets`"; table row for `cx/ui` now lists `Repeater`/`Rescope`/`History`; the open "..." dropped from the `cx/widgets` row; `DataProxy` gotcha and Import Conventions both cross-reference it | n/a — the line was already correct |
-| 2 | `mod="default"` on the Tabbar, which already defaults to that | Never saw the rule — it is filed under a heading about something else. Spec defect A. | Give "drop a prop equal to its default" its own heading in the JSX chapter, leaving a pointer in the controller-seeding section where it lives now | ✅ **DONE** 2026-08-20 — `.claude/cxjs-conventions.md`, new "Omit a prop whose value is already its default" section in the JSX chapter, with the **string/enum** case (`<Tabbar mod="default">`) as the worked example, not just booleans; the controller-seeding paragraph now points at it; one line added to the `CLAUDE.md` quick reference. **Bigger fix, same day:** the real cause was the Figma pipeline telling me to write the DS variant name down as a mod, so `.claude/figma-to-cxjs-mapping.md` §3 now leads with "the baseline variant maps to NOTHING — no prop, and no name in the prop type" | ✅ **DONE** — `TabbarProps.mod` is now `?: "secondary"`, so the baseline has no name and `mod="default"` is a type error; the prop is gone from the device page and from the showcase entry. Build green |
-| 3 | Two `PureContainer`s each holding one `Note` | Knew the rule, knew the reason it didn't apply, reached for the wrapper by reflex anyway. My fault. | Restate the single-child-wrapper rule as one mechanical test — **can the child carry the prop the wrapper is holding?** `visible` is inherited by every functional component, so nothing needs a wrapper just to be hidden (user's call, 2026-08-20) | ✅ **DONE** 2026-08-20 — `.claude/cxjs-conventions.md`, new "The test: can the child take the prop the wrapper is carrying?" table under Unnecessary Wrapper Elements; `CLAUDE.md` gotcha #5 rewritten to lead with the rule | ✅ **DONE** 2026-08-20, commit `2286350` — both wrappers gone; each `Note` carries its own `visible` |
-| 4 | A wrapper div around one Tabbar | The house summary lists the exceptions to this rule and not the rule. Spec defect B. | Same rule as #3 — Tabbar declares `className?: ClassProp`, so it can take the class and the wrapper goes. Plus: state the rule before its exception in the `CLAUDE.md` quick reference | ✅ **partly** 2026-08-20 — the wrapper entries are fixed (gotcha #5 leads with the rule, #6 reworded since a spacer wraps nothing). Defect B's wider fix is NOT done: gotcha #8 and others are still bare "don't flag this" lines with no rule beside them | ✅ **DONE** 2026-08-20, commit `2286350` — the wrapper is gone; the `Tabbar` carries the class |
-| 5 | The same three-class value string written out four times | The rule says to go grep for repeats. I didn't run the grep. My fault. | No doc change — the rule already says to grep. Checklist line: "a class string repeated 3+ times in one file moves into the component". The value styling itself should move into `LabelValuePair` | ✅ **DONE** 2026-08-20 — the line is `.claude/cxjs/CHECKLIST.md` #3, with the grep that counts repeats | ✅ **DONE** 2026-08-20, commit `2286350` — the value's look moved into `LabelValuePair`; the call sites hand it bare text |
+| # | What I reported | Why it happened | What we decided to do | Spec change | Code | Caught now by |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | ~~`import { Repeater } from "cx/widgets"`~~ | **Withdrawn — never a violation. I was wrong twice over; see below.** | Name all 18 both-package symbols in the import table, state the ride-along rule outright, and scope the source-not-re-export rule to our own `src/` files | ✅ **DONE** 2026-08-20 — `.claude/cxjs-conventions.md`, new section "18 names come from BOTH `cx/ui` and `cx/widgets`"; table row for `cx/ui` now lists `Repeater`/`Rescope`/`History`; the open "..." dropped from the `cx/widgets` row; `DataProxy` gotcha and Import Conventions both cross-reference it | n/a — the line was already correct | **Nothing, deliberately.** A rule about which package a shared name comes from is a named non-goal (#75): 18 names come from both, and "fixing" it churns 27 files. The lesson is about how reviewing fails, not about code shape |
+| 2 | `mod="default"` on the Tabbar, which already defaults to that | Never saw the rule — it is filed under a heading about something else. Spec defect A. | Give "drop a prop equal to its default" its own heading in the JSX chapter, leaving a pointer in the controller-seeding section where it lives now | ✅ **DONE** 2026-08-20 — `.claude/cxjs-conventions.md`, new "Omit a prop whose value is already its default" section in the JSX chapter, with the **string/enum** case (`<Tabbar mod="default">`) as the worked example, not just booleans; the controller-seeding paragraph now points at it; one line added to the `CLAUDE.md` quick reference. **Bigger fix, same day:** the real cause was the Figma pipeline telling me to write the DS variant name down as a mod, so `.claude/figma-to-cxjs-mapping.md` §3 now leads with "the baseline variant maps to NOTHING — no prop, and no name in the prop type" | ✅ **DONE** — `TabbarProps.mod` is now `?: "secondary"`, so the baseline has no name and `mod="default"` is a type error; the prop is gone from the device page and from the showcase entry. Build green | **Checker rule `check-typecheck`.** `TabbarProps.mod` no longer names `default`, so writing it fails the compiler. Checklist 1 is the general form, for a default the type system cannot remove |
+| 3 | Two `PureContainer`s each holding one `Note` | Knew the rule, knew the reason it didn't apply, reached for the wrapper by reflex anyway. My fault. | Restate the single-child-wrapper rule as one mechanical test — **can the child carry the prop the wrapper is holding?** `visible` is inherited by every functional component, so nothing needs a wrapper just to be hidden (user's call, 2026-08-20) | ✅ **DONE** 2026-08-20 — `.claude/cxjs-conventions.md`, new "The test: can the child take the prop the wrapper is carrying?" table under Unnecessary Wrapper Elements; `CLAUDE.md` gotcha #5 rewritten to lead with the rule | ✅ **DONE** 2026-08-20, commit `2286350` — both wrappers gone; each `Note` carries its own `visible` | **Lint rule `local/no-single-child-wrapper`**, reported as checklist 2. A warning: it names the container, and whether the child can carry the prop is checklist question 2 |
+| 4 | A wrapper div around one Tabbar | The house summary lists the exceptions to this rule and not the rule. Spec defect B. | Same rule as #3 — Tabbar declares `className?: ClassProp`, so it can take the class and the wrapper goes. Plus: state the rule before its exception in the `CLAUDE.md` quick reference | ✅ **partly** 2026-08-20 — the wrapper entries are fixed (gotcha #5 leads with the rule, #6 reworded since a spacer wraps nothing). Defect B's wider fix is NOT done: gotcha #8 and others are still bare "don't flag this" lines with no rule beside them | ✅ **DONE** 2026-08-20, commit `2286350` — the wrapper is gone; the `Tabbar` carries the class | **Lint rule `local/no-single-child-wrapper`**, reported as checklist 2 — the same rule as #3 |
+| 5 | The same three-class value string written out four times | The rule says to go grep for repeats. I didn't run the grep. My fault. | No doc change — the rule already says to grep. Checklist line: "a class string repeated 3+ times in one file moves into the component". The value styling itself should move into `LabelValuePair` | ✅ **DONE** 2026-08-20 — the line is `.claude/cxjs/CHECKLIST.md` #3, with the grep that counts repeats | ✅ **DONE** 2026-08-20, commit `2286350` — the value's look moved into `LabelValuePair`; the call sites hand it bare text | **Lint rule `local/no-repeated-class-strings`**, reported as checklist 3. Not a warning — three copies of one string is a count, and a count needs no verdict |
 
 **The page is now clean.** Finding #2 was fixed by changing a type rather than a line of
 markup — see the section on it below. Findings #3 through #5 were applied to
@@ -112,6 +120,11 @@ cross-reference, not a reason to file it there and nowhere else.
 
 Fix: give it its own heading in the JSX chapter, and leave a pointer where it is now.
 
+**Caught now by — nothing.** This one instance is caught: the Tabbar's `mod` union no longer
+names `default`, so writing it fails the compiler. The defect itself — a rule filed where the
+person who needs it will not look — is a judgment about where prose goes, and no check can
+have an opinion on it. Rests on attention.
+
 **Done 2026-08-20, and moving it exposed a second defect worth more than the filing.** The
 old paragraph's examples were all booleans — `visible={true}`, `disabled={false}` — so even
 somebody who had read it would not obviously match it to `mod="default"`, a **string**
@@ -182,6 +195,11 @@ and has a reason — `Repeater`, `PureContainer`, `DataProxy`, `Restate` and
 leads with the rule and ends with that exception, which is the ordering this whole defect
 is about.
 
+**Caught now by — nothing.** A test can assert that a phrase is present — that is what
+`tools/check/claude-md-doc.test.mjs` does for two whole sections of `CLAUDE.md`. It cannot
+assert that a rule is stated *before* its exception and in the same breath, and a test that
+tried would need rewriting every time a line is reworded. Rests on attention.
+
 **Gotcha #8 rewritten the same way, 2026-08-20 — the last one of this shape.** It used to
 say only "props shadowing model imports is correct — don't rename the prop", which tells a
 reader what not to flag and nothing about what to do. It now leads with the rule: when a
@@ -205,6 +223,9 @@ looked up.
 So where a rule has a finite set behind it, write the set down. The prose stays, for the
 why; the list is what makes the rule survive contact with a real file.
 
+**Caught now by — nothing.** Nothing can tell that a paragraph has a closed list hiding
+inside it. Rests on attention.
+
 ### D. There is too much text for "read it before you start" to mean anything — ✅ fixed 2026-08-21
 
 The CxJS conventions are ~2,000 lines. The CSS conventions, the Figma mapping doc, the
@@ -224,6 +245,13 @@ whose first table is keyed on **the file you are about to write** — so "read i
 start" now means reading one file of a few hundred lines that is about the thing in front
 of you, not compressing everything into a gist. The prose was kept in full; only its
 packaging changed.
+
+**Caught now by — checker rule `tools/check/checklist-doc.test.mjs`.** The defect was that
+the readable surface keeps growing, so the fix needs guarding, not just doing. That test holds
+the checklist and the machine in step: a line the checker answers outright must be gone from
+the human list, a line the checker can only assist on must still be there, and no line may be
+renumbered. Without it a rule lands in `tools/check/` while its question quietly stays on the
+list, and the list grows back to the page nobody reads.
 
 ---
 
@@ -281,10 +309,10 @@ about.
 
 ## Part 4 — What to change, ranked
 
-Status so far: the import-map fix is **done** (see finding #1), and so are items 1 and 2 —
-the checklist, and the post-edit rewrite that makes anything run it. Items 3 to 5 are still
-**open**. Tick items here as they land, and update the "Spec change" column in Part 1 to
-match.
+Status so far: the import-map fix is **done** (see finding #1), and so are items 1, 2 and 3 —
+the checklist, the post-edit rewrite that makes anything run it, and the lint layer underneath
+both (#80–#82). Items 4 and 5 are still **open**, and both rest on attention. Tick items here
+as they land, and update the "Spec change" column in Part 1 to match.
 
 1. ✅ **DONE** 2026-08-20 (issue #63) — the checklist landed at `.claude/cxjs/CHECKLIST.md`,
    inside the split folder rather than beside it, and `INDEX.md` routes to it as the row that
@@ -294,24 +322,41 @@ match.
    strings repeated 3+ times. Suffix props (`-expr`/`-bind`/`-tpl`). Raw `<button>`.
    `{cond && <JSX>}`. Hardcoded px/hex. `import type`. Derived from the conventions docs,
    not a replacement for them, and written to be run against a diff rather than read.
+   **Caught now by — checker rule `tools/check/checklist-doc.test.mjs`**, which keeps the
+   list from growing back: see defect D above.
 2. ✅ **DONE** 2026-08-21 (issue #67) — **the post-edit step in `CLAUDE.md` is rewritten**:
    run the checklist against `git diff` and report the result — what was checked, what was
    found — rather than fixing silently. Where the change spans more than a couple of files,
    hand the checklist and the diff to a fresh subagent that did not write the code.
    Authorship blindness is the single biggest factor in this post-mortem and a subagent is
    the cheapest fix for it.
+   **Caught now by — checker rule `tools/check/claude-md-doc.test.mjs`** (added by #86). All
+   three halves of the rewrite are prose, so any of them could be summarised away in an edit
+   and nothing would fail. The test holds them: the step names `npm run check` and the
+   checklist and points them at `git diff`, it still offers a fresh reviewer that did not
+   write the code, and it still says to report what was found rather than fixing without
+   saying so — the word the rewrite removed was "silently".
 3. ⬜ **Lint what is genuinely mechanical**, and only that. An eslint `no-restricted-syntax`
    pass can catch the suffix props, raw `<button>`, `import type`, and `&&` inside JSX —
    each of which is unambiguously wrong in this project. **Do not lint the cx import
    packages**: both spellings of a shared name are correct, and a rule "fixing" them would
    churn 27 files to no end. That temptation is what produced finding #1.
+   **Caught now by — the lint layer itself, and this item is done** (#80, #81, #82):
+   `eslint.config.mjs` carries thirteen code-shape rules and `stylelint.config.mjs` four SCSS
+   ones, all reported through `npm run check` under their checklist numbers. The warning not
+   to lint the cx import packages was honoured — the config says so in its own doc comment.
 4. ⬜ **Fix the two doc defects** (A and B): promote the omit-default-prop rule to its own
    heading in the JSX chapter, and pair every "not a violation" line in the quick
    reference with the rule it qualifies.
+   **Caught now by — nothing.** Half done: the omit-default rule got its heading and three
+   gotchas were rewritten, the rest were not. Same reason as defect B — nothing can tell that
+   a bullet states its rule before its exception. Rests on attention.
 5. ⬜ **Treat a big explanatory comment block as a signal to slow down, not a sign of care.**
    When I have written several paragraphs about why a file's structure is right, that is
    the moment its mechanical details are least likely to have been checked. Run the
    checklist last, after the prose, deliberately.
+   **Caught now by — nothing.** This is a statement about where attention goes, and nothing
+   can measure that. Rests on attention.
 
 ---
 
@@ -321,6 +366,12 @@ Add a row when a rule that was already written down gets broken anyway, and say 
 cause it was: docs pointing the wrong way, docs unfindable, summary inverted, no
 checklist, author-reviewing-self, or reviewer-over-reaching. If a cause keeps recurring,
 the fix is structural — a checklist line or a lint rule — not another paragraph of prose.
+
+**Then mark it (issue #86).** Every entry says what catches it now: a lint rule, a checker
+rule, a checklist question, or nothing. Write the rule's actual name or the checklist number
+— never "covered", which is the word #52 died on. If the answer is nothing, say so plainly and
+add it to [`resting-on-attention.md`](resting-on-attention.md); if the entry turns out to be
+mechanizable, write the rule or file a ticket for it rather than leaving a note.
 
 And when a finding is withdrawn, keep it in the table struck through, with the reason.
 A withdrawn finding is the only evidence this file has about how the reviewing itself

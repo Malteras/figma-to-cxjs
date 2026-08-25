@@ -4,6 +4,7 @@ import { noSuffixProps } from "./tools/check/eslint/no-suffix-props.mjs";
 import { noRepeatedClassStrings } from "./tools/check/eslint/no-repeated-class-strings.mjs";
 import { noSingleChildWrapper } from "./tools/check/eslint/no-single-child-wrapper.mjs";
 import { noStrandedFlexChild } from "./tools/check/eslint/no-stranded-flex-child.mjs";
+import { noDuplicatePutInto } from "./tools/check/eslint/no-duplicate-put-into.mjs";
 import { requireJsdocOnExports } from "./tools/check/eslint/require-jsdoc-on-exports.mjs";
 
 /**
@@ -38,6 +39,7 @@ export default [
                     "no-repeated-class-strings": noRepeatedClassStrings,
                     "no-single-child-wrapper": noSingleChildWrapper,
                     "no-stranded-flex-child": noStrandedFlexChild,
+                    "no-duplicate-put-into": noDuplicatePutInto,
                     "require-jsdoc-on-exports": requireJsdocOnExports,
                 },
             },
@@ -57,6 +59,11 @@ export default [
             // Item 4 — a WARNING for the same reason: the parent's layout may come from a
             // class this file cannot see, so the rule lists candidates only.
             "local/no-stranded-flex-child": "warn",
+
+            // Item 29 — a WARNING: three claims on one name in three mutually exclusive
+            // branches are correct (`components/section` does exactly that), and only a
+            // person can tell that apart from the R5 bug where they were siblings.
+            "local/no-duplicate-put-into": "warn",
 
             // Item 13 — a WARNING: the rule sees a file, not the diff. Whether an
             // undocumented export was created here or merely brushed past, only the
