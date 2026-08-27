@@ -1,0 +1,67 @@
+@use "../../_tokens" as *;
+
+// Catalog Table Actions — DS "Table Actions" (node 318:2219, inside the Table 138:344;
+// read again in place on the Devices screen 653:2151). A kind-3 component composed out
+// of already-themed cx widgets — see index.tsx / model.ts.
+//
+// Almost nothing about the CONTROLS is set here on purpose. The search box is a cx
+// TextField and the three buttons are cx Buttons on mod="subtle", so their fills,
+// padding, corners, hover tint and focus ring come from theme/maps/input.scss and
+// theme/maps/button.scss, already reconciled to the DS. An icon-only cx Button already
+// measures the DS's 34 × 34 off those tokens (1px border + 8px padding + the 16px glyph +
+// 8px + 1px), so there is no size rule for the buttons.
+//
+// The strip has no fill, border or shadow of its own in the node — it inherits whatever
+// surface the table sits on — so it takes no place on the surface / elevation ladder.
+.tableactions {
+    display: flex;
+    align-items: center;
+
+    // DS space/15 (6px) between the parts. Because the parts that are switched off are
+    // not rendered at all, the gap disappears with them — no rule needed for that.
+    gap: $space-15;
+
+    // DS space/10 (4px) UNDER the controls: the node is a 38px row of 34px controls, and
+    // the extra 4 is padding on the strip, not a margin on the table below it.
+    padding-bottom: $space-10;
+
+    // The node marks every control "do not shrink", so the strip keeps its shape in a
+    // narrow container instead of squeezing the search box. This also covers whatever a
+    // page drops into the middle; a page that wants a stretching item there can say so on
+    // the item itself.
+    > * {
+        flex: none;
+    }
+
+    // Search box — the node fixes it at 260px wide. There is no width token in the DS to
+    // spend here, so it is the one literal length in this file, written in rem the way
+    // the app frame writes its 300px sidebar (16.25rem = 260px at the 16px root).
+    &_search {
+        width: 16.25rem; // DS 260
+    }
+
+    // ...and rounds it much harder than every other field in the app: radius/md (16) on a
+    // 34px-tall box reads as a lozenge, where the app-wide field radius is radius/sm (10).
+    // That is the node's own value (get_variable_defs on 1693:4903 reports radius/md and
+    // no radius/sm), so it is set here, scoped to this strip, rather than in the shared
+    // input map where it would re-round every field in the app. cx draws the field's box
+    // on the <input> itself, and only the map's `default` sets a radius, so this one
+    // declaration covers hover, focus and disabled too.
+    &_search .cxe-textfield-input {
+        border-radius: $radius-md;
+    }
+
+    // The two right-hand buttons stay hard right. The DS gets that from its middle box,
+    // which stretches to fill whatever is left; here the middle is a blank spot that
+    // renders nothing when a page fills nothing in, so there is no stretching box to do
+    // it. An automatic left margin on the FIRST of the two does the same job and keeps
+    // doing it when one or both of them is switched off — the second one resets to the
+    // row's normal 6px gap so the pair stays together.
+    &_right {
+        margin-left: auto;
+    }
+
+    &_right + &_right {
+        margin-left: 0;
+    }
+}

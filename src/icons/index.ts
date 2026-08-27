@@ -108,3 +108,13 @@ import "./compass";
 // `components/notifications-dropdown/model.ts`). No cx widget renders `settings`
 // internally, so registering it has no app-wide side effect.
 import "./settings";
+// `filter` / `refresh-cw` / `columns` are NEW names (cx ships none of the three), real
+// DS icons on the Icons page `41:68` ("Filter" `43:3013` / "Refresh cw" `43:3193` /
+// "Columns" `43:2929`), so these register rather than override — the three icon-only
+// buttons on the table action bar (`318:2219`). `columns` is a DIFFERENT glyph from the
+// already-registered `sidebar`: the divider sits in the middle, not a third of the way
+// in. No cx widget renders any of the three internally, so registering them has no
+// app-wide side effect.
+import "./filter";
+import "./refresh-cw";
+import "./columns";
