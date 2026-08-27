@@ -1,0 +1,53 @@
+@use "../../_tokens" as *;
+
+// Catalog Table Footer — DS "Table Footer" (node 318:2236, inside the Table 138:344;
+// read again in place on the Devices screen 653:2151). An assembly of two components
+// that already exist — see index.tsx / model.ts.
+//
+// Almost nothing is set here on purpose. The page numbers are the catalog Pagination,
+// which carries its own whole style surface; the picker is a cx LookupField, so its
+// fill, border, corners, padding, chevron, hover shadow and focus border all come from
+// theme/maps/input.scss + theme/maps/lookupfield.scss, already reconciled to the DS.
+// That leaves this file with the strip's own box and one width.
+//
+// The strip has no fill and no shadow of its own — it inherits whatever surface the
+// table sits on — so it takes no place on the surface / elevation ladder. It does draw
+// one thing: a hairline along its TOP edge, which is what separates it from the last row
+// of the table.
+.tablefooter {
+    display: flex;
+    align-items: center;
+
+    // The line under the table body. Read off get_design_context on the node
+    // (`border-t` + `global/border`) — a plain screenshot at the node's own size does
+    // not show a 1px line clearly enough to be sure, and the token list alone never says
+    // which side a border binds to.
+    border-top: $border-base solid $color-global-border;
+
+    // The node draws 10px between the two halves, which is off the DS spacing scale
+    // (…4, 6, 8, 12…) and cannot be written here as itself: a raw px is not allowed and
+    // 10px is 0.625rem, more decimals than a length may carry. Written as 8, matching the
+    // strip's own inset, and the 2px difference is going to the designer. Because a half
+    // that is switched off is not rendered at all, the gap disappears with it — no rule
+    // needed for that.
+    gap: $space-20;
+
+    // The node's insets: 8px down from the table above, 8px in from each side, and
+    // nothing below — the 34px controls plus the 8 above them are exactly the node's 42px
+    // height, so the strip needs no height of its own.
+    padding: $space-20 $space-20 0;
+
+    // Neither half shrinks: a narrow table scrolls rather than squeezing the page
+    // numbers into each other or the picker into a sliver.
+    > * {
+        flex: none;
+    }
+
+    // The picker — the node fixes it at 72px wide, where cx's own field default is much
+    // wider. There is no width token in the DS to spend here, so it is the one literal
+    // length in this file, written in rem the way the search box in the strip above the
+    // table writes its 260px (4.5rem = 72px at the 16px root).
+    &_size {
+        width: 4.5rem; // DS 72
+    }
+}

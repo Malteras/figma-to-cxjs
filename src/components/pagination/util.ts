@@ -1,4 +1,26 @@
+import { getSelector, View } from "cx/data";
+import { NumberProp } from "cx/ui";
+
 import { PageItem } from "./model";
+
+/**
+ * Reads the pager's total page count out of whatever form it was passed in — a plain
+ * number, a store accessor, or a computed selector — at the moment a click handler runs.
+ *
+ * Handlers can't use a binding directly: they run against the live store, not against a
+ * render pass, so the value has to be pulled out by hand. cx's own `getSelector` turns
+ * all three forms into one read function, and `getData()` hands it the whole store to
+ * read from. An empty or nonsense total is read as one page, so the arrows still clamp
+ * sanely before any records have loaded.
+ */
+export function readPageCount(store: View, pageCount: NumberProp): number {
+    return clampPageCount(getSelector(pageCount)(store.getData()));
+}
+
+/** A total of nothing is still one page — the page you are looking at. */
+export function clampPageCount(total: unknown): number {
+    return Math.max(1, Number(total) || 1);
+}
 
 /**
  * Pure page-list builder: given the current `page` and `pageCount`, returns the
