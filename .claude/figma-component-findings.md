@@ -36,7 +36,7 @@ mapping doc, not in this file.
 - `Tag`
 - `Avatar`
 - `Status Icon`
-- `Table`
+- `Table` (core flat grid) and `Table Actions` (the strip above it)
 - `Wizard`
 - `Timeline`
 - `Aside Nav` (and `Link`, plus the catalog shell's own aside nav)
@@ -2187,6 +2187,82 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   remaining `src/` TS errors are all pre-existing in other entries). **Live visual QA
   pending** (no-self-browser-verify — user to verify the tints, sort chevron, separator,
   36px rows, selection, and dark mode against the Example).
+
+### Telco `Table Actions` (`318:2219`, inside `Table` `138:344`; in place on Devices `653:2151`) — the strip above the body
+
+- **Kind-3 (a catalog component), composed, not hand-rolled.** cx ships no toolbar widget
+  (checked `cx/src/widgets` and `cx/src/widgets/nav` 2026-08-27 — there is no `Toolbar`),
+  so the no-rebuild guard is satisfied. Built as `createFunctionalComponent` over a cx
+  `TextField` and three cx `Button`s on `mod="subtle"` (the DS "Subtle" look already
+  reconciled in `theme/maps/button.scss`). Split out of the Devices list (#33) as issue
+  #100 — this strip was one of the explicit later passes named when the `Table` scope was
+  cut to the core flat grid (see the `Table` entry above).
+- **Geometry, straight off the node.** Root: `flex`, `items-center`, gap `space/15` (6),
+  **`padding-bottom: space/10` (4)** — that 4 is what makes the DS's "38px row" out of
+  34px controls; it belongs to the strip, not to the table under it. Parts left → right:
+  search `1693:4903` (260 × 34, fixed), filter button `1693:5150` (34 × 34), free slot
+  `318:2220` (`flex: 1 0 0`), refresh button `318:2223` (34 × 34), config button `449:770`
+  (34 × 34). Every part is marked `shrink-0`.
+- **The 34 × 34 icon buttons need NO size CSS.** An icon-only cx `Button` already measures
+  exactly that off the DS button tokens: `.cxs-icon.cxs-empty` pads 8px on all four sides,
+  the baseline span is `--cx-button-line-height` (16) wide, plus the 1px border →
+  1+8+16+8+1 both ways. Verified in compiled CSS.
+- **The search box is rounded HARDER than every other field in the app.**
+  `get_variable_defs` on `1693:4903` reports `radius/md` (16) and no `radius/sm` — on a
+  34px box that reads as a lozenge, where the shared field map pins `radius/sm` (10).
+  Scoped to this strip (`.tableactions_search .cxe-textfield-input`) rather than changed
+  in `theme/maps/input.scss`, which would re-round every field in the app. cx draws the
+  field box on the `<input>` and only the map's `default` carries a radius, so one
+  declaration covers hover/focus/disabled too.
+- **The filter button's fill is a STATE, not its look** (P1 — the isolated node misleads).
+  In `318:2219` it carries `strong/background-active` while refresh and config are
+  transparent. The same button is flat in the Table variant `Filter Form=Hiden`
+  (`207:700`), and on Devices (`653:2151`) it is filled exactly while the filter panel
+  hangs open under it. So resting = plain Subtle; the fill is reached through the
+  `filterOpen` prop → cx's `pressed` state, whose fill the button map already maps to
+  `strong/background-active`. (Verified compiled:
+  `.cxb-button.cxm-subtle:active,.cxb-button.cxm-subtle.cxs-pressed{background-color:var(--color-strong-background-active);border-color:#0000}`.)
+- **Three new DS icons registered** (cx ships none of the three; Icons page `41:68`):
+  `filter` → "Filter" `43:3013`, `refresh-cw` → "Refresh cw" `43:3193` (NOT the
+  single-arrow "Rotate cw" `43:3201` — the drawn glyph has two arrow heads),
+  `columns` → "Columns" `43:2929`. `columns` is a DIFFERENT glyph from the already
+  registered `sidebar` (`43:3231`): the divider sits in the middle, not a third of the way
+  in. All three exports already sit on the 16 grid, so none is re-based — unlike the
+  earlier per-node exports, which came out tight-cropped.
+- **The free middle is a named blank spot, written with NO wrapper.** A
+  `ContentPlaceholder` labelled `tableActionsContent`; a page tags a piece with
+  `putInto={tableActionsContent}` and it lands there. No wrapper div, so a page that fills
+  nothing produces no element — no height and no gap, which is the whole reason the middle
+  is a blank spot and not a prop that takes markup (R2/R3 in
+  `components-in-context.md`). That leaves nothing stretching to push the last two buttons
+  right, so `index.scss` does it with `margin-left: auto` on whichever of the two renders
+  first (`&_right { margin-left: auto } &_right + &_right { margin-left: 0 }`) — it keeps
+  working when either is switched off.
+- **§6 audit — nothing new to strip.** Both underlying widgets were already reconciled, so
+  no `theme/maps/` or `theme/overrides/` file was added. Swept the compiled CSS per state
+  and per mod: `.cxb-button.cxm-subtle` ships default / hover / focus / active+pressed /
+  disabled, every one with `border-color:#0000` (never the semi-transparent fill colour),
+  and the base `.cxb-button:active,.cxb-button.cxs-pressed` already carries `top:0` so the
+  press dip the DS never draws stays nulled. cx's `showClear` defaults to **false** in
+  v26, so the clear ✕ the DS search box does not draw needs no strip either.
+- **States (P6).** All four controls ship default + hover + focus from the themed widgets:
+  the search box takes the DS Input states (fill + shadow on hover, teal border on focus,
+  both real DS values), the buttons take DS Subtle hover/press. **Focus on the buttons is
+  cx's ring** (`--cx-theme-focus-box-shadow`) because the DS Button set still defines no
+  focus state — the same OPEN flag to Marko Sikirica that Button/Accordion/List already
+  carry, inherited rather than new.
+- **🛑 Two things flagged for whoever builds Devices (#33):**
+  - The ticket says Devices switches the panel-toggle OFF, but frame `653:2151` **draws
+    it** — both the refresh and the columns button sit at the right end. The render is
+    truth; confirm the arrangement before building the list.
+  - The search box's text starts ~2px right of the DS (cx reserves
+    `padding-y + icon + padding-y` = 32 where the DS lays out 30). That is the SHARED
+    field-tool geometry, not this strip's — the left icon itself lands on the DS's 9px.
+    Left alone deliberately: forking it would put this one field 2px out of line with
+    every other field in the app.
+- **Build clean** (`vite build`, exit 0, 444 modules incl. the three new icons);
+  `npm run check` reports 23 rules run, nothing fired. **Live visual QA pending**
+  (no-self-browser-verify).
 
 ### Telco `Wizard` (`1789:8595` section → container `1809:8616` `Orientation=Horizontal` over `Wizard Step` `1808:8604`/`1789:8601`/`1789:8599`, `State = Previous | Current | Next`)
 
