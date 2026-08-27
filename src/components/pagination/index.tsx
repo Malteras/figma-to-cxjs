@@ -1,8 +1,9 @@
+import { getSelector } from "cx/data";
 import { computable, createFunctionalComponent, expr, Repeater } from "cx/ui";
 import { Icon } from "cx/widgets";
 
 import { PaginationProps } from "./model";
-import { buildPages } from "./util";
+import { buildPages, clampPageCount, readPageCount } from "./util";
 
 /**
  * Catalog **Pagination** — the Telco DS "Pagination" (node `675:1416`). A custom
@@ -15,9 +16,11 @@ import { buildPages } from "./util";
  *   on page 1, next on the last page): the `disabled` state sets
  *   `pointer-events:none` + `tabIndex -1`, which blocks the click/Enter path; the
  *   handlers also clamp explicitly (`p > 1` / `p < pageCount`).
- * - **Page numbers + ellipses** come from a `Repeater` over a reactive
- *   `expr(page, …)` list — only `page` is tracked (reactive); `pageCount` /
- *   `siblingCount` are closed over. Each record is either a `page` (clickable,
+ * - **Page numbers + ellipses** come from a `Repeater` over a reactive list computed
+ *   from `page` **and `pageCount`** — both are tracked, so a total that changes while
+ *   the pager is on screen (the Table Footer's page-size picker does exactly that)
+ *   redraws the row; only `siblingCount` is closed over. Each record is either a
+ *   `page` (clickable,
  *   `aria-current="page"` when active) or a `gap` (a non-interactive `…`); the two
  *   are sibling nodes toggled by `visible` off `$item.kind`.
  * - Clicking a page writes it straight back to the borrowed `page` accessor
@@ -57,13 +60,16 @@ export const Pagination = createFunctionalComponent(
                 <Icon class="pagination_icon size-4" name="chevrons-left" />
             </div>
 
-            {/* Page numbers + ellipses — a reactive list computed from `page`.
-                Uses `computable` (a memoizable selector), NOT `expr`: the Repeater's
-                `records` adapter memoizes its source, and a plain `expr` selector has
-                no `.memoize` — passing one crashes on the first record change. */}
+            {/* Page numbers + ellipses — a reactive list computed from `page` and the
+                total. Uses `computable` (a memoizable selector), NOT `expr`: the
+                Repeater's `records` adapter memoizes its source, and a plain `expr`
+                selector has no `.memoize` — passing one crashes on the first record
+                change. `expr` also cannot take the total at all: `pageCount` may be a
+                plain number and `expr` only accepts real bindings, so it is normalised
+                by cx's `getSelector`, which `computable` takes as a function input. */}
             <Repeater
-                records={computable(page, (p) =>
-                    buildPages(p, pageCount, siblingCount),
+                records={computable(page, getSelector(pageCount), (p, total) =>
+                    buildPages(p, clampPageCount(total), siblingCount),
                 )}
                 recordAlias="$item"
                 keyField="id"
@@ -104,23 +110,34 @@ export const Pagination = createFunctionalComponent(
             <div
                 class={{
                     pagination_page: true,
-                    disabled: expr(page, (p) => (p || 1) >= pageCount),
+                    disabled: computable(
+                        page,
+                        getSelector(pageCount),
+                        (p, total) => (p || 1) >= clampPageCount(total),
+                    ),
                 }}
                 role="button"
-                tabIndex={expr(page, (p) => ((p || 1) >= pageCount ? -1 : 0))}
+                tabIndex={computable(page, getSelector(pageCount), (p, total) =>
+                    (p || 1) >= clampPageCount(total) ? -1 : 0,
+                )}
                 aria-label="Next page"
-                aria-disabled={expr(page, (p) =>
-                    (p || 1) >= pageCount ? "true" : "false",
+                aria-disabled={computable(
+                    page,
+                    getSelector(pageCount),
+                    (p, total) =>
+                        (p || 1) >= clampPageCount(total) ? "true" : "false",
                 )}
                 onClick={(_e, { store }) => {
                     const p = store.get(page) || 1;
-                    if (p < pageCount) store.set(page, p + 1);
+                    if (p < readPageCount(store, pageCount)) store.set(page, p + 1);
                 }}
                 onKeyDown={(e, { store }) => {
                     if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
                         const p = store.get(page) || 1;
-                        if (p < pageCount) store.set(page, p + 1);
+                        if (p < readPageCount(store, pageCount)) {
+                            store.set(page, p + 1);
+                        }
                     }
                 }}
             >

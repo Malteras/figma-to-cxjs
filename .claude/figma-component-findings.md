@@ -36,7 +36,7 @@ mapping doc, not in this file.
 - `Tag`
 - `Avatar`
 - `Status Icon`
-- `Table` (core flat grid) and `Table Actions` (the strip above it)
+- `Table` (core flat grid), `Table Actions` (the strip above it) and `Table Footer` (the strip under it)
 - `Wizard`
 - `Timeline`
 - `Aside Nav` (and `Link`, plus the catalog shell's own aside nav)
@@ -1654,6 +1654,15 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   a11y-neutral default (`strong/background-hover`, the List/Accordion tint) and
   flagged to Marko Sikirica. Focus IS specced (teal ring) → no focus flag; disabled
   IS specced (background-alt, per the user's page-1 correction) → no disabled flag.
+- **🛑 AMENDED 2026-08-27 (#101): `pageCount` is no longer a plain `number`.** It was a
+  literal closed over in the render computation, which meant the total could never change
+  after the pager was written — the R6 failure in `components-in-context.md`, hit for real
+  by the `Table Footer`, whose page-size picker changes how many pages there are while the
+  pager is on screen. Now cx's `NumberProp`, resolved through cx's own `getSelector`, so a
+  literal (`pageCount={12}`, still used in this showcase) and a `computable` both work. Two
+  reads moved from `expr` to `computable` as a consequence: `expr` accepts only real
+  bindings, and a number normalised by `getSelector` is a function. See the `Table Footer`
+  entry.
 - **Build green; live visual QA pending** (no-self-browser-verify — user to verify).
 
 ### Telco `Tooltip` (`420:1101` "Tooltips" page → set `420:1102`)
@@ -2105,7 +2114,10 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   (Pagination + page-size Select), and Filter Form variants (Hidden / In Dropdown /
   Aside), plus a Filter Tags row. **Scope decided with the user: CORE FLAT GRID only**
   (columns, sortable headers, selectable rows, cell density). Toolbar / footer /
-  scrollbar / tree mode / filter forms are explicit later passes.
+  scrollbar / tree mode / filter forms are explicit later passes. **Two of those have
+  since landed** — the toolbar as `Table Actions` (#100) and the footer as `Table Footer`
+  (#101), both with their own entries below; the scrollbar, tree mode and filter forms
+  (#102) are still open.
 - **Sub-components drilled per-variant** (§1): Table Header Cell `1670:3642`
   (State Default/Hover/Active/Focus × Sortable T/F), Table Row `139:444`
   (State Default/Hover/Active × Selectable T/F + an "Item" card row), Table Cell
@@ -2263,6 +2275,133 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
 - **Build clean** (`vite build`, exit 0, 444 modules incl. the three new icons);
   `npm run check` reports 23 rules run, nothing fired. **Live visual QA pending**
   (no-self-browser-verify).
+
+### Telco `Table Footer` (`318:2236`, inside `Table` `138:344`; in place on Devices `653:2151`) — the strip under the body
+
+- **Kind-3 (a catalog component), but almost pure assembly.** Both halves already existed,
+  so nothing new was built: the page numbers are the catalog `Pagination`
+  (`src/components/pagination`, the same component the DS instance `847:2274` is an
+  instance of) and the picker is a cx `LookupField`. Split out of the Devices list (#33) as
+  issue #101 — the footer was one of the explicit later passes named when the `Table` scope
+  was cut to the core flat grid (see the `Table` entry above).
+- **🛑 The ticket said cx `Select`; it is a `LookupField` — re-confirmed with the user
+  2026-08-27 (AskUserQuestion).** The DS "Select Field" was already mapped onto
+  `LookupField` (see that entry) because cx's `Select` renders a native `<select>` whose
+  open list the browser draws and nothing can style. #101's acceptance criterion names
+  `Select` literally; it was written before that logbook entry was checked. The logbook
+  decision stands, and the criterion is answered as a deliberate deviation rather than met.
+- **Geometry, straight off the node.** Root: `flex`, `items-center`, `padding: 8px 8px 0`
+  — 8 down from the top and 8 in from each side, **nothing below**: the 34px controls plus
+  the 8 above them are exactly the node's 42px height, so the strip needs no height rule.
+  Parts: pagination `847:2274` at x=8 (250 × 34) and the picker `1726:3004` at x=268
+  (72 × 34).
+- **🛑 CHECKLIST ITEM 30 CAUGHT TWO THINGS `get_metadata` + a screenshot MISSED.** The
+  first pass read positions and sizes off `get_metadata`, values off `get_variable_defs`
+  and the look off `get_screenshot`, and concluded "no border, padding 8/0/0/8".
+  `get_design_context` on the same node says otherwise: the strip has **`border-top: 1px
+  solid global/border`** — the line under the table body, which no value bag can reveal
+  because a token never says which side it binds to — and its padding is **`pt-8 px-8`**,
+  8 on the right as well as the left. Both were wrong until that call was made. This is
+  P9/P11 in `figma-migration-pitfalls.md` happening again; the render at the node's own
+  42px height is simply too small to show a 1px line.
+- **The pagination instance's 250 is content, not a frame.** 7 slots × 34 + 6 gaps × 2 =
+  250 exactly, so the pager is content-sized here as it is in the catalog — nothing
+  reserves a 250px box.
+- **⚠️ The 10px between the two halves is OFF the DS spacing scale** (the scale runs …4, 6,
+  8, 12 — there is no 10), and it is **deliberate, not accidental placement**:
+  `get_design_context` shows the auto-layout gap as a raw `gap-[10px]` with no variable
+  behind it, where every other length on the node resolves to a token. It also cannot be
+  written under this repo's own rules — a raw px is disallowed and 10px is `0.625rem`,
+  three decimals. Written as `space/20` (8), matching the strip's own inset, and **the 2px
+  difference goes to the designer** (css-conventions: round an off-grid value and report
+  it).
+- **The picker needs ONE declaration: `width: 4.5rem` (DS 72).** Everything else arrives
+  from the shared field map — `get_variable_defs` on the footer returns
+  `cx-input/background-color` #02020300, `global/border`, `cx-input/border-width` 1,
+  `radius/sm` 10, `cx-input/font-size` 13 / `line-height` 16 / `font/weight/regular`, all
+  of them already reconciled in `theme/maps/input.scss` + `theme/maps/lookupfield.scss`. The
+  node's own padding math confirms it: value text lands at border(1) + 4 + 4 = 9px, which
+  is the 8px `inputPaddingX` + 1px border the shared map already produces.
+- **No type-to-filter box, without asking for one.** cx shows the lookup's search field
+  only from `minOptionsForSearchField` (7) options up; four sizes are offered, so the DS's
+  plain menu is what renders. `hideSearchField` was deliberately NOT set — it would be a
+  prop written at its own default. `hideClear` IS set: the DS render shows the chevron and
+  the ✕ layer is `hidden` in the node.
+- **🛑 `Pagination.pageCount` had to stop being a plain `number` — the R6 failure, hit for
+  real.** It was a literal closed over in the render computation, so the total could never
+  change after the pager was written. The footer changes it live (a bigger page size means
+  fewer pages), which a literal cannot express. Widened to cx's `NumberProp` and resolved
+  through cx's own `getSelector`, so `pageCount={12}` in the Pagination showcase still
+  works unchanged while the footer passes a `computable`. Two of the pager's reads had to
+  move from `expr` to `computable`: `expr` only accepts real bindings, and a plain number
+  normalised by `getSelector` is a function — which `computable` takes and `expr` does not.
+- **Changing the page size moves the page, in the SAME write.** The picker's `value` is
+  `{ ...bind(pageSize, defaultPageSize), set }` — a real binding carrying its own setter,
+  which writes the new size and `page = 1` together, so there is no frame in which the page
+  number points past the end of the table. Going back to page 1 (rather than clamping to
+  the new last page) is the deliberate choice — after changing how much you see per page,
+  the record you were looking at has moved anyway. The node says nothing about this.
+- **🛑 A `{get, set}` PAIR ON A `LookupField` `value` SILENTLY BREAKS IT — the first build
+  shipped this, and the user caught it.** `LookupField.init()` derives the option-key
+  bindings from `value.bind` (`LookupField.tsx:386-394`): no `bind` path, no bindings. Two
+  consequences, both silent — the widget renders, typechecks and builds:
+  1. `keyBindings` is `[]`, so `selectedKeys` is `[[]]`, and the selection delegate's
+     `areKeysEqual([], optionKey)` is **vacuously true for every option** — all four rows
+     drew with the DS selected fill, which read as "a grey rounded panel".
+  2. The single-select write path (`select()`, `LookupField.tsx:1303-1308`) iterates the
+     same empty `bindings`, so **picking a size wrote nothing at all**. Confirmed live:
+     clicking `25` left the closed box on `10` and the grid on 10 rows.
+  **The lesson is the reporting one, not the cx one.** Both acceptance criteria about the
+  picker were reported as met on the strength of `npm run check` + `vite build` + unit
+  tests over the pure arithmetic. All three passed while the control was dead: the checks
+  covered the parts that had no bug. A widget wired through a store needs the live click,
+  and the pure-function tests do not stand in for it.
+- **The fix keeps both behaviours.** `bind(pageSize, defaultPageSize)` gives cx the path it
+  needs (so exactly one option is selected and the write lands) and carries the default for
+  the window before a screen seeds its slot; the `set` on the same config is what cx calls
+  in place of its own store write, so the size and the page still move together. Verified
+  live: only the current size is marked; page 4 of 4 at ten a page → pick `100` → page 1
+  with all 37 records and the box reading `100`; → pick `25` → page 1 with 25 records.
+- **Neither number in the frame is real, and neither is reproduced.** The frame draws 12
+  pages over a two-row body and a picker reading `100`; both cannot be true. The count is
+  computed from the record total, and the default size is 10 (`DEFAULT_PAGE_SIZE`, what #33
+  assumes). The 10/25/50/100 list is an assumption too — the DS draws the closed picker
+  only, so the contents of the open list are nowhere in the file.
+- **The slicing lives with the footer, not in each screen.** `slicePage()` in
+  `table-footer/util.ts` cuts a screen's records to the visible page and clamps a stale
+  page to the last one that has records. The footer never sees the records — only how many
+  there are — but every screen needs the same arithmetic, and re-deriving it per screen is
+  how the end of the list gets off by one. First unit tests under `src/`
+  (`table-footer/util.test.ts`, 8 cases) cover exactly that.
+- **§6 audit — nothing new to strip, no theme file added.** Both halves were already
+  reconciled: the pager is kind-3 with its own complete surface (`pagination/index.scss`),
+  and the picker inherits the shared std-field map whose per-state and per-mod sweep was
+  done in the `Select Field` entry (transparent fill, `border-color` never a
+  semi-transparent tint, focus fill #fafafa, translucent blurred overlay).
+- **States (P6).** Both halves ship default + hover + focus. The pager carries the DS
+  current-page fill, the `strong/background-alt` disabled arrow, an a11y-neutral
+  `strong/background-hover` tint and the DS teal focus ring; the picker takes the shared DS
+  field states. The DS Pagination node defines no hover — that flag to Marko Sikirica is
+  **already open** from the Pagination migration and is inherited here, not new.
+- **The picker's accessible name is a hidden label, not `aria-label`.** cx hardwires
+  `aria-labelledby={id + "-label"}` on the lookup's focusable div and forwards no
+  `aria-label`, so the name has to come from the widget's own `label`. Rendered with
+  `labelClass="sr-only"`, which is also faithful: the DS switches its own Label layer off.
+- **⚠️ NEW flag — the DS Select Field draws a hairline between the value and the chevron,
+  and the app does not render it.** A zero-width `Vector 4` layer, 16px tall, `space/20` (8)
+  either side of it — in this instance (`I1726:3004;4820:10728`) **and in the master**
+  `224:1162` (x=226). `get_design_context` emits it as a real stroked SVG, so it is
+  **visible, not strokeless art** — it was simply missed when the `Select Field` was mapped,
+  and that entry never mentions it. Left unpatched **on purpose**: it belongs to the shared
+  field, so drawing it would add a divider to every select in the app, which is a change to
+  other screens and not this ticket's call. Consequence to know: the picker here will look
+  right except for that missing line.
+- **Build clean** (`vite build`, exit 0); `npm run check` reports 23 rules run, nothing
+  fired; the 8 new util tests pass. **Live QA done by the user, who found the dead picker
+  above**; the fix was then verified live in the browser at the user's direction. The
+  border, padding and gap were read back off the rendered strip (`1px solid rgb(228,228,231)`
+  top, `8px 8px 0`, `8px` gap, 43px tall) and the grid draws no bottom border, so the
+  footer's line is the only one — no doubled rule. **Dark mode not yet checked.**
 
 ### Telco `Wizard` (`1789:8595` section → container `1809:8616` `Orientation=Horizontal` over `Wizard Step` `1808:8604`/`1789:8601`/`1789:8599`, `State = Previous | Current | Next`)
 
