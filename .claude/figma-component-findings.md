@@ -36,7 +36,7 @@ mapping doc, not in this file.
 - `Tag`
 - `Avatar`
 - `Status Icon`
-- `Table` (core flat grid), `Table Actions` (the strip above it) and `Table Footer` (the strip under it)
+- `Table` (core flat grid), `Table Actions` (the strip above it), `Table Footer` (the strip under it) and `Table Filter Panel` (the panel that drops from the filter button)
 - `Wizard`
 - `Timeline`
 - `Aside Nav` (and `Link`, plus the catalog shell's own aside nav)
@@ -2115,9 +2115,10 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   Aside), plus a Filter Tags row. **Scope decided with the user: CORE FLAT GRID only**
   (columns, sortable headers, selectable rows, cell density). Toolbar / footer /
   scrollbar / tree mode / filter forms are explicit later passes. **Two of those have
-  since landed** — the toolbar as `Table Actions` (#100) and the footer as `Table Footer`
-  (#101), both with their own entries below; the scrollbar, tree mode and filter forms
-  (#102) are still open.
+  since landed** — the toolbar as `Table Actions` (#100), the footer as `Table Footer`
+  (#101) and the filter form's DROPDOWN shape as `Table Filter Panel` (#102), all three with
+  their own entries below; the scrollbar, tree mode, the filter form's ASIDE shape and the
+  `Filter Tags` chip row are still open.
 - **Sub-components drilled per-variant** (§1): Table Header Cell `1670:3642`
   (State Default/Hover/Active/Focus × Sortable T/F), Table Row `139:444`
   (State Default/Hover/Active × Selectable T/F + an "Item" card row), Table Cell
@@ -2402,6 +2403,139 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   border, padding and gap were read back off the rendered strip (`1px solid rgb(228,228,231)`
   top, `8px 8px 0`, `8px` gap, 43px tall) and the grid draws no bottom border, so the
   footer's line is the only one — no doubled rule. **Dark mode not yet checked.**
+
+### Telco `Table Filter Panel` (DS "Table Dropdown" `684:1041` → "Table Filter Form" `684:1071`, inside `Table` `138:344`; in place on Devices `653:2151`) — the panel that drops from the filter button
+
+- **Kind-3 (a catalog component) sitting on the cx `Dropdown`.** cx ships no filter-form
+  widget, so the panel is a `createFunctionalComponent` — but it is NOT a hand-rolled
+  floating box: the panel itself is a cx `Dropdown` (`cx/src/widgets/overlay`), so where it
+  hangs, the click-away, the overlay layer and the Escape key are all the widget's. Split out
+  of the Devices list (#33) as issue #102 — the filter forms were one of the explicit later
+  passes named when the `Table` scope was cut to the core flat grid.
+- **Almost no CSS, because the surface was already reconciled.** The DS panel is the generic
+  DS Dropdown surface, mapped app-wide when the `Dropdown` landed — the translucent frosted
+  `overlay/background` fill, the 14px backdrop blur, the `elevation/50` drop shadow, the 1px
+  `elevation/highlight` inner ring and `radius/md` 16 corners all arrive from
+  `theme/maps/dropdown.scss` + `theme/overrides/dropdown.scss`. The component's own
+  `index.scss` adds only what the DS says about THIS panel: the 300 width, `space/30` 12
+  padding, the header's `space/20` 8 left inset, the actions' `space/10` 4 gap, and the
+  footer's `space/70` 32 top padding with `space/20` 8 between the two buttons.
+- **What the node draws** (read 2026-08-27, `get_metadata` + `get_design_context` +
+  `get_variable_defs` on `684:1041`):
+
+  | part | node | value |
+  |---|---|---|
+  | panel | `684:1041` | 300 wide, `space/30` 12 pad, `radius/md` 16, `overlay/background` + `elevation/50` |
+  | header | `684:1072` | 34 tall, `padding-left: space/20` 8, heading left / buttons right |
+  | heading | `684:1073` | "Filters", `text/label/sm` — 13/400/16 in `global/text` |
+  | actions | `684:1074` | `space/10` 4 gap, two 34 × 34 icon buttons |
+  | expand | `1852:2729` | DS "Maximize" `43:3101`, Subtle button |
+  | close | `684:1076` | DS "X" `43:3355`, Subtle button |
+  | fields | `685:2623` | an empty 276-wide slot — a named hole |
+  | footer | `684:1078` | `padding-top: space/70` 32, `gap: space/20` 8 |
+  | Clear | `1789:6985` | `cx-button/background-color` + `cx/button/box-shadow` = DS Neutral = cx's BASE button, no mod |
+  | Apply | `684:1080` | `accent/background` + `global/text-inverse` = DS Primary = `mod="primary"` |
+
+- **The two footer buttons are NOT 134 wide.** Both are marked "fill the space" on the node;
+  134 is what that comes to inside 276 with 8 between them. Written as `flex: 1`, so the pair
+  still splits evenly at any panel width.
+- **`matchWidth={false}` is load-bearing.** cx defaults `Dropdown.matchWidth` to **true**
+  (`DropdownBase.prototype.matchWidth = true`), which would stretch the panel across the full
+  width of the action bar instead of the node's 300.
+- **The anchor needed a new resolver.** The node hangs the panel off the action-bar STRIP
+  (x = 0 relative to the table, y = 42 = the 38 strip + its 4 padding), not off the filter
+  button — so `placement="down-left"` with no offset. But the panel is written as a SIBLING of
+  the strip, so the `beaconEl.closest(…)` every other dropdown in this app uses can never
+  reach it. `anchorOf` in `util.ts` walks outwards and at every level looks **backwards
+  first** — the things written before the panel, nearest first, then the level itself, then out
+  one more. The rule is "the strip most recently written above this panel", which is what
+  someone reading the markup top to bottom would say.
+  - **The first pass got this wrong and a fresh review caught it.** It climbed the ancestors
+    and searched each one DOWNWARDS: fine for one table, silently wrong for two, because the
+    first ancestor holding both strips is the whole screen and searching it downwards returns
+    whichever strip comes first in the markup — so the second table's panel hung off the first
+    table's bar, with no error and nothing on screen to say so. The showcase's shape happened
+    to hide it. `anchorOf` moved out of `index.tsx` into `util.ts` to be testable, and its six
+    cases (`util.test.ts`) include two tables on one screen and a strip written AFTER the
+    panel. The DOM in those tests is a ~25-line stand-in — this repo's test environment has no
+    jsdom, and adding one to check a short walk would weigh more than the thing it tests.
+- **The fields are a named hole, not a prop.** `ContentPlaceholder name={tableFilterFields}`,
+  no wrapper. Every screen filters on its own columns, so a panel shipping its own fields
+  would be a panel exactly one screen could use. Devices (#33) will fill it with four — Device
+  Name and MGM IP as text boxes, Location and State as pickers, which is what the showcase
+  demos use.
+- **Two store slots, not one — settled with the user 2026-08-27.** The node draws an Apply
+  button, which can only mean the table does not re-filter as you type. So the fields write
+  into `draft`, the table reads `filter`, and Apply is the only thing that moves one into the
+  other. **Clear empties the boxes and stops there** — it does NOT drop the table's filter;
+  that still takes an Apply. One rule with no exceptions, chosen over a Clear that also
+  applies, because that would contradict what the panel just taught the user.
+- **What Apply hands over is the fields somebody ACTUALLY filled in** — `filledIn` in
+  `util.ts`, the one part of this panel that could be wrong without anyone seeing it and so
+  the only part with tests (`util.test.ts`, 8 cases). A box typed in and emptied again leaves
+  an empty string and a picker opened and closed leaves `null`; handed over as-is, the table
+  starts hunting for rows whose name is nothing at all. Dropped: empty and whitespace-only
+  text, `null`/`undefined`, and an empty array. **Kept: `0` and `false`** — answers a person
+  gave, and the trap, because code that tests a value the lazy way throws both away. Text
+  comes out trimmed.
+  - **A multi-picker follows the same rule entry by entry** — the blanks come out of the list,
+    and the field is dropped if that empties it. A fresh review caught the first pass checking
+    only the array's LENGTH, which let `[""]` through as a search for the empty string: exactly
+    what the function exists to stop, one type over. One `filledInValue` helper now answers
+    "did somebody fill this in" for a field and for one entry of a list, so the two cannot
+    drift apart again.
+  - **The copy is ONE LEVEL deep, and the doc now says so.** A field holding a whole object
+    hands over that same object. Going deeper was declined on review: it would rebuild a date,
+    or anything else with behaviour attached, into a plain bag of properties. Nothing filters
+    on an object-valued field today.
+- **The expand button's destination is real, and the file proves it.** The DS models the
+  filter form as three variants of the whole `Table` — `Filter Form=Hiden` `207:700`,
+  `=In Dropdown` `318:2218`, `=Aside` `685:1867` — and the ASIDE variant is fully drawn: the
+  same "Filters" header and the same Clear/Apply footer in a 300-wide full-height column down
+  the LEFT of the table, whose header carries a matching **minimize** button (`1852:2715`)
+  where the dropdown carries **maximize** (`1852:2729`). So the pair is a two-way switch
+  between the two shapes. That aside is a separate pass and is not built, so per the decision
+  with the user the expand button **renders only when a page passes `onExpand`** — nothing
+  dead ever ships, and the day the aside lands that screen passes a handler and the button
+  turns up on its own. The minimize glyph is deliberately NOT registered yet.
+- **`maximize` registered** as `src/icons/maximize.tsx` — a NEW name (cx ships no `maximize`,
+  checked `cx/build/widgets/icons`), a real DS icon on the Icons page `41:68`, so it registers
+  rather than overrides and no cx widget reads the name internally. The ✕ reuses the
+  already-overridden DS `close`.
+- **Interactive states (P6).** All four buttons ship default, hover and focus, none of it
+  written here — the themed cx `Button` carries the DS's own states (`strong/background-hover`
+  on hover for Subtle, cx's standard ring on focus). The panel adds keyboard closing beyond
+  the buttons: `closeOnEscape`, plus `dismissOnFocusOut` for a click or tab landing outside,
+  plus `focusable` + `autoFocus` so the panel takes focus when it opens (which is what makes
+  dismiss-on-focus-out possible at all).
+- **🛑 FLAGGED to the UI designer (Marko Sikirica, https://codaxy.slack.com/archives/D1NJF4TS6):**
+  - **Apply closing the panel is NOT read off the node.** Nothing in the design says so and
+    the prototype wires no button, but a panel left hanging over the rows you just filtered is
+    not a defensible default. Shipped closing, with `closeOnApply` to turn it off.
+  - **The Button set still defines no focus state at all** — the same gap opened when the
+    Button was mapped (a designer comment on that node asks "focus state is missing?"). This
+    panel inherits it and adds no new one; cx's standard ring ships.
+  - **The expand/minimize transition is drawn nowhere.** Both end states exist as `Table`
+    variants; nothing draws the move between them and the prototype does not wire either
+    button.
+- **Deliberately out of scope — the `Filter Tags` chip row** (`1789:7072`): the strip of chips
+  across the top of the table showing which filters are on, each with its own ✕. Switched off
+  in frame `653:2151` and no screen needs it yet. Named so its absence is not read as
+  something forgotten.
+- **Showcase `src/showcase/entries/table-filter-panel.tsx`** — two LIVE demos over 37 mock
+  devices: one filtering a real `Grid` (open, type, watch the rows NOT move, press Apply, press
+  Clear and watch them still not move — a caption prints what the table is actually filtered
+  by, so the gap between typed and applied is visible rather than taken on trust), and one with
+  `onExpand` passed so the expand button turns up. Each demo has its own action bar, its own
+  store slots and its own label for the fields hole.
+- **Verified:** `npm run check` — 23 rules, nothing fired, typecheck over 160 files clean.
+  `vitest run` — 119 tests pass (17 new). `vite build` — exit 0. A fresh reviewer that did not
+  write the code went over the diff against the checklist and the ticket; its three findings
+  are folded into the bullets above (one severe, fixed with tests; one taken; one declined with
+  the reason). **Live visual QA pending**
+  (no-self-browser-verify): the user to check the frosted panel against the node in both
+  light and dark, the 300 width, the 32px gap over the footer, the two buttons splitting the
+  width, hover and focus on all four controls, and that Escape / click-away / ✕ all close it.
 
 ### Telco `Wizard` (`1789:8595` section → container `1809:8616` `Orientation=Horizontal` over `Wizard Step` `1808:8604`/`1789:8601`/`1789:8599`, `State = Previous | Current | Next`)
 

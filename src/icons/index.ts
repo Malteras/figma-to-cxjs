@@ -118,3 +118,9 @@ import "./settings";
 import "./filter";
 import "./refresh-cw";
 import "./columns";
+// `maximize` is a NEW name (cx ships none), a real DS icon ("Maximize" `43:3101` on the
+// Icons page `41:68`), so this registers rather than overrides — the expand button in the
+// table filter panel's header (`1852:2729`). No cx widget renders `maximize` internally,
+// so registering it has no app-wide side effect. (The panel's ✕ reuses the already-
+// overridden DS `close` glyph.)
+import "./maximize";
