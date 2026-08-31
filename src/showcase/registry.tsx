@@ -27,6 +27,7 @@ import { SwitchShowcase } from "./entries/switch";
 import { TabbarShowcase } from "./entries/tabbar";
 import { TableShowcase } from "./entries/table";
 import { TableActionsShowcase } from "./entries/table-actions";
+import { TableFilterPanelShowcase } from "./entries/table-filter-panel";
 import { TableFooterShowcase } from "./entries/table-footer";
 import { TableRowHeightShowcase } from "./entries/table-row-height";
 import { StatusIconShowcase } from "./entries/statusicon";
@@ -116,6 +117,7 @@ export const showcaseEntries: ShowcaseEntry[] = [
     { id: "table", label: "Table", section: "Components", dsPage: "Table", component: TableShowcase },
     { id: "table-actions", label: "Table Actions", section: "Components", dsPage: "Table", component: TableActionsShowcase },
     { id: "table-footer", label: "Table Footer", section: "Components", dsPage: "Table", component: TableFooterShowcase },
+    { id: "table-filter-panel", label: "Table Filter Panel", section: "Components", dsPage: "Table", component: TableFilterPanelShowcase },
     { id: "wizard", label: "Wizard", section: "Components", dsPage: "Wizard", component: WizardShowcase },
     { id: "timeline", label: "Timeline", section: "Components", dsPage: "Wizard", component: TimelineShowcase },
     { id: "notifications", label: "Notifications", section: "Components", dsPage: "Layout", component: NotificationsShowcase },

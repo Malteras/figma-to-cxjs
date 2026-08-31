@@ -1,0 +1,93 @@
+@use "../../_tokens" as *;
+
+// Catalog Table Filter Panel — DS "Table Dropdown" (node 684:1041) holding "Table Filter
+// Form" (684:1071), read in place on the Devices screen 653:2151. A kind-3 component
+// sitting on the cx `Dropdown` — see index.tsx / model.ts.
+//
+// Nothing about the SURFACE is set here, on purpose. The DS panel is the generic DS
+// Dropdown surface, and that was already reconciled onto cx's shared `.cxb-dropdown` when
+// the Dropdown was mapped app-wide:
+//
+//   • the translucent frosted fill, 14px backdrop blur, elevation/50 drop shadow, 1px
+//     inner highlight and radius/md 16 corners  →  theme/maps/dropdown.scss +
+//                                                  theme/overrides/dropdown.scss
+//
+// Re-declaring any of that here would fork this panel from every other overlay in the app,
+// and flattening the fill to an opaque colour would lose the frosting that IS the DS's
+// overlay level. Only the four things the DS states about THIS panel belong in here: how
+// wide it is, its padding, and the spacing of its own three parts.
+//
+// The BUTTONS are likewise unstyled here. Clear is a plain cx Button (the DS "Neutral"
+// look is cx's base button), Apply is mod="primary" and the two header buttons are
+// mod="subtle" — so their fills, 8px padding, 8px corners, hover tint and focus ring all
+// arrive from theme/maps/button.scss, already reconciled to the DS. An icon-only cx Button
+// already measures the DS's 34 × 34 off those tokens (1px border + 8px padding + the 16px
+// glyph + 8px + 1px), so there is no size rule for the header buttons either.
+.tablefilterpanel {
+    display: flex;
+    flex-direction: column;
+
+    // The node's own 300 box. There is no width token in the DS to spend here, so it is
+    // the one literal length in this file, written in rem the way the action bar writes
+    // its 260-wide search box (18.75rem = 300 at the 16px root).
+    width: 18.75rem; // DS 300
+
+    // DS space/30 (12px) all round: 300 of panel around 276 of content. Scoped to this
+    // panel rather than added to the shared `.cxb-dropdown`, for the same reason the
+    // notifications panel keeps its 8px local — every overlay in the app renders into that
+    // one surface and several already pad their own contents, so padding them all from
+    // underneath would double up somewhere unrelated.
+    padding: $space-30;
+
+    // The node stacks the three parts with no gap between them; the space above the footer
+    // buttons is the footer's own padding, not a gap here. So nothing is declared, and
+    // saying so is the point — a `gap` would open a seam under the heading that the DS
+    // does not draw.
+}
+
+// Heading on the left, the icon buttons hard right, in a 34px row — the height of the
+// buttons, which is what sets it.
+.tablefilterpanel_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    // DS space/20 (8px) in from the left edge of the content, so the word lines up with the
+    // text inside the fields below it rather than with the panel's own edge. Only on the
+    // left: the buttons sit flush with the right edge in the node.
+    padding-left: $space-20;
+}
+
+.tablefilterpanel_title {
+    // DS text/label/sm — 13/400/16 in global/text, the DS's plain body label rather than
+    // anything bolder. It is a heading by position, not by weight.
+    font-size: $font-size-sm;
+    font-weight: $font-weight-regular;
+    line-height: $line-height-sm;
+    color: $color-global-text;
+}
+
+// The two icon buttons, DS space/10 (4px) apart.
+.tablefilterpanel_actions {
+    display: flex;
+    align-items: center;
+    gap: $space-10;
+}
+
+// Clear and Apply share the width, DS space/20 (8px) apart, under DS space/70 (32px) of
+// clear space.
+//
+// The node reports both buttons as 134 wide, which is NOT a size to copy — it marks both
+// "fill the space", and 134 is what that comes to inside 276 with 8 between them. Written
+// as the instruction rather than the result, so the pair still splits the width evenly if
+// the panel is ever a different width.
+.tablefilterpanel_footer {
+    display: flex;
+    align-items: center;
+    gap: $space-20;
+    padding-top: $space-70;
+
+    > * {
+        flex: 1;
+    }
+}
