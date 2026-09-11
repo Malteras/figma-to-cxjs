@@ -154,6 +154,56 @@ which prop names count as displayed text, because "which props a real page would
 is judgment and the rule has to pick a mechanical stand-in for it. That is the ticket. Until it
 lands, this rests on attention.
 
+### R7 — A loading state replaces the rows, not the furniture
+
+While a list is reading its records, the search box, the filter button, refresh, the
+column headers and the pager all **stay exactly where they are**. Only the body of the
+table changes — a line where the rows would be, which is what a Grid's `emptyText` is
+for.
+
+The tempting shape is to put the loading message and the table in one spot and show
+whichever applies, because that is how a screen's alternative bodies are normally
+built (R5). It is wrong here: the bar and the headers do not depend on the records, so
+they must not move when the records do. Swapping the whole table out makes the entire
+screen blink on every refresh, and a refresh button whose own bar disappears when you
+press it reads as a crash.
+
+The same goes for the no-results message: it belongs **under** the table, not instead of
+it, so the search box that emptied the list is still on screen and still holding what was
+typed.
+
+_Learned on the Devices list (#33), 2026-09-11 — caught by QA, not by the build._
+
+**Caught now by — nothing.** Nothing static can tell a loading branch that should replace
+the whole body from one that should replace only the rows; both are a `visible` on a
+container. Rests on attention.
+
+### R8 — The catalog is a narrow column; anything width-dependent is unproven until a page
+
+Catalog entries sit in a `max-w-*` column a few hundred pixels wide. A real page hands the
+same component the full width of the screen. So anything a component works out FROM its
+own width — where a dropdown lines up, whether a row wraps, which end a control sticks to
+— has not actually been tested by its catalog entry, however carefully that entry was
+reviewed.
+
+The Table's filter panel is the worked example. It is meant to hang under the action bar
+with its LEFT edges lined up, and it shipped asking for the opposite. In the catalog the
+strip is barely wider than the panel, so left-pinned and right-pinned land within a few
+pixels of each other and both look correct. On the Devices table the strip is the full
+width of the screen, and the panel appeared at the far right, on top of the State column.
+
+Two things follow. **Name placements by what cx means**: a placement is the direction the
+panel GROWS, not the edge it aligns to, so the left-aligned drop is `down-right`.  And
+when a component's catalog entry cannot show a behaviour, **say so in the entry** rather
+than letting a green review imply it was checked.
+
+_Learned on the Devices list (#33), 2026-09-11 — caught by QA on the real page, after the
+component had shipped (#102) and been reviewed._
+
+**Caught now by — nothing.** Every ingredient is correct in isolation: the placement is a
+valid value, the anchor is the right element, and the catalog entry renders without
+complaint. Only the width the page supplies makes it wrong. Rests on attention.
+
 ---
 
 ## Part 2 — Open findings
@@ -167,6 +217,15 @@ fixed on the page's own branch and struck through here when they land.
 | 1 | App frame — sidebar | Four different destinations share one compass icon: Resource modeling, Executions, Service Inventory and Service Orders are all drawn with the same glyph, while Dashboard and Devices get their own. Reads as the Nav Item's default icon nobody swapped, not a choice. Built as drawn (#41). | Design | Ask **Marko Sikirica** — [DM](https://codaxy.slack.com/archives/D1NJF4TS6) | **Nothing.** Whether two destinations should share a glyph is intent; a check can count repeats but cannot say one is wrong |
 | 2 | App frame — brand corner | The logo's letters are near-black (`#050505`), so on a dark sidebar the product name all but disappears; only the small coloured mark stays visible. The DS `Logo` is a variant set, so a dark version may already exist — we have no link to it. Shipped light-mode-correct in #41. | Design | Ask **Marko Sikirica** — [DM](https://codaxy.slack.com/archives/D1NJF4TS6) | **Nothing.** Waiting on a dark version of the DS `Logo`; a contrast check would need to know which surface the mark sits on in each mode |
 | 3 | Device screen — Slots tab | The Slots half of the device screen was never drawn. In `1865:2518` the switch is there and everything below it is blank, so the tab opens onto nothing. Shipped as a marked "not designed yet" note rather than an invention or a blank pane (#52, agreed with the user 2026-08-19). Ask what belongs there. | Design | Ask **Marko Sikirica** — [DM](https://codaxy.slack.com/archives/D1NJF4TS6) | **Nothing.** A tab opening onto a marked "not designed yet" note is the correct state until the design exists |
+| 4 | Devices list | The same device has two different management IPs. The list frame (`653:2151`) shows `172.16.254.1` for `codaxy-lab-vsim01`; the detail frame (`781:2505`) shows `192.168.101.123`. The detail value ships, because the detail screen had it first and a QA diff there would break (#33). | Design | Ask **Marko Sikirica** — [DM](https://codaxy.slack.com/archives/D1NJF4TS6) | **Nothing.** Two frames disagreeing about one value is not visible from either frame alone |
+| 5 | Devices list — filter panel | The State picker is drawn holding chips reading `Default` and `Warning`, which are the Tag component's colour names rather than anything a device can be. Built off the records instead, so it offers `Offline` and `Operational` (#33). | Design | Ask **Marko Sikirica** — [DM](https://codaxy.slack.com/archives/D1NJF4TS6) | **Nothing.** A picker offering plausible-looking wrong words reads as working |
+| 6 | Devices list — table header | The primary column cannot be sorted. Type, Location and State carry sort arrows; Device Name and mgm ip do not. Built as drawn (#33), but a list whose main column will not sort reads as an oversight. | Design | Ask **Marko Sikirica** — [DM](https://codaxy.slack.com/archives/D1NJF4TS6) | **Nothing.** Which columns sort is intent; a check can count them but cannot say one is missing |
+| 7 | Devices list — Edit dialog | The dialog draws the device name in an ordinary editable box, but the name is also the address of the device's own page, so a rename would break every link to it. Shipped read-only until this is settled (#33). | Design | Ask **Marko Sikirica** — [DM](https://codaxy.slack.com/archives/D1NJF4TS6) | **Nothing.** An editable box is only wrong once you know what the field is used for elsewhere |
+| 8 | Devices list — action bar | The far-right toolbar button has no drawn behaviour anywhere in the file. Switched off on this page rather than shipped inert (#33). | Design | Ask **Marko Sikirica** — [DM](https://codaxy.slack.com/archives/D1NJF4TS6) | **Nothing.** A button with nothing behind it looks identical to one whose target is not built yet |
+| 9 | Devices list | Two states nothing is drawn for: **no results** after a search or filter, and **loading** while the records are read. Both written without a design (#33) — the no-results block says nothing matched and offers to clear, and loading says it is reading. | Design | Ask **Marko Sikirica** — [DM](https://codaxy.slack.com/archives/D1NJF4TS6) | **Nothing.** A state the design never drew cannot be diffed against the design |
+| 10 | Devices list — row height | The Devices frame draws every row 38px tall; the DS `Table Cell` component it is built from says 36 (6px pad + a 24px line + 6px pad, the value the shipped Table was reconciled to). The page ships the DS component's 36 (`mod="density-md"`), which is also what makes the 34px pencil button fit instead of stretching the row to 46. Nobody has measured whether the frame's extra 2px is the row's own 1px rules top and bottom, which would mean the two agree. | Design | Ask **Marko Sikirica** — [DM](https://codaxy.slack.com/archives/D1NJF4TS6) | **Nothing.** A 2px row difference is invisible in isolation and only shows next to a second table |
+| 11 | Devices list — filter panel | ~~The panel dropped at the far RIGHT of the action bar, covering the State column, instead of lining its left edge up with the table's. `placement="down-left"` pins the RIGHT edges; the left-aligned drop is `down-right`. The catalog's narrow column hid it.~~ Fixed on the #33 branch in `src/components/table-filter-panel/index.tsx`. | Component | Fixed here — needs an issue against the Table filter panel (#102) for the record | **Nothing.** Both placements are valid values against a valid anchor; only the page's width tells them apart |
+| 12 | Devices list — table body | The rows do not scroll inside the table. Pick 50 rows a page and the list runs off the bottom, taking the pager with it, instead of the body scrolling under a pinned header. The DS Table has its own scrollbar in the body (`5133:9427`, hidden in the frame because two rows do not need one) with the footer below it — one of the passes deferred when the Table was mapped. An attempt at `scrollable` + a full-height page on the #33 branch did not scroll and drew an unwanted border (cx auto-borders any scrollable grid), and was reverted. | Component | Needs a ticket against the Table — the scrolling body is component work, not page work | **Nothing.** A table that grows past the viewport looks fine until the list is long enough |
 
 ### How a finding moves through here
 
