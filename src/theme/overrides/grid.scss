@@ -223,3 +223,12 @@ $density-mods-interactive: ".cxm-density-sm, .cxm-density-md, .cxm-density-lg, .
     padding-block: 0;
     line-height: calc(var(--table-ctl-h) - 2 * #{$cx-button-border-width});
 }
+
+// The strip cx pins the column heads into when a grid scrolls has no colour of its
+// own, and the cells inside it are transparent by DS decision — so the fill goes on
+// the strip. Not on the cell: the cell's hover / sorted tint is drawn BEHIND the
+// cell's own background, so a colour there would bury it. The colour is the main
+// pane the table sits on, so at rest the strip is invisible.
+.cxb-grid .cxe-grid-fixed-header {
+    background-color: $color-surface-background;
+}

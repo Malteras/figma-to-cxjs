@@ -134,7 +134,7 @@ export const DevicesPage = createFunctionalComponent(() => (
         />
 
         <PureContainer putInto={contentName.body}>
-            <div class="flex flex-col p-3">
+            <div class="flex min-h-0 flex-1 flex-col p-3">
                 <TableActions
                     query={$devices.query}
                     // Nothing is drawn anywhere for what the far-right button would
@@ -212,7 +212,10 @@ export const DevicesPage = createFunctionalComponent(() => (
                 */}
                 <Grid
                     mod="density-md"
+                    className="min-h-0 flex-1"
+                    border={false}
                     records={$devices.rows}
+                    scrollable
                     keyField="name"
                     columns={columns}
                     headerMode="plain"

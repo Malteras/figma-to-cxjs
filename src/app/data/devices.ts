@@ -232,16 +232,22 @@ const FILLER_SPECS: [chassis: string, location: string, subnet: string][] = [
  * lands on a page where the State column is all one colour — which would read as the
  * chip being broken rather than as the data being uniform.
  */
-const FILLER_DEVICES: Device[] = Array.from({ length: 20 }, (_, index) => {
+const FILLER_DEVICES: Device[] = Array.from({ length: 145 }, (_, index) => {
     const [chassis, location, subnet] = FILLER_SPECS[index % FILLER_SPECS.length];
     const ordinal = index + 1;
     const offline = ordinal % 4 == 0;
 
     return {
-        name: `codaxy-lab-node${String(ordinal).padStart(2, "0")}`,
+        // Three digits, not two. The number is part of the NAME, and a name sorts as
+        // text — so `node20` would come after `node100` unless every number is the same
+        // width.
+        name: `codaxy-lab-node${String(ordinal).padStart(3, "0")}`,
         chassis,
         location,
-        managementIp: `${subnet}.${200 + ordinal}`,
+        // The last part of an address only goes up to 255, so it counts from 2 rather
+        // than from 200 — at 145 devices the old start ran off the end of the range and
+        // produced addresses that cannot exist.
+        managementIp: `${subnet}.${ordinal + 1}`,
         status: offline
             ? { text: "Offline", mod: "warning" as TagMod }
             : { text: "Operational" },

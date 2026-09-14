@@ -213,7 +213,9 @@
 // Page body — the DS `Main Content` slot, which carries no padding of its own; spacing
 // is the page's business. This is the scroll container.
 .applayout_content {
+    display: flex;
     flex: 1 1 auto;
+    flex-direction: column;
     min-height: 0;
     overflow-y: auto;
 }
