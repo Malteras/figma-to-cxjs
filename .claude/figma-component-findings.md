@@ -96,7 +96,7 @@ classified every visible difference (re-pulled `get_design_context` on `28:5`):
   Button's identity** (`showIcon`/`showText` are toggles; `icon` defaults to a
   placeholder). The app correctly renders text-only; a single `icon="search"` demo
   was added to prove the slot (bundled cx glyph, `currentColor` — Q10). See the new
-  **Placeholder content** principle in `CONTEXT.md`.
+  **Placeholder content** principle in `GLOSSARY.md`.
 - **State columns & mod order in the Figma frame are a spec-sheet layout, not the
   component.** The showcase demos idle + disabled and was reordered to the DS mod
   order (Neutral · Subtle · Primary · Danger · Link); Hover/Active are token-verified,

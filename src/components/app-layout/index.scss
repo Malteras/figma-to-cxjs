@@ -11,7 +11,7 @@
 //   2. `Main` and `Main Header` carry the SAME fill, and are told apart only by their
 //      elevation (`elevation/10` vs `/20`).
 // Reaching for a second colour, or a border-bottom under the header, contradicts the
-// node. See CONTEXT.md → "The surface ladder" / "The elevation ladder".
+// node. See GLOSSARY.md → "The surface ladder" / "The elevation ladder".
 
 // Root — the `canvas` page. Two columns inset by space/20 with the same gap between
 // them, filling the viewport. The inset is on three sides only: in the node both

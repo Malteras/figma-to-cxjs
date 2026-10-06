@@ -28,7 +28,7 @@
 > [`cxjs/INDEX.md`](cxjs/INDEX.md) routes you to the rules for *how to write* the
 > resulting CxJS. The rationale and the rejected alternatives are in
 > [`../docs/adr/0001-frame-to-component-mapping-and-lazy-catalog.md`](../docs/adr/0001-frame-to-component-mapping-and-lazy-catalog.md)
-> and `CONTEXT.md`.
+> and `GLOSSARY.md`.
 >
 > **Open the DS node — always.** An earlier version of this workflow said the DS
 > file was "sealed" and that the tokens plus the seed table below were its
@@ -600,7 +600,7 @@ shows, **diff the cx default glyph against the DS icon** — don't assume a name
    generic one is an app-wide decision → confirm with the user first (like a §4 mod
    collision).**
 5. **Swap the DS stroke/fill to `currentColor`** so the glyph inherits the text colour +
-   light/dark mode (icons-inherit-currentColor, CONTEXT.md Q10) — never bake a hex. Keep
+   light/dark mode (icons-inherit-currentColor, GLOSSARY.md Q10) — never bake a hex. Keep
    the exported path VERBATIM: it is a designer-authored vector, so the §6 grid-snap
    rule (which targets author-*computed* geometry) does **not** apply — hand-snapping
    bézier control points would distort the glyph.

@@ -479,5 +479,5 @@ import "cx/widgets/icons/search";
 <Button icon="search" text="Search" />
 ```
 
-The lazy **register-once** rule (CONTEXT.md → Icons & assets / Q10) applies **only
+The lazy **register-once** rule (GLOSSARY.md → Icons & assets / Q10) applies **only
 to exported DS SVGs**, never to bundled cx glyphs.
