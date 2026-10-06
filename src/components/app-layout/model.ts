@@ -17,7 +17,7 @@ import { ChildNode } from "cx/ui";
  * ## The surface ladder this component encodes
  *
  * The shell is the DS's canonical demonstration of the four-level surface ladder
- * (see `CONTEXT.md` → "The surface ladder"):
+ * (see `GLOSSARY.md` → "The surface ladder"):
  *
  * | element | fill | radius | elevation |
  * |---|---|---|---|

@@ -23,7 +23,7 @@ confirmation rather than guess.
   a real frame to ask for the component, then reads that frame **and** the DS component
   node behind it. *(The original wording also rejected it for "needing the DS file open",
   on a since-reversed assumption that the DS file was sealed after the tokens were made.
-  Opening the DS node is now required on every component — see `CONTEXT.md` Q2. The
+  Opening the DS node is now required on every component — see `GLOSSARY.md` Q2. The
   rejection stands on the first two grounds alone.)*
 - **Autonomous on-the-fly classification** — rejected for unknowns: the dangerous
   case (a widget hiding under another name) is exactly where a human confirmation

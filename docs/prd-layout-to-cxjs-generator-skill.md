@@ -71,10 +71,10 @@ orchestrates it rather than rebuilding it. Listed in the order it was built.
 | 5 | `github-12` — widget theming | `css-conventions.md` aligned to **cx-theme-variables** (v26 runtime `--cx-*` theming). |
 | 6 | `github-5` — token layer | DS tokens generated from Figma into 3 layers: Tailwind `@theme` (`src/tailwind.css`), SCSS `$` mirror (`src/_tokens.scss`), and the cx-theme bridge (`src/index.tsx`); light **+ dark** modes; elevation/shadow tokens; theme toggle. |
 | 7 | `github-15` — component-token layer | DS "Components" collection (115 `cx-*` vars / 18 widgets) emitted as a static `--cx-*` layer, wired per-widget so vanilla widgets match the DS globally. |
-| 8 | workflow definition | The **Figma Layout → CxJS** process itself: `CONTEXT.md` (glossary + decisions Q1–Q11), `docs/adr/0001`, the opening workflow section of `.claude/figma-to-cxjs-mapping.md`, and "Styling from a Figma Layout Frame" in `.claude/css-conventions.md`. |
+| 8 | workflow definition | The **Figma Layout → CxJS** process itself: `GLOSSARY.md` (glossary + decisions Q1–Q11), `docs/adr/0001`, the opening workflow section of `.claude/figma-to-cxjs-mapping.md`, and "Styling from a Figma Layout Frame" in `.claude/css-conventions.md`. |
 | 9 | component-generation proof | First real component built end-to-end: the **component catalog showcase** (`src/showcase/`, tree nav) + **Button**, drilled from the real DS node, plus the **custom theme chain** (`src/theme/`) and **SCSS map-merge** for DS mods CxJS lacks, plus the generic **`.claude/figma-to-cxjs-mapping.md`** and the **drill-to-DS** rules in `CLAUDE.md`. |
 
-**Key already-resolved decisions the skill must honor** (full text in `CONTEXT.md`
+**Key already-resolved decisions the skill must honor** (full text in `GLOSSARY.md`
 Q1–Q11): widget-first decomposition (Q1); DS sealed except token/reconciliation
 passes, conventions docs are its substitute (Q2); layout frames keep tokens
 **bound** so styling is a lookup (Q3); three mapping kinds + catalog (Q4); mapping
@@ -308,7 +308,7 @@ conditions**. Steps run in order; later steps assume earlier outputs. The skill
 
 - **First real frame.** The proof so far is a single component (Button) in a
   showcase. The next real test is a full layout frame — the "Resource modeling –
-  Device" frame (`node-id=1928-3149`, see `CONTEXT.md`) — which will seed catalog
+  Device" frame (`node-id=1928-3149`, see `GLOSSARY.md`) — which will seed catalog
   entries (`Tag`, `Breadcrumbs`, `App Layout`, …) and stress the conventions. See
   `docs/handoffs/02-frame-stress-test.md`.
 - **Nav subtree mapping** (`Nav Item`/`Group`/`Title` → `Menu`/`MenuItem`) is
@@ -327,7 +327,7 @@ conditions**. Steps run in order; later steps assume earlier outputs. The skill
   Figma-property ≠ CxJS-prop curation (§7), findings log (§8).
 - `.claude/cxjs/INDEX.md` — the router into how to write CxJS (the Figma Layout → CxJS workflow moved to `.claude/figma-to-cxjs-mapping.md`).
 - `.claude/css-conventions.md` — tokens, widget theming, the custom theme chain.
-- `CONTEXT.md` — glossary + resolved decisions Q1–Q11.
+- `GLOSSARY.md` — glossary + resolved decisions Q1–Q11.
 - `docs/adr/0001-frame-to-component-mapping-and-lazy-catalog.md` — the load-bearing
   architecture decision.
 - `docs/figma-to-cxjs-token-migration-issues.md` — token plumbing history (#5/#11/

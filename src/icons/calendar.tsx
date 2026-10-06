@@ -16,7 +16,7 @@ import { Icon } from "cx/widgets";
  * node `43:2871`, 16×16), exported via `download_assets` (read-only). Reconciled:
  *  - `stroke` swapped from the DS's raw `#050505` to `currentColor`, so the glyph
  *    follows the field text colour + light/dark mode (icons-inherit-currentColor,
- *    CONTEXT.md Q10) — never bake a colour per icon.
+ *    GLOSSARY.md Q10) — never bake a colour per icon.
  *  - The path is kept VERBATIM from the export. It is a designer-authored vector;
  *    the §6 grid-snap rule targets author-COMPUTED geometry, not a faithful icon
  *    path — snapping its bézier control points by hand would distort the glyph.
