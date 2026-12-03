@@ -64,7 +64,16 @@ import { anchorOf, filledIn } from "./util";
  *
  * Under the action bar, left edge lined up with the left edge of the table — which is where
  * the node puts it, hanging off the strip rather than off the filter button. It falls back
- * to the right, then upwards, when there is no room (`placementOrder`). WHICH strip it hangs
+ * to the other side, then upwards, when there is no room (`placementOrder`).
+ *
+ * **cx names a placement after the direction the panel GROWS, not the edge it lines up
+ * with**, so the left-aligned drop is `down-right` — it grows down and to the right, which
+ * is what pins its LEFT edge to the strip's. `down-left` is the mirror image and pins the
+ * RIGHT edges together. This shipped as `down-left` and the two read the same way round in
+ * the catalog, because the demo sits in a narrow column where the strip is barely wider than
+ * the panel. On a real full-width table the panel landed at the far right, on top of the last
+ * column (found on the Devices list, #33). The notifications panel is the same shape and was
+ * always `down-right`. WHICH strip it hangs
  * off is `anchorOf` in `util.ts`: the panel is written next to the strip rather than inside
  * it, so cx's usual climb up the ancestors would never reach it, and a screen with two tables
  * needs the one written above this panel rather than whichever comes first on the page.
@@ -94,8 +103,8 @@ export const TableFilterPanel = createFunctionalComponent(
             class="tablefilterpanel"
             className={className}
             visible={open}
-            placement="down-left"
-            placementOrder="down-left down-right up-left up-right"
+            placement="down-right"
+            placementOrder="down-right down-left up-right up-left"
             matchWidth={false}
             onResolveRelatedElement={(beaconEl) =>
                 anchorOf(beaconEl, anchorSelector)
