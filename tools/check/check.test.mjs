@@ -404,28 +404,6 @@ describe("checklist-4 — a flex-child utility whose parent is not a flex contai
     });
 });
 
-describe("checklist-13 — an exported symbol with no JSDoc", () => {
-    const BAD13 = "tools/check/fixtures/missing-jsdoc/bad.tsx";
-
-    it("lists each undocumented export as a warning, naming the symbol", async () => {
-        const { findings } = await check([BAD13]);
-        const hits = findings.filter((f) => f.ruleId === "checklist-13");
-
-        expect(hits).toHaveLength(2);
-        expect(hits.every((f) => f.severity === "warning")).toBe(true);
-        expect(hits[0].message).toContain("Bad");
-        expect(hits[1].message).toContain("badHelper");
-    });
-
-    it("says the verdict is the diff's — only what this diff created or refactored owes a JSDoc", async () => {
-        const { findings } = await check([BAD13]);
-
-        expect(findings.find((f) => f.ruleId === "checklist-13").message).toMatch(
-            /created or refactored/,
-        );
-    });
-});
-
 describe("checklist-20 — a selector with no apparent reference in any .tsx", () => {
     const BAD20 = "tools/check/fixtures/unreferenced-selector/bad.scss";
     const GOOD20 = "tools/check/fixtures/unreferenced-selector/good.scss";

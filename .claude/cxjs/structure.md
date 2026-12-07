@@ -94,7 +94,8 @@ export interface EditableRoleSectionProps {
 **Rules:**
 
 - **ALWAYS** create `model.ts` when a component folder exists
-- Export all interfaces with JSDoc documentation
+- Export all interfaces (no JSDoc by default — comment only a deliberate departure from the
+  design; see [`typescript.md`](typescript.md))
 - Import types in `index.tsx` from `./model`
 - Keep `model.ts` focused on types — the only runtime code allowed is `export const $m = createModel<Model>()` (see below)
 

@@ -5,7 +5,6 @@ import { noRepeatedClassStrings } from "./tools/check/eslint/no-repeated-class-s
 import { noSingleChildWrapper } from "./tools/check/eslint/no-single-child-wrapper.mjs";
 import { noStrandedFlexChild } from "./tools/check/eslint/no-stranded-flex-child.mjs";
 import { noDuplicatePutInto } from "./tools/check/eslint/no-duplicate-put-into.mjs";
-import { requireJsdocOnExports } from "./tools/check/eslint/require-jsdoc-on-exports.mjs";
 
 /**
  * The code-shape rules from `.claude/cxjs/CHECKLIST.md`, expressed on the syntax tree.
@@ -40,7 +39,6 @@ export default [
                     "no-single-child-wrapper": noSingleChildWrapper,
                     "no-stranded-flex-child": noStrandedFlexChild,
                     "no-duplicate-put-into": noDuplicatePutInto,
-                    "require-jsdoc-on-exports": requireJsdocOnExports,
                 },
             },
         },
@@ -64,11 +62,6 @@ export default [
             // branches are correct (`components/section` does exactly that), and only a
             // person can tell that apart from the R5 bug where they were siblings.
             "local/no-duplicate-put-into": "warn",
-
-            // Item 13 — a WARNING: the rule sees a file, not the diff. Whether an
-            // undocumented export was created here or merely brushed past, only the
-            // person holding the diff knows.
-            "local/require-jsdoc-on-exports": "warn",
 
             // Item 17 — stock rule.
             "prefer-const": "error",

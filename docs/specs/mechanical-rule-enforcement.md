@@ -138,13 +138,16 @@ accessor hoisted into a variable; `import type`; `private` on a Controller metho
 a rem value with three or more decimals; a `.cxb-`/`.cxe-` selector inside `theme/maps/`;
 and the CSS naming convention.
 
-**Partly automatable (5)** — a container holding exactly one child, a stranded flex-child
-class, a missing JSDoc on something created in this diff, a CSS rule with no reference in
-any `.tsx`, and a declaration in a mod that repeats its base. A machine can list the
-candidates; the verdict needs a person or a read of another file.
+**Partly automatable (4)** — a container holding exactly one child, a stranded flex-child
+class, a CSS rule with no reference in any `.tsx`, and a declaration in a mod that repeats
+its base. (A fifth, a missing JSDoc on something created in this diff, was retired in
+2026-12 when the project dropped "always add JSDoc"; its line 13 now asks a judgment
+question about comments instead, listed below.) A machine can list the candidates; the
+verdict needs a person or a read of another file.
 
-**Judgment only (6)** — a prop whose value equals its *declared* default; whether a
-`--cx-theme-*` variable already covers the slot; and the four Figma ones (default/hover/focus
+**Judgment only (7)** — a prop whose value equals its *declared* default; whether a new
+comment does anything but mark a deliberate departure from the design (added 2026-12);
+whether a `--cx-theme-*` variable already covers the slot; and the four Figma ones (default/hover/focus
 coverage, omitted properties set to their no-op, values read off the render rather than the
 token name, and the live-vs-Figma diff).
 

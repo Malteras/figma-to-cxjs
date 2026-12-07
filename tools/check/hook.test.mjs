@@ -62,10 +62,10 @@ describe("hookMessage", () => {
         const message = hookMessage(
             [
                 {
-                    ruleId: "checklist-13",
+                    ruleId: "checklist-2",
                     file: "src/a.tsx",
                     line: 3,
-                    message: "an exported symbol with no JSDoc",
+                    message: "a container holding exactly one child",
                     severity: "warning",
                 },
             ],

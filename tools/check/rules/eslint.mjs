@@ -26,7 +26,6 @@ import { ESLint } from "eslint";
 const BY_ESLINT_RULE = {
     "local/no-single-child-wrapper": "checklist-2",
     "local/no-stranded-flex-child": "checklist-4",
-    "local/require-jsdoc-on-exports": "checklist-13",
     "local/no-repeated-class-strings": "checklist-3",
     "local/no-duplicate-put-into": "checklist-29",
     "local/no-suffix-props": "checklist-5",
@@ -171,7 +170,7 @@ function checklistRule({ n, title, fixtures, ts = false }) {
     };
 }
 
-/** Every code-shape rule, in checklist order. Item 13 (JSDoc) is judgement, not shape. */
+/** Every code-shape rule, in checklist order. Item 13 (comments) is judgement, not shape. */
 export const eslintRules = [
     checklistRule({
         n: 2,
@@ -215,12 +214,6 @@ export const eslintRules = [
         n: 12,
         title: "expr() or an accessor chain hoisted into a variable",
         fixtures: "hoisted-expr",
-    }),
-    checklistRule({
-        n: 13,
-        title: "an exported symbol with no JSDoc — candidate, the diff decides",
-        fixtures: "missing-jsdoc",
-        ts: true,
     }),
     checklistRule({ n: 14, title: "import type", fixtures: "import-type", ts: true }),
     checklistRule({

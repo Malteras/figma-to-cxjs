@@ -51,7 +51,7 @@ rule about passing defaults. A file path cannot be mis-identified that way.
 | [`controllers.md`](controllers.md)   | controllers and event handlers — reaching a controller method, `show`-window naming, async `onInit`, no `private` |
 | [`jsx.md`](jsx.md)                   | writing markup — what raw elements and components accept, showing/hiding, wrappers, props to leave off |
 | [`structure.md`](structure.md)       | where a file goes and what it is called — component folders, page folders, dynamic address segments |
-| [`typescript.md`](typescript.md)     | plain TypeScript — `const`/`let`, naming, imports, JSDoc, the banned patterns |
+| [`typescript.md`](typescript.md)     | plain TypeScript — `const`/`let`, naming, imports, when to comment (rarely), the banned patterns |
 
 That is the whole set. There is no longer a `conventions.md` here: the one long file these
 seven were carved out of is gone, and every rule it held lives in the file above that

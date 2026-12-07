@@ -22,14 +22,16 @@ const CHECKLIST = fileURLToPath(new URL("../../.claude/cxjs/CHECKLIST.md", impor
  * what it found, a person gives the verdict. Every one of these has a rule behind it, so
  * "has a rule" alone cannot be the test for whether a line leaves the document.
  */
-const ASSISTED = [2, 4, 13, 20, 24, 29];
+const ASSISTED = [2, 4, 20, 24, 29];
 
 /**
- * The lines no machine can answer at all — the six the ticket (#85) enumerates, plus 30,
- * added by #86 when the audit of the three failure logs found two shipped components broken
- * on Figma geometry with no line asking about it.
+ * The lines no machine can answer at all — the six the ticket (#85) enumerates; 30, added by
+ * #86 when the audit of the three failure logs found two shipped components broken on Figma
+ * geometry with no line asking about it; 13, which stopped being "export has no JSDoc" (an
+ * assisted rule) and became "does this comment mark a departure from the design" when the
+ * JSDoc rule was retired; and 31, close-only buttons use `dismiss`.
  */
-const JUDGMENT = [1, 22, 25, 26, 27, 28, 30];
+const JUDGMENT = [1, 13, 22, 25, 26, 27, 28, 30, 31];
 
 const read = () => readFileSync(CHECKLIST, "utf8");
 

@@ -11,7 +11,7 @@ then say in the report that you did. **Report what was checked and what was foun
 silently.** If the change spans more than a couple of files, hand this file and the diff to a
 fresh subagent that did not write the code.
 
-Six of the fourteen are verdicts on what the checker already flagged: it prints those as `WARN`
+Five of the fourteen are verdicts on what the checker already flagged: it prints those as `WARN`
 because it can only name candidates, and only a person can say which candidate is real. A
 warning never changes the exit code — so a warning nobody reads is a rule nobody follows.
 
@@ -47,9 +47,12 @@ The rules themselves, and why they exist, are in the topic files behind
    and cannot see a parent whose layout comes from a class defined in SCSS, so it only lists
    candidates. (An empty `<div class="flex-1 ml-auto" />` between siblings is a spacer, not a
    wrapper — leave it.)
-13. **The checker warned `checklist-13` on an export with no JSDoc — was it created or
-    refactored in this diff?** → if it was, write the JSDoc. The rule sees the file, not the
-    diff; an export you merely brushed past is not your ticket.
+13. **Does the diff add a comment that does anything other than mark a deliberate departure
+    from the Figma design, or something a reader would otherwise "fix" (a cx workaround, a
+    load-bearing default)?** → delete it, or cut it to one or two lines saying what and why.
+    No JSDoc by default, no headings inside comments, no restating the code. (Until
+    2026-12 this line asked for JSDoc on every export, and the checker warned under
+    `checklist-13`; that rule is retired and the number now means this.)
 
 29. **The checker warned `checklist-29` on a hole name claimed twice in one file — are those
     two claims really siblings?** → if they are, only the last one appears: tag ONE piece and
