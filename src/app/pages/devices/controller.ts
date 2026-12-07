@@ -171,12 +171,10 @@ export class DevicesPageController extends Controller {
         const { name, draft } = this.store.get($devices.edit);
         updateDevice(name, draft);
 
-        this.closeEdit();
+        this.store.set($devices.edit.open, false);
         this.load();
     }
 
-    /** Cancel and the ✕ — close and keep nothing. */
-    closeEdit() {
-        this.store.set($devices.edit.open, false);
-    }
+    // Cancel and the ✕ have no method here: they only close and keep nothing, which is
+    // what the Window's own close already does (`dismiss` on the button).
 }

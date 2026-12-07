@@ -68,14 +68,8 @@ export const DeviceEditDialog = createFunctionalComponent(() => (
             </LabelsTopLayout>
 
             <div class="grid grid-cols-2 gap-3">
-                <Button
-                    text="Cancel"
-                    onClick={(_e, instance) =>
-                        instance
-                            .getControllerByType(DevicesPageController)
-                            .closeEdit()
-                    }
-                />
+                {/* Only closes, so it uses the Window's own close, exactly like the ✕. */}
+                <Button text="Cancel" dismiss />
                 <Button
                     mod="primary"
                     onClick={(_e, instance) =>
