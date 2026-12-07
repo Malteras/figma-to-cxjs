@@ -6,12 +6,12 @@ each with the `file:line` it fired on. Fix every `FAIL` before you read further;
 also run the moment you save a file, through the hook in `.claude/settings.json`, so most of
 them have already been answered by the time you get here.
 
-Then answer the thirteen lines below against the diff, yes or no. A "yes" has one action; do it,
+Then answer the fourteen lines below against the diff, yes or no. A "yes" has one action; do it,
 then say in the report that you did. **Report what was checked and what was found — do not fix
 silently.** If the change spans more than a couple of files, hand this file and the diff to a
 fresh subagent that did not write the code.
 
-Six of the thirteen are verdicts on what the checker already flagged: it prints those as `WARN`
+Six of the fourteen are verdicts on what the checker already flagged: it prints those as `WARN`
 because it can only name candidates, and only a person can say which candidate is real. A
 warning never changes the exit code — so a warning nobody reads is a rule nobody follows.
 
@@ -56,6 +56,10 @@ The rules themselves, and why they exist, are in the topic files behind
     do the choosing inside it, with a `PureContainer` holding the alternatives. Claims in
     mutually exclusive branches are legitimate — `components/section` writes
     `putInto="header"` once per layout variant — and the rule cannot see the difference.
+31. **Close-only buttons use `dismiss`, not a controller call.** A button whose handler would
+    only close the window it sits in (Cancel, Close) → replace the `onClick` with `dismiss`,
+    and delete the controller method if setting the visible flag to `false` was all it did
+    ([`controllers.md`](controllers.md), *Close-Only Buttons Use `dismiss`*).
 
 ## Per changed `.scss`
 

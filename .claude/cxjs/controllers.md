@@ -1,7 +1,8 @@
 # Controllers and event handlers
 
 **Read this before writing a `controller.ts` or any event handler.** It covers how a
-handler reaches a controller method, what an inline handler is allowed to do, how the
+handler reaches a controller method, when a button should not reach one at all (closing a
+window), what an inline handler is allowed to do, how the
 methods that open a window are named, what has to happen after one of them is awaited, and
 the two rules about the controller class itself — async work on init, and the `private`
 keyword.
@@ -58,6 +59,54 @@ visible={expr("$page.isOpen", (v) => !!v)}
 **class** to target; an inline `controller={{ … }}` object literal has no class, so
 reference its methods with the string form (`onClick="methodName"`). There it is the
 correct choice, not a fallback.
+
+### Close-Only Buttons Use `dismiss`, Not a Controller Call
+
+**A button whose only job is to close the window it sits in gets the `dismiss` prop and
+nothing else** — no `onClick`, and no controller method behind it. That covers Cancel,
+Close, and anything else that works like the window's own ✕.
+
+It works because cx already wires it up. When a `Window` (or any overlay) has its `visible`
+bound to the store, the window makes its own close function, which writes `false` to that
+binding, and hands it down to everything inside it. A `Button` with `dismiss` calls that
+function when clicked (`cx/src/widgets/overlay/Overlay.tsx` `explore`,
+`cx/src/widgets/Button.tsx` `attachProps`). The ✕ in the window's header is built the same
+way. So a controller method that sets the same flag to `false` is a second, longer route to
+something the window already does.
+
+- **Use `dismiss`** when all the handler would do is close the enclosing window or overlay.
+- **Call a controller** (the typed house style above) only when closing comes with real
+  work: saving, throwing away a draft that lives *outside* the window's own state,
+  navigating, re-reading data. That method closes the window itself, as part of the work.
+- **A controller method whose whole body is setting the visible flag to `false` should not
+  exist.** Delete it and put `dismiss` on the button. If another method was calling it, write
+  the one `store.set(…, false)` inline there.
+
+```tsx
+// ✅ Cancel only closes — the Window's own close function does it
+<Button text="Cancel" dismiss />
+
+// ✅ Save does work, and closing is part of that work — this one stays a controller call
+<Button mod="primary" onClick={(_e, instance) =>
+    instance.getControllerByType(DevicesPageController).saveEdit()} />
+
+// ❌ A controller method that only repeats what `dismiss` already does
+<Button text="Cancel" onClick={(_e, instance) =>
+    instance.getControllerByType(DevicesPageController).closeEdit()} />
+// controller.ts
+closeEdit() { this.store.set($devices.edit.open, false); }
+```
+
+Two details from the source, so neither is a surprise. `dismiss` runs **after** the
+button's own `onClick`, and an `onClick` that returns `false` stops it — so a button can do
+a little work and still close via `dismiss`. And the window's `overlayWillDismiss`, if it
+has one, runs before the flag is written and can stop the close by returning `false`; that
+is the place for an "unsaved changes?" guard, and it covers Cancel and the ✕ at once. (Not
+`onBeforeDismiss`: the prop is declared, but in cx 26.4 the component overwrites it with its
+own function and never calls yours — `Overlay.tsx` around lines 811–851.)
+
+This rule does not change how real controller calls are written. The typed house style
+above stands; this only removes calls that should not be there.
 
 ### Destructure `store` in Inline Event Handlers
 

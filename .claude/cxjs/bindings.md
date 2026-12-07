@@ -209,21 +209,39 @@ Put the controller on a `PureContainer` **above** the frame, not inside it — a
 reads its own flags while rendering, and a controller nested inside seeds them a beat
 late and flashes the wrong state.
 
-**2. NEVER `init` a falsy value.** An unset key already reads as `undefined`, which is
-exactly what `false` / `null` / `undefined` / `{}` / `[]` mean to every CxJS read. The
-call is pure noise: it adds a line, implies the key is special, and buys nothing.
+**2. NEVER `init` an empty value.** An unset key already reads as `undefined`, which is
+exactly what `false` / `null` / `undefined` / `""` / `{}` / `[]` mean to every CxJS read.
+The call is pure noise: it adds a line, implies the key is special, and buys nothing.
 
 ```tsx
-// ❌ all four of these do nothing
+// ❌ none of these do anything
 this.store.init($m.$app.navCollapsed, false);
 this.store.init($page.expandedGroups, {});
 this.store.init($m.$app.selected, null);
 this.store.init($m.$app.tags, []);
+this.store.init($page.query, "");
 
 // ✅ seed ONLY a value that differs from unset
 this.store.init($page.active, "button");
 this.store.init($m.$app.navGroups.resourceModeling, true);
 ```
+
+**And a seed the readers already supply is noise too, even when it is not empty.** The
+test is not "is this value falsy" — it is "does anything behave differently if I leave it
+out". A list's page number is the standing example: `1` is truthy and does differ from
+unset, so the letter of the rule allows it — but the pager and the slicer both read an
+unset page as page one, so seeding it changes nothing on screen and adds a line that
+looks load-bearing.
+
+```tsx
+// ❌ every reader already falls back to page 1
+this.store.init($devices.page, 1);
+```
+
+If a seed is genuinely needed, that is a fact about the READER — go and find the reader
+that cannot cope with an unset slot, and decide there whether to seed the slot or to fix
+the reader. Usually the reader is the right place: a function that only works when
+somebody remembered to seed it is a function with a trap in it.
 
 This is safe by construction, not by luck — check `cx/src/data/Binding.ts`:
 

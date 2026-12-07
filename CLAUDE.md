@@ -283,9 +283,9 @@ Quick reference (see the file INDEX.md sends you to for full rules, examples, an
 
 Before saying a change is done — every time, not only when something feels off:
 
-1. **Run `npm run check`, then answer the thirteen lines left in
+1. **Run `npm run check`, then answer the fourteen lines left in
    [.claude/cxjs/CHECKLIST.md](.claude/cxjs/CHECKLIST.md) against `git diff`.** The command
-   answers the mechanical lines and prints a `file:line` for each hit; the thirteen that remain
+   answers the mechanical lines and prints a `file:line` for each hit; the fourteen that remain
    are the ones no machine can answer, six of them verdicts on what the command flagged as a
    warning. Answer each yes or no by looking at the actual diff. Re-reading the rule files is
    not a check — it produces nothing you can be held to. Use [.claude/cxjs/INDEX.md](.claude/cxjs/INDEX.md)
