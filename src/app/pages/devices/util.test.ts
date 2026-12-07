@@ -10,16 +10,6 @@ import {
     visibleDevices,
 } from "./util";
 
-/**
- * The list's own arithmetic: which records survive the search box and the filter panel,
- * and what order they come out in.
- *
- * Worth testing away from the screen because every one of these has a quiet failure. A
- * search that misses a match shows a shorter list, not an error. A sort that runs after
- * the page has been sliced sorts ten rows instead of twenty-five, and looks right on page
- * one. A filter that keeps a record whose field is empty fills the list with blanks. None
- * of those show up as a crash.
- */
 const device = (over: Partial<Device>): Device => ({
     name: "device",
     chassis: "7750 SR-1s chassis",
@@ -90,8 +80,7 @@ describe("matchesFilter", () => {
 
     it("matches the two pickers on the whole value", () => {
         expect(matchesFilter(ztp, { location: "ZTP Place 1" })).toBe(true);
-        // A picker offers whole values, so a fragment is not a match — otherwise
-        // picking "Region 1 DC Amsterdam" would also keep "Region 10 …".
+        // A fragment must not match, or picking "Region 1 …" would also keep "Region 10 …".
         expect(matchesFilter(ztp, { location: "ZTP" })).toBe(false);
         expect(matchesFilter(frankfurt, { status: "Offline" })).toBe(true);
         expect(matchesFilter(frankfurt, { status: "Operational" })).toBe(false);
@@ -144,8 +133,6 @@ describe("sortDevices", () => {
     });
 
     it("does not reorder the array it was handed", () => {
-        // The records are module state shared with the device screen; sorting the list
-        // must not change what the other screen reads.
         const original = [...records];
         sortDevices(records, "name", "DESC");
         expect(records).toEqual(original);
@@ -181,9 +168,6 @@ describe("the picker option lists", () => {
     });
 
     it("offers nothing while the records have not arrived yet", () => {
-        // The filter panel is built before the first read finishes, so both pickers are
-        // asked for their options while the records slot is still empty. Handing back an
-        // empty list is what keeps that from throwing on the way in.
         expect(locationOptions(undefined)).toEqual([]);
         expect(statusOptions(undefined)).toEqual([]);
     });
