@@ -29,9 +29,10 @@ const ASSISTED = [2, 4, 20, 24, 29];
  * #86 when the audit of the three failure logs found two shipped components broken on Figma
  * geometry with no line asking about it; 13, which stopped being "export has no JSDoc" (an
  * assisted rule) and became "does this comment mark a departure from the design" when the
- * JSDoc rule was retired; and 31, close-only buttons use `dismiss`.
+ * JSDoc rule was retired; 31, close-only buttons use `dismiss`; and 32-34, the modal
+ * controller, design values as sample data, and field names from the record type.
  */
-const JUDGMENT = [1, 13, 22, 25, 26, 27, 28, 30, 31];
+const JUDGMENT = [1, 13, 22, 25, 26, 27, 28, 30, 31, 32, 33, 34];
 
 const read = () => readFileSync(CHECKLIST, "utf8");
 

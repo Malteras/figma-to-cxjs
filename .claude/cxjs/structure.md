@@ -99,6 +99,55 @@ export interface EditableRoleSectionProps {
 - Import types in `index.tsx` from `./model`
 - Keep `model.ts` focused on types — the only runtime code allowed is `export const $m = createModel<Model>()` (see below)
 
+### Where a modal's controller lives
+
+A modal (a `Window`, or any pop-up that opens over the page) **usually has little logic of
+its own** — open it, save, maybe validate. Those methods go on the **controller of the page
+or component that opens it**, and the modal is a plain file next to that page. Both the
+thing that opens it (the pencil button in a table row) and the modal's own Save button
+reach the same controller with `instance.getControllerByType(Ctrl)`. This is what
+`src/app/pages/devices/edit-dialog.tsx` does: `openEdit` and `saveEdit` live on
+`DevicesPageController`, and the dialog's Cancel just closes it with `dismiss`.
+
+**A modal with a lot of logic of its own gets its own folder**, by the component-folder
+rules above: `index.tsx`, `model.ts`, and `controller.ts` (the same file name pages use —
+there is no second spelling). The question is not a method count, it is **whose logic it
+is**. Around ten methods that only make sense inside the modal (loading its own lookup
+lists, stepping through tabs, validating its own fields) are the modal's; a save that
+writes back into the page's list is the page's, however long it is.
+
+When a modal earns its own folder, prefer the **Promise window** shape from
+[`controllers.md`](controllers.md#naming-show-vs-open-for-promise-windows): the folder
+exports a `show…Window` function that opens the window with its own controller and resolves
+with the result, and the opener's controller keeps one `open…Window` method that awaits it,
+checks the result, and writes it into the page's store. The modal's internals then stay in
+its folder, and the page only learns what came out.
+
+```
+// ❌ a two-method modal given its own folder and controller — the logic is the page's
+pages/devices/
+├── edit-dialog/
+│   ├── index.tsx
+│   ├── controller.ts     # openEdit, saveEdit — both really about the page's list
+│   └── model.ts
+
+// ✅ small modal: a plain file, its methods on the page's controller
+pages/devices/
+├── controller.ts         # DevicesPageController: openEdit, saveEdit
+└── edit-dialog.tsx
+
+// ✅ a modal with a dozen methods of its own: its own folder, a Promise window
+components/device-wizard/
+├── index.tsx             # export const showDeviceWizardWindow = (...) => Promise<…>
+├── controller.ts         # the wizard's own steps, lookups, validation
+└── model.ts
+// and the page's controller keeps only: async openDeviceWizardWindow() { … }
+```
+
+Why: a controller per modal splits one piece of work (edit a row, save it, reload the list)
+across two classes that then have to talk through the store; a modal whose logic really is
+its own, left on the page's controller, buries the page's methods under the modal's.
+
 ---
 
 ## Page Folder Structure

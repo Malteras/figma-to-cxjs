@@ -190,7 +190,10 @@ CxJS `Icon` widget — Q10), never baked onto every variant to match a screensho
 Distinguish placeholder content (ignore) from a **DS-sanctioned variant** (map to a
 `mod`/prop — Q6). Corollary: a Figma frame's **spec-sheet layout** (a variant ×
 state grid) is documentation of the component, not the component — don't recreate
-the grid; demo the states the medium can honestly show.
+the grid; demo the states the medium can honestly show. The same idea for a **page or
+modal** frame — its field values and rows are sample data, and whatever it draws open
+starts closed — is a rule in `.claude/figma-to-cxjs-mapping.md` §7 ("Values drawn in a
+frame are sample data").
 
 ### DS subset / widget superset (resolved — Button reconciliation)
 A DS component node defines only a **subset** of a widget's styling — the values

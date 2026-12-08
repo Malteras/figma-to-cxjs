@@ -668,6 +668,58 @@ prop surface. Recurring drop-categories (examples, not exhaustive):
 > Button" to the behavioural `SplitButton`: the DS node is a split button — two
 > click targets — never a single-target "dropdown button".)
 
+### Values drawn in a frame are sample data, not starting data (HARD RULE)
+
+A Figma frame is a picture of **one moment**, filled with example content. The same goes
+for what the frame shows as open: it is open because that is the moment being drawn.
+
+- **Labels, titles, headings and button text are real.** Copy them word for word.
+- **Field values, table rows, names, dates and counts are sample data.** They show what
+  the screen looks like when filled. They never go into a controller, a `model.ts` or a
+  component as starting or default data. The real values come from the API, or from
+  whatever opens the screen (the row whose Edit button was clicked).
+- **A modal or dropdown drawn open starts closed in code.** Whatever opens it fills it
+  with the real record. Do not `init` its visible flag to `false` either — leave it unset
+  ([`cxjs/bindings.md` §5](cxjs/bindings.md#5-starting-state-lives-in-a-controllers-oninit-and-never-seeds-a-falsy-value)).
+- **No API yet:** read from the shared stand-in data in `src/app/data/` if the record
+  already lives there; otherwise show an empty state or an empty list with a `// TODO`
+  saying where the data will come from.
+
+**The one place design values may live is `src/app/data/`.** This sandbox has no backend,
+so that folder stands in for it: one hand-written list per kind of record (today
+`devices.ts`), which every screen reads, and which a real API replaces in one place later.
+Copying a frame's rows into it is allowed — the app-shell spec asks for exactly that ("Screens
+use mock data copied from the design"). Copying them anywhere else is not.
+
+```ts
+// ❌ the frame's values as the modal's starting state, and the modal open on page load
+onInit() {
+    this.store.set($devices.edit, {
+        open: true,
+        title: "juniper mx480",
+        draft: { location: "London", managementIp: "10.20.30.40" },
+    });
+}
+
+// ✅ closed until the Edit button opens it, filled from the clicked row
+openEdit(_e: unknown, instance: Instance) {
+    const record: Device = instance.store.get("$record");
+    if (!record) return;
+    this.store.set($devices.edit, {
+        open: true,
+        name: record.name,
+        title: record.name,
+        draft: { location: record.location, managementIp: record.managementIp },
+    });
+}
+```
+
+Why: values typed into a controller look like the app working, so nobody notices the
+screen never reads real data — and a modal open on page load is a bug the frame drew on
+purpose. Keeping every sample value in `src/app/data/` means there is exactly one file to
+delete when the API lands. (Component frames have the same issue with filler icons and
+dummy text — see "Placeholder content" in `GLOSSARY.md`.)
+
 ---
 
 ## 8. Findings log (per component, as mapped) — moved out

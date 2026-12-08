@@ -104,6 +104,42 @@ value={$window.newField}
   practical, but dynamic string paths are a pragmatic trade-off for deeply nested dynamic
   keys.
 
+### 2.1 Field names come from the record's type, not from the label on screen
+
+Figma knows only what the screen says ("Device Name", "MGM IP") and what the designer
+called the frames. Names invented from those differ from one run to the next and from
+one developer to the next. So:
+
+- **If the project already has a type for the record** — from the API client, or the
+  shared stand-in data in `src/app/data/` (e.g. `Device { name, location, managementIp }`
+  in `src/app/data/devices.ts`) — **use its field names**, even when the label says
+  something else. "MGM IP" is only the label on `managementIp`.
+- **Only when no type exists yet**, take the name from the label in camelCase, treat an
+  acronym as one word (`MGM IP` → `mgmIp`), and mark each such field
+  `// TODO: align with the API type`.
+- **The branch the state sits under is not invented either.** It is the page's own branch
+  from its `model.ts` (`$devices`), per [`structure.md`](structure.md#2-a-pages-store-branch-is-its-own-and-it-is-not-page);
+  a modal's state is a key inside it (`$devices.edit`), not a new top-level name.
+
+```ts
+// ❌ names made up from the labels, although Device already exists
+interface EditDevice { deviceName: string; mgmIp: string; locationId: string; }
+this.store.set($m.editDevice.mgmIp, record.managementIp);
+
+// ✅ the record type's own names, under the page's branch
+interface DeviceEdit { location: string; managementIp: string; }
+this.store.set($devices.edit.draft.managementIp, record.managementIp);
+
+// ✅ no type yet — derived from the label, flagged
+interface PortEdit {
+    vlanId: string; // TODO: align with the API type
+}
+```
+
+Why: the field names are the contract with the data. Names taken from the record line up
+with the API the day it arrives; names taken from labels have to be renamed across every
+file when it does, and two screens of the same record end up disagreeing on what to call it.
+
 ## 3. Typed prop forms, never the `-expr` / `-tpl` / `-bind` suffixes
 
 - **The `-expr`/`-bind`/`-tpl` suffix syntax does not work in this project at all** — so this
@@ -533,6 +569,11 @@ export const ItemsTab = createFunctionalComponent(
 | --------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | Flat `$m` (no controller)                           | Presentation components that display data and delegate actions to an ancestor controller      |
 | Destructured `{ $page, $record }` (with controller)  | Components with their own controller that manage data loading, complex state, and logic       |
+
+A modal follows the same split: usually it has no controller of its own and its methods
+sit on the opener's controller; only a modal with a lot of logic of its own gets a folder
+and a controller. The rule and examples are in
+[`structure.md` → Where a modal's controller lives](structure.md#where-a-modals-controller-lives).
 
 ## 7. Forbidden
 

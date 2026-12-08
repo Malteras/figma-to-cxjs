@@ -6,12 +6,12 @@ each with the `file:line` it fired on. Fix every `FAIL` before you read further;
 also run the moment you save a file, through the hook in `.claude/settings.json`, so most of
 them have already been answered by the time you get here.
 
-Then answer the fourteen lines below against the diff, yes or no. A "yes" has one action; do it,
+Then answer the seventeen lines below against the diff, yes or no. A "yes" has one action; do it,
 then say in the report that you did. **Report what was checked and what was found — do not fix
 silently.** If the change spans more than a couple of files, hand this file and the diff to a
 fresh subagent that did not write the code.
 
-Five of the fourteen are verdicts on what the checker already flagged: it prints those as `WARN`
+Five of the seventeen are verdicts on what the checker already flagged: it prints those as `WARN`
 because it can only name candidates, and only a person can say which candidate is real. A
 warning never changes the exit code — so a warning nobody reads is a rule nobody follows.
 
@@ -63,6 +63,10 @@ The rules themselves, and why they exist, are in the topic files behind
     only close the window it sits in (Cancel, Close) → replace the `onClick` with `dismiss`,
     and delete the controller method if setting the visible flag to `false` was all it did
     ([`controllers.md`](controllers.md), *Close-Only Buttons Use `dismiss`*).
+32. **Does a new modal have its own controller although its logic is really the page's?**
+    → move the methods onto the opener's controller and drop the modal's. Only a modal with
+    a lot of logic of its own gets a folder and a controller, preferably as a Promise window
+    ([`structure.md`](structure.md#where-a-modals-controller-lives)).
 
 ## Per changed `.scss`
 
@@ -96,3 +100,11 @@ The rules themselves, and why they exist, are in the topic files behind
     to, and `get_variable_defs` reports a node's whole subtree, so neither a value bag nor a
     small render can answer this. Two shipped components were wrong on exactly this
     (`figma-migration-pitfalls.md` P9, P11).
+33. **Did any value the frame shows as content (a field value, a row, a name, a date, a
+    count) land in a controller, `model.ts` or component — or does anything the frame
+    draws open start open?** → remove it: real data comes from what opens the screen or
+    from `src/app/data/`, and the overlay starts closed with its flag unset
+    ([`../figma-to-cxjs-mapping.md`](../figma-to-cxjs-mapping.md) §7).
+34. **Was any store or field name made up from a label when the record already has a
+    type?** → use the type's field names. With no type yet, camelCase the label and add
+    `// TODO: align with the API type` ([`bindings.md`](bindings.md) §2.1).
